@@ -1000,3 +1000,733 @@ body.officers-maintenance .btn-action:disabled {
   opacity: 0.55 !important;
   filter: grayscale(0.1) !important;
 }
+
+/* ==========================================================================
+   TRANSACTION DESCRIPTION (Static Data) — match Officers Maintenance feel
+   ========================================================================== */
+
+body.transaction-description {
+  background: var(--bg-canvas) !important;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
+  font-size: 11px !important;
+}
+
+body.transaction-description .window::before {
+  content: none !important;
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.transaction-description .form-row {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin-bottom: 12px !important;
+  width: 100% !important;
+  height: auto !important;
+  align-items: flex-start !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+body.transaction-description .form-row.two-col,
+body.transaction-description .form-row.three-col {
+  flex-direction: row !important;
+  gap: 20px !important;
+}
+
+body.transaction-description .form-row .col {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+
+body.transaction-description .bs-label,
+body.transaction-description .bs-label-mand {
+  display: block !important;
+  text-align: left !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  padding: 0 0 2px 0 !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: var(--text-gray) !important;
+  line-height: normal !important;
+  white-space: nowrap !important;
+}
+
+body.transaction-description .bs-label-mand::after {
+  content: " *" !important;
+  color: #ef4444 !important;
+}
+
+body.transaction-description input:not([type="checkbox"]):not([type="radio"]),
+body.transaction-description select,
+body.transaction-description .bs-input-text,
+body.transaction-description .bs-input-date,
+body.transaction-description .bs-select {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 2px 10px !important;
+  border: 1px solid #d8dde3 !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  width: 100% !important;
+  line-height: normal !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.transaction-description input:focus,
+body.transaction-description select:focus,
+body.transaction-description .bs-input-text:focus,
+body.transaction-description .bs-input-date:focus,
+body.transaction-description .bs-select:focus {
+  outline: none !important;
+  border-color: #4a7c95 !important;
+  box-shadow: 0 0 0 3px rgba(74, 124, 149, 0.18) !important;
+}
+
+body.transaction-description .section-header {
+  background: linear-gradient(135deg, #4a7c95 0%, #3d6a7f 100%) !important;
+  color: #fff !important;
+  padding: 6px 14px !important;
+  font-weight: 600 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.5px !important;
+  min-height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 16px 0 0 0 !important;
+  border: none !important;
+  border-radius: 4px 4px 0 0 !important;
+  cursor: pointer !important;
+  text-transform: uppercase !important;
+}
+
+body.transaction-description .section-header::before {
+  background: #4a7c95 !important;
+}
+
+body.transaction-description .section-header > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+body.transaction-description .section-header .toggle-icon {
+  margin-left: auto !important;
+}
+
+body.transaction-description .collapsible-section {
+  padding: 20px 24px !important;
+  background: #fff !important;
+  border: 1px solid #e5e8ec !important;
+  border-top: none !important;
+  border-radius: 0 0 8px 8px !important;
+  margin-bottom: 20px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  height: auto !important;
+  display: block !important;
+}
+
+body.transaction-description .collapsible-section.collapsed,
+body.transaction-description .audit-section.collapsed {
+  display: none !important;
+}
+
+body.transaction-description .btn-lookup {
+  height: 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #fff !important;
+  border: 1px solid #d8dde3 !important;
+  border-radius: 4px !important;
+}
+
+body.transaction-description .form-row .d-flex {
+  width: 100% !important;
+}
+
+body.transaction-description .form-row .d-flex > .bs-input-text {
+  width: auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+/* ==========================================================================
+   CUSTODIAN (Static Data) — match Officers Maintenance feel
+   ========================================================================== */
+
+body.custodian {
+  background: var(--bg-canvas) !important;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
+  font-size: 11px !important;
+}
+
+body.custodian .window::before {
+  content: none !important;
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.custodian .form-row {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin-bottom: 12px !important;
+  width: 100% !important;
+  height: auto !important;
+  align-items: flex-start !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+body.custodian .form-row.two-col,
+body.custodian .form-row.three-col {
+  flex-direction: row !important;
+  gap: 20px !important;
+}
+
+body.custodian .form-row .col {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+
+body.custodian .bs-label,
+body.custodian .bs-label-mand {
+  display: block !important;
+  text-align: left !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  padding: 0 0 2px 0 !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: var(--text-gray) !important;
+  line-height: normal !important;
+  white-space: nowrap !important;
+}
+
+body.custodian .bs-label-mand::after {
+  content: " *" !important;
+  color: #ef4444 !important;
+}
+
+body.custodian input:not([type="checkbox"]):not([type="radio"]),
+body.custodian select,
+body.custodian .bs-input-text,
+body.custodian .bs-input-date,
+body.custodian .bs-select {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 2px 10px !important;
+  border: 1px solid #d8dde3 !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  width: 100% !important;
+  line-height: normal !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.custodian input:focus,
+body.custodian select:focus,
+body.custodian .bs-input-text:focus,
+body.custodian .bs-input-date:focus,
+body.custodian .bs-select:focus {
+  outline: none !important;
+  border-color: #4a7c95 !important;
+  box-shadow: 0 0 0 3px rgba(74, 124, 149, 0.18) !important;
+}
+
+body.custodian .section-header {
+  background: linear-gradient(135deg, #4a7c95 0%, #3d6a7f 100%) !important;
+  color: #fff !important;
+  padding: 6px 14px !important;
+  font-weight: 600 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.5px !important;
+  min-height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 16px 0 0 0 !important;
+  border: none !important;
+  border-radius: 4px 4px 0 0 !important;
+  cursor: pointer !important;
+  text-transform: uppercase !important;
+}
+
+body.custodian .section-header::before {
+  background: #4a7c95 !important;
+}
+
+body.custodian .section-header > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+body.custodian .section-header .toggle-icon {
+  margin-left: auto !important;
+}
+
+body.custodian .collapsible-section {
+  padding: 20px 24px !important;
+  background: #fff !important;
+  border: 1px solid #e5e8ec !important;
+  border-top: none !important;
+  border-radius: 0 0 8px 8px !important;
+  margin-bottom: 20px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  height: auto !important;
+  display: block !important;
+}
+
+body.custodian .collapsible-section.collapsed,
+body.custodian .audit-section.collapsed {
+  display: none !important;
+}
+
+body.custodian .btn-lookup {
+  height: 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #fff !important;
+  border: 1px solid #d8dde3 !important;
+  border-radius: 4px !important;
+}
+
+body.custodian .form-row .d-flex {
+  width: 100% !important;
+}
+
+body.custodian .form-row .d-flex > .bs-input-text {
+  width: auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+body.custodian .action-panel {
+  width: 110px !important;
+  background: #f8fafc !important;
+  border-left: 1px solid #e2e8f0 !important;
+  padding: 12px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+body.custodian .btn-action {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  padding: 10px 4px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  gap: 6px !important;
+}
+
+/* Right-side actions layout (like Insurance Policy) */
+body.custodian .form-content {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+}
+
+body.custodian .form-content > form {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+body.custodian .form-content > aside.action-panel {
+  flex: 0 0 110px !important;
+  width: 110px !important;
+  position: sticky !important;
+  top: 12px !important;
+  height: fit-content !important;
+}
+
+@media (max-width: 980px) {
+  body.custodian .form-content {
+    flex-direction: column !important;
+  }
+
+  body.custodian .form-content > aside.action-panel {
+    width: 100% !important;
+    position: static !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+  }
+
+  body.custodian .form-content > aside.action-panel .btn-action {
+    width: auto !important;
+    min-width: 92px !important;
+    flex-direction: row !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+  }
+}
+
+body.transaction-description .action-panel {
+  width: 110px !important;
+  background: #f8fafc !important;
+  border-left: 1px solid #e2e8f0 !important;
+  padding: 12px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+body.transaction-description .btn-action {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  padding: 10px 4px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  gap: 6px !important;
+}
+
+/* Right-side actions layout (like Insurance Policy) */
+body.transaction-description .form-content {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+}
+
+body.transaction-description .form-content > form {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+body.transaction-description .form-content > aside.action-panel {
+  flex: 0 0 110px !important;
+  width: 110px !important;
+  position: sticky !important;
+  top: 12px !important;
+  height: fit-content !important;
+}
+
+@media (max-width: 980px) {
+  body.transaction-description .form-content {
+    flex-direction: column !important;
+  }
+
+  body.transaction-description .form-content > aside.action-panel {
+    width: 100% !important;
+    position: static !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+  }
+
+  body.transaction-description .form-content > aside.action-panel .btn-action {
+    width: auto !important;
+    min-width: 92px !important;
+    flex-direction: row !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+  }
+}
+
+/* ==========================================================================
+   MAINTAIN IDENTITY TYPES (Static Data) — match Officers Maintenance feel
+   ========================================================================== */
+
+body.maintain-identity-types {
+  background: var(--bg-canvas) !important;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
+  font-size: 11px !important;
+}
+
+body.maintain-identity-types .window::before {
+  content: none !important;
+  display: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.maintain-identity-types .form-row {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin-bottom: 12px !important;
+  width: 100% !important;
+  height: auto !important;
+  align-items: flex-start !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+/* Keep the Validation Controls row as a 2-column layout */
+body.maintain-identity-types .mit-validation-row {
+  flex-direction: row !important;
+  gap: 20px !important;
+}
+
+body.maintain-identity-types .form-row.two-col,
+body.maintain-identity-types .form-row.three-col {
+  flex-direction: row !important;
+  gap: 20px !important;
+}
+
+body.maintain-identity-types .form-row .col {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  height: auto !important;
+}
+
+body.maintain-identity-types .bs-label,
+body.maintain-identity-types .bs-label-mand {
+  display: block !important;
+  text-align: left !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  padding: 0 0 2px 0 !important;
+  margin: 0 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  color: var(--text-gray) !important;
+  line-height: normal !important;
+  white-space: nowrap !important;
+}
+
+body.maintain-identity-types .bs-label-mand::after {
+  content: " *" !important;
+  color: #ef4444 !important;
+}
+
+body.maintain-identity-types input:not([type="checkbox"]):not([type="radio"]),
+body.maintain-identity-types select,
+body.maintain-identity-types .bs-input-text,
+body.maintain-identity-types .bs-input-date,
+body.maintain-identity-types .bs-select {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 2px 10px !important;
+  border: 1px solid #d8dde3 !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  background: #ffffff !important;
+  color: #334155 !important;
+  width: 100% !important;
+  line-height: normal !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.maintain-identity-types input:focus,
+body.maintain-identity-types select:focus,
+body.maintain-identity-types .bs-input-text:focus,
+body.maintain-identity-types .bs-input-date:focus,
+body.maintain-identity-types .bs-select:focus {
+  outline: none !important;
+  border-color: #4a7c95 !important;
+  box-shadow: 0 0 0 3px rgba(74, 124, 149, 0.18) !important;
+}
+
+body.maintain-identity-types .section-header {
+  background: linear-gradient(135deg, #4a7c95 0%, #3d6a7f 100%) !important;
+  color: #fff !important;
+  padding: 6px 14px !important;
+  font-weight: 600 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.5px !important;
+  min-height: 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 16px 0 0 0 !important;
+  border: none !important;
+  border-radius: 4px 4px 0 0 !important;
+  cursor: pointer !important;
+  text-transform: uppercase !important;
+}
+
+body.maintain-identity-types .section-header::before {
+  background: #4a7c95 !important;
+}
+
+body.maintain-identity-types .section-header > span {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+body.maintain-identity-types .section-header .toggle-icon {
+  margin-left: auto !important;
+}
+
+body.maintain-identity-types .collapsible-section {
+  padding: 20px 24px !important;
+  background: #fff !important;
+  border: 1px solid #e5e8ec !important;
+  border-top: none !important;
+  border-radius: 0 0 8px 8px !important;
+  margin-bottom: 20px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
+  height: auto !important;
+  display: block !important;
+}
+
+body.maintain-identity-types .collapsible-section.collapsed,
+body.maintain-identity-types .audit-section.collapsed {
+  display: none !important;
+}
+
+body.maintain-identity-types .btn-lookup {
+  height: 28px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #fff !important;
+  border: 1px solid #d8dde3 !important;
+  border-radius: 4px !important;
+}
+
+body.maintain-identity-types .form-row .d-flex {
+  width: 100% !important;
+}
+
+body.maintain-identity-types .form-row .d-flex > .bs-input-text {
+  width: auto !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+body.maintain-identity-types .action-panel {
+  width: 110px !important;
+  background: #f8fafc !important;
+  border-left: 1px solid #e2e8f0 !important;
+  padding: 12px 8px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+body.maintain-identity-types .btn-action {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  padding: 10px 4px !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  color: #475569 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  gap: 6px !important;
+}
+
+/* Right-side actions layout (like Insurance Policy) */
+body.maintain-identity-types .form-content {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+}
+
+body.maintain-identity-types .form-content > form {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+body.maintain-identity-types .form-content > aside.action-panel {
+  flex: 0 0 110px !important;
+  width: 110px !important;
+  position: sticky !important;
+  top: 12px !important;
+  height: fit-content !important;
+}
+
+@media (max-width: 980px) {
+  body.maintain-identity-types .form-content {
+    flex-direction: column !important;
+  }
+
+  body.maintain-identity-types .mit-validation-row {
+    flex-direction: column !important;
+  }
+
+  body.maintain-identity-types .form-content > aside.action-panel {
+    width: 100% !important;
+    position: static !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+  }
+
+  body.maintain-identity-types .form-content > aside.action-panel .btn-action {
+    width: auto !important;
+    min-width: 92px !important;
+    flex-direction: row !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
+  }
+}
