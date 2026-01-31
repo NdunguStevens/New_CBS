@@ -31,7 +31,39 @@
      */
     getProductBranchDetail(requestData) {
       const formId = "dbo.p_GetProductBranchDetail";
-      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] getProductBranchDetail");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with required OldAPI request contract
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     },
 
@@ -66,6 +98,290 @@
     deleteProduct(requestData) {
       const formId = "dbo.p_DeleteLGLCProduct";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get GL Interface data.
+     * Stored procedure: dbo.p_GetGLInterface
+     * @param {object} requestData - { OurBranchID, BankID, RelevantID, ModuleID, OperatorID }
+     */
+    getGLInterface(requestData) {
+      const formId = "dbo.p_GetGLInterface";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Product Documents.
+     * Stored procedure: dbo.p_GetProductDocuments
+     * @param {object} requestData - { BankID, OurBranchID, ProductID, OperatorID }
+     */
+    getProductDocuments(requestData) {
+      const formId = "dbo.p_GetProductDocuments";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Edit Product Documents.
+     * Stored procedure: dbo.p_EditProductDocuments
+     * RequestData shape:
+     *   {
+     *     BankID: "BankID",
+     *     ProductID: "ProductID",
+     *     OperatedBy: "OperatorID",
+     *     OperatedOn: "smalldatetime", // MM/DD/YYYY HH:MM:SS
+     *     SupervisedBy: "OperatorID",
+     *     UpdateCount: "tinyint",
+     *     DetailRecords: "xml"
+     *   }
+     */
+    editProductDocuments(requestData) {
+      const formId = "dbo.p_EditProductDocuments";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] editProductDocuments");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        } else {
+          console.log("[ProductLgLcService] editProductDocuments calling", formId, requestData);
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with legacy request contract expected by OldAPI
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or Edit Product GL Interface mappings.
+     * Stored procedure: dbo.p_AddEditGLInterface
+     * RequestData shape:
+     *   {
+     *     BankID: "BankID",
+     *     RelevantID: "nvarchar",   // e.g. ProductID
+     *     ModuleID: "smallint",     // e.g. 2507 for Product GL Interface
+     *     OperatedBy: "OperatorID",
+     *     UpdateCount: "tinyint",
+     *     OperatedOn: "smalldatetime", // MM/DD/YYYY HH:MM:SS
+     *     SupervisedBy: "OperatorID",
+     *     DetailRecords: "xml"
+     *   }
+     */
+    addEditGLInterface(requestData) {
+      const formId = "dbo.p_AddEditGLInterface";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] addEditGLInterface");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        } else {
+          console.log("[ProductLgLcService] addEditGLInterface calling", formId, requestData);
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with legacy request contract expected by OldAPI
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Delete Product GL Interface mappings.
+     * Stored procedure: dbo.p_DeleteGLInterface
+     * RequestData shape:
+     *   {
+     *     BankID: "BankID",
+     *     RelevantID: "nvarchar", // e.g. ProductID
+     *     ModuleID: "smallint",   // e.g. 2507 for Product GL Interface
+     *     UpdateCount: "tinyint"
+     *   }
+     */
+    deleteGLInterface(requestData) {
+      const formId = "dbo.p_DeleteGLInterface";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] deleteGLInterface");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        } else {
+          console.log("[ProductLgLcService] deleteGLInterface calling", formId, requestData);
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Product Charges.
+     * Stored procedure: dbo.p_GetProductCharge
+     * @param {object} requestData - { OurBranchID, OperatorID, ProductID }
+     */
+    getProductCharge(requestData) {
+      const formId = "dbo.p_GetProductCharge";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Search Results.
+     * Stored procedure: dbo.p_GetSearchResult
+     * @param {object} requestData - { TableID, AdvFilterString, WhereStmt, PrevOrNext, RefID, OperatorID, ModuleID, OurBranchID, SearchKey, LanguageID }
+     */
+    getSearchResult(requestData) {
+      const formId = "dbo.p_GetSearchResult";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] getSearchResult");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with required OldAPI search contract
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Edit Product Charges.
+     * Stored procedure: dbo.p_EditProductCharge
+     * RequestData shape:
+     *   {
+     *     XMLData: "xml",
+     *     OperatorID: "OperatorID"
+     *   }
+     */
+    editProductCharge(requestData) {
+      const formId = "dbo.p_EditProductCharge";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] editProductCharge");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        } else {
+          console.log("[ProductLgLcService] editProductCharge calling", formId, requestData);
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with legacy request contract expected by OldAPI
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     }
   };

@@ -1751,6 +1751,40 @@
     });
   }
 
+  function wirePopoutMaximizeControls() {
+    const modalIds = ["lcBanksPopout", "lcMoreInfoPopout"];
+
+    const setMaximizeButtonState = (button, isMaximized) => {
+      if (!button) return;
+      button.setAttribute("aria-pressed", String(isMaximized));
+      button.setAttribute("aria-label", isMaximized ? "Restore window" : "Maximize window");
+
+      const icon = button.querySelector("i");
+      if (!icon) return;
+      icon.classList.toggle("bi-arrows-fullscreen", !isMaximized);
+      icon.classList.toggle("bi-fullscreen-exit", isMaximized);
+    };
+
+    modalIds.forEach((modalId) => {
+      const modalEl = document.getElementById(modalId);
+      if (!modalEl) return;
+
+      const dialog = modalEl.querySelector(".modal-dialog");
+      const button = modalEl.querySelector('[data-lcpo-popout-control="maximize"]');
+      if (!dialog || !button) return;
+
+      button.addEventListener("click", () => {
+        const isMaximized = dialog.classList.toggle("is-maximized");
+        setMaximizeButtonState(button, isMaximized);
+      });
+
+      modalEl.addEventListener("hidden.bs.modal", () => {
+        dialog.classList.remove("is-maximized");
+        setMaximizeButtonState(button, false);
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const page = document.body?.dataset?.page;
     if (page !== SUPPORTED_PAGE) return;
@@ -1770,6 +1804,7 @@
     wireSearchModalButtons();
     wireDataEntry();
     wirePopoutMessaging();
+    wirePopoutMaximizeControls();
     setMode("view");
     setEditable(true);
   });

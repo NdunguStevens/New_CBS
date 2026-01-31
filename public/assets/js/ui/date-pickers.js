@@ -319,6 +319,19 @@
             return Number.isNaN(dt.getTime()) ? null : dt;
           };
 
+          const formatDate = (date, format) => {
+            if (!date) return '';
+            const d = new Date(date);
+            if (Number.isNaN(d.getTime())) return '';
+
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+
+            // Return ISO format (YYYY-MM-DD) for storage
+            return `${year}-${month}-${day}`;
+          };
+
           w.flatpickr(el, {
             allowInput: !(el.hasAttribute('readonly') || el.disabled),
             dateFormat: 'Y-m-d',
@@ -326,6 +339,7 @@
             altFormat: 'd M Y',
             altInputClass: el.className || 'form-control',
             parseDate,
+            formatDate,
             disableMobile: true,
             monthSelectorType: 'dropdown',
             clickOpens: !(el.hasAttribute('readonly') || el.disabled),
