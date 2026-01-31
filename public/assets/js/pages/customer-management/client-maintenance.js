@@ -2561,10 +2561,35 @@
             svc.getClientDocuments(baseReq).then((resp) => {
               const rows = extractOldApiInnerDetails(resp);
               if (Array.isArray(rows) && rows.length > 0) {
-                this.collections.documents = rows;
-                this.refreshDocumentsTable();
+                // Helper to look up label from dropdown by value
+                const getLabelFromDropdown = (selector, value) => {
+                  if (!value) return "";
+                  const dropdown = this.form.querySelector(selector);
+                  if (!dropdown) return value;
+                  const option = dropdown.querySelector(`option[value="${value}"]`);
+                  return option ? option.textContent.trim() : value;
+                };
+                
+                // Map API format to internal format expected by renderDocumentsTable
+                this.collections.documents = rows.map(doc => ({
+                  ...doc,
+                  // Store codes
+                  DocumentID: doc.DocumentID || "",
+                  DocumentTypeID: doc.DocumentTypeID || "",
+                  LocationID: doc.LocationID || "",
+                  // Look up labels from dropdowns
+                  DocumentIDLabel: getLabelFromDropdown('[data-document-field="DocumentID"]', doc.DocumentID) || doc.Description || doc.DocumentID || "",
+                  DocumentTypeLabel: getLabelFromDropdown('[data-document-field="DocumentTypeID"]', doc.DocumentTypeID) || doc.DocumentTypeID || "",
+                  LocationLabel: getLabelFromDropdown('[data-document-field="LocationID"]', doc.LocationID) || doc.LocationID || "",
+                  // Map FilePath to filePath for download/preview
+                  filePath: doc.FilePath || doc.filePath || "",
+                  // Mark as saved (came from server)
+                  __saved: true,
+                  imageID: doc.ImageID || doc.imageID || null
+                }));
+                this.renderDocumentsTable();
                 this.state.existingStepData.documents = true;
-                console.log("[loadPipelineApplication] Documents found - will use UPDATE");
+                console.log("[loadPipelineApplication] Documents loaded:", this.collections.documents);
               }
             }).catch(e => console.warn("[loadPipelineApplication] Documents error:", e))
           );
@@ -4319,10 +4344,77 @@
       });
     }
 
-    previewDocument(doc) {
-      // If we have a server file path, use it directly
+    async previewDocument(doc) {
+      const ClientDocSvc = global.ClientDocumentService;
+      
+      // If we have an ImageID, fetch and display the file
+      const imageId = doc.imageID || doc.ImageID;
+      if (imageId && ClientDocSvc?.getImageDownloadUrl) {
+        const fileUrl = ClientDocSvc.getImageDownloadUrl(imageId);
+        console.log("[previewDocument] Fetching image for preview:", fileUrl);
+        
+        try {
+          // Fetch the file as a blob
+          const response = await fetch(fileUrl);
+          if (!response.ok) throw new Error(`Failed to fetch: ${response.status}`);
+          
+          const blob = await response.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          
+          // Open in new window for preview
+          const win = window.open("", "_blank");
+          if (!win) {
+            this.showToast("Popup blocked. Please allow popups for this site.", "warning");
+            URL.revokeObjectURL(blobUrl);
+            return;
+          }
+          
+          const mimeType = blob.type || doc.MimeType || "";
+          const fileName = doc.fileName || doc.Description || "document";
+          win.document.title = fileName;
+          
+          // For images, display directly; for PDFs use iframe; for others, provide download link
+          if (mimeType.startsWith("image/")) {
+            win.document.write(`
+              <html>
+                <head><title>${fileName}</title></head>
+                <body style="margin:0; display:flex; justify-content:center; align-items:center; min-height:100vh; background:#f0f0f0;">
+                  <img src="${blobUrl}" style="max-width:100%; max-height:100vh; object-fit:contain;" />
+                </body>
+              </html>
+            `);
+          } else if (mimeType === "application/pdf") {
+            win.document.write(`
+              <html>
+                <head><title>${fileName}</title></head>
+                <body style="margin:0;">
+                  <iframe src="${blobUrl}" style="width:100%; height:100vh; border:none;"></iframe>
+                </body>
+              </html>
+            `);
+          } else {
+            win.document.write(`
+              <html>
+                <head><title>${fileName}</title></head>
+                <body style="margin:20px; font-family:Arial,sans-serif;">
+                  <h3>Preview not available for this file type</h3>
+                  <p>File: ${fileName}</p>
+                  <p>Type: ${mimeType || "Unknown"}</p>
+                  <a href="${blobUrl}" download="${fileName}">Click here to download</a>
+                </body>
+              </html>
+            `);
+          }
+          return;
+        } catch (error) {
+          console.error("[previewDocument] Failed to fetch image:", error);
+          this.showToast("Failed to load document for preview.", "danger");
+          return;
+        }
+      }
+      
+      // Fallback: If we have a server file path, try to open it directly
       if (doc.filePath && !doc.sImage) {
-        const ClientDocSvc = global.ClientDocumentService;
         if (ClientDocSvc) {
           const fileUrl = ClientDocSvc.getDocumentFileUrl(doc.filePath);
           window.open(fileUrl, "_blank");
@@ -4341,9 +4433,23 @@
     }
 
     downloadDocument(doc) {
-      // If we have a server file path, use it directly
+      const ClientDocSvc = global.ClientDocumentService;
+      
+      // If we have an ImageID, use the image download endpoint
+      const imageId = doc.imageID || doc.ImageID;
+      if (imageId && ClientDocSvc?.getImageDownloadUrl) {
+        const fileUrl = ClientDocSvc.getImageDownloadUrl(imageId);
+        console.log("[downloadDocument] Using ImageID URL:", fileUrl);
+        const link = document.createElement("a");
+        link.href = fileUrl;
+        link.download = doc.fileName || doc.Description || `document-${Date.now()}`;
+        link.target = "_blank";
+        link.click();
+        return;
+      }
+      
+      // Fallback: If we have a server file path, use it directly
       if (doc.filePath && !doc.sImage) {
-        const ClientDocSvc = global.ClientDocumentService;
         if (ClientDocSvc) {
           const fileUrl = ClientDocSvc.getDocumentFileUrl(doc.filePath);
           const link = document.createElement("a");
@@ -4478,12 +4584,23 @@
         // because temp tables are keyed by RequestID. The real ClientID will be generated on final save.
         if (this.state.isPipelineApplication) {
           console.log("[ensureClientId] Pipeline application - using RequestID as ClientID:", requestId);
-          // For pipeline apps, we don't set the ClientID field (it should remain empty)
-          // but we use the RequestID for API calls
           return requestId;
         }
         
-        // For normal applications (new or edit of finalized client)
+        // For NEW applications (Add mode), there is NO ClientID yet
+        // Only RequestID is used to key the temp tables
+        if (this.state.pageFunction === "Add") {
+          console.log("[ensureClientId] Add mode - NO ClientID, only RequestID:", requestId);
+          // Clear the ClientID field if it has a value (shouldn't have one in Add mode)
+          const field = this.form.elements.ClientID;
+          if (field && field.value) {
+            console.log("[ensureClientId] Clearing ClientID field in Add mode");
+            field.value = "";
+          }
+          return ""; // Return empty string - no ClientID in Add mode
+        }
+        
+        // For Update mode (editing existing finalized client), use existing ClientID
         const field = this.form.elements.ClientID;
         const current = field?.value?.trim() || this.state.requestCode || "";
         if (current) {
@@ -4491,10 +4608,9 @@
           this.state.requestCode = current;
           return current;
         }
-        const generated = generateClientId();
-        if (field) field.value = generated;
-        this.state.requestCode = generated;
-        return generated;
+        // This shouldn't happen in Update mode - client should already have an ID
+        console.warn("[ensureClientId] Update mode but no ClientID found");
+        return "";
       };
 
       const clientId = ensureClientId();
