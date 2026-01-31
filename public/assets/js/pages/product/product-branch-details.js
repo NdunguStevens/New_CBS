@@ -322,10 +322,33 @@
   const extractMergedRecord = (response) => {
     const payload = response?.data && typeof response.data === "object" ? response.data : response;
 
-    // Merge Details, Details01, Details02... into one record.
+    if (!payload || typeof payload !== "object") return null;
+
+    // Prefer explicit handling for the legacy shape:
+    //   data.Details     -> audit/meta row
+    //   data.Details01   -> product-level data
+    //   data.Details02   -> branch-level data (BankID, OurBranchID, ProductID, limits, dates...)
+    // We want all three, but branch-level (Details02) should override product/audit values.
+    const hasLegacyDetailsShape =
+      (Array.isArray(payload.Details01) && payload.Details01.length > 0) ||
+      (Array.isArray(payload.Details02) && payload.Details02.length > 0);
+
+    if (hasLegacyDetailsShape) {
+      const base = {};
+      const d0 = Array.isArray(payload.Details) ? payload.Details[0] : payload.Details;
+      const d01 = Array.isArray(payload.Details01) ? payload.Details01[0] : payload.Details01;
+      const d02 = Array.isArray(payload.Details02) ? payload.Details02[0] : payload.Details02;
+
+      if (d0 && typeof d0 === "object") Object.assign(base, d0);
+      if (d01 && typeof d01 === "object") Object.assign(base, d01);
+      if (d02 && typeof d02 === "object") Object.assign(base, d02);
+
+      return Object.keys(base).length ? base : null;
+    }
+
+    // Generic fallback: merge Details, Details01, Details02... into one record.
     const merged = {};
     const detailKeys = Object.keys(payload || {}).filter((k) => /^Details\d*$/i.test(k));
-    // Ensure Details01 comes before Details02...
     detailKeys.sort((a, b) => {
       const an = a.toLowerCase() === "details" ? 0 : Number(a.replace(/\D/g, "") || "0");
       const bn = b.toLowerCase() === "details" ? 0 : Number(b.replace(/\D/g, "") || "0");
@@ -342,11 +365,9 @@
       if (!record || typeof record !== "object") return;
       for (const [k, v] of Object.entries(record)) {
         if (!k) continue;
-        // Prefer the first non-empty value we see.
         if (!isNonEmpty(merged[k]) && isNonEmpty(v)) {
           merged[k] = v;
         }
-        // Otherwise keep existing merged value.
         if (merged[k] === undefined) merged[k] = v;
       }
     };
@@ -360,12 +381,17 @@
       }
     }
 
-    // Fallback to response root if nothing merged
     if (!Object.keys(merged).length && payload && typeof payload === "object") {
       Object.assign(merged, payload);
     }
 
     return Object.keys(merged).length ? merged : null;
+  };
+
+  const isNonEmptyValue = (value) => {
+    if (value == null) return false;
+    if (typeof value === "string") return value.trim() !== "";
+    return true;
   };
 
   const setActionState = ({ canEdit, canDelete, canSave, canCancel }) => {
@@ -477,6 +503,17 @@
   const getFieldValue = (id) => String(document.getElementById(id)?.value ?? "").trim();
   const getCheckboxBit = (id) => (document.getElementById(id)?.checked ? 1 : 0);
 
+  const getCurrentDateTime = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  };
+
   const init = () => {
     const form = document.getElementById("product-branch-details-form");
     if (!form) return;
@@ -518,8 +555,6 @@
     const deleteBtn = document.querySelector("[data-pbd-action='delete']");
     const saveBtn = document.querySelector("[data-pbd-action='save']");
     const cancelBtn = document.querySelector("[data-pbd-action='cancel']");
-    const viewAllBtn = document.querySelector("[data-pbd-action='viewAll']");
-    const backBtn = document.querySelector("[data-pbd-action='back']");
 
     const applyState = (nextState) => {
       state = nextState;
@@ -610,7 +645,7 @@
         OurBranchID: ourBranchId,
         ProductID: productId,
         OperatorID: operatorId || "JOY_WANJA",
-        Direction: "0"
+        Direction: 0
       };
 
       const response = await global.ProductLgLcService.getProductBranchDetail(requestData);
@@ -624,12 +659,43 @@
         return;
       }
 
-      const record = extractMergedRecord(response);
-      const hasData =
-        record &&
-        (record.OurBranchID || record.BranchID || record.ProductID || record.ValidFrom || record.ValidTo || record.CreatedBy);
+      // Look at raw payload shape to distinguish cases:
+      //  - Product not maintained at all      => no Details01 row
+      //  - Product maintained, no branch row  => Details01 present, Details02 missing/empty
+      //  - Product + branch details present   => Details01 + Details02 row
+      const dataPayload = response?.data && typeof response.data === "object" ? response.data : null;
+      const details01 = dataPayload && dataPayload.Details01;
+      const details02 = dataPayload && dataPayload.Details02;
+      const hasProductRow = Array.isArray(details01) ? details01.length > 0 : !!details01;
+      const hasBranchRow = Array.isArray(details02) ? details02.length > 0 : !!details02;
 
-      if (!record || !hasData) {
+      // If the product itself is not maintained in its main module,
+      // you are NOT allowed to add branch details here.
+      if (!hasProductRow) {
+        currentRecord = null;
+        clearFormFields(form, { preserveKeys: true });
+        setFeedback("Cannot add, Product is not maintained.", "warning");
+        applyState(STATES.DEFAULT); // keeps Add disabled
+        alert("Cannot add, Product is not maintained for this Product ID. Maintain the product first in its main module.");
+        return;
+      }
+
+      const record = extractMergedRecord(response);
+
+      // Treat as "no record" unless the response clearly matches the requested
+      // Branch + Product AND the SP returned a branch-detail row (Details02).
+      const recordBranchId = String(record?.OurBranchID || record?.BranchID || "").trim();
+      const recordProductRaw = record?.ProductID || record?.ProductId || record?.Product || "";
+      const recordProductId = extractId(recordProductRaw);
+
+      const branchMatches =
+        !recordBranchId || String(recordBranchId).trim().toUpperCase() === String(ourBranchId).trim().toUpperCase();
+      const productMatches =
+        !recordProductId || String(recordProductId).trim().toUpperCase() === String(productId).trim().toUpperCase();
+
+      const hasData = !!record && branchMatches && productMatches && hasBranchRow;
+
+      if (!hasData) {
         currentRecord = null;
         clearFormFields(form, { preserveKeys: true });
         setFeedback("No record found. You can click Add to create it.", "warning");
@@ -652,8 +718,8 @@
         ValidFrom: ["ValidFrom", "ValidFromDate"],
         ValidTo: ["ValidTo", "ValidToDate"],
 
-        // Limits / balances
-        MaxActiveAccounts: ["MaxActiveAccounts", "MaxClientAccounts", "MaxAccountPerClient", "MaxAccountPerClient"],
+        // Limits / balances (prefer branch-level MaxAccountPerClient over product-level MaxClientAccounts)
+        MaxActiveAccounts: ["MaxAccountPerClient", "MaxActiveAccounts", "MaxClientAccounts"],
 
         // Common LC/branch/product naming differences
         ProductTypes: ["ProductTypeID", "ProductType", "ProductTypes"],
@@ -782,9 +848,18 @@
     });
 
     addBtn?.addEventListener("click", () => {
+      // Business rule: you can't create a new product here.
+      // Add is only valid after View has confirmed that the
+      // selected Product already exists and has no branch details
+      // for this BranchID/ProductID (state = NOT_FOUND).
+      if (state !== STATES.NOT_FOUND) {
+        setFeedback("Use View first. Add is only allowed when no branch details exist for this Product.", "warning");
+        return;
+      }
+
       currentRecord = null;
       clearFormFields(form, { preserveKeys: true });
-      setFeedback("Add mode: enter details then Save.", "info");
+      setFeedback("Add mode: enter branch details then Save.", "info");
       applyState(STATES.ADD);
     });
 
@@ -884,43 +959,51 @@
       const bankId =
         session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
 
+      const currentDateTime = getCurrentDateTime();
+      
+      // Helper to handle null date fields (return null instead of empty string)
+      const getDateOrNull = (fieldId) => {
+        const val = displayToIsoDate(getFieldValue(fieldId));
+        return val || null;
+      };
+      
       const requestData = {
         BankID: bankId,
         OurBranchID: ourBranchId,
         ProductID: productId,
-        ValidFrom: displayToIsoDate(getFieldValue("ValidFrom")),
-        ValidTo: displayToIsoDate(getFieldValue("ValidTo")),
-        MaxAccountPerClient: parseNumberLike(getFieldValue("MaxActiveAccounts")),
-        MinimumBalance: parseNumberLike(getFieldValue("MinimumBalance")),
+        ValidFrom: getDateOrNull("ValidFrom"),
+        ValidTo: getDateOrNull("ValidTo"),
+        MaxAccountPerClient: parseNumberLike(getFieldValue("MaxActiveAccounts")) || 1,
+        MinimumBalance: parseNumberLike(getFieldValue("MinimumBalance")) || 0,
         PrintPassbook: getCheckboxBit("PrintPassbook"),
+        
 
         // Credit
-        MinIntBearingBalance: parseNumberLike(getFieldValue("CrMinInterestBearingBalance")),
-        MinCreditInterest: parseNumberLike(getFieldValue("CrMinInterestPayable")),
-        CreditIntStartDate: displayToIsoDate(getFieldValue("CrInterestStartDate")),
-        NextCrIntApplyDate: displayToIsoDate(getFieldValue("CrNextInterestApplyOn")),
-        NextCrIntAccrualDate: displayToIsoDate(getFieldValue("CrNextAccrualOn")),
+        MinIntBearingBalance: parseNumberLike(getFieldValue("CrMinInterestBearingBalance")) || 0,
+        MinCreditInterest: parseNumberLike(getFieldValue("CrMinInterestPayable")) || 0,
+        CreditIntStartDate: getDateOrNull("CrInterestStartDate") ||'',
+        NextCrIntApplyDate: getDateOrNull("CrNextInterestApplyOn") ||'',
+        NextCrIntAccrualDate: getDateOrNull("CrNextAccrualOn") ||'',
 
         // Debit
-        MinDbInterest: parseNumberLike(getFieldValue("DrMinInterestChargeable")),
-        MinPenaltyInterest: parseNumberLike(getFieldValue("DrMinPenalInterest")),
-        DebitIntStartDate: displayToIsoDate(getFieldValue("DrInterestStartDate")),
-        NextDbIntApplyDate: displayToIsoDate(getFieldValue("DrNextInterestApplyOn")),
-        NextDbAccrualDate: displayToIsoDate(getFieldValue("DrNextAccrualOn")),
-        NextPenaltyApplyDate: displayToIsoDate(getFieldValue("DrNextPenaltyApplyOn")),
-        NextLossProvisionDate: displayToIsoDate(getFieldValue("DrNextLossProvisionOn")),
-
-        CreatedBy: getFieldValue("CreatedBy") || operatorId,
-        CreatedOn: displayToIsoDate(getFieldValue("CreatedOn")),
+        MinDbInterest: parseNumberLike(getFieldValue("DrMinInterestChargeable")) || 0,
+        MinPenaltyInterest: parseNumberLike(getFieldValue("DrMinPenalInterest")) || 0,
+        DebitIntStartDate: getDateOrNull("DrInterestStartDate") ||'',
+        NextDbIntApplyDate: getDateOrNull("DrNextInterestApplyOn") ||'',
+        NextDbAccrualDate: getDateOrNull("DrNextAccrualOn") ||'',
+        NextPenaltyApplyDate: getDateOrNull("DrNextPenaltyApplyOn") ||'',
+        NextLossProvisionDate: getDateOrNull("DrNextLossProvisionOn") ||'',
+        CreatedBy: state === STATES.ADD ? operatorId : (getFieldValue("CreatedBy") || operatorId),
+        CreatedOn: state === STATES.ADD ? currentDateTime : (getDateOrNull("CreatedOn") || currentDateTime),
         ModifiedBy: operatorId,
-        ModifiedOn: displayToIsoDate(getFieldValue("ModifiedOn")),
-        SupervisedBy: getFieldValue("SupervisedBy"),
-        // UpdateCount: currentRecord?.UpdateCount || 2,
-        UpdateCount: state === STATES.EDIT ? currentRecord?.UpdateCount || 0 : 1,
-        ActivateAll: getFieldValue("ActivateAll"),
-        ReportingTo: getFieldValue("ReportingTo")
-      };
+        ModifiedOn: state === STATES.EDIT ? currentDateTime : null,
+        SupervisedBy: getFieldValue("SupervisedBy") || null,
+        UpdateCount: state === STATES.EDIT ? (currentRecord?.UpdateCount || 0) : 0,
 
+        ActivateAll: getCheckboxBit("ActivateAll") || '0',
+        ReportingTo: getFieldValue("ReportingTo") || null
+      };
+        console.log("Product Branch Detail Save Request Data:", JSON.stringify(requestData, null, 2));
       global.__pbdLastSaveRequestData = requestData;
 
       try {
@@ -963,19 +1046,72 @@
       applyState(currentRecord ? STATES.FOUND : STATES.DEFAULT);
     });
 
-    viewAllBtn?.addEventListener("click", () => {
-      setFeedback("View All is not wired yet (UI only).", "warning");
-    });
+    // Branch search (reuses shared BranchSearchService pattern from Forex Deal Front Office)
+    const branchSearchBtn = document.querySelector('[data-pbd-search="branch"]');
+    if (branchSearchBtn) {
+      branchSearchBtn.addEventListener("click", async () => {
+        if (!global.BranchSearchService || typeof global.BranchSearchService.openSearchModal !== "function") {
+          console.error("[PBD] BranchSearchService not loaded or invalid.");
+          setFeedback(
+            "Branch search service is not available. Please ensure branchSearchService.js is loaded.",
+            "danger"
+          );
+          return;
+        }
 
-    backBtn?.addEventListener("click", () => {
-      setFeedback("Back is not wired yet (UI only).", "warning");
-    });
+        const branchIdInput = document.getElementById("BranchId");
+        const branchNameInput = document.getElementById("BranchName");
 
-    document.querySelectorAll("[data-pbd-search]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setFeedback("Search is not wired yet (UI only).", "warning");
+        try {
+          await global.BranchSearchService.openSearchModal((branchId, branchName) => {
+            if (branchIdInput) branchIdInput.value = branchId;
+            if (branchNameInput) branchNameInput.value = branchName;
+            setFeedback("Branch selected. Click View to load details.", "info");
+          });
+        } catch (err) {
+          console.error("[PBD] Branch search failed:", err);
+          setFeedback("Branch search failed. Check console for details.", "danger");
+        }
       });
-    });
+    }
+
+    // Product search (uses shared ProductSearchService over dbo.p_GetSearchResult)
+    const productSearchBtn = document.querySelector('[data-pbd-search="product"]');
+    if (productSearchBtn) {
+      productSearchBtn.addEventListener("click", async () => {
+        if (!global.ProductSearchService || typeof global.ProductSearchService.openSearchModal !== "function") {
+          console.error("[PBD] ProductSearchService not loaded or invalid.");
+          setFeedback(
+            "Product search service is not available. Please ensure productSearchService.js is loaded.",
+            "danger"
+          );
+          return;
+        }
+
+        const productIdInput = document.getElementById("ProductId");
+
+        try {
+          await global.ProductSearchService.openSearchModal((productId) => {
+            if (productIdInput) productIdInput.value = productId;
+            setFeedback("Product selected. Click View to load details.", "info");
+          });
+        } catch (err) {
+          console.error("[PBD] Product search failed:", err);
+          setFeedback("Product search failed. Check console for details.", "danger");
+        }
+      });
+    }
+
+    // Placeholder for any future search buttons
+    document
+      .querySelectorAll(
+        '[data-pbd-search]:not([data-pbd-search="branch"]):not([data-pbd-search="product"])'
+      )
+      .forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setFeedback("Search is not wired yet (UI only).", "warning");
+        });
+      });
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
