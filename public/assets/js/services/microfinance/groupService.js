@@ -95,6 +95,10 @@
     changeMemberGroupID(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_ChangeMemberGroupID", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    getGroupLoanInstDateChange(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupLoanInstDateChange", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
   

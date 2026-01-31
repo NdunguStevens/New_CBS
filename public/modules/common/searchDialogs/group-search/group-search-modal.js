@@ -5,6 +5,42 @@
 
     let selectedRow = null;
     let selectedData = null;
+    let searchContext = 'group'; // default to group search
+
+    // Get context from URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    searchContext = urlParams.get('context') || 'group';
+    let branchId = urlParams.get('branch') || '0603'; // Get branch from URL or default
+
+    // Update UI based on context
+    function updateUIForContext() {
+        const titleElement = document.querySelector('.dataentry-title');
+        if (titleElement) {
+            titleElement.innerHTML = `
+                <i class="bi bi-${searchContext === 'center' ? 'building' : 'people'}"></i>
+                ${searchContext === 'center' ? 'Center' : 'Group'} Search
+            `;
+        }
+
+        // Update form labels
+        const groupIdLabel = document.querySelector('label[for="GroupID"] span');
+        const groupNameLabel = document.querySelector('label[for="GroupName"] span');
+        if (groupIdLabel) groupIdLabel.textContent = `${searchContext === 'center' ? 'Center' : 'Group'} ID`;
+        if (groupNameLabel) groupNameLabel.textContent = `${searchContext === 'center' ? 'Center' : 'Group'} Name`;
+
+        // Update placeholders
+        const groupIdInput = document.getElementById('GroupID');
+        const groupNameInput = document.getElementById('GroupName');
+        if (groupIdInput) groupIdInput.placeholder = `Enter ${searchContext} ID`;
+        if (groupNameInput) groupNameInput.placeholder = `Enter ${searchContext} name`;
+
+        // Update table headers
+        const tableHeaders = document.querySelectorAll('thead th');
+        if (tableHeaders.length >= 2) {
+            tableHeaders[0].textContent = `${searchContext === 'center' ? 'Center' : 'Group'} ID`;
+            tableHeaders[1].textContent = `${searchContext === 'center' ? 'Center' : 'Group'} Name`;
+        }
+    }
 
     // Load dependencies using ServiceLoader
     (async () => {
@@ -20,7 +56,8 @@
     })();
 
     function init() {
-        console.log('Group search init called');
+        console.log('Group search init called with context:', searchContext);
+        updateUIForContext();
         console.log('Search button found:', btnSearch);
 
         if (btnSearch) {
@@ -95,34 +132,36 @@
         }
         const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : '';
 
-        // Get branch ID from parent window (center maintenance form or other parent forms)
-        let branchId = '';
-        try {
-            // Try different possible field IDs for branch (different forms use different IDs)
-            const parentDoc = window.parent.document;
-            branchId = parentDoc.getElementById('branchId')?.value 
-                    || parentDoc.getElementById('BranchId')?.value 
-                    || parentDoc.getElementById('OurBranchID')?.value
-                    || '';
-            
-            // Also try to get from parent's parentContext if available
-            if (!branchId && window.parent.parentContext) {
-                branchId = window.parent.parentContext.branchId || '';
+        // Get branch ID from URL parameter or parent window (center maintenance form or other parent forms)
+        let currentBranchId = branchId; // Use the branchId from URL params
+        if (!currentBranchId) {
+            try {
+                // Fallback: Try different possible field IDs for branch (different forms use different IDs)
+                const parentDoc = window.parent.document;
+                currentBranchId = parentDoc.getElementById('branchId')?.value 
+                        || parentDoc.getElementById('BranchId')?.value 
+                        || parentDoc.getElementById('OurBranchID')?.value
+                        || '0603';
+                
+                // Also try to get from parent's parentContext if available
+                if (!currentBranchId && window.parent.parentContext) {
+                    currentBranchId = window.parent.parentContext.branchId || '0603';
+                }
+                
+                // Default fallback
+                if (!currentBranchId) currentBranchId = '0603';
+            } catch (e) {
+                currentBranchId = '0603'; // default
             }
-            
-            // Default fallback
-            if (!branchId) branchId = '0603';
-        } catch (e) {
-            branchId = '0603'; // default
         }
 
         const payload = {
             TableID: 'GroupID',
-            OurBranchID: branchId,
+            OurBranchID: currentBranchId,
             WhereStmt: whereStmt,
             RefID: null,
             PrevOrNext: 0,
-            AdvFilterString: `OurBranchID='${branchId}'`,
+            AdvFilterString: `OurBranchID='${currentBranchId}'${searchContext === 'group' ? ` AND CenterID='${urlParams.get('centerId') || ''}'` : ''}`,
             OperatorID: 'CSADM',
             ModuleID: 5060,
             SearchKey: null,
@@ -158,6 +197,7 @@
             return;
         }
 
+        // Both centers and groups use GroupID/GroupName fields since they're in the same table
         tableBody.innerHTML = rows.map((row) => {
             const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
             return `
@@ -177,12 +217,14 @@
     function onConfirmSelection() {
         if (!selectedData) return;
 
+        // Both centers and groups use GroupID/GroupName fields since they're in the same table
         // Send message to parent
         window.parent.postMessage({
             type: 'GROUP_SELECTED',
             groupId: selectedData.GroupID || '',
             groupName: selectedData.GroupName || '',
             branchId: selectedData.OurBranchID || '',
+            context: searchContext,
             data: selectedData
         }, '*');
 
