@@ -540,11 +540,11 @@ function requireAuth() {
   if (typeof AuthService === 'undefined') return; // Safety check if script not loaded yet
 
   const page = document.body?.dataset?.page || '';
-  
+
   // Skip auth for submodule view pages (they're loaded in iframes from authenticated parent)
   // These pages have data-page ending in '-view' or are known iframe-only pages
   const isSubmoduleView = page.endsWith('-view') || page.includes('submodule');
-  
+
   // Also check if we're inside an iframe
   let isInIframe = false;
   try {
@@ -553,12 +553,12 @@ function requireAuth() {
     // Cross-origin iframe - assume we're in iframe
     isInIframe = true;
   }
-  
+
   if (isInIframe || isSubmoduleView) {
     console.log('[Auth] Skipping auth check - submodule view or iframe context');
     return; // Parent already authenticated
   }
-  
+
   if (!AuthService.isAuthenticated()) {
     window.location.replace(routeMap.login);
   }
@@ -840,18 +840,50 @@ function initLegacyModuleDashboard() {
 
   window.addEventListener("message", (event) => {
     const data = event?.data;
-    if (!data || data.type !== "kairo-modal-lock") return;
-    const modalId = data.modalId;
-    if (!modalId) return;
-    const modalEl = document.getElementById(modalId);
-    if (!modalEl) return;
+    if (!data) return;
 
-    ensureWindowModalGuard(modalEl);
+    if (data.type === "kairo-modal-lock") {
+      const modalId = data.modalId;
+      if (!modalId) return;
+      const modalEl = document.getElementById(modalId);
+      if (!modalEl) return;
 
-    const current = Number(modalEl.dataset.childLockCount || "0");
-    const next = Math.max(0, current + (data.locked ? 1 : -1));
-    modalEl.dataset.childLockCount = String(next);
-    modalEl.dataset.childLock = next > 0 ? "true" : "false";
+      ensureWindowModalGuard(modalEl);
+
+      const current = Number(modalEl.dataset.childLockCount || "0");
+      const next = Math.max(0, current + (data.locked ? 1 : -1));
+      modalEl.dataset.childLockCount = String(next);
+      modalEl.dataset.childLock = next > 0 ? "true" : "false";
+    }
+
+    // Handle window actions (minimize, maximize, close, refresh) from iframes
+    if (data.type === "kairo-action" && ["minimize", "maximize", "close", "refresh"].includes(data.action)) {
+      const action = data.action;
+      const modals = document.querySelectorAll(".legacy-modal");
+      modals.forEach((modalEl) => {
+        const iframe = modalEl.querySelector("iframe");
+        if (iframe && iframe.contentWindow === event.source) {
+          if (action === "minimize" && typeof minimizeModal === "function") {
+            minimizeModal(modalEl);
+          } else if (action === "maximize" && typeof toggleMaximizeModal === "function") {
+            const btnMaximize = modalEl.querySelector('[data-window-action="maximize"]');
+            toggleMaximizeModal(modalEl, btnMaximize);
+          } else if (action === "close" && typeof closeModalWindow === "function") {
+            closeModalWindow(modalEl);
+          } else if (action === "refresh") {
+            const btnRefresh = modalEl.querySelector('[data-window-action="refresh"]');
+            // Reuse the refresh logic already in app.js if possible
+            if (btnRefresh) {
+              btnRefresh.click();
+            } else {
+              // Fallback refresh logic
+              const src = iframe.src;
+              iframe.src = src;
+            }
+          }
+        }
+      });
+    }
   });
 
   const refreshModalIframes = (modalEl) => {
@@ -1988,11 +2020,11 @@ window.addEventListener('message', function (event) {
     });
     modalInstance.show();
   }
-  
+
   // Handle kairo-open-modal message type
   if (event.data && event.data.type === 'kairo-open-modal' && event.data.modalId) {
     const modalId = event.data.modalId;
-    
+
     // Try to use window.openKairoModal or fallback to bootstrap
     if (typeof window.openKairoModal === 'function') {
       window.openKairoModal(modalId);
@@ -2018,12 +2050,12 @@ window.addEventListener('message', function (event) {
       modalInstance.show();
     }
   }
-  
+
   // Handle close modal message from iframes
   if (event.data && (event.data.action === 'closeModal' || event.data.type === 'kairo-close-modal')) {
     const bootstrapLib = window.bootstrap;
     if (!bootstrapLib?.Modal) return;
-    
+
     // Find the modal containing the iframe that sent the message
     const modals = document.querySelectorAll('.legacy-modal');
     modals.forEach(modalEl => {

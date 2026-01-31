@@ -622,7 +622,7 @@
         if (!isEditable) {
           // Read-only mode
           tr.innerHTML = `
-    < td > ${getVal(row, "LimitID")}</td >
+                    <td>${getVal(row, "LimitID")}</td>
                     <td>${getVal(row, "ProductID")}</td>
                     <td class="text-right">${getNum(row, "LimitAmount")}</td>
                     <td class="text-right">${getNum(row, "UtilizedAmount")}</td>
@@ -637,7 +637,7 @@
           const limitType = getVal(row, "LimitTypeID");
           const limitStatus = getVal(row, "LimitStatusID");
           tr.innerHTML = `
-    < td > ${getVal(row, "LimitID")}</td >
+                    <td>${getVal(row, "LimitID")}</td>
                     <td>${getVal(row, "ProductID")}</td>
                     <td class="text-right">
                         <input type="text" class="form-control form-control-sm text-right money-field"
@@ -831,6 +831,9 @@
       btnPrevious: document.getElementById("btnPrevious"),
       btnNext: document.getElementById("btnNext"),
       btnRefresh: document.getElementById("btnRefresh"),
+      btnMinimize: document.getElementById("btnMinimize"),
+      btnMaximize: document.getElementById("btnMaximize"),
+      btnCloseWin: document.querySelector(".btn-close-win"),
 
       // UI Helpers
       toast: document.getElementById("formToast"),
@@ -1558,12 +1561,12 @@
       list.forEach((row) => {
         const tr = document.createElement("tr");
         tr.innerHTML = `
-    < td > ${row.CollateralID || row.collateralid || ""}</td >
-                <td>${row.ReferenceNo || row.RefNo || row.refno || ""}</td>
-                <td class="text-right">${formatNumGrid(row.ApportionedRatio || row.apportionedratio || 0)}</td>
-                <td class="text-right">${formatNumGrid(row.ApportionedValue || row.apportionedvalue || 0)}</td>
-                <td class="text-right">${formatNumGrid(row.Margin || row.margin || 0)}</td>
-                <td class="text-right">${formatNumGrid(row.NetCollateralValue || row.netcollateralvalue || 0)}</td>
+                    <td>${row.CollateralID || row.collateralid || ""}</td>
+                    <td>${row.ReferenceNo || row.RefNo || row.refno || ""}</td>
+                    <td class="text-right">${formatNumGrid(row.ApportionedRatio || row.apportionedratio || 0)}</td>
+                    <td class="text-right">${formatNumGrid(row.ApportionedValue || row.apportionedvalue || 0)}</td>
+                    <td class="text-right">${formatNumGrid(row.Margin || row.margin || 0)}</td>
+                    <td class="text-right">${formatNumGrid(row.NetCollateralValue || row.netcollateralvalue || 0)}</td>
 `;
         tbody.appendChild(tr);
       });
@@ -1727,10 +1730,31 @@
         if (id) {
           void viewRecord();
         } else {
-          clearForm();
-          switchMode("VIEW");
-          showMessage("Form reset.", "info");
+          notifyParent("refresh");
         }
+      });
+    }
+
+    if (els.btnMinimize) {
+      els.btnMinimize.addEventListener("click", () => {
+        notifyParent("minimize");
+      });
+    }
+
+    if (els.btnMaximize) {
+      els.btnMaximize.addEventListener("click", () => {
+        const icon = els.btnMaximize.querySelector("i");
+        if (icon) {
+          const isMaximized = icon.classList.toggle("bi-window-stack");
+          icon.classList.toggle("bi-square", !isMaximized);
+        }
+        notifyParent("maximize");
+      });
+    }
+
+    if (els.btnCloseWin) {
+      els.btnCloseWin.addEventListener("click", () => {
+        notifyParent("close");
       });
     }
 
@@ -1803,14 +1827,14 @@
       tbody.innerHTML = collateralRecords
         .map(
           (record, index) => `
-    < tr data - index="${index}" style = "cursor: pointer;" class="${selectedCollateralIndex === index ? "selected-row" : ""}" >
+    <tr data-index="${index}" style="cursor: pointer;" class="${selectedCollateralIndex === index ? "selected-row" : ""}">
                 <td>${record.CollateralID}</td>
                 <td>${record.ReferenceNo}</td>
                 <td class="text-right">${record.ApportionedRatio}</td>
                 <td class="text-right">${formatNumGrid(record.ApportionedValue)}</td>
                 <td class="text-right">${record.Margin}</td>
                 <td class="text-right">${formatNumGrid(record.ApportionedCollateralValue)}</td>
-            </tr >
+            </tr>
     `,
         )
         .join("");

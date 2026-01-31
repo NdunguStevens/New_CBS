@@ -2151,7 +2151,9 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">User Maintenance</h4>
           <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" onclick="(function(){ const iframe = document.querySelector('#userMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();" aria-label="Refresh window">
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#userMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
               <i class="fas fa-sync-alt"></i>
             </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
@@ -2181,7 +2183,9 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">Role Maintenance</h4>
           <div class="window-controls" data-window-controls>
-            <button type="button" class="window-control" onclick="(function(){ const iframe = document.querySelector('#roleMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();" aria-label="Refresh window">
+            <button type="button" class="window-control"
+              onclick="(function(){ const iframe = document.querySelector('#roleMaintenanceModal iframe'); if(iframe && iframe.contentWindow && iframe.contentWindow.refreshForm) { iframe.contentWindow.refreshForm(); } })();"
+              aria-label="Refresh window">
               <i class="fas fa-sync-alt"></i>
             </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
@@ -2344,6 +2348,9 @@
         <div class="modal-header">
           <h4 class="modal-title mb-0">Client Limit</h4>
           <div class="window-controls" data-window-controls>
+            <button type="button" class="window-control" data-window-action="refresh" aria-label="Refresh window">
+              <i class="fas fa-sync-alt"></i>
+            </button>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
             </button>
@@ -2894,7 +2901,8 @@
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0"><i class="bi bi-file-earmark-plus me-2" aria-hidden="true"></i>LC/PO Account Application</h4>
+          <h4 class="modal-title mb-0"><i class="bi bi-file-earmark-plus me-2" aria-hidden="true"></i>LC/PO Account
+            Application</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control"
               onclick="(function(){ const iframe = document.querySelector('#lcpoAccountApplicationModal iframe'); if(iframe && iframe.contentWindow) { iframe.contentWindow.location.reload(); } })();"
@@ -2927,7 +2935,8 @@
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0"><i class="bi bi-file-earmark-diff me-2" aria-hidden="true"></i>LC/PO Amendment/Extension Application</h4>
+          <h4 class="modal-title mb-0"><i class="bi bi-file-earmark-diff me-2" aria-hidden="true"></i>LC/PO
+            Amendment/Extension Application</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -3065,7 +3074,8 @@
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0"><i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Sales Contract Registration</h4>
+          <h4 class="modal-title mb-0"><i class="bi bi-file-earmark-text me-2" aria-hidden="true"></i>Sales Contract
+            Registration</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control"
               onclick="(function(){ const iframe = document.querySelector('#salesContractRegistrationModal iframe'); if(iframe && iframe.contentWindow) { iframe.contentWindow.location.reload(); } })();"
@@ -3499,8 +3509,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerLoanSchemeModal" data-window-title="Center Loan Scheme"
-    data-window-icon="fas fa-list" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerLoanSchemeModal"
+    data-window-title="Center Loan Scheme" data-window-icon="fas fa-list" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -3531,8 +3541,9 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerMaintenanceModal" data-window-title="Center Maintenance"
-    data-window-icon="fas fa-screwdriver-wrench" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerMaintenanceModal"
+    data-window-title="Center Maintenance" data-window-icon="fas fa-screwdriver-wrench" tabindex="-1"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -3563,8 +3574,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerMemberMaintenanceModal" data-window-title="Center Member Maintenance"
-    data-window-icon="fas fa-users" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerMemberMaintenanceModal"
+    data-window-title="Center Member Maintenance" data-window-icon="fas fa-users" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -3596,8 +3607,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerAttendanceModal" data-window-title="Center Attendance"
-    data-window-icon="fas fa-user-check" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerAttendanceModal"
+    data-window-title="Center Attendance" data-window-icon="fas fa-user-check" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -3628,8 +3639,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="changeCenterGroupModal" data-window-title="Change Center/Group"
-    data-window-icon="fas fa-right-left" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="changeCenterGroupModal"
+    data-window-title="Change Center/Group" data-window-icon="fas fa-right-left" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -3660,8 +3671,9 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="changeInstallmentDateModal" data-window-title="Change Installment Date"
-    data-window-icon="fas fa-calendar-days" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="changeInstallmentDateModal"
+    data-window-title="Change Installment Date" data-window-icon="fas fa-calendar-days" tabindex="-1"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -3685,7 +3697,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/changeInstallmentDate/change-installment-date.html"
+          <iframe class="legacy-modal__iframe"
+            src="modules/microfinance/changeInstallmentDate/change-installment-date.html"
             title="Change Installment Date Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -4241,8 +4254,9 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerLoanDisbursementReversalModal" data-window-title="Center Loan / Disbursement - Reversal"
-    data-window-icon="fas fa-rotate-left" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerLoanDisbursementReversalModal"
+    data-window-title="Center Loan / Disbursement - Reversal" data-window-icon="fas fa-rotate-left" tabindex="-1"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -4266,15 +4280,17 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/centerLoanDisbursementReversal/center-loan-disbursement-reversal-new.html"
+          <iframe class="legacy-modal__iframe"
+            src="modules/microfinance/centerLoanDisbursementReversal/center-loan-disbursement-reversal-new.html"
             title="Center Loan / Disbursement - Reversal Workspace" loading="lazy"></iframe>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerPenaltyInterestWaiveOffModal" data-window-title="Center Penalty Interest Waive Off"
-    data-window-icon="fas fa-ban" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="centerPenaltyInterestWaiveOffModal"
+    data-window-title="Center Penalty Interest Waive Off" data-window-icon="fas fa-ban" tabindex="-1"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -4298,7 +4314,8 @@
           </div>
         </div>
         <div class="modal-body modal-body--iframe">
-          <iframe class="legacy-modal__iframe" src="modules/microfinance/centerPenalty/center-penalty-interest-waive-off.html"
+          <iframe class="legacy-modal__iframe"
+            src="modules/microfinance/centerPenalty/center-penalty-interest-waive-off.html"
             title="Center Penalty Interest Waive Off Workspace" loading="lazy"></iframe>
         </div>
       </div>
@@ -4531,8 +4548,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="savingsRefundModal" data-window-title="Savings Refund"
-    data-window-icon="fas fa-money-bill-wave" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="savingsRefundModal"
+    data-window-title="Savings Refund" data-window-icon="fas fa-money-bill-wave" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -4595,8 +4612,8 @@
     </div>
   </div>
 
-  <div class="modal fade legacy-modal legacy-modal--workspace" id="forfeitRecoveryModal" data-window-title="Forfeit Recovery"
-    data-window-icon="fas fa-hand-holding-dollar" tabindex="-1" aria-hidden="true">
+  <div class="modal fade legacy-modal legacy-modal--workspace" id="forfeitRecoveryModal"
+    data-window-title="Forfeit Recovery" data-window-icon="fas fa-hand-holding-dollar" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
@@ -5895,8 +5912,8 @@
           </div>
         </div>
         <div class="modal-body p-0" style="height: 75vh;">
-          <iframe src="modules/utilities/Configuration/theme-configuration.html" style="width: 100%; height: 100%; border: none;"
-            title="Theme Configuration">
+          <iframe src="modules/utilities/Configuration/theme-configuration.html"
+            style="width: 100%; height: 100%; border: none;" title="Theme Configuration">
           </iframe>
         </div>
       </div>
@@ -9348,8 +9365,8 @@
             <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize window">
               <i class="far fa-square"></i>
             </button>
-            <button type="button" class="window-control window-control--close" data-window-action="close" data-bs-dismiss="modal"
-              aria-label="Close window">
+            <button type="button" class="window-control window-control--close" data-window-action="close"
+              data-bs-dismiss="modal" aria-label="Close window">
               <i class="far fa-times-circle"></i>
             </button>
           </div>
