@@ -195,6 +195,15 @@
                 if (els.limitId) {
                     setTimeout(() => els.limitId.focus(), 100);
                 }
+
+                // Explicitly ensure Client ID lookup is enabled
+                if (els.clientId) {
+                    const btn = els.clientId.parentElement?.querySelector('.btn-lookup');
+                    if (btn) {
+                        console.log('[SanctionClientLimit] Explicitly enabling ClientID lookup');
+                        btn.disabled = false;
+                    }
+                }
             }
         }
 
@@ -988,8 +997,18 @@
                 if (btn) {
                     btn.addEventListener('click', (e) => {
                         e.preventDefault();
-                        console.log(`[SanctionClientLimit] Opening lookup for: ${config.title}`);
-                        searchModal.open(config);
+                        console.log(`[SanctionClientLimit] Clicked lookup for: ${config.title}`);
+                        if (!searchModal) {
+                            console.error('[SanctionClientLimit] SearchModal is null!');
+                            showMessage('Search modal not initialized', 'error');
+                            return;
+                        }
+                        try {
+                            searchModal.open(config);
+                        } catch (err) {
+                            console.error('[SanctionClientLimit] Failed to open search modal:', err);
+                            showMessage('Failed to open search', 'error');
+                        }
                     });
                 }
             });
