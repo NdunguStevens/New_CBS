@@ -99,6 +99,18 @@
     removeCenterMeeting(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteGroupAttendance", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Search System Branches
+     * Calls dbo.pc_SearchSystemBranches
+     * @param {Object} requestData - { BankID }
+     * @returns {Promise<Object>} Normalized response with branch list
+     * Response structure: { Details: [{ OurBranchID, BranchName }, ...] }
+     */
+    searchSystemBranches(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.pc_SearchSystemBranches", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
 
