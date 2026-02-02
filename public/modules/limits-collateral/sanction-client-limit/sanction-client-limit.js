@@ -24,6 +24,10 @@
         await ServiceLoader.loadSearchService();
         console.log('✅ SearchService loaded');
 
+        console.log('📦 Loading LookupService...');
+        await ServiceLoader.loadLookupService();
+        console.log('✅ LookupService loaded');
+
         const LimitsCollateralService = window.LimitsCollateralService;
 
         if (!LimitsCollateralService) {
@@ -148,7 +152,7 @@
             ];
 
             const editableFields = [
-                els.branchId, els.limitId, els.referenceNo, els.sanctionedDate,
+                els.branchId, els.limitId, els.collateralId, els.referenceNo, els.sanctionedDate,
                 els.sanctionedLimit, els.chargeAccountId, els.chargeId,
                 els.totalCharge, els.chargeAmount, els.taxAmount,
                 els.clientId, els.dpDefinition, els.effectiveDate,
@@ -159,31 +163,37 @@
 
             editableFields.forEach(f => {
                 if (!f) return;
+                // Find associated lookup button if any
+                const lookupBtn = f.parentElement?.querySelector('.btn-lookup');
+
                 if (isView) {
                     // In View mode, primary keys should remain editable to allow searching another record
-                    // But only if we want to allow typing new ID. 
-                    // However, standard behavior: if record loaded, fields might be locked?
-                    // For now, let's keep LimitID editable in VIEW to allow typing a new one.
                     if (f === els.limitId || f === els.branchId) {
                         f.removeAttribute('readonly');
+                        if (lookupBtn) lookupBtn.disabled = false;
                     } else {
                         f.setAttribute('readonly', 'true');
                         if (f.tagName === 'SELECT') f.disabled = true;
+                        if (lookupBtn) lookupBtn.disabled = true;
                     }
                 } else {
                     f.removeAttribute('readonly');
                     if (f.tagName === 'SELECT') f.disabled = false;
+                    if (lookupBtn) lookupBtn.disabled = false;
 
                     // Primary Key protection for Edit
-                    if (isEdit && (f === els.branchId || f === els.limitId)) f.setAttribute('readonly', 'true');
+                    if (isEdit && (f === els.branchId || f === els.limitId)) {
+                        f.setAttribute('readonly', 'true');
+                        if (lookupBtn) lookupBtn.disabled = true;
+                    }
                 }
             });
 
             if (isAdd) {
                 clearForm();
-                showMessage('Please enter a Client ID to proceed', 'warning');
-                if (els.clientId) {
-                    setTimeout(() => els.clientId.focus(), 100);
+                // Focusing Limit ID as a better default start
+                if (els.limitId) {
+                    setTimeout(() => els.limitId.focus(), 100);
                 }
             }
         }
@@ -226,10 +236,10 @@
                     { name: 'name', label: 'Name', column: 'Name' }
                 ],
                 displayFields: [
-                    { key: 'LimitID', label: 'LimitID' },
-                    { key: 'ClientID', label: 'ClientID' },
-                    { key: 'Name', label: 'Name' },
-                    { key: 'EffectiveDate', label: 'EffectiveDate' }
+                    { key: 'LimitID', label: 'Limit ID' },
+                    { key: 'ClientID', label: 'Client ID' },
+                    { key: 'ClientName', label: 'Client Name' },
+                    { key: 'EffectiveDate', label: 'Effective Date' }
                 ],
                 onSelect: (record) => {
                     const limitId = record.LimitID || record.limitid || '';
@@ -284,7 +294,7 @@
                 ],
                 displayFields: [
                     { key: 'AccountID', label: 'Account ID' },
-                    { key: 'Description', label: 'Account Name' }
+                    { key: 'Name', label: 'Account Name' }
                 ],
                 onSelect: (record) => {
                     const accountId = record.AccountID || record.accountid || '';
@@ -296,14 +306,14 @@
             },
 
             charge: {
-                title: 'Charge',
-                tableID: 'ChargeID', // Guessing based on pattern
+                title: 'Charge Search',
+                tableID: 'ChargeID',
                 uniqueBy: 'ChargeID',
                 allBranches: true,
                 whereStmt: '',
                 searchFields: [
                     { name: 'chargeId', label: 'Charge ID', column: 'ChargeID' },
-                    { name: 'chargeDescription', label: 'Description', column: 'Description' }
+                    { name: 'description', label: 'Description', column: 'Description' }
                 ],
                 displayFields: [
                     { key: 'ChargeID', label: 'Charge ID' },
@@ -316,15 +326,38 @@
                     if (els.chargeName) els.chargeName.value = chargeName;
                     showMessage('Charge selected', 'success');
                 }
+            },
+
+            collateral: {
+                title: 'Collateral Search',
+                tableID: 'CollateralID',
+                uniqueBy: 'CollateralID',
+                allBranches: true,
+                whereStmt: '',
+                searchFields: [
+                    { name: 'collateralId', label: 'Collateral ID', column: 'CollateralID' },
+                    { name: 'description', label: 'Description', column: 'Description' }
+                ],
+                displayFields: [
+                    { key: 'CollateralID', label: 'Collateral ID' },
+                    { key: 'Description', label: 'Description' },
+                    { key: 'OwnerClientID', label: 'Owner ID' }
+                ],
+                onSelect: (record) => {
+                    const collateralId = record.CollateralID || record.collateralid || '';
+                    if (els.collateralId) els.collateralId.value = collateralId;
+                    showMessage('Collateral selected', 'success');
+                    // Optional: loadData if this implies a limit? 
+                    // But usually, one limit has many collaterals.
+                }
             }
         };
 
         function clearForm() {
-            document.querySelectorAll('.form-content input:not([readonly]), .form-content select').forEach(el => {
+            // Clear ALL inputs and selects regardless of state
+            document.querySelectorAll('.form-content input, .form-content select').forEach(el => {
                 el.value = '';
             });
-            // Clear name fields and BTS even if they are readonly
-            [els.branchName, els.chargeAccountName, els.chargeName, els.clientName].forEach(f => { if (f) f.value = ''; });
 
             if (els.collateralBody) {
                 els.collateralBody.innerHTML = '<tr><td colspan="7" class="text-center">No records to display.</td></tr>';
@@ -470,6 +503,7 @@
             if (els.drawingPower) els.drawingPower.value = formatM(d.DrawingPower || d.AppliedLimit); // Alias check
             if (els.dpDefinition) els.dpDefinition.value = d.DPDefinition || d.DPDefinitionID || '';
             if (els.netCollateral) els.netCollateral.value = formatM(d.NetCollateralValue);
+            if (els.totalApportioned) els.totalApportioned.value = formatM(d.TotalApportionedValue || d.TotalApportioned);
             if (els.effectiveDate) els.effectiveDate.value = formatDateFriendly(d.EffectiveDate);
             if (els.expiryDate) els.expiryDate.value = formatDateFriendly(d.ExpiryDate);
             if (els.limitType) els.limitType.value = d.LimitType || d.LimitTypeID || '';
@@ -821,21 +855,14 @@
             }
 
             // Charge dependencies (ID pairing)
+            // Only validate pairing if either field is filled
             if (!validateChargeDependencies({ showToast })) {
                 focusField(getTrimmed(els.chargeAccountId) ? els.chargeId : els.chargeAccountId);
                 return false;
             }
 
             // Collateral / charges amounts
-            // Mandatory for this workflow (blue labels in UI): require and validate the breakdown
-            if (!validateRequired(els.chargeAccountId, 'Charge AccountID', { showToast })) {
-                focusField(els.chargeAccountId);
-                return false;
-            }
-            if (!validateRequired(els.chargeId, 'Charge ID', { showToast })) {
-                focusField(els.chargeId);
-                return false;
-            }
+            // Only validate charge breakdown if any charge field is filled
             if (!validateChargeBreakdown({ showToast })) {
                 focusField(els.totalCharge);
                 return false;
@@ -853,9 +880,7 @@
         function wireValidationTriggers() {
             const onBlurRequired = [
                 { el: els.branchId, label: 'Branch ID' },
-                { el: els.limitId, label: 'Limit ID' },
-                { el: els.chargeAccountId, label: 'Charge AccountID' },
-                { el: els.chargeId, label: 'Charge ID' }
+                { el: els.limitId, label: 'Limit ID' }
             ];
             onBlurRequired.forEach(({ el, label }) => {
                 el?.addEventListener('blur', () => {
@@ -941,47 +966,33 @@
 
 
         function wireLookupButtons() {
-            if (!searchModal) return;
-
-            const branchBtn = els.branchId?.parentElement?.querySelector('.btn-lookup');
-            if (branchBtn) {
-                branchBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    searchModal.open(searchConfigs.branch);
-                });
+            if (!searchModal) {
+                console.warn('[SanctionClientLimit] SearchModal not ready during wiring');
+                return;
             }
 
-            const limitBtn = els.limitId?.parentElement?.querySelector('.btn-lookup');
-            if (limitBtn) {
-                limitBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    searchModal.open(searchConfigs.limit);
-                });
-            }
+            console.log('[SanctionClientLimit] Wiring lookup buttons...');
 
-            const clientBtn = els.clientId?.parentElement?.querySelector('.btn-lookup');
-            if (clientBtn) {
-                clientBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    searchModal.open(searchConfigs.client);
-                });
-            }
+            const configMap = [
+                { el: els.branchId, config: searchConfigs.branch },
+                { el: els.limitId, config: searchConfigs.limit },
+                { el: els.clientId, config: searchConfigs.client },
+                { el: els.collateralId, config: searchConfigs.collateral },
+                { el: els.chargeAccountId, config: searchConfigs.chargeAccount },
+                { el: els.chargeId, config: searchConfigs.charge }
+            ];
 
-            const chargeAccountBtn = els.chargeAccountId?.parentElement?.querySelector('.btn-lookup');
-            if (chargeAccountBtn) {
-                chargeAccountBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    searchModal.open(searchConfigs.chargeAccount);
-                });
-            }
-
-            const chargeBtn = els.chargeId?.parentElement?.querySelector('.btn-lookup');
-            if (chargeBtn) {
-                chargeBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    searchModal.open(searchConfigs.charge);
-                });
-            }
+            configMap.forEach(({ el, config }) => {
+                if (!el) return;
+                const btn = el.parentElement?.querySelector('.btn-lookup');
+                if (btn) {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        console.log(`[SanctionClientLimit] Opening lookup for: ${config.title}`);
+                        searchModal.open(config);
+                    });
+                }
+            });
         }
 
         // --- Actions ---
@@ -1039,6 +1050,7 @@
                 chargeAccountName: document.getElementById('ChargeAccountName'),
                 chargeId: document.getElementById('ChargeId'),
                 chargeName: document.getElementById('ChargeName'),
+                collateralId: document.getElementById('CollateralId'),
                 totalCharge: document.getElementById('TotalCharge'),
                 chargeAmount: document.getElementById('ChargeAmount'),
                 taxAmount: document.getElementById('TaxAmount'),
@@ -1050,6 +1062,7 @@
                 drawingPower: document.getElementById('DrawingPower'),
                 dpDefinition: document.getElementById('DpDefinition'),
                 netCollateral: document.getElementById('NetCollateralValue'),
+                totalApportioned: document.getElementById('TotalApportionedValue'),
                 effectiveDate: document.getElementById('EffectiveDate'),
                 expiryDate: document.getElementById('ExpiryDate'),
                 limitType: document.getElementById('LimitType'),
@@ -1073,6 +1086,7 @@
                 btnCancel: document.getElementById('btnCancel'),
                 btnPrevious: document.getElementById('btnPrevious'),
                 btnNext: document.getElementById('btnNext'),
+                btnRefresh: document.getElementById('btnRefresh'),
 
                 // UI Helpers
                 toast: document.getElementById('formToast')
@@ -1103,6 +1117,17 @@
             if (els.btnSave) els.btnSave.addEventListener('click', handleSave);
             if (els.btnReject) els.btnReject.addEventListener('click', handleReject);
             if (els.btnCancel) els.btnCancel.addEventListener('click', handleCancel);
+            if (els.btnRefresh) {
+                els.btnRefresh.addEventListener('click', () => {
+                    const id = els.limitId ? els.limitId.value.trim() : '';
+                    if (id) {
+                        void loadData();
+                    } else {
+                        handleCancel();
+                    }
+                    showMessage('Refreshed successfully', 'success');
+                });
+            }
 
             // Listen for messages from parent frame (for global sidebar buttons)
             window.addEventListener('message', function (event) {
@@ -1173,7 +1198,108 @@
             });
 
             els.branchId.value = "0325";
+            wireCollapseButtons();
+            void loadSystemDropdowns();
             switchMode('VIEW');
+        }
+
+        async function loadSystemDropdowns() {
+            const ls = window.LookupService;
+            if (!ls) {
+                console.warn('[SanctionClientLimit] LookupService not found. Using fallbacks.');
+                populateDPFallbacks();
+                populateLimitTypeFallbacks();
+                return;
+            }
+
+            try {
+                console.log('🔄 Fetching system dropdowns...');
+
+                // DP Definition
+                const dpPromise = ls.getSystemCodeOptions("DPDefinitionID").catch(() => []);
+                const limitPromise = ls.getSystemCodeOptions("LimitTypeID").catch(() => []);
+
+                const [dpOptions, limitOptions] = await Promise.all([dpPromise, limitPromise]);
+
+                if (dpOptions && dpOptions.length > 0) {
+                    populateSelect(els.dpDefinition, dpOptions);
+                } else {
+                    populateDPFallbacks();
+                }
+
+                if (limitOptions && limitOptions.length > 0) {
+                    populateSelect(els.limitType, limitOptions);
+                } else {
+                    populateLimitTypeFallbacks();
+                }
+            } catch (err) {
+                console.error("[SanctionClientLimit] Error loading dynamic dropdowns:", err);
+                populateDPFallbacks();
+                populateLimitTypeFallbacks();
+            }
+        }
+
+        function populateSelect(selectEl, options) {
+            if (!selectEl) return;
+            const currentVal = selectEl.value;
+            selectEl.innerHTML = '<option value="">--Select--</option>';
+            options.forEach(opt => {
+                const o = document.createElement('option');
+                o.value = opt.value;
+                o.textContent = opt.label;
+                selectEl.appendChild(o);
+            });
+            if (currentVal) selectEl.value = currentVal;
+        }
+
+        function populateDPFallbacks() {
+            if (!els.dpDefinition) return;
+            // Common DP Definitions in banking systems
+            const fallbacks = [
+                { value: '1', label: 'Drawing Power' },
+                { value: '2', label: 'Transaction Amount' },
+                { value: '3', label: 'Fixed Amount' },
+                { value: 'D', label: 'Drawing Power' },
+                { value: 'T', label: 'Transaction Amount' }
+            ];
+            populateSelect(els.dpDefinition, fallbacks);
+        }
+
+        function populateLimitTypeFallbacks() {
+            if (!els.limitType) return;
+            const fallbacks = [
+                { value: 'Revolving', label: 'Revolving' },
+                { value: 'Non Revolving', label: 'Non Revolving' },
+                { value: 'R', label: 'Revolving' },
+                { value: 'N', label: 'Non Revolving' }
+            ];
+            populateSelect(els.limitType, fallbacks);
+        }
+
+        function wireCollapseButtons() {
+            console.log('🔗 Wiring section collapse buttons...');
+
+            // Header click handles most cases
+            document.querySelectorAll('.section-header').forEach(header => {
+                header.addEventListener('click', function (e) {
+                    const section = this.closest('.form-section');
+                    if (section) {
+                        section.classList.toggle('collapsed');
+                        console.log('Section toggle:', section.querySelector('.section-header__title span')?.innerText);
+                    }
+                });
+            });
+
+            // Ensure the toggle button itself also works if clicked specifically
+            document.querySelectorAll('.section-toggle-btn').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation(); // Avoid double toggle from header listener
+                    const section = this.closest('.form-section');
+                    if (section) {
+                        section.classList.toggle('collapsed');
+                    }
+                });
+            });
         }
 
         // Initialize shared search modal + wire lookup buttons
