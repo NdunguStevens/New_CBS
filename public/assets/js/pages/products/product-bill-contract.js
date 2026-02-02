@@ -122,13 +122,8 @@ function initializeBillContractPage() {
           console.warn('⚠ Delete button not found');
         }
         
-        const productSearchBtn = document.getElementById('productSearchBtn');
-        if (productSearchBtn) {
-          console.log('✓ Product search button found and attached');
-          productSearchBtn.addEventListener("click", handleProductSearch);
-        } else {
-          console.warn('⚠ Product search button not found with ID productSearchBtn');
-        }
+        // Note: Product search button and F2 handler are now managed by product-bill-contract.js
+        console.log('[ProductBillContract] Product search functionality wired via modal');
       }
       
       /**
@@ -417,8 +412,10 @@ function initializeBillContractPage() {
       }
       
       /**
-       * Handle product search
+       * Handle product search - DEPRECATED
+       * Now using Bootstrap modal in product-bill-contract.js
        */
+      /* DISABLED - Bootstrap modal approach is now used instead
       async function handleProductSearch() {
         console.log('[Bill Contract] Product search button clicked');
         
@@ -517,6 +514,7 @@ function initializeBillContractPage() {
         window.addEventListener('message', messageHandler.handler);
         console.log('👂 Message listener added for product selection');
       }
+      */
       
       /**
        * Display bill contract details in the form

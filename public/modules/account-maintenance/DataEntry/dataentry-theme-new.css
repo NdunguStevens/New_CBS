@@ -1,4 +1,6 @@
+@import "../../assets/css/account-maintenance.theme.css";
 @import "../modern-account-maintenance.css";
+@import "dataentry-base.css";
 
 /*
   ============================================================================
@@ -22,6 +24,78 @@ body {
 
 body {
   background: var(--kairo-form-canvas-bg, #f4f5f7);
+}
+
+/*
+  ============================================================================
+  ACTION BUTTONS - ALIGN WITH ACCOUNT MAINTENANCE
+  ============================================================================
+*/
+.de-action-btn,
+.sc-action-btn,
+.btn-action,
+.de-action-btn--default,
+.de-action-btn--nav,
+.de-action-btn--save,
+.de-action-btn--delete,
+.de-action-btn--cancel,
+.de-action-btn--close,
+.sc-action-btn--save,
+.sc-action-btn--standard,
+.sc-action-btn--cancel,
+.sc-action-btn--close {
+  font-family: var(--am-font-family, 'Segoe UI', sans-serif) !important;
+  font-size: var(--am-font-size-sm, 11px) !important;
+  border-radius: var(--am-radius-sm, 4px) !important;
+  border: 1px solid var(--am-color-border, #e3e9ed) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f5f7fa 100%) !important;
+  color: var(--am-color-text, #1e293b) !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-shadow: var(--am-shadow-sm, 0 1px 2px rgba(0,0,0,0.04)) !important;
+  transition: all 0.15s ease !important;
+}
+
+.de-action-btn:hover,
+.sc-action-btn:hover,
+.btn-action:hover {
+  border-color: var(--am-color-primary, #4a7c95) !important;
+  box-shadow: var(--am-shadow-sm, 0 1px 2px rgba(0,0,0,0.08)) !important;
+}
+
+.de-action-btn:disabled,
+.sc-action-btn:disabled,
+.btn-action:disabled {
+  opacity: 0.65 !important;
+  cursor: not-allowed !important;
+}
+
+/* Primary / save */
+.de-action-btn--save,
+.sc-action-btn--save,
+.btn-action.btn-primary,
+.btn-action.btn-save,
+.de-action-btn[data-action="save"],
+.de-action-btn[data-action="add"],
+.de-action-btn.de-action-btn--default {
+  background: linear-gradient(180deg, var(--am-color-primary, #4a7c95) 0%, var(--am-color-primary-hover, #3d6a7f) 100%) !important;
+  color: #fff !important;
+  border-color: var(--am-color-primary-hover, #3d6a7f) !important;
+}
+
+.de-action-btn--delete,
+.de-action-btn[data-action="delete"] {
+  background: linear-gradient(180deg, #fef2f2 0%, #fde8e8 100%) !important;
+  border-color: #fecdd3 !important;
+  color: #991b1b !important;
+}
+
+.de-action-btn--cancel,
+.de-action-btn[data-action="cancel"] {
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%) !important;
 }
 
 /*
@@ -649,4 +723,32 @@ textarea {
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/*
+  ============================================================================
+  AM CHILD FORM LAYOUT (LEFT CONTENT + RIGHT ACTIONS)
+  ============================================================================
+*/
+.am-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.form-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-card {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.action-panel {
+  align-self: stretch;
+  flex-shrink: 0;
 }

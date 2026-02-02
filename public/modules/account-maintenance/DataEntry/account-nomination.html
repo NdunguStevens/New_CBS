@@ -5,80 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Nomination</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
   <link rel="stylesheet" href="account-nomination.css?v=20250128" />
 </head>
 <body>
-  <div class="de-window">
+  <div class="de-window am-form">
     <div class="de-title-bar" role="banner" aria-label="Window title bar">
       <div class="de-title-bar__left">
         <i class="bi bi-person-check de-title-bar__icon" aria-hidden="true"></i>
         <span class="de-title-bar__text">Account Nomination</span>
       </div>
       <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
-        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="de-title-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
     <main class="de-main de-main--with-panel">
       <div class="de-form-shell" role="region" aria-label="Account Nomination form">
-        <section class="de-card">
+        <section class="de-card am-section">
           <header class="de-card__header">
             <span class="de-card__title">Nomination Details</span>
             <div class="de-card__actions">
-              <button class="de-btn-icon" type="button" data-action="clear" title="Clear Form"><i class="bi bi-eraser"></i></button>
+              <button class="de-btn-icon am-btn am-btn-secondary" type="button" data-action="clear" title="Clear Form"><i class="bi bi-eraser"></i></button>
             </div>
           </header>
 
           <form class="de-card__body" autocomplete="off">
             <div class="de-form-grid">
               <div class="de-field de-field--span2">
-                <label class="de-label de-label--blue" for="nomineeId">Nominee ID</label>
+                <label class="de-label de-label--blue am-label" for="nomineeId">Nominee ID</label>
                 <div class="de-input-group">
-                  <input id="nomineeId" name="nomineeId" type="text" class="de-input bs-input-text" />
-                  <input id="nomineeName" name="nomineeName" type="text" class="de-input bs-input-text" readonly />
-                  <button class="de-btn-lookup" type="button" data-lookup="nomineeId" title="Lookup Nominee"><i class="bi bi-search"></i></button>
+                  <input id="nomineeId" name="nomineeId" type="text" class="de-input bs-input-text am-input" />
+                  <input id="nomineeName" name="nomineeName" type="text" class="de-input bs-input-text am-input" readonly />
+                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="nomineeId" title="Lookup Nominee"><i class="bi bi-search"></i></button>
                 </div>
               </div>
 
               <div class="de-field de-field--span2">
-                <label class="de-label de-label--blue" for="nominationPercentage">Nomination Percentage</label>
+                <label class="de-label de-label--blue am-label" for="nominationPercentage">Nomination Percentage</label>
                 <div class="de-input-group de-input-group--suffix">
-                  <input id="nominationPercentage" name="nominationPercentage" type="text" class="de-input bs-input-text" style="width: 100px;" />
+                  <input id="nominationPercentage" name="nominationPercentage" type="text" class="de-input bs-input-text am-input" />
                   <span class="de-input-suffix">%</span>
                 </div>
               </div>
 
               <div class="de-field">
-                <label class="de-label">&nbsp;</label>
+                <label class="de-label am-label">&nbsp;</label>
                 <div class="de-checkbox-group">
-                  <input id="isDependent" name="isDependent" type="checkbox" class="de-checkbox bs-checkbox" />
-                  <label class="de-checkbox-label" for="isDependent">Is Dependent</label>
+                  <input id="isDependent" name="isDependent" type="checkbox" class="de-checkbox bs-checkbox am-checkbox" />
+                  <label class="de-checkbox-label am-label" for="isDependent">Is Dependent</label>
                 </div>
               </div>
 
               <div class="de-field">
-                <label class="de-label">&nbsp;</label>
+                <label class="de-label am-label">&nbsp;</label>
                 <div class="de-checkbox-group">
-                  <input id="isNominationRollover" name="isNominationRollover" type="checkbox" class="de-checkbox bs-checkbox" />
-                  <label class="de-checkbox-label" for="isNominationRollover">Is Nomination Rollover</label>
+                  <input id="isNominationRollover" name="isNominationRollover" type="checkbox" class="de-checkbox bs-checkbox am-checkbox" />
+                  <label class="de-checkbox-label am-label" for="isNominationRollover">Is Nomination Rollover</label>
                 </div>
               </div>
 
               <div class="de-field de-field--full">
-                <label class="de-label" for="remarks">Remarks</label>
-                <input id="remarks" name="remarks" type="text" class="de-input bs-input-text" />
+                <label class="de-label am-label" for="remarks">Remarks</label>
+                <input id="remarks" name="remarks" type="text" class="de-input bs-input-text am-input" />
               </div>
             </div>
           </form>
         </section>
 
-        <section class="de-card de-card--bts" id="btsSection">
+        <section class="de-card de-card--bts am-section" id="btsSection">
           <header class="de-card__header de-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
             <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle" aria-label="Toggle BTS"><i class="bi bi-chevron-up"></i></button>
+            <button type="button" class="de-bts-toggle am-btn am-btn-secondary" aria-label="Toggle BTS"><i class="bi bi-chevron-up"></i></button>
           </header>
           <div class="de-card__body de-card__body--bts" id="btsBody">
             <div class="de-audit-grid">
@@ -95,24 +95,24 @@
 
       <aside class="de-action-panel" aria-label="Actions">
         <div class="de-action-group de-action-group--nav">
-          <button class="de-action-btn de-action-btn--nav" type="button" data-nav="prev" title="Previous"><i class="bi bi-chevron-left"></i></button>
-          <button class="de-action-btn de-action-btn--nav" type="button" data-nav="next" title="Next"><i class="bi bi-chevron-right"></i></button>
+          <button class="de-action-btn de-action-btn--nav am-btn am-btn-secondary" type="button" data-nav="prev" title="Previous"><i class="bi bi-chevron-left"></i></button>
+          <button class="de-action-btn de-action-btn--nav am-btn am-btn-secondary" type="button" data-nav="next" title="Next"><i class="bi bi-chevron-right"></i></button>
         </div>
         <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn de-action-btn--default" type="button" data-action="view" title="View"><i class="bi bi-eye"></i><span>View</span></button>
-          <button class="de-action-btn" type="button" data-action="add" title="Add New"><i class="bi bi-plus-circle"></i><span>Add</span></button>
-          <button class="de-action-btn" type="button" data-action="edit" title="Edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
-          <button class="de-action-btn de-action-btn--save" type="button" data-action="save" title="Save"><i class="bi bi-check-lg"></i><span>Save</span></button>
-          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete" title="Delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
-          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel" title="Cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
-          <button class="de-action-btn de-action-btn--close" type="button" data-action="close" title="Close">
+          <button class="de-action-btn de-action-btn--default am-btn am-btn-secondary" type="button" data-action="view" title="View"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn am-btn am-btn-primary" type="button" data-action="add" title="Add New"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="edit" title="Edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="de-action-btn de-action-btn--save am-btn am-btn-primary" type="button" data-action="save" title="Save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="de-action-btn de-action-btn--delete am-btn am-btn-secondary" type="button" data-action="delete" title="Delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="de-action-btn de-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel" title="Cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
+          <button class="de-action-btn de-action-btn--close am-btn am-btn-secondary" type="button" data-action="close" title="Close">
             <i class="bi bi-box-arrow-right"></i><span>Close</span>
           </button>
         </div>
       </aside>
     </main>
 
-    <div class="de-message-bar" role="alert" aria-live="polite"><i class="bi bi-info-circle"></i><span></span></div>
+    <div class="de-message-bar am-message-panel" role="alert" aria-live="polite"><i class="bi bi-info-circle"></i><span></span></div>
     <footer class="de-status-bar" role="status">Ready</footer>
     <div class="de-loading-overlay" id="loadingOverlay" hidden>
       <div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div>
@@ -125,9 +125,15 @@
   <script src="../../../assets/js/services/shared/lookupService.js"></script>
   <script src="../../../assets/js/services/shared/searchService.js"></script>
   <script src="../../../assets/js/shared/search-modal.js"></script>
-  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="../../../assets/js/services/account/accountservice.js"></script>
   <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
   <script src="account-nomination.js?v=20250128"></script>
 </body>
 </html>
+
+
+
+
+
+
