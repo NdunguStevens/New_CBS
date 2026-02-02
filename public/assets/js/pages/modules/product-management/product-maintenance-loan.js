@@ -177,118 +177,8 @@
         });
       }
 
-      // Product search button
-      const productSearchBtn = document.getElementById('productSearchBtn');
-      if (productSearchBtn) {
-        productSearchBtn.addEventListener('click', handleProductSearch);
-        console.log('[ProductMaintenanceLoan] Product search button attached');
-      } else {
-        console.warn('[ProductMaintenanceLoan] Product search button not found');
-      }
-
-      // Add F2 key handler to Product field
-      const productField = document.getElementById('Product');
-      if (productField) {
-        productField.addEventListener('keydown', function(e) {
-          if (e.key === 'F2') {
-            e.preventDefault();
-            console.log('[ProductMaintenanceLoan] F2 pressed on Product field');
-            handleProductSearch();
-          }
-        });
-        console.log('[ProductMaintenanceLoan] F2 key handler attached to Product field');
-      } else {
-        console.warn('[ProductMaintenanceLoan] Product field not found for F2 handler');
-      }
-    }
-
-    function handleProductSearch() {
-      console.log('[ProductMaintenanceLoan] Opening product search modal');
-      
-      // Create modal overlay and iframe
-      const overlay = document.createElement('div');
-      overlay.className = 'product-search-modal-overlay';
-      overlay.style.cssText = `
-        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-        background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
-        z-index: 9999; display: flex; align-items: center; justify-content: center;
-        padding: 20px;
-      `;
-
-      const modal = document.createElement('div');
-      modal.style.cssText = `
-        width: 900px; height: 600px; background: white;
-        border-radius: 16px; overflow: hidden;
-        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        display: flex; flex-direction: column;
-      `;
-
-      const iframe = document.createElement('iframe');
-      iframe.src = '../../modules/common/product-search.html';
-      iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
-
-      const header = document.createElement('div');
-      header.style.cssText = `
-        padding: 10px 20px; border-bottom: 1px solid #eee; 
-        display: flex; justify-content: space-between; align-items: center;
-        background: #f8fafc;
-      `;
-      header.innerHTML = `
-        <span style="font-weight:600">Product Search</span>
-        <button class="close-btn" style="border:none;background:none;font-size:18px;cursor:pointer">&times;</button>
-      `;
-
-      header.querySelector('.close-btn').addEventListener('click', () => {
-        overlay.remove();
-        messageHandler.remove();
-      });
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) {
-          overlay.remove();
-          messageHandler.remove();
-        }
-      });
-
-      // Create a one-time message handler
-      const messageHandler = {
-        handler: function(event) {
-          console.log('[ProductMaintenanceLoan] Message received:', event.data);
-          
-          if (event.data && event.data.type === 'PRODUCT_SELECTED') {
-            console.log('[ProductMaintenanceLoan] Product selected:', event.data);
-            const { productId, productTypeId } = event.data;
-            
-            const productField = document.getElementById('Product');
-            if (productField) {
-              const newValue = productId ? String(productId).trim() : '';
-              productField.value = newValue;
-              console.log('[ProductMaintenanceLoan] Product field updated to:', newValue);
-            } else {
-              console.error('[ProductMaintenanceLoan] Product field not found');
-            }
-            
-            overlay.remove();
-            messageHandler.remove();
-          } else if (event.data && event.data.type === 'CLOSE_SEARCH') {
-            overlay.remove();
-            messageHandler.remove();
-          }
-        },
-        remove: function() {
-          window.removeEventListener('message', this.handler);
-          console.log('[ProductMaintenanceLoan] Message listener removed');
-        }
-      };
-      
-      // Add the listener
-      window.addEventListener('message', messageHandler.handler);
-      console.log('[ProductMaintenanceLoan] Message listener added for product selection');
+      // Note: Product search button and F2 handler are now managed by product-maintenance-loan.js
+      console.log('[ProductMaintenanceLoan] Product search functionality wired via modal');
     }
 
     async function loadProducts() {
@@ -328,13 +218,17 @@
         };
 
         console.log("[ProductMaintenanceLoan] Request data:", requestData);
+        console.log("[ProductMaintenanceLoan] Calling ProductLoanService.getProductLoan...");
 
         const result = await ProductLoanService.getProductLoan(requestData);
 
         console.log("[ProductMaintenanceLoan] Full API Response:", result);
+        console.log("[ProductMaintenanceLoan] Response type:", typeof result);
+        console.log("[ProductMaintenanceLoan] Response keys:", result ? Object.keys(result) : 'null');
 
         if (result.success || result.isSuccess) {
           console.log("[ProductMaintenanceLoan] Product loaded successfully");
+          console.log("[ProductMaintenanceLoan] Response data:", result.data);
           displayProducts(result.data);
           
           // Enable Add, Edit, Delete and Cancel buttons after successful view
@@ -348,12 +242,14 @@
           if (deleteBtn) deleteBtn.disabled = false;
           if (cancelBtn) cancelBtn.disabled = false;
         } else {
-          const errorMsg = result.message || "Failed to load product";
-          alert(`Error: ${errorMsg}`);
+          const errorMsg = result.message || result.Message || "Failed to load product";
           console.error("[ProductMaintenanceLoan] Load failed:", errorMsg);
+          console.error("[ProductMaintenanceLoan] Full error response:", result);
+          alert(`Error: ${errorMsg}`);
         }
       } catch (error) {
         console.error("[ProductMaintenanceLoan] Exception in loadProducts:", error);
+        console.error("[ProductMaintenanceLoan] Error stack:", error.stack);
         alert("Error loading product: " + error.message);
       } finally {
         // Restore button state
@@ -415,7 +311,7 @@
       console.log("[ProductMaintenanceLoan] Starting to populate form with product:", product);
 
       const fieldMappings = {
-        ProductID: "ProductID",
+        Product: "ProductID",
         ProductName: "ProductCode",
         ProductCode: "ProductCode",
         Currency: "CurrencyID",
