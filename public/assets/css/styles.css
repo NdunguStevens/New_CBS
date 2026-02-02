@@ -23,8 +23,8 @@
 -------------------------------------------------------------- */
 
 :root {
-  --bs-input-height: 48px;
-  --bs-input-padding: 12px 14px;
+  --bs-input-height: 36px;
+  --bs-input-padding: 8px 12px;
   --bs-input-font-size: 10px;
   --bs-input-font-weight: 800;
   --bs-input-border: var(--kairo-border-color, #DDE6ED);
@@ -1350,6 +1350,65 @@ textarea.form-control {
   margin-top: 0;
 }
 
+/* 4-Column Grid Layout (Account Maintenance Style) */
+.kairo-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.kairo-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0; /* Prevent overflow */
+}
+
+.kairo-field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0;
+}
+
+/* Ensure all inputs within grid fields are same size */
+.kairo-field input[type="text"],
+.kairo-field input[type="date"],
+.kairo-field input[type="number"],
+.kairo-field select,
+.kairo-field textarea {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+
+/* Ensure product control fits grid */
+.kairo-field .kairo-product-control {
+  width: 100%;
+  max-width: none;
+}
+
+/* Ensure flex containers with buttons don't overflow */
+.kairo-field > div[style*="display: flex"] {
+  width: 100%;
+  max-width: none;
+}
+
+/* Responsive - 2 columns on medium screens */
+@media (max-width: 1200px) {
+  .kairo-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Responsive - 1 column on small screens */
+@media (max-width: 768px) {
+  .kairo-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Child form overlay */
 .child-overlay {
   position: absolute;
@@ -1623,16 +1682,16 @@ input[data-format="currency"] {
 
 /* Section Header - Modern Card Style */
 .section-header {
-  background: #ffffff;
-  color: #1e293b;
+  background: linear-gradient(135deg, #5b8a9f 0%, #4a7a8f 100%);
+  color: #ffffff;
   padding: 12px 16px;
   font-weight: 600;
   font-size: 13px;
   letter-spacing: 0;
   margin: 20px 0 16px 0;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   text-transform: none;
   position: relative;
   display: flex;
@@ -1643,9 +1702,9 @@ input[data-format="currency"] {
 .section-header::before {
   content: '';
   display: block;
-  width: 4px;
-  height: 24px;
-  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  width: 3px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.8);
   border-radius: 2px;
   position: static;
 }
