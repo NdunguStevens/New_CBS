@@ -204,7 +204,64 @@
         'loan-repayment-details', 'debit-interest-worksheet', 'credit-interest-worksheet'
     ];
 
+    // Track active submodule
+    let activeSubmodule = null;
+    let submoduleBlockingEnabled = true;
+
+    // Apply blur to sidebar only
+    function applyParentBlur() {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) {
+            sidebar.style.filter = 'blur(3px)';
+            sidebar.style.pointerEvents = 'none';
+        }
+    }
+
+    // Remove blur from sidebar
+    function removeParentBlur() {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) {
+            sidebar.style.filter = 'none';
+            sidebar.style.pointerEvents = 'auto';
+        }
+    }
+
+    // Reset blur state to original loading state
+    function resetBlurState() {
+        activeSubmodule = null;
+        removeParentBlur();
+    }
+
+    // Listen for messages from child forms (submodules)
+    window.addEventListener('message', function(event) {
+        if (!event.data) return;
+        
+        if (event.data.action === 'submoduleOpened') {
+            // A submodule has opened - blur the parent
+            activeSubmodule = event.data.source;
+            applyParentBlur();
+            console.log('Submodule opened:', activeSubmodule);
+        } else if (event.data.action === 'blockSubmoduleOpen') {
+            // A submodule is blocking another from opening
+            console.log('Cannot open ' + event.data.blockedModule + ': ' + event.data.reason);
+            showSystemToast('Please close \'' + event.data.source + '\' first');
+        } else if (event.data.action === 'submoduleClosed') {
+            // A submodule has closed - remove blur
+            if (activeSubmodule === event.data.source) {
+                activeSubmodule = null;
+                removeParentBlur();
+                console.log('Submodule closed:', event.data.source);
+            }
+        }
+    });
+
     function openChildForm(childKey) {
+        // Check if another submodule is already active
+        if (activeSubmodule) {
+            showSystemToast('Please close \'' + activeSubmodule + '\' first');
+            return;
+        }
+        
         const path = CHILD_FORMS[childKey];
         const { iframe } = getOverlayEls();
         if (!path || !iframe) return;
@@ -993,35 +1050,14 @@
         });
     }
 
+    /**
+     * Format date using global utility function
+     * @deprecated Use GlobalUtils.formatDate() instead
+     */
     function formatDate(value) {
-        if (!value || value === '') return '';
-
-        // Try to parse the date - handle various formats
-        let date;
-
-        // Handle ISO format (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss)
-        if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
-            date = new Date(value);
-        }
-        // Handle slash format (DD/MM/YYYY or MM/DD/YYYY)
-        else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(value)) {
-            const parts = value.split('/');
-            // Assume DD/MM/YYYY format (common in banking)
-            date = new Date(parts[2], parts[1] - 1, parts[0]);
-        }
-        // Handle other formats
-        else {
-            date = new Date(value);
-        }
-
-        if (isNaN(date.getTime())) return value;
-
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const day = date.getDate();
-        const month = months[date.getMonth()];
-        const year = date.getFullYear();
-
-        return `${day} ${month} ${year}`;
+        return window.GlobalUtils && window.GlobalUtils.formatDate 
+            ? window.GlobalUtils.formatDate(value) 
+            : value;
     }
 
     function parseDateInput(value) {
@@ -3272,25 +3308,10 @@
         toast.setAttribute('role', 'alert');
         toast.setAttribute('aria-atomic', 'true');
 
-        const header = document.createElement('div');
-        header.className = 'kairo-toast__title';
-
-        const titleEl = document.createElement('div');
-        titleEl.textContent = title;
-
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'kairo-toast__close';
-        closeBtn.setAttribute('aria-label', 'Close');
-        closeBtn.textContent = 'Ã—';
-
         const body = document.createElement('div');
         body.className = 'kairo-toast__body';
         body.textContent = String(message || '');
 
-        header.appendChild(titleEl);
-        header.appendChild(closeBtn);
-        toast.appendChild(header);
         toast.appendChild(body);
         container.appendChild(toast);
 
@@ -3303,7 +3324,6 @@
             }
         };
 
-        closeBtn.addEventListener('click', remove);
         setTimeout(() => toast.classList.add('is-show'), 0);
         if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
     }
@@ -4191,6 +4211,36 @@
     }
 
     /**
+     * Reset all form controls to empty/default state
+     */
+    function resetAllFormControls() {
+        // Clear all text inputs
+        document.querySelectorAll('input[type="text"], input[type="email"], input[type="number"], textarea').forEach(input => {
+            input.value = '';
+        });
+        
+        // Reset all selects
+        document.querySelectorAll('select').forEach(select => {
+            select.value = '';
+        });
+        
+        // Uncheck all checkboxes
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        
+        // Reset behind-the-scene values to dashes
+        document.querySelectorAll('.behind-scene-value').forEach(span => {
+            span.textContent = '-';
+        });
+        
+        // Reset audit trail values to dashes
+        document.querySelectorAll('.audit-value').forEach(span => {
+            span.textContent = '-';
+        });
+    }
+
+    /**
      * Enable Edit, Save, Cancel buttons after account data is loaded
      */
     function enableButtonsAfterLoad() {
@@ -4863,6 +4913,15 @@
         });
     }
     document.addEventListener('DOMContentLoaded', function () {
+        // Show loader during initialization
+        showPageLoader(true, 'Initializing form...');
+        
+        // Reset blur state on page load
+        resetBlurState();
+        
+        // Reset all form controls to empty/clean state
+        resetAllFormControls();
+        
         // Initialize Behind the Scene and Audit Trail fields with dashes
         document.querySelectorAll('.behind-scene-value, .audit-value').forEach(span => {
             if (!span.textContent || span.textContent.trim() === '') {
@@ -4949,6 +5008,9 @@
         } catch {
             // ignore
         }
+        
+        // Hide loader after all initialization is complete
+        showPageLoader(false);
     });
     
     // =========================================================================
