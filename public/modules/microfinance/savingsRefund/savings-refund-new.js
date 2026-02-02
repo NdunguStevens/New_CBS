@@ -1,5 +1,5 @@
 const savingsRefundData = [{centerId: 'C001', centerName: 'Main Center', groupId: 'G001', groupName: 'Unity Group', clientId: 'CLI001', clientName: 'John Doe', exitDate: '2025-01-15', exitReason: 'Graduation', nextOfKin: 'Unknown', unclaimedAmount: 5000, osUnclaimed: 1000, transactionType: 'transfer', accountType: 'customer', accountId: 'ACC001', accountName: 'John Savings', narration: 'Savings refund on exit', transactionAmount: 4000}];
-let currentData = null, editMode = false, currentSearchContext = null;
+let currentData = null, editMode = false, currentSearchContext = null, servicesReady = false;
 
 // Context for passing to search dialogs
 const parentContext = {
@@ -24,25 +24,32 @@ function setupEventListeners() {
     // Listen for messages from search dialogs
     window.addEventListener('message', handleSearchMessage);
 
-    // Enter key handlers for direct lookup
-    document.getElementById('centerId')?.addEventListener('keypress', (e) => {
+    // Enter key and blur handlers for ID fields - direct lookup without dialogs
+    setupFieldListeners('centerId', handleCenterLookup);
+    setupFieldListeners('groupId', handleGroupLookup);
+    setupFieldListeners('clientId', handleClientLookup);
+}
+
+/**
+ * Setup enter key and blur listeners for a field
+ */
+function setupFieldListeners(fieldId, handler) {
+    const field = document.getElementById(fieldId);
+    if (!field) return;
+
+    // Enter key handler
+    field.addEventListener('keypress', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            handleCenterLookup();
+            handler();
         }
     });
 
-    document.getElementById('groupId')?.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            handleGroupLookup();
-        }
-    });
-
-    document.getElementById('clientId')?.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            handleClientLookup();
+    // Blur handler - fetch details when clicking outside or tabbing away
+    field.addEventListener('blur', () => {
+        const value = field.value.trim();
+        if (value) {
+            handler();
         }
     });
 }
@@ -53,13 +60,41 @@ async function initializeServices() {
         try {
             await window.ServiceLoader.loadCore();
             await window.ServiceLoader.loadScript('../../../assets/js/services/shared/lookupService.js');
+            await window.ServiceLoader.loadScript('../../../assets/js/services/shared/searchService.js');
             await window.ServiceLoader.loadScript('../../../assets/js/services/microfinance/groupService.js');
+            
+            servicesReady = true;
             console.log('[Savings Refund] Services loaded successfully');
+            console.log('[Savings Refund] LookupService available:', !!window.LookupService);
         } catch (error) {
             console.error('[Savings Refund] Error loading services:', error);
             showStatus('Failed to load required services', 'error');
         }
+    } else {
+        console.error('[Savings Refund] ServiceLoader not found');
+        showStatus('ServiceLoader not available', 'error');
     }
+}
+
+/**
+ * Ensure services are loaded before using them
+ */
+async function ensureServicesLoaded() {
+    if (servicesReady && window.LookupService) {
+        return true;
+    }
+    
+    if (!servicesReady) {
+        console.log('[Savings Refund] Services not ready, initializing...');
+        await initializeServices();
+    }
+    
+    if (!window.LookupService) {
+        console.error('[Savings Refund] LookupService still not available after initialization');
+        return false;
+    }
+    
+    return true;
 }
 
 // Handle search button clicks
@@ -287,25 +322,65 @@ function clearClientFields() {
 async function handleCenterLookup() {
     const centerId = document.getElementById('centerId').value.trim();
     
-    if (!centerId) {
-        showStatus('Please enter a Center ID', 'error');
-        return;
-    }
+    if (!centerId) return;
+    
+    // If same as current, no need to reload
+    if (centerId === parentContext.centerId) return;
 
     try {
-        showStatus('Loading center details...', 'info');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available', 'error');
+            return;
+        }
 
-        // Mock lookup for now - replace with actual API call
-        const mockCenter = savingsRefundData.find(s => s.centerId === centerId);
-        
-        if (mockCenter) {
-            document.getElementById('centerName').value = mockCenter.centerName || '';
-            showStatus(`Center '${mockCenter.centerName}' loaded`, 'success');
+        // API call using LookupService
+        const payload = {
+            TableID: 'GroupID',
+            OurBranchID: parentContext.branchId || '0603',
+            WhereStmt: `GroupID='${centerId}'`,
+            RefID: null,
+            PrevOrNext: 0,
+            AdvFilterString: `OurBranchID='${parentContext.branchId || '0603'}'`,
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
+            ModuleID: 5060,
+            SearchKey: null,
+            LanguageID: 'en'
+        };
+
+        console.log('[Savings Refund] Center lookup payload:', payload);
+
+        const result = await window.LookupService.getSearchResult(payload);
+
+        console.log('[Savings Refund] Center lookup result:', result);
+
+        if (result && result.success && result.data) {
+            const centers = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (centers && centers.length > 0) {
+                const center = centers.find(c => c.GroupID === centerId) || centers[0];
+                
+                document.getElementById('centerName').value = center.GroupName || '';
+                parentContext.centerId = center.GroupID;
+                parentContext.centerName = center.GroupName;
+                
+                // Clear dependent fields
+                clearGroupFields();
+                clearClientFields();
+                
+                showStatus('Center loaded successfully', 'success');
+            } else {
+                document.getElementById('centerName').value = '';
+                showStatus(`Center '${centerId}' not found`, 'error');
+            }
         } else {
-            showStatus('Center not found', 'error');
+            document.getElementById('centerName').value = '';
+            showStatus(`Center '${centerId}' not found`, 'error');
         }
     } catch (error) {
         console.error('[Savings Refund] Error loading center:', error);
+        document.getElementById('centerName').value = '';
         showStatus('Error loading center details', 'error');
     }
 }
@@ -313,25 +388,68 @@ async function handleCenterLookup() {
 async function handleGroupLookup() {
     const groupId = document.getElementById('groupId').value.trim();
     
-    if (!groupId) {
-        showStatus('Please enter a Group ID', 'error');
+    if (!groupId || groupId === parentContext.groupId) return;
+
+    const centerId = document.getElementById('centerId').value.trim();
+    if (!centerId) {
+        showStatus('Please select a Center first', 'error');
         return;
     }
 
     try {
-        showStatus('Loading group details...', 'info');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available', 'error');
+            return;
+        }
 
-        // Mock lookup for now - replace with actual API call
-        const mockGroup = savingsRefundData.find(s => s.groupId === groupId);
-        
-        if (mockGroup) {
-            document.getElementById('groupName').value = mockGroup.groupName || '';
-            showStatus(`Group '${mockGroup.groupName}' loaded`, 'success');
+        // API call using LookupService
+        const payload = {
+            TableID: 'SubGroupID',
+            OurBranchID: parentContext.branchId || '0603',
+            WhereStmt: `SubGroupID='${groupId}'`,
+            RefID: null,
+            PrevOrNext: 0,
+            AdvFilterString: `GroupID='${centerId}'`,
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
+            ModuleID: 5060,
+            SearchKey: null,
+            LanguageID: 'en'
+        };
+
+        console.log('[Savings Refund] Group lookup payload:', payload);
+        console.log('[Savings Refund] Using centerId from context:', centerId);
+
+        const result = await window.LookupService.getSearchResult(payload);
+
+        console.log('[Savings Refund] Group lookup result:', result);
+
+        if (result && result.success && result.data) {
+            const groups = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (groups && groups.length > 0) {
+                const group = groups.find(g => g.SubGroupID === groupId) || groups[0];
+                
+                document.getElementById('groupName').value = group.SubGroupName || '';
+                parentContext.groupId = group.SubGroupID;
+                parentContext.groupName = group.SubGroupName;
+                
+                // Clear dependent fields
+                clearClientFields();
+                
+                showStatus('Group loaded successfully', 'success');
+            } else {
+                document.getElementById('groupName').value = '';
+                showStatus(`Group '${groupId}' not found`, 'error');
+            }
         } else {
-            showStatus('Group not found', 'error');
+            document.getElementById('groupName').value = '';
+            showStatus(`Group '${groupId}' not found`, 'error');
         }
     } catch (error) {
         console.error('[Savings Refund] Error loading group:', error);
+        document.getElementById('groupName').value = '';
         showStatus('Error loading group details', 'error');
     }
 }
@@ -339,26 +457,75 @@ async function handleGroupLookup() {
 async function handleClientLookup() {
     const clientId = document.getElementById('clientId').value.trim();
     
-    if (!clientId) {
-        showStatus('Please enter a Client ID', 'error');
+    if (!clientId) return;
+
+    // Check sample data first
+    const data = savingsRefundData.find(s => s.clientId === clientId);
+    if (data) {
+        loadForm(data);
+        currentData = JSON.parse(JSON.stringify(data));
+        showStatus('Client data loaded successfully', 'success');
         return;
     }
 
+    // Try API lookup if no sample data - using group exited client search
     try {
-        showStatus('Loading client details...', 'info');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available', 'error');
+            return;
+        }
 
-        const data = savingsRefundData.find(s => s.clientId === clientId);
+        const centerId = document.getElementById('centerId').value.trim();
+        const groupId = document.getElementById('groupId').value.trim();
         
-        if (data) {
-            loadForm(data);
-            currentData = JSON.parse(JSON.stringify(data));
-            showStatus(`Client '${data.clientName}' loaded with refund data`, 'success');
+        if (!centerId || !groupId) {
+            showStatus('Please select Center and Group first', 'error');
+            return;
+        }
+
+
+        // API call using LookupService for GroupExitedClientID
+        const payload = {
+            TableID: 'GroupExitedClientID',
+            OurBranchID: parentContext.branchId || '0603',
+            WhereStmt: `GroupExitedClientID='${clientId}'`,
+            RefID: null,
+            PrevOrNext: 0,
+            AdvFilterString: `OurBranchID='${parentContext.branchId || '0603'}' AND GroupID='${centerId}' AND SubGroupID='${groupId}'`,
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
+            ModuleID: 5170,
+            SearchKey: null,
+            LanguageID: 'en'
+        };
+
+        console.log('[Savings Refund] Exited client lookup payload:', payload);
+
+        const result = await window.LookupService.getSearchResult(payload);
+
+        console.log('[Savings Refund] Exited client lookup result:', result);
+
+        if (result && result.success && result.data) {
+            const clients = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (clients && clients.length > 0) {
+                const client = clients.find(c => c.GroupExitedClientID === clientId || c.ClientID === clientId) || clients[0];
+                
+                document.getElementById('clientName').value = client.GroupExitedClientName || client.ClientName || '';
+                showStatus('Exited client loaded successfully', 'success');
+            } else {
+                document.getElementById('clientName').value = '';
+                showStatus(`Exited client '${clientId}' not found`, 'error');
+            }
         } else {
-            showStatus('Client not found', 'error');
+            document.getElementById('clientName').value = '';
+            showStatus(`Exited client '${clientId}' not found`, 'error');
         }
     } catch (error) {
-        console.error('[Savings Refund] Error loading client:', error);
-        showStatus('Error loading client details', 'error');
+        console.error('[Savings Refund] Error loading exited client:', error);
+        document.getElementById('clientName').value = '';
+        showStatus('Error loading exited client details', 'error');
     }
 }
 

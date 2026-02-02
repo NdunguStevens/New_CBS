@@ -1,19 +1,21 @@
+@import "../../assets/css/account-maintenance.theme.css";
+
 /* ============================================================================
-   DATAENTRY BASE - Shared Enterprise UI Framework
-   Version: 1.0.0 - January 2026
-   Reference: Account Signatories Screen
-   ============================================================================
+  DATAENTRY BASE - Shared Enterprise UI Framework
+  Version: 1.0.0 - January 2026
+  Reference: Account Signatories Screen
+  ============================================================================
    
-   This is the SINGLE SOURCE OF TRUTH for all DataEntry and View module styling.
-   All screens should import this file and use the 'de-' (DataEntry) prefix.
+  This is the SINGLE SOURCE OF TRUTH for all DataEntry and View module styling.
+  All screens should import this file and use the 'de-' (DataEntry) prefix.
    
-   Usage:
-   1. Include Bootstrap Icons CDN
-   2. Include this CSS file
-   3. Use 'de-' prefixed classes in your HTML
-   4. Add module-specific overrides in your own CSS file if needed
+  Usage:
+  1. Include Bootstrap Icons CDN
+  2. Include this CSS file
+  3. Use 'de-' prefixed classes in your HTML
+  4. Add module-specific overrides in your own CSS file if needed
    
-   ============================================================================ */
+  ============================================================================ */
 
 /* CSS Reset */
 *, *::before, *::after {
