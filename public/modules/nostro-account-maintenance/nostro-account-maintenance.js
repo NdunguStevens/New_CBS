@@ -1092,6 +1092,7 @@ document.addEventListener('DOMContentLoaded', () => {
     log('Fetching Nostro Account...');
     if (!window.GeneralLedgerService) {
       log('GeneralLedgerService not loaded');
+      alert('Service not loaded. Please refresh the page.');
       return;
     }
     const OperatorID = localStorage.getItem('OperatorID') || 'SYS';
@@ -1099,19 +1100,57 @@ document.addEventListener('DOMContentLoaded', () => {
     const AccountID = byId('accountId')?.value || '';
     if (!OurBranchID || !AccountID) {
       log('Branch ID and Account ID are required');
+      alert('Please enter Branch ID and Account ID to view.');
       return;
     }
     const request = { OurBranchID, AccountID, OperatorID };
+    console.log('Request parameters:', request);
+    
     try {
       const result = await window.GeneralLedgerService.getNostroAccount(request);
+      console.log('Full API Response:', JSON.stringify(result, null, 2));
       log('Nostro Account result:', result);
-      // Handle sample response structure
+      
+      // Handle multiple possible response structures
       let details = null;
+      
+      // Check for direct Details array
       if (result && result.Details && Array.isArray(result.Details) && result.Details.length > 0) {
         details = result.Details[0];
-      } else if (result && result.data && Array.isArray(result.data) && result.data.length > 0 && result.data[0].Details && Array.isArray(result.data[0].Details)) {
-        details = result.data[0].Details[0];
+        console.log('Found details in result.Details[0]');
+      } 
+      // Check for data.Details array
+      else if (result && result.data && result.data.Details && Array.isArray(result.data.Details) && result.data.Details.length > 0) {
+        details = result.data.Details[0];
+        console.log('Found details in result.data.Details[0]');
       }
+      // Check for data.Details01 array (alternative details structure)
+      else if (result && result.data && result.data.Details01 && Array.isArray(result.data.Details01) && result.data.Details01.length > 0) {
+        const det01 = result.data.Details01[0];
+        // Check if Details01 has actual data (not just audit fields with empty values)
+        if (det01.NewData || det01.OperatorID) {
+          details = det01;
+          console.log('Found details in result.data.Details01[0]');
+        }
+      }
+      // Check for nested data array structure
+      else if (result && result.data && Array.isArray(result.data) && result.data.length > 0) {
+        if (result.data[0].Details && Array.isArray(result.data[0].Details) && result.data[0].Details.length > 0) {
+          details = result.data[0].Details[0];
+          console.log('Found details in result.data[0].Details[0]');
+        } else {
+          details = result.data[0];
+          console.log('Found details in result.data[0]');
+        }
+      }
+      // Check if result itself is the data object
+      else if (result && result.AccountID) {
+        details = result;
+        console.log('Found details in result itself');
+      }
+      
+      console.log('Extracted details:', details);
+      
       if (details) {
         byId('accountId').value = details.AccountID || '';
         byId('bankId').value = (details.SwiftCodeBankID || details.BankID || '').trim();
@@ -1126,13 +1165,22 @@ document.addEventListener('DOMContentLoaded', () => {
         byId('supervisedBy').value = (details.SupervisedBy || '').trim();
         byId('supervisedOn').value = (details.SupervisedOn || '').trim();
         byId('addBtn').disabled = true;
+        log('Nostro Account data loaded successfully');
       } else {
-        log('No Nostro Account found');
+        log('No Nostro Account found - details object is null/undefined');
+        console.error('Could not extract details from response. Full response:', result);
+        console.error('Searched for: Branch ID =', OurBranchID, ', Account ID =', AccountID);
+        console.warn('Response indicates success but Details arrays are empty. Please verify:');
+        console.warn('1. The Account ID exists in the database');
+        console.warn('2. The Account ID is associated with Branch ID', OurBranchID);
+        console.warn('3. The stored procedure dbo.p_GetNostroAccount is returning data correctly');
         byId('addBtn').disabled = false;
-        alert('Record does not exist. Click Add to create a new record.');
+        alert(`Record not found.\n\nBranch ID: ${OurBranchID}\nAccount ID: ${AccountID}\n\nThe record may not exist in the database or may be associated with a different branch. Click Add to create a new record.`);
       }
     } catch (err) {
       log('Error fetching Nostro Account:', err);
+      console.error('API Error:', err);
+      alert('Error loading record: ' + (err.message || 'Unknown error'));
     }
   });
   byId('addBtn')?.addEventListener('click', () => {
