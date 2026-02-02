@@ -1409,8 +1409,14 @@
         toastTimer = null;
       }
 
-      els.toast.innerText = msg;
-      els.toast.className = `alert - message ${type} show`;
+      // Add icon based on type
+      let icon = "bi-info-circle";
+      if (type === "success") icon = "bi-check-circle";
+      if (type === "error") icon = "bi-x-circle";
+      if (type === "warning") icon = "bi-exclamation-triangle";
+
+      els.toast.innerHTML = `<i class="bi ${icon}"></i><span class="message-text">${msg}</span>`;
+      els.toast.className = `alert-message ${type} show`;
       els.toast.setAttribute("role", "alert");
       els.toast.setAttribute("aria-live", "assertive");
 
@@ -1419,18 +1425,19 @@
         els.toast.classList.remove("show");
         toastTimer = setTimeout(() => {
           els.toast.style.display = "none";
-        }, 200);
+        }, 300);
       };
 
       // Ensure visible even if previously hidden
-      els.toast.style.display = "block";
+      els.toast.style.display = "flex";
+      void els.toast.offsetWidth; // Force reflow
 
       toastTimer = setTimeout(() => {
         els.toast.classList.remove("show");
         toastTimer = setTimeout(() => {
           els.toast.style.display = "none";
-        }, 200);
-      }, 3500);
+        }, 300);
+      }, 4000);
     }
 
     function validateClientLimitForm() {
