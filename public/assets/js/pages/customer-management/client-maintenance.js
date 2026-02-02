@@ -158,9 +158,37 @@
 
   const toDateInputValue = (value) => {
     if (!value) return "";
+    // Skip "null" dates like 1900-01-01
+    if (typeof value === "string" && value.startsWith("1900-01-01")) return "";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
     return date.toISOString().slice(0, 10);
+  };
+
+  // Format date as dd-MMM-yyyy (e.g., "01-MAR-2001")
+  const toDisplayDateFormat = (value) => {
+    if (!value) return "";
+    // Skip "null" dates like 1900-01-01
+    if (typeof value === "string" && value.startsWith("1900-01-01")) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
+
+  // Parse dd-MMM-yyyy format back to Date
+  const parseDisplayDateFormat = (value) => {
+    if (!value) return null;
+    const months = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
+    const match = value.match(/^(\d{2})-([A-Z]{3})-(\d{4})$/i);
+    if (!match) return null;
+    const [, day, monthStr, year] = match;
+    const month = months[monthStr.toUpperCase()];
+    if (month === undefined) return null;
+    return new Date(parseInt(year), month, parseInt(day));
   };
 
   const setRadioGroupValue = (form, name, targetValue) => {
@@ -182,6 +210,11 @@
     }
     if (field.type === "date") {
       field.value = toDateInputValue(value);
+      return;
+    }
+    // Check if it's a date-text field (text input with date class)
+    if (field.classList?.contains("bs-input-date") || field.dataset?.dateFormat) {
+      field.value = toDisplayDateFormat(value);
       return;
     }
     field.value = value ?? "";
@@ -5190,15 +5223,29 @@
       const saveDocuments = async () => {
         // Use the new ClientDocumentService for multipart/form-data uploads
         const ClientDocSvc = global.ClientDocumentService;
+        console.log("[saveDocuments] ClientDocumentService available:", !!ClientDocSvc);
         if (!ClientDocSvc) {
           console.warn("[ClientMaintenance] ClientDocumentService not loaded, falling back to old API");
           return await saveDocumentsLegacy();
         }
 
         const docs = this.collections.documents || [];
+        console.log("[saveDocuments] Total documents in collection:", docs.length);
+        console.log("[saveDocuments] Documents:", docs.map(d => ({
+          DocumentID: d.DocumentID,
+          __deleted: d.__deleted,
+          __saved: d.__saved,
+          hasSImage: !!d.sImage,
+          sImageLength: d.sImage?.length || 0
+        })));
+        
         // Filter only new documents (not already saved to server, no imageID from server)
         const newDocs = docs.filter(d => !d.__deleted && !d.__saved && d.sImage);
-        if (!newDocs.length) return { success: true, code: "00", message: "No new documents to save", data: null };
+        console.log("[saveDocuments] New docs to save (after filter):", newDocs.length);
+        if (!newDocs.length) {
+          console.log("[saveDocuments] No new documents to save - returning early");
+          return { success: true, code: "00", message: "No new documents to save", data: null };
+        }
 
         let lastResp = null;
         for (const d of newDocs) {
@@ -6359,39 +6406,69 @@
       try {
         this.state.posting = true;
 
-        const clientId = this.form?.elements?.ClientID?.value?.trim() || "";
-        if (!clientId) {
-          throw new Error("ClientID is required before finalizing.");
+        const requestId = this.getOrCreateStepperRequestId();
+        if (!requestId) {
+          throw new Error("RequestID is required before finalizing.");
         }
+        
+        // For Add mode or pipeline apps, we don't have a ClientID yet - the backend will generate one
+        // For Update mode (editing existing finalized client), we use the existing ClientID
+        const clientId = this.form?.elements?.ClientID?.value?.trim() || "";
+        const isAddMode = this.state.pageFunction === "Add";
+        const isPipelineApp = this.state.isPipelineApplication;
+        const isNewClient = isAddMode || isPipelineApp || !clientId;
+        
+        console.log("[handleSubmit] Mode check:", { pageFunction: this.state.pageFunction, isAddMode, isPipelineApp, isNewClient, clientId });
+        
+        // Only require ClientID for Update mode on finalized clients (not pipeline apps)
+        if (this.state.pageFunction === "Update" && !isPipelineApp && !clientId) {
+          throw new Error("ClientID is required for updating existing clients.");
+        }
+        
         if (!window.CoreApi || typeof window.CoreApi.post !== "function") {
           throw new Error("CoreApi not available (window.CoreApi.post missing).");
         }
 
-        const requestId = this.getOrCreateStepperRequestId();
         const envelope = {
           RequestID: "p_v1_FinalizeClient",
           FormId: "p_v1_FinalizeClient",
           RequestData: {
             RequestID: requestId,
-            ClientID: clientId
+            // For new clients (Add mode or pipeline apps), send empty ClientID
+            // The backend uses RequestID to find temp table data and generate the real ClientID
+            ClientID: isNewClient ? "" : clientId
           },
           RequestTime: new Date().toISOString(),
           AppName: "PROJECT_KAIRO",
           Checksum: ""
         };
 
+        console.log("[handleSubmit] Finalizing client:", { isAddMode, requestId, clientId, envelope });
+        
         this.showToast("Finalizing client...", "info");
         const clientApiUrl = `${(window.Environment?.baseUrlClient || "").replace(/\/+$/, "")}/api/OldAPI`;
         const response = await window.CoreApi.post(clientApiUrl, envelope);
         const isSuccess = String(response?.ResponseCode || response?.code || "") === "00";
+        
+        // Extract the new ClientID from the response if this was a new client
+        const responseClientId = response?.Details?.ClientID || response?.details?.ClientID || response?.Details?.clientID || clientId;
+        
         this.showToast(
           response?.ResponseMessage || response?.message || (isSuccess ? "Client finalized." : "Finalize returned non-success."),
           isSuccess ? "success" : "warning"
         );
         if (isSuccess) {
-          this.state.requestCode = clientId;
-          if (this.state.pageFunction === "Add") {
+          // Update with the real ClientID from the response (for Add mode)
+          if (responseClientId && isAddMode) {
+            this.form.elements.ClientID.value = responseClientId;
+            this.state.requestCode = responseClientId;
+          } else {
+            this.state.requestCode = clientId || requestId;
+          }
+          
+          if (isAddMode) {
             this.state.pageFunction = "Update";
+            this.state.clientDataLoaded = true;
             this.syncActionButtons();
           }
           this.updateSummaryMeta();
@@ -7245,7 +7322,7 @@
       
       this.state.editing = { relations: null, employment: null };
       this.state.selectedRelationIndex = null;
-      this.collections = { relations: [], employment: [], documents: [] };
+      this.collections = { relations: [], employment: [], documents: [], photoSignatures: [] };
       
       // Reset pipeline application state
       this.state.isPipelineApplication = false;
