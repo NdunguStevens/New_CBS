@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Savings Refund · MicroFinance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="savings-refund-new.css">
 </head>
@@ -43,7 +44,7 @@
                                     <div class="description-part">
                                         <input type="text" id="centerName" placeholder="Center Name" disabled>
                                     </div>
-                                    <button type="button" class="search-btn" aria-label="Search Center">
+                                    <button type="button" class="search-btn" data-search="center" aria-label="Search Center">
                                         <i class="bi bi-search"></i>
                                     </button>
                                 </div>
@@ -61,7 +62,7 @@
                                     <div class="description-part">
                                         <input type="text" id="groupName" placeholder="Group Name" disabled>
                                     </div>
-                                    <button type="button" class="search-btn" aria-label="Search Group">
+                                    <button type="button" class="search-btn" data-search="group" aria-label="Search Group">
                                         <i class="bi bi-search"></i>
                                     </button>
                                 </div>
@@ -79,7 +80,7 @@
                                     <div class="description-part">
                                         <input type="text" id="clientName" placeholder="Client Name" disabled>
                                     </div>
-                                    <button type="button" class="search-btn" aria-label="Search Client">
+                                    <button type="button" class="search-btn" data-search="client" aria-label="Search Client">
                                         <i class="bi bi-search"></i>
                                     </button>
                                 </div>
@@ -130,7 +131,7 @@
                         <div class="form-grid two-col">
                             <div class="form-control-group">
                                 <label class="form-label">Transaction Type</label>
-                                <select id="transactionType" onchange="handleTransactionTypeChange()" class="form-control">
+                                <select id="transactionType" onchange="handleTransactionTypeChange()" class="form-control" disabled>
                                     <option value="">Select Type</option>
                                     <option value="transfer">Transfer</option>
                                     <option value="cash">Cash</option>
@@ -139,7 +140,7 @@
                             </div>
                             <div class="form-control-group">
                                 <label class="form-label">Account Type</label>
-                                <select id="accountType" class="form-control">
+                                <select id="accountType" class="form-control" disabled>
                                     <option value="">Select Type</option>
                                     <option value="customer">Customer</option>
                                     <option value="gl">GL</option>
@@ -149,24 +150,24 @@
                                 <label class="form-label">Account ID</label>
                                 <div class="segmented-input">
                                     <div class="id-part">
-                                        <input type="text" id="accountId" placeholder="Account ID">
+                                        <input type="text" id="accountId" placeholder="Account ID" readonly>
                                     </div>
                                     <div class="divider"></div>
                                     <div class="description-part">
                                         <input type="text" id="accountName" placeholder="Account Name" disabled>
                                     </div>
-                                    <button type="button" class="search-btn" aria-label="Search Account">
+                                    <button type="button" class="search-btn" aria-label="Search Account" disabled>
                                         <i class="bi bi-search"></i>
                                     </button>
                                 </div>
                             </div>
                             <div class="form-control-group">
                                 <label class="form-label">Narration</label>
-                                <input type="text" id="narration" placeholder="Enter narration" class="form-control">
+                                <input type="text" id="narration" placeholder="Enter narration" class="form-control" readonly>
                             </div>
                             <div class="form-control-group">
                                 <label class="form-label">Transaction Amount</label>
-                                <input type="number" id="transactionAmount" placeholder="0.00" class="form-control">
+                                <input type="number" id="transactionAmount" placeholder="0.00" class="form-control" readonly>
                             </div>
                         </div>
                     </div>
@@ -176,23 +177,23 @@
             <!-- Action Panel -->
             <aside class="action-panel">
                 <div class="action-buttons">
-                    <button type="button" class="btn-action">
+                    <button type="button" class="btn-action" id="btnIdentification" onclick="handleIdentification()" disabled>
+                        <i class="bi bi-person-badge"></i>
+                        Identification
+                    </button>
+                    <button type="button" class="btn-action" id="btnView" onclick="handleView()">
                         <i class="bi bi-eye"></i>
                         View
                     </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-pencil"></i>
-                        Edit
+                    <button type="button" class="btn-action" id="btnAdd" onclick="handleAdd()" disabled>
+                        <i class="bi bi-plus-circle"></i>
+                        Add
                     </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-trash"></i>
-                        Delete
-                    </button>
-                    <button type="button" class="btn-action">
+                    <button type="button" class="btn-action" id="btnSave" onclick="handleSave()" disabled>
                         <i class="bi bi-floppy"></i>
                         Save
                     </button>
-                    <button type="button" class="btn-action">
+                    <button type="button" class="btn-action" id="btnCancel" onclick="handleCancel()" disabled>
                         <i class="bi bi-x-circle"></i>
                         Cancel
                     </button>
@@ -201,12 +202,54 @@
         </div>
     </div>
 
+    <!-- Center Search Modal -->
+    <div class="modal fade" id="centerSearchModal" tabindex="-1" aria-labelledby="centerSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="centerSearchModalLabel">Center Search</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="centerSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Search Modal -->
+    <div class="modal fade" id="groupSearchModal" tabindex="-1" aria-labelledby="groupSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="groupSearchModalLabel">Group Search</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="groupSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Search Modal -->
+    <div class="modal fade" id="clientSearchModal" tabindex="-1" aria-labelledby="clientSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="clientSearchModalLabel">Client Search</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="clientSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/js/environment.js"></script>
-    <script src="../../assets/js/auth/auth.config.js"></script>
-    <script src="../../assets/js/auth/auth.service.js"></script>
-    <script src="../../assets/js/app.js"></script>
-    <script src="../../assets/js/pages/microfinance/savings-refund.embedded.js"></script>
+    <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="savings-refund-new.js"></script>
 </body>
 
 </html>

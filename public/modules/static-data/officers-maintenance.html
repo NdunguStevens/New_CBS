@@ -14,134 +14,183 @@
 
 <body class="officers-maintenance copilot-theme" data-page="static-data-officers-maintenance">
   <div class="window">
-    <!-- <div class="title-bar">
+    <div class="title-bar">
       <div class="title-bar-left">
+        <i class="bi bi-person-vcard me-2"></i>
         <span class="title-text">Officers Maintenance</span>
       </div>
       <div class="title-bar-right" aria-label="Window actions">
         <span class="title-text" data-page-function-pill>Mode · View</span>
         <button class="title-btn refresh" type="button" aria-label="Refresh" title="Refresh">⟳</button>
-        <button class="title-btn" type="button" aria-label="Minimize" title="Minimize">—</button>
-        <button class="title-btn" type="button" aria-label="Maximize" title="Maximize">▢</button>
-        <button class="title-btn close" type="button" aria-label="Close" title="Close">✕</button>
       </div>
-    </div> -->
+    </div>
 
     <form id="officers-maintenance-form" autocomplete="off" novalidate>
       <div class="main-container">
-        <aside class="sidebar" aria-label="Options menu">
-
-          <div class="nav-section is-open">
-            <div class="nav-header" role="button" tabindex="0"
-              onclick="this.closest('.nav-section').classList.toggle('is-open'); this.closest('.nav-section').querySelector('.nav-items').toggleAttribute('hidden'); this.closest('.nav-section').querySelector('.nav-arrow').setAttribute('aria-expanded', this.closest('.nav-section').classList.contains('is-open'));">
-              <div class="nav-label">DataEntry</div>
-              <button type="button" class="nav-arrow" aria-expanded="true" aria-label="Toggle DataEntry">▾</button>
-            </div>
-            <div class="nav-items">
-              <button type="button" class="sidebar-item" data-om-view-trigger="branch-assigned">Branch - Assigned</button>
-            </div>
+        <div class="sidebar" id="main-sidebar">
+          <div class="sidebar-header">
+            <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i>SUBMODULES</span>
+            <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar"
+              aria-expanded="true">
+              <i class="bi bi-list"></i>
+            </button>
           </div>
 
-        </aside>
+          <div class="sidebar-search">
+            <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..."
+              aria-label="Search submodules">
+            <i class="bi bi-search sidebar-search__icon"></i>
+          </div>
 
-        <section class="form-content" aria-label="Officer Maintenance Content" style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
+          <div class="sidebar-content">
+            <div class="nav-section nav-section--card" data-nav-section data-section-name="Data Entry">
+              <div class="nav-header nav-header--card" data-tooltip="Data Entry">
+                <div class="nav-header__content">
+                  <i class="bi bi-folder-fill nav-header__icon"></i>
+                  <span class="nav-label nav-label--card">Data Entry</span>
+                </div>
+                <div class="nav-header__badge">
+                  <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry"
+                    aria-expanded="false">
+                    <i class="bi bi-chevron-down"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="nav-items nav-items--card" hidden>
+                <div class="sidebar-item sidebar-item--enhanced" data-om-view-trigger="branch-assigned"
+                  style="cursor: pointer;">
+                  <div class="sidebar-item__content">
+                    <i class="bi bi-person-badge sidebar-item__icon"></i>
+                    <div class="sidebar-item__text">
+                      <div class="sidebar-item__title">Branch - Assigned</div>
+                      <div class="sidebar-item__description">Assign officer branch</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <section class="form-content" aria-label="Officer Maintenance Content"
+          style="background-color: #f5f5f5; min-height: calc(100vh - 100px);">
           <div data-om-view="officer">
-            <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <div class="section-header"
+              onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
               <span><i class="bi bi-person"></i> Officer Identifiers</span>
               <i class="bi bi-chevron-down toggle-icon"></i>
             </div>
 
-            <div class="collapsible-section"><div class="form-row">
-              <label class="bs-label-mand" for="OfficerId">Officer ID</label>
-              <div class="kairo-user-control" aria-label="Officer lookup">
-                <input type="text" class="bs-input-text kairo-user-control__id" id="OfficerId" name="OfficerId" data-always-enabled />
-                <input type="text" class="bs-input-text kairo-user-control__name" id="OfficerName" name="OfficerName" readonly aria-label="Officer Name" />
-                <button type="button" id="btnOfficerLookup" class="btn-lookup" aria-label="Search officer" data-always-enabled>🔎</button>
+            <div class="collapsible-section">
+              <div class="form-row">
+                <label class="bs-label-mand" for="OfficerId">Officer ID</label>
+                <div class="kairo-user-control" aria-label="Officer lookup">
+                  <input type="text" class="bs-input-text kairo-user-control__id" id="OfficerId" name="OfficerId"
+                    data-always-enabled />
+                  <input type="text" class="bs-input-text kairo-user-control__name" id="OfficerName" name="OfficerName"
+                    readonly aria-label="Officer Name" />
+                  <button type="button" id="btnOfficerLookup" class="btn-lookup" aria-label="Search officer"
+                    data-always-enabled>🔎</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="bs-label" for="ClientId">Client ID</label>
+                <div class="kairo-client-control" aria-label="Client lookup">
+                  <input type="text" class="bs-input-text kairo-client-control__id" id="ClientId" name="ClientId" />
+                  <input type="text" class="bs-input-text kairo-client-control__name" id="ClientName" name="ClientName"
+                    readonly aria-label="Client Name" />
+                  <button type="button" id="btnClientLookup" class="btn-lookup" aria-label="Search client">🔎</button>
+                </div>
               </div>
             </div>
 
-            <div class="form-row">
-              <label class="bs-label" for="ClientId">Client ID</label>
-              <div class="kairo-client-control" aria-label="Client lookup">
-                <input type="text" class="bs-input-text kairo-client-control__id" id="ClientId" name="ClientId" />
-                <input type="text" class="bs-input-text kairo-client-control__name" id="ClientName" name="ClientName" readonly aria-label="Client Name" />
-                <button type="button" id="btnClientLookup" class="btn-lookup" aria-label="Search client">🔎</button>
-              </div>
-            </div></div>
-
-            <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <div class="section-header"
+              onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
               <span><i class="bi bi-file-earmark"></i> Officer Details</span>
               <i class="bi bi-chevron-down toggle-icon"></i>
             </div>
 
-            <div class="collapsible-section"><div class="form-row two-col">
-              <div class="col">
-                <label class="bs-label" for="JoinedOn">Joined On</label>
-                <input type="text" class="bs-input-text" id="JoinedOn" name="JoinedOn" placeholder="YYYY-MM-DD" data-date-picker />
+            <div class="collapsible-section">
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="bs-label" for="JoinedOn">Joined On</label>
+                  <input type="text" class="bs-input-text" id="JoinedOn" name="JoinedOn" placeholder="YYYY-MM-DD"
+                    data-date-picker />
+                </div>
+                <div class="col">
+                  <label class="bs-label" for="Designation">Designation</label>
+                  <select class="bs-select" id="Designation" name="Designation">
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
               </div>
-              <div class="col">
-                <label class="bs-label" for="Designation">Designation</label>
-                <select class="bs-select" id="Designation" name="Designation">
-                  <option value="">--Select--</option>
-                </select>
+
+              <div class="form-row">
+                <label class="bs-label" for="BaseBranch">Base Branch</label>
+                <div class="kairo-branch-control" aria-label="Base branch lookup">
+                  <input type="text" class="bs-input-text kairo-branch-control__id" id="BaseBranch" name="BaseBranch" />
+                  <input type="text" class="bs-input-text kairo-branch-control__name" id="BaseBranchName"
+                    name="BaseBranchName" readonly aria-label="Base branch name" />
+                  <button type="button" class="btn-lookup" aria-label="Search base branch">🔎</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="bs-label" for="ReportingTo">Reporting To</label>
+                <div class="kairo-user-control" aria-label="Reporting officer lookup">
+                  <input type="text" class="bs-input-text kairo-user-control__id" id="ReportingTo" name="ReportingTo" />
+                  <input type="text" class="bs-input-text kairo-user-control__name" id="ReportingToName"
+                    name="ReportingToName" readonly aria-label="Reporting officer name" />
+                  <button type="button" class="btn-lookup" aria-label="Search reporting officer">🔎</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="bs-label" for="AccountId">Account ID</label>
+                <div class="kairo-account-control" aria-label="Account lookup">
+                  <input type="text" class="bs-input-text kairo-account-control__id" id="AccountId" name="AccountId" />
+                  <input type="text" class="bs-input-text kairo-account-control__name" id="AccountName"
+                    name="AccountName" readonly aria-label="Account name" />
+                  <button type="button" class="btn-lookup" aria-label="Search account">🔎</button>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="bs-label" for="SanctioningAuthority">Sanctioning Authority</label>
+                <input class="bs-checkbox" type="checkbox" id="SanctioningAuthority" name="SanctioningAuthority" />
               </div>
             </div>
 
-            <div class="form-row">
-              <label class="bs-label" for="BaseBranch">Base Branch</label>
-              <div class="kairo-branch-control" aria-label="Base branch lookup">
-                <input type="text" class="bs-input-text kairo-branch-control__id" id="BaseBranch" name="BaseBranch" />
-                <input type="text" class="bs-input-text kairo-branch-control__name" id="BaseBranchName" name="BaseBranchName" readonly aria-label="Base branch name" />
-                <button type="button" class="btn-lookup" aria-label="Search base branch">🔎</button>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <label class="bs-label" for="ReportingTo">Reporting To</label>
-              <div class="kairo-user-control" aria-label="Reporting officer lookup">
-                <input type="text" class="bs-input-text kairo-user-control__id" id="ReportingTo" name="ReportingTo" />
-                <input type="text" class="bs-input-text kairo-user-control__name" id="ReportingToName" name="ReportingToName" readonly aria-label="Reporting officer name" />
-                <button type="button" class="btn-lookup" aria-label="Search reporting officer">🔎</button>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <label class="bs-label" for="AccountId">Account ID</label>
-              <div class="kairo-account-control" aria-label="Account lookup">
-                <input type="text" class="bs-input-text kairo-account-control__id" id="AccountId" name="AccountId" />
-                <input type="text" class="bs-input-text kairo-account-control__name" id="AccountName" name="AccountName" readonly aria-label="Account name" />
-                <button type="button" class="btn-lookup" aria-label="Search account">🔎</button>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <label class="bs-label" for="SanctioningAuthority">Sanctioning Authority</label>
-              <input class="bs-checkbox" type="checkbox" id="SanctioningAuthority" name="SanctioningAuthority" />
-            </div></div>
-
-            <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <div class="section-header"
+              onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
               <span><i class="bi bi-lock"></i> Disbursement Restriction</span>
               <i class="bi bi-chevron-down toggle-icon"></i>
             </div>
 
-            <div class="collapsible-section"><div class="form-row three-col">
-              <div class="col">
-                <label class="bs-label" for="Period">Period</label>
-                <select class="bs-select" id="Period" name="Period" readonly disabled>
-                  <option value="">--Select--</option>
-                </select>
+            <div class="collapsible-section">
+              <div class="form-row three-col">
+                <div class="col">
+                  <label class="bs-label" for="Period">Period</label>
+                  <select class="bs-select" id="Period" name="Period" readonly disabled>
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="bs-label" for="NoOfLoans">No Of Loans</label>
+                  <input type="text" class="bs-input-text om-amount-field" id="NoOfLoans" name="NoOfLoans" readonly
+                    disabled />
+                </div>
+                <div class="col">
+                  <label class="bs-label" for="FixedAmount">Fixed Amount</label>
+                  <input type="text" class="bs-input-text om-amount-field" id="FixedAmount" name="FixedAmount" readonly
+                    disabled />
+                </div>
               </div>
-              <div class="col">
-                <label class="bs-label" for="NoOfLoans">No Of Loans</label>
-                <input type="text" class="bs-input-text om-amount-field" id="NoOfLoans" name="NoOfLoans" readonly disabled />
-              </div>
-              <div class="col">
-                <label class="bs-label" for="FixedAmount">Fixed Amount</label>
-                <input type="text" class="bs-input-text om-amount-field" id="FixedAmount" name="FixedAmount" readonly disabled />
-              </div>
-            </div></div>
+            </div>
 
-            <div class="section-header" onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
+            <div class="section-header"
+              onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
               <span><i class="bi bi-eye"></i> Behind The Scene</span>
               <i class="bi bi-chevron-down toggle-icon"></i>
             </div>
@@ -153,37 +202,44 @@
                 </div>
                 <div class="col">
                   <label class="bs-label" for="ResignedOn">Resigned On</label>
-                <input type="text" class="bs-input-text" id="ResignedOn" name="ResignedOn" placeholder="YYYY-MM-DD" readonly />
+                  <input type="text" class="bs-input-text" id="ResignedOn" name="ResignedOn" placeholder="YYYY-MM-DD"
+                    readonly />
                 </div>
               </div>
 
               <div class="form-row three-col">
                 <div class="col">
                   <label class="bs-label" for="CreatedBy">Created By</label>
-                  <input type="text" id="CreatedBy" name="CreatedBy" data-om-audit readonly disabled />
+                  <input type="text" class="bs-input-text" id="CreatedBy" name="CreatedBy" data-om-audit readonly
+                    disabled />
                 </div>
                 <div class="col">
                   <label class="bs-label" for="CreatedOn">Created On</label>
-                  <input type="text" class="bs-input-text" id="CreatedOn" name="CreatedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                  <input type="text" class="bs-input-text" id="CreatedOn" name="CreatedOn" placeholder="YYYY-MM-DD"
+                    data-om-audit readonly disabled />
                 </div>
                 <div class="col">
                   <label class="bs-label" for="ModifiedBy">Modified By</label>
-                  <input type="text" id="ModifiedBy" name="ModifiedBy" data-om-audit readonly disabled />
+                  <input type="text" class="bs-input-text" id="ModifiedBy" name="ModifiedBy" data-om-audit readonly
+                    disabled />
                 </div>
               </div>
 
               <div class="form-row three-col">
                 <div class="col">
                   <label class="bs-label" for="ModifiedOn">Modified On</label>
-                  <input type="text" class="bs-input-text" id="ModifiedOn" name="ModifiedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                  <input type="text" class="bs-input-text" id="ModifiedOn" name="ModifiedOn" placeholder="YYYY-MM-DD"
+                    data-om-audit readonly disabled />
                 </div>
                 <div class="col">
                   <label class="bs-label" for="SupervisedBy">Supervised By</label>
-                  <input type="text" id="SupervisedBy" name="SupervisedBy" data-om-audit readonly disabled />
+                  <input type="text" class="bs-input-text" id="SupervisedBy" name="SupervisedBy" data-om-audit readonly
+                    disabled />
                 </div>
                 <div class="col">
                   <label class="bs-label" for="SupervisedOn">Supervised On</label>
-                  <input type="text" class="bs-input-text" id="SupervisedOn" name="SupervisedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                  <input type="text" class="bs-input-text" id="SupervisedOn" name="SupervisedOn"
+                    placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
                 </div>
               </div>
             </div>
@@ -218,7 +274,8 @@
 
               <div class="om-ba-row--pair" style="margin-bottom: 0;">
                 <div class="om-ba-label">Fixed Amount</div>
-                <input type="text" class="om-ba-input om-amount-field" id="BaFixedAmount" name="BaFixedAmount" value="0.00" />
+                <input type="text" class="om-ba-input om-amount-field" id="BaFixedAmount" name="BaFixedAmount"
+                  value="0.00" />
               </div>
             </div>
 
@@ -256,27 +313,33 @@
               <div class="om-ba-bts-grid-2x3">
                 <div class="om-ba-field">
                   <label class="om-ba-label" for="BaCreatedBy">Created By</label>
-                  <input type="text" class="om-ba-input" id="BaCreatedBy" name="BaCreatedBy" data-om-audit readonly disabled />
+                  <input type="text" class="om-ba-input" id="BaCreatedBy" name="BaCreatedBy" data-om-audit readonly
+                    disabled />
                 </div>
                 <div class="om-ba-field">
                   <label class="om-ba-label" for="BaModifiedBy">Modified By</label>
-                  <input type="text" class="om-ba-input" id="BaModifiedBy" name="BaModifiedBy" data-om-audit readonly disabled />
+                  <input type="text" class="om-ba-input" id="BaModifiedBy" name="BaModifiedBy" data-om-audit readonly
+                    disabled />
                 </div>
                 <div class="om-ba-field">
                   <label class="om-ba-label" for="BaSupervisedBy">Supervised By</label>
-                  <input type="text" class="om-ba-input" id="BaSupervisedBy" name="BaSupervisedBy" data-om-audit readonly disabled />
+                  <input type="text" class="om-ba-input" id="BaSupervisedBy" name="BaSupervisedBy" data-om-audit
+                    readonly disabled />
                 </div>
                 <div class="om-ba-field">
                   <label class="om-ba-label" for="BaCreatedOn">Created On</label>
-                  <input type="text" class="om-ba-input" id="BaCreatedOn" name="BaCreatedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                  <input type="text" class="om-ba-input" id="BaCreatedOn" name="BaCreatedOn" placeholder="YYYY-MM-DD"
+                    data-om-audit readonly disabled />
                 </div>
                 <div class="om-ba-field">
                   <label class="om-ba-label" for="BaModifiedOn">Modified On</label>
-                  <input type="text" class="om-ba-input" id="BaModifiedOn" name="BaModifiedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                  <input type="text" class="om-ba-input" id="BaModifiedOn" name="BaModifiedOn" placeholder="YYYY-MM-DD"
+                    data-om-audit readonly disabled />
                 </div>
                 <div class="om-ba-field">
                   <label class="om-ba-label" for="BaSupervisedOn">Supervised On</label>
-                  <input type="text" class="om-ba-input" id="BaSupervisedOn" name="BaSupervisedOn" placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
+                  <input type="text" class="om-ba-input" id="BaSupervisedOn" name="BaSupervisedOn"
+                    placeholder="YYYY-MM-DD" data-om-audit readonly disabled />
                 </div>
               </div>
             </div>
@@ -285,13 +348,20 @@
 
         <aside class="action-panel" aria-label="Actions" style="background-color: #f5f5f5;">
           <div class="action-buttons" data-om-actions-view="officer">
-            <button type="button" class="btn-action" data-om-action="resign" disabled><i class="bi bi-door-open" style="font-size: 1.1rem; margin-right: 6px;"></i>Resign</button>
-            <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye" style="font-size: 1.1rem; margin-right: 6px;"></i>View</button>
-            <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus" style="font-size: 1.1rem; margin-right: 6px;"></i>Add</button>
-            <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil" style="font-size: 1.1rem; margin-right: 6px;"></i>Edit</button>
-            <button type="button" class="btn-action" data-om-action="delete" disabled><i class="bi bi-trash" style="font-size: 1.1rem; margin-right: 6px;"></i>Delete</button>
-            <button type="button" class="btn-action" data-om-action="save" disabled><i class="bi bi-check" style="font-size: 1.1rem; margin-right: 6px;"></i>Save</button>
-            <button type="button" class="btn-action" data-om-action="cancel"><i class="bi bi-x" style="font-size: 1.1rem; margin-right: 6px;"></i>Cancel</button>
+            <button type="button" class="btn-action" data-om-action="resign" disabled><i class="bi bi-door-open"
+                style="font-size: 1.1rem; margin-right: 6px;"></i>Resign</button>
+            <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye"
+                style="font-size: 1.1rem; margin-right: 6px;"></i>View</button>
+            <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus"
+                style="font-size: 1.1rem; margin-right: 6px;"></i>Add</button>
+            <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil"
+                style="font-size: 1.1rem; margin-right: 6px;"></i>Edit</button>
+            <button type="button" class="btn-action" data-om-action="delete" disabled><i class="bi bi-trash"
+                style="font-size: 1.1rem; margin-right: 6px;"></i>Delete</button>
+            <button type="button" class="btn-action" data-om-action="save" disabled><i class="bi bi-check"
+                style="font-size: 1.1rem; margin-right: 6px;"></i>Save</button>
+            <button type="button" class="btn-action" data-om-action="cancel"><i class="bi bi-x"
+                style="font-size: 1.1rem; margin-right: 6px;"></i>Cancel</button>
           </div>
 
           <div class="action-buttons" data-om-actions-view="branch-assigned" hidden>
@@ -309,7 +379,8 @@
 
   <!-- Officer Lookup Modal -->
   <!-- Client Lookup Modal (same as Maintain Guarantors) -->
-  <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
+  <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white justify-content-between">
@@ -367,7 +438,8 @@
           </form>
 
           <div class="mt-3">
-            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search Results</div>
+            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search
+              Results</div>
             <div class="position-relative" style="min-height: 240px;">
               <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
@@ -477,7 +549,8 @@
           </form>
 
           <div class="mt-3">
-            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search Results</div>
+            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search
+              Results</div>
             <div class="position-relative" style="min-height: 220px;">
               <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
@@ -515,7 +588,8 @@
   </div>
 
   <!-- Branch Lookup Modal -->
-  <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
+  <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white justify-content-between">
@@ -571,7 +645,8 @@
           </form>
 
           <div class="mt-3">
-            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search Results</div>
+            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search
+              Results</div>
             <div class="position-relative" style="min-height: 300px;">
               <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
@@ -601,7 +676,8 @@
   </div>
 
   <!-- Account Lookup Modal -->
-  <div class="modal fade" id="accountLookupModal" tabindex="-1" aria-labelledby="accountLookupModalLabel" aria-hidden="true">
+  <div class="modal fade" id="accountLookupModal" tabindex="-1" aria-labelledby="accountLookupModalLabel"
+    aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white justify-content-between">
@@ -658,7 +734,8 @@
           </form>
 
           <div class="mt-3">
-            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search Results</div>
+            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search
+              Results</div>
             <div class="position-relative" style="min-height: 300px;">
               <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle mb-0">
@@ -698,6 +775,82 @@
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../assets/js/services/static-data/staticDataService.js"></script>
   <script src="../../assets/js/pages/static-data/officers-maintenance.js"></script>
+  <script>
+    // Sidebar interaction logic adapted from Account Maintenance
+    document.addEventListener('DOMContentLoaded', () => {
+      // Toggle sidebar
+      const sidebar = document.getElementById('main-sidebar');
+      const toggle = document.getElementById('sidebarToggle');
+      const mainContainer = document.querySelector('.main-container');
+
+      if (sidebar && toggle) {
+        toggle.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const isCollapsed = sidebar.classList.toggle('collapsed');
+          if (mainContainer) mainContainer.classList.toggle('sidebar-collapsed', isCollapsed);
+          toggle.setAttribute('aria-expanded', !isCollapsed);
+
+          // Manage visibility of nav items based on section state
+          document.querySelectorAll('.nav-section--card').forEach(section => {
+            const items = section.querySelector('.nav-items--card');
+            if (items) items.hidden = !section.classList.contains('is-open');
+          });
+        });
+      }
+
+      // Toggle sections
+      document.querySelectorAll('[data-nav-section]').forEach(section => {
+        const header = section.querySelector('.nav-header--card');
+        if (!header) return;
+
+        header.addEventListener('click', (e) => {
+          if (e.target.closest('.nav-badge')) return; // ignore badge clicks if any
+
+          const sidebar = document.getElementById('main-sidebar');
+          if (sidebar && sidebar.classList.contains('collapsed')) {
+            // If collapsed, expand first
+            sidebar.classList.remove('collapsed');
+            if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+            if (toggle) toggle.setAttribute('aria-expanded', 'true');
+            // Close others
+            document.querySelectorAll('[data-nav-section]').forEach(s => {
+              s.classList.remove('is-open', 'expanded');
+              const items = s.querySelector('.nav-items--card');
+              if (items) items.hidden = true;
+            });
+            // Open this one
+            section.classList.add('is-open', 'expanded');
+            const items = section.querySelector('.nav-items--card');
+            if (items) items.hidden = false;
+            return;
+          }
+
+          const isOpen = section.classList.toggle('is-open');
+          section.classList.toggle('expanded', isOpen);
+
+          const items = section.querySelector('.nav-items--card');
+          const arrow = section.querySelector('.nav-arrow--card');
+
+          if (items) items.hidden = !isOpen;
+          if (arrow) arrow.setAttribute('aria-expanded', isOpen);
+        });
+      });
+
+      // Search
+      const searchInput = document.getElementById('submoduleSearch');
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          const term = this.value.toLowerCase().trim();
+          document.querySelectorAll('.sidebar-item--enhanced').forEach(item => {
+            const title = item.querySelector('.sidebar-item__title')?.textContent.toLowerCase() || '';
+            const desc = item.querySelector('.sidebar-item__description')?.textContent.toLowerCase() || '';
+            item.style.display = (!term || title.includes(term) || desc.includes(term)) ? '' : 'none';
+          });
+        });
+      }
+    });
+  </script>
 </body>
 
 </html>
