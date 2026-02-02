@@ -6,10 +6,91 @@ let currentDetailRecord = null;
 
 // ========== INITIALIZATION ==========
 document.addEventListener('DOMContentLoaded', function() {
+  initializeServices();
   initializeDetailForm();
   setupDetailEventListeners();
   disableDetailEdit();
 });
+
+// ========== SERVICE INITIALIZATION ==========
+async function initializeServices() {
+  try {
+    // Wait for services to be available
+    await waitForServices();
+    
+    // Load dropdown options from database
+    await Promise.all([
+      loadCities(),
+      loadBuildingTypes()
+    ]);
+    
+    console.log('More Detail services initialized successfully');
+  } catch (error) {
+    console.error('Error initializing services:', error);
+  }
+}
+
+function waitForServices() {
+  return new Promise((resolve) => {
+    const checkServices = () => {
+      if (typeof LookupService !== 'undefined' && LookupService.getSystemCodeOptions) {
+        resolve();
+      } else {
+        setTimeout(checkServices, 100);
+      }
+    };
+    checkServices();
+  });
+}
+
+// ========== DROPDOWN LOADING ==========
+async function loadCities() {
+  try {
+    const citySelect = document.getElementById('city');
+    if (!citySelect) return;
+    
+    const options = await LookupService.getSystemCodeOptions('CityID');
+    
+    // Clear existing options except placeholder
+    citySelect.innerHTML = '<option value="">--Select--</option>';
+    
+    // Add options from database
+    options.forEach(option => {
+      const optElement = document.createElement('option');
+      optElement.value = option.value;
+      optElement.textContent = option.label;
+      citySelect.appendChild(optElement);
+    });
+    
+    console.log('Cities loaded:', options.length);
+  } catch (error) {
+    console.error('Error loading cities:', error);
+  }
+}
+
+async function loadBuildingTypes() {
+  try {
+    const buildingTypeSelect = document.getElementById('typeOfBuilding');
+    if (!buildingTypeSelect) return;
+    
+    const options = await LookupService.getSystemCodeOptions('BuildingTypeID');
+    
+    // Clear existing options except placeholder
+    buildingTypeSelect.innerHTML = '<option value="">--Select--</option>';
+    
+    // Add options from database
+    options.forEach(option => {
+      const optElement = document.createElement('option');
+      optElement.value = option.value;
+      optElement.textContent = option.label;
+      buildingTypeSelect.appendChild(optElement);
+    });
+    
+    console.log('Building types loaded:', options.length);
+  } catch (error) {
+    console.error('Error loading building types:', error);
+  }
+}
 
 function initializeDetailForm() {
   // Set default values

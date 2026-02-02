@@ -92,10 +92,14 @@ function handleInlineAction(event) {
     const action = event.target.dataset.cbdInline;
     switch (action) {
         case 'new':
+            currentMode = 'add';
             clearForm();
+            updateButtonStates();
             break;
         case 'alter':
-            // Similar to edit but inline
+            if (!selectedAccount) return;
+            currentMode = 'edit-item';
+            updateButtonStates();
             break;
         case 'remove':
             removeAccount();
@@ -111,9 +115,123 @@ function handleInlineAction(event) {
 
 function handleLookup(event) {
     const type = event.target.dataset.cuLookup;
-    // Implement lookup functionality
-    console.log('Lookup for:', type);
+    console.log('[Center Bank Details] Lookup clicked:', type);
+    
+    switch(type) {
+        case 'bank':
+            console.log('[Center Bank Details] Opening bank search...');
+            openBankSearch();
+            break;
+        case 'branch':
+            console.log('[Center Bank Details] Opening bank branch search...');
+            openBankBranchSearch();
+            break;
+        default:
+            console.log('[Center Bank Details] Unknown lookup type:', type);
+    }
 }
+
+/**
+ * Open bank search dialog
+ */
+function openBankSearch() {
+    console.log('[Center Bank Details] Opening bank search dialog');
+
+    // Open search dialog in local modal
+    const modal = document.getElementById('bankSearchModal');
+    const iframe = document.getElementById('bankSearchFrame');
+    const modalTitle = document.getElementById('bankSearchModalLabel');
+
+    if (!modal || !iframe || !modalTitle) {
+        console.error('[Center Bank Details] Modal elements not found');
+        return;
+    }
+
+    modalTitle.textContent = 'Bank Search';
+    iframe.src = '../../../common/searchDialogs/bank-search/bank-search.html';
+
+    // Use Bootstrap modal
+    const bsModal = new bootstrap.Modal(modal);
+    bsModal.show();
+
+    console.log('[Center Bank Details] Bank search dialog opened');
+}
+
+/**
+ * Open bank branch search dialog
+ */
+function openBankBranchSearch() {
+    const bankId = document.getElementById('BankId').value.trim();
+    if (!bankId) {
+        showMessage('Please select a bank first', 'error');
+        return;
+    }
+
+    console.log('[Center Bank Details] Opening bank branch search dialog');
+
+    // Open search dialog in local modal
+    const modal = document.getElementById('bankBranchSearchModal');
+    const iframe = document.getElementById('bankBranchSearchFrame');
+    const modalTitle = document.getElementById('bankBranchSearchModalLabel');
+
+    if (!modal || !iframe || !modalTitle) {
+        console.error('[Center Bank Details] Modal elements not found');
+        return;
+    }
+
+    modalTitle.textContent = 'Bank Branch Search';
+    iframe.src = '../../../common/searchDialogs/bank-branch-search/bank-branch-search.html';
+
+    // Use Bootstrap modal
+    const bsModal = new bootstrap.Modal(modal);
+    bsModal.show();
+
+    console.log('[Center Bank Details] Bank branch search dialog opened');
+}
+
+/**
+ * Listen for messages from search dialogs
+ */
+window.addEventListener('message', function(event) {
+    if (event.data.type === 'BANK_SELECTED') {
+        console.log('[Center Bank Details] Bank selected:', event.data);
+        document.getElementById('BankId').value = event.data.bankId;
+        document.getElementById('InstitutionName').value = event.data.bankName || '';
+        showMessage('Bank selected', 'success');
+
+        // Close the bank search modal
+        const modal = document.getElementById('bankSearchModal');
+        if (modal) {
+            const bsModal = bootstrap.Modal.getInstance(modal);
+            if (bsModal) bsModal.hide();
+        }
+    } else if (event.data.type === 'BANK_BRANCH_SELECTED') {
+        console.log('[Center Bank Details] Bank branch selected:', event.data);
+        document.getElementById('BranchId').value = event.data.branchId;
+        document.getElementById('BranchName').value = event.data.branchName || '';
+        showMessage('Branch selected', 'success');
+
+        // Close the bank branch search modal
+        const modal = document.getElementById('bankBranchSearchModal');
+        if (modal) {
+            const bsModal = bootstrap.Modal.getInstance(modal);
+            if (bsModal) bsModal.hide();
+        }
+    } else if (event.data.type === 'kairo-dataentry-close') {
+        // Handle close from search dialog - close any open modals
+        const bankModal = document.getElementById('bankSearchModal');
+        const branchModal = document.getElementById('bankBranchSearchModal');
+
+        if (bankModal) {
+            const bsModal = bootstrap.Modal.getInstance(bankModal);
+            if (bsModal) bsModal.hide();
+        }
+        if (branchModal) {
+            const bsModal = bootstrap.Modal.getInstance(branchModal);
+            if (bsModal) bsModal.hide();
+        }
+    }
+});
 
 /**
  * Get parent context (Branch ID and Center ID) from Center Maintenance
@@ -215,7 +333,11 @@ async function loadBankAccounts() {
         // Check if response has data - look for Details01 array
         if (response && response.success && response.data && response.data.Details01 && Array.isArray(response.data.Details01) && response.data.Details01.length > 0) {
             // Populate bankAccountsData with server response
-            bankAccountsData.push(...response.data.Details01);
+            bankAccountsData.push(...response.data.Details01.map(account => ({
+                ...account,
+                // Store original UpdateCount for incrementing during save
+                originalUpdateCount: account.UpdateCount || 1
+            })));
             
             // Clear loading message
             tbody.innerHTML = '';
@@ -256,26 +378,54 @@ async function loadBankAccounts() {
     }
 }
 
+function refreshGrid() {
+    const tbody = document.querySelector('.cm-lookup__table tbody');
+    tbody.innerHTML = '';
+    
+    if (bankAccountsData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-3 text-muted">No bank accounts found for this center.</td></tr>';
+        return;
+    }
+    
+    bankAccountsData.forEach(account => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${account.AccountID || account.accountId || ''}</td>
+            <td>${account.InstitutionName || account.institutionName || ''}</td>
+            <td>${account.BranchID || account.branchId || ''}</td>
+            <td>${account.BranchName || account.branchName || ''}</td>
+            <td>${account.Balance || account.balance || '0.00'}</td>
+            <td>${account.TitleOfAccount || account.titleOfAccount || ''}</td>
+            <td>${account.Signatory || account.signatory || ''}</td>
+        `;
+        row.addEventListener('click', () => selectAccount(account));
+        tbody.appendChild(row);
+    });
+}
+
 function selectAccount(account) {
     selectedAccount = account;
-    populateForm(account);
+    // Only populate form if in edit mode, not in add mode
+    if (currentMode === 'edit') {
+        populateForm(account);
+    }
     updateButtonStates();
 }
 
 function populateForm(account) {
-    document.getElementById('AccountType').value = account.ProductTypeID || '';
-    document.getElementById('InstitutionType').value = account.InstitutionTypeID || '';
-    document.getElementById('BankId').value = account.BankID || '';
-    document.getElementById('InstitutionName').value = account.InstitutionName || '';
-    document.getElementById('BranchId').value = account.BranchID || '';
-    document.getElementById('BranchName').value = account.BranchName || '';
-    document.getElementById('TitleOfAccount').value = account.TitleOfAccount || '';
-    document.getElementById('AccountId').value = account.AccountID || '';
-    document.getElementById('Signatory').value = account.Signatory || '';
-    document.getElementById('Balance').value = account.Balance || '';
-    document.getElementById('AdvanceAmount').value = account.AdvanceAmount || '';
-    document.getElementById('Terms').value = account.Term || '';
-    document.getElementById('MonthlyPayment').value = account.MonthlyPayment || '';
+    document.getElementById('AccountType').value = account.ProductTypeID || account.accountType || '';
+    document.getElementById('InstitutionType').value = account.InstitutionTypeID || account.institutionType || '';
+    document.getElementById('BankId').value = account.BankID || account.bankId || '';
+    document.getElementById('InstitutionName').value = account.InstitutionName || account.institutionName || '';
+    document.getElementById('BranchId').value = account.BranchID || account.branchId || '';
+    document.getElementById('BranchName').value = account.BranchName || account.branchName || '';
+    document.getElementById('TitleOfAccount').value = account.TitleOfAccount || account.titleOfAccount || '';
+    document.getElementById('AccountId').value = account.AccountID || account.accountId || '';
+    document.getElementById('Signatory').value = account.Signatory || account.signatory || '';
+    document.getElementById('Balance').value = account.Balance || account.balance || '';
+    document.getElementById('AdvanceAmount').value = account.AdvanceAmount || account.advanceAmount || '';
+    document.getElementById('Terms').value = account.Term || account.terms || '';
+    document.getElementById('MonthlyPayment').value = account.MonthlyPayment || account.monthlyPayment || '';
 }
 
 function clearForm() {
@@ -284,7 +434,10 @@ function clearForm() {
     });
     document.getElementById('AccountType').value = '--Select--';
     document.getElementById('InstitutionType').value = '--Select--';
-    selectedAccount = null;
+    // Don't clear selectedAccount when in edit mode with alter
+    if (currentMode !== 'edit') {
+        selectedAccount = null;
+    }
     updateButtonStates();
 }
 
@@ -292,63 +445,196 @@ function addNewAccount() {
     currentMode = 'add';
     clearForm();
     updateButtonStates();
+    
+    // Explicitly enable form inputs for adding new account
+    const inputs = document.querySelectorAll('#AccountType, #InstitutionType, #BankId, #InstitutionName, #BranchId, #BranchName, #TitleOfAccount, #AccountId, #Signatory, #Balance, #AdvanceAmount, #Terms, #MonthlyPayment');
+    inputs.forEach(input => {
+        input.disabled = false;
+    });
+    
+    // Enable lookup buttons
+    document.querySelectorAll('[data-cu-lookup]').forEach(btn => {
+        btn.disabled = false;
+    });
 }
 
 function editAccount() {
-    if (!selectedAccount) return;
     currentMode = 'edit';
     updateButtonStates();
 }
 
-function deleteAccount() {
-    if (!selectedAccount) return;
-    if (confirm('Are you sure you want to delete this account?')) {
-        const index = bankAccountsData.findIndex(acc => acc.accountId === selectedAccount.accountId);
-        if (index > -1) {
-            bankAccountsData.splice(index, 1);
-            loadBankAccounts();
+async function deleteAccount() {
+    // This is the main Delete button - deletes all bank accounts for the group
+    if (bankAccountsData.length === 0) {
+        showMessage('No bank accounts to delete', 'warning');
+        return;
+    }
+
+    if (!confirm('Are you sure you want to delete all bank accounts for this group? This action cannot be undone.')) {
+        return;
+    }
+
+    try {
+        showMessage('Deleting bank accounts...', 'info');
+
+        // Prepare request data for deleteGroupBankAccounts
+        const requestData = {
+            OurBranchID: parentContext.branchId,
+            GroupID: parentContext.centerId
+        };
+
+        console.log('[Center Bank Details] Deleting bank accounts:', requestData);
+
+        const response = await window.GroupService.deleteGroupBankAccounts(requestData);
+
+        console.log('[Center Bank Details] Delete response:', response);
+
+        if (response.success) {
+            showMessage('All bank accounts deleted successfully', 'success');
+
+            // Clear local data and reload from server
+            bankAccountsData.length = 0;
+            selectedAccount = null;
             clearForm();
-            showMessage('Account deleted successfully', 'success');
+            await loadBankAccounts();
+            currentMode = 'view';
+            updateButtonStates();
+        } else {
+            showMessage('Failed to delete bank accounts: ' + (response.message || 'Unknown error'), 'error');
         }
+    } catch (error) {
+        console.error('[Center Bank Details] Error deleting bank accounts:', error);
+        showMessage('Failed to delete bank accounts: ' + (error.message || 'Unknown error'), 'error');
     }
 }
 
-function saveAccount() {
+async function saveAccount() {
+    // This is the main Save button - saves all changes to server
+    if (bankAccountsData.length === 0) {
+        showMessage('No data to save', 'warning');
+        return;
+    }
+
+    try {
+        // Prepare DetailRecords as XML
+        const detailRecordsXml = generateBankAccountsXml(bankAccountsData);
+
+        // Calculate the maximum UpdateCount from all accounts for the request
+        const maxUpdateCount = bankAccountsData.length > 0 
+            ? Math.max(...bankAccountsData.map(acc => acc.originalUpdateCount || 1))
+            : 1;
+
+        // Prepare request data for addEditGroupBankAccounts
+        const requestData = {
+            OurBranchID: parentContext.branchId,
+            GroupID: parentContext.centerId,
+            OperatedOn: new Date().toISOString(),
+            OperatedBy: 'CSADM', // TODO: Get actual operator ID from session/context
+            SupervisedBy: 'CSADM', // TODO: Get actual supervisor ID from session/context
+            UpdateCount: maxUpdateCount,
+            DetailRecords: detailRecordsXml
+        };
+
+        console.log('[Center Bank Details] Saving bank accounts:', requestData);
+
+        const response = await window.GroupService.addEditGroupBankAccounts(requestData);
+
+        console.log('[Center Bank Details] Save response:', response);
+
+        if (response.success) {
+            showMessage('Bank accounts saved successfully', 'success');
+
+            // Reload from server to get updated data
+            await loadBankAccounts();
+            currentMode = 'view';
+            selectedAccount = null;
+            updateButtonStates();
+        } else {
+            showMessage('Failed to save bank accounts: ' + (response.message || 'Unknown error'), 'error');
+        }
+    } catch (error) {
+        console.error('[Center Bank Details] Error saving:', error);
+        showMessage('Failed to save changes: ' + (error.message || 'Unknown error'), 'error');
+    }
+}
+
+function updateAccount() {
     const formData = getFormData();
     if (!validateFormData(formData)) return;
 
     if (currentMode === 'add') {
+        // Add new item to the grid
         bankAccountsData.push(formData);
-        showMessage('Account added successfully', 'success');
-    } else if (currentMode === 'edit' && selectedAccount) {
-        const index = bankAccountsData.findIndex(acc => acc.accountId === selectedAccount.accountId);
+        showMessage('Account added to grid', 'success');
+    } else if (currentMode === 'edit-item' && selectedAccount) {
+        // Update existing item in the grid
+        const accountIdToMatch = selectedAccount.AccountID || selectedAccount.accountId;
+        const index = bankAccountsData.findIndex(acc => 
+            (acc.AccountID || acc.accountId) === accountIdToMatch
+        );
         if (index > -1) {
-            bankAccountsData[index] = formData;
-            showMessage('Account updated successfully', 'success');
+            // Update the item with new form data, preserving any fields not in form
+            bankAccountsData[index] = {
+                ...bankAccountsData[index],
+                AccountID: formData.accountId,
+                accountId: formData.accountId,
+                ProductTypeID: formData.accountType,
+                InstitutionTypeID: formData.institutionType,
+                BankID: formData.bankId,
+                InstitutionName: formData.institutionName,
+                BranchID: formData.branchId,
+                BranchName: formData.branchName,
+                TitleOfAccount: formData.titleOfAccount,
+                Signatory: formData.signatory,
+                Balance: formData.balance,
+                AdvanceAmount: formData.advanceAmount,
+                Term: formData.terms,
+                MonthlyPayment: formData.monthlyPayment
+            };
+            showMessage('Account updated in grid', 'success');
         }
     }
 
-    loadBankAccounts();
-    currentMode = 'view';
+    // Refresh the grid display without reloading from server
+    refreshGrid();
+    
+    // Return to edit mode so New button is re-enabled
+    currentMode = 'edit';
+    selectedAccount = null;
+    clearForm();
     updateButtonStates();
 }
 
-function updateAccount() {
-    saveAccount();
-}
-
 function removeAccount() {
-    deleteAccount();
+    if (!selectedAccount) return;
+    if (confirm('Are you sure you want to delete this account?')) {
+        const index = bankAccountsData.findIndex(acc => 
+            (acc.AccountID || acc.accountId) === (selectedAccount.AccountID || selectedAccount.accountId)
+        );
+        if (index > -1) {
+            bankAccountsData.splice(index, 1);
+            refreshGrid();
+            selectedAccount = null;
+            clearForm();
+            showMessage('Account removed from grid', 'success');
+            
+            // Stay in edit mode or return based on data
+            if (bankAccountsData.length > 0) {
+                currentMode = 'edit';
+            } else {
+                currentMode = 'view';
+            }
+            updateButtonStates();
+        }
+    }
 }
 
 function cancelOperation() {
     currentMode = 'view';
-    if (selectedAccount) {
-        populateForm(selectedAccount);
-    } else {
-        clearForm();
-    }
-    updateButtonStates();
+    selectedAccount = null;
+    clearForm();
+    // Reload to restore original state
+    loadBankAccounts();
 }
 
 function goBack() {
@@ -389,18 +675,50 @@ function validateForm() {
 
 function updateButtonStates() {
     const hasSelection = !!selectedAccount;
-    const isEditing = currentMode === 'add' || currentMode === 'edit';
+    const isEditing = currentMode === 'add' || currentMode === 'edit' || currentMode === 'edit-item';
+    const hasData = bankAccountsData.length > 0;
 
     // Main buttons
-    document.querySelector('[data-cu-action="edit"]').disabled = !hasSelection;
-    document.querySelector('[data-cu-action="delete"]').disabled = !hasSelection;
-    document.querySelector('[data-cu-action="save"]').disabled = !isEditing;
+    document.querySelector('[data-cu-action="edit"]').disabled = isEditing || !hasSelection;
+    document.querySelector('[data-cu-action="delete"]').disabled = isEditing || !hasSelection;
+    // Save is active when in edit mode AND there's data in the grid
+    document.querySelector('[data-cu-action="save"]').disabled = !(currentMode === 'edit' && hasData);
     document.querySelector('[data-cu-action="cancel"]').disabled = !isEditing;
 
-    // Inline buttons
-    document.querySelector('[data-cbd-inline="alter"]').disabled = !hasSelection;
-    document.querySelector('[data-cbd-inline="remove"]').disabled = !hasSelection;
-    document.querySelector('[data-cbd-inline="update"]').disabled = !isEditing;
+    // Inline buttons logic based on mode
+    if (currentMode === 'edit') {
+        // Edit mode: New, Alter, Remove enabled; Update, Clear disabled
+        document.querySelector('[data-cbd-inline="new"]').disabled = false;
+        document.querySelector('[data-cbd-inline="alter"]').disabled = !hasSelection;
+        document.querySelector('[data-cbd-inline="remove"]').disabled = !hasSelection;
+        document.querySelector('[data-cbd-inline="update"]').disabled = true;
+        document.querySelector('[data-cbd-inline="clear"]').disabled = true;
+    } else if (currentMode === 'add' || currentMode === 'edit-item') {
+        // Add/Edit-item mode: New, Alter, Remove disabled; Update, Clear enabled
+        document.querySelector('[data-cbd-inline="new"]').disabled = true;
+        document.querySelector('[data-cbd-inline="alter"]').disabled = true;
+        document.querySelector('[data-cbd-inline="remove"]').disabled = true;
+        document.querySelector('[data-cbd-inline="update"]').disabled = false;
+        document.querySelector('[data-cbd-inline="clear"]').disabled = false;
+    } else {
+        // View mode: all disabled
+        document.querySelector('[data-cbd-inline="new"]').disabled = true;
+        document.querySelector('[data-cbd-inline="alter"]').disabled = true;
+        document.querySelector('[data-cbd-inline="remove"]').disabled = true;
+        document.querySelector('[data-cbd-inline="update"]').disabled = true;
+        document.querySelector('[data-cbd-inline="clear"]').disabled = true;
+    }
+
+    // Form inputs
+    const inputs = document.querySelectorAll('#AccountType, #InstitutionType, #BankId, #InstitutionName, #BranchId, #BranchName, #TitleOfAccount, #AccountId, #Signatory, #Balance, #AdvanceAmount, #Terms, #MonthlyPayment');
+    inputs.forEach(input => {
+        input.disabled = !(currentMode === 'add' || currentMode === 'edit-item');
+    });
+
+    // Lookup buttons
+    document.querySelectorAll('[data-cu-lookup]').forEach(btn => {
+        btn.disabled = !(currentMode === 'add' || currentMode === 'edit-item');
+    });
 }
 
 /**
@@ -417,10 +735,21 @@ function setButtonStatesForDataExists() {
 
     // Inline buttons
     document.querySelector('[data-cbd-inline="new"]').disabled = true;
-    document.querySelector('[data-cbd-inline="alter"]').disabled = false;
-    document.querySelector('[data-cbd-inline="remove"]').disabled = false;
+    document.querySelector('[data-cbd-inline="alter"]').disabled = true;
+    document.querySelector('[data-cbd-inline="remove"]').disabled = true;
     document.querySelector('[data-cbd-inline="update"]').disabled = true;
     document.querySelector('[data-cbd-inline="clear"]').disabled = true;
+
+    // Form inputs disabled
+    const inputs = document.querySelectorAll('#AccountType, #InstitutionType, #BankId, #InstitutionName, #BranchId, #BranchName, #TitleOfAccount, #AccountId, #Signatory, #Balance, #AdvanceAmount, #Terms, #MonthlyPayment');
+    inputs.forEach(input => {
+        input.disabled = true;
+    });
+
+    // Lookup buttons disabled
+    document.querySelectorAll('[data-cu-lookup]').forEach(btn => {
+        btn.disabled = true;
+    });
 }
 
 /**
@@ -441,6 +770,52 @@ function setButtonStatesForNoData() {
     document.querySelector('[data-cbd-inline="remove"]').disabled = true;
     document.querySelector('[data-cbd-inline="update"]').disabled = true;
     document.querySelector('[data-cbd-inline="clear"]').disabled = false;
+
+    // Form inputs disabled
+    const inputs = document.querySelectorAll('#AccountType, #InstitutionType, #BankId, #InstitutionName, #BranchId, #BranchName, #TitleOfAccount, #AccountId, #Signatory, #Balance, #AdvanceAmount, #Terms, #MonthlyPayment');
+    inputs.forEach(input => {
+        input.disabled = true;
+    });
+
+    // Lookup buttons disabled
+    document.querySelectorAll('[data-cu-lookup]').forEach(btn => {
+        btn.disabled = true;
+    });
+}
+
+function generateBankAccountsXml(bankAccounts) {
+    if (!bankAccounts || bankAccounts.length === 0) {
+        return '<BankAccounts></BankAccounts>';
+    }
+
+    let xml = '<BankAccounts>';
+
+    bankAccounts.forEach(account => {
+        xml += '<BankAccount>';
+        xml += `<AccountID>${account.AccountID || account.accountId || ''}</AccountID>`;
+        xml += `<InstitutionName>${account.InstitutionName || account.institutionName || ''}</InstitutionName>`;
+        xml += `<InstitutionTypeID>${account.InstitutionTypeID || account.institutionType || ''}</InstitutionTypeID>`;
+        xml += `<BankID>${account.BankID || account.bankId || ''}</BankID>`;
+        xml += `<BranchID>${account.BranchID || account.branchId || ''}</BranchID>`;
+        xml += `<BranchName>${account.BranchName || account.branchName || ''}</BranchName>`;
+        xml += `<TitleOfAccount>${account.TitleOfAccount || account.titleOfAccount || ''}</TitleOfAccount>`;
+        xml += `<Signatory>${account.Signatory || account.signatory || ''}</Signatory>`;
+        xml += `<Balance>${account.Balance || account.balance || '0.00'}</Balance>`;
+        xml += `<AdvanceAmount>${account.AdvanceAmount || account.advanceAmount || '0.00'}</AdvanceAmount>`;
+        xml += `<Term>${account.Term || account.terms || ''}</Term>`;
+        xml += `<MonthlyPayment>${account.MonthlyPayment || account.monthlyPayment || '0.00'}</MonthlyPayment>`;
+        xml += `<ProductTypeID>${account.ProductTypeID || account.accountType || ''}</ProductTypeID>`;
+        
+        // Use incremented UpdateCount for existing accounts, 1 for new accounts
+        const updateCount = account.originalUpdateCount ? account.originalUpdateCount + 1 : 1;
+        xml += `<UpdateCount>${updateCount}</UpdateCount>`;
+        
+        xml += '</BankAccount>';
+    });
+
+    xml += '</BankAccounts>';
+
+    return xml;
 }
 
 function showMessage(message, type = 'info') {

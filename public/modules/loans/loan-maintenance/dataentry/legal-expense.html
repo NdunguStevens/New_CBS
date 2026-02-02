@@ -12,210 +12,239 @@
 
 <body class="loan-maintenance-sub copilot-theme" data-page="loan-maintenance-sub">
   <main class="lm-subpage" aria-label="Legal Expense">
-    <section class="card-surface llex-shell" aria-label="Legal Expense">
+    <section class="card-surface llex-shell" data-llex-root aria-label="Legal Expense">
       <div class="llex-body">
         <section class="llex-content" aria-label="Legal Expense Details">
+          <!-- Account Details Section -->
           <section class="llex-panel" aria-label="Account Details">
             <div class="lm-section-header">Account Details</div>
-            <div class="p-2">
-              <div class="llex-form-grid">
-                <div class="llex-row">
-                  <label class="llex-label" for="BranchID">Branch ID</label>
+            <div class="container-fluid px-2 py-2">
+              <div class="row g-2">
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label cbs-label--required" for="BranchID">Branch ID</label>
                   <div class="input-group input-group-sm">
-                    <input class="form-control llex-code" id="BranchID" name="BranchID" type="text" value="0101" />
-                    <input class="form-control" id="BranchName" name="BranchName" type="text" value="Head Office" title="Branch Name" aria-label="Branch Name" />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup branch" title="Lookup branch">
+                    <input class="form-control" id="BranchID" name="BranchID" type="text" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup branch" title="Lookup branch" data-lookup="branch">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="llex-row">
-                  <label class="llex-label" for="ClientID">Client ID</label>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="BranchName">Branch Name</label>
+                  <input class="form-control form-control-sm" id="BranchName" name="BranchName" type="text" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="ClientID">Client ID</label>
                   <div class="input-group input-group-sm">
-                    <input class="form-control llex-code" id="ClientID" name="ClientID" type="text" />
-                    <input class="form-control" id="ClientName" name="ClientName" type="text" title="Client Name" aria-label="Client Name" />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup client" title="Lookup client">
+                    <input class="form-control" id="ClientID" name="ClientID" type="text" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup client" title="Lookup client" data-lookup="client">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="llex-row">
-                  <label class="llex-label llex-label--em" for="AccountID">Account ID</label>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="ClientName">Client Name</label>
+                  <input class="form-control form-control-sm" id="ClientName" name="ClientName" type="text" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label cbs-label--required" for="AccountID">Account ID</label>
                   <div class="input-group input-group-sm">
-                    <input class="form-control llex-code" id="AccountID" name="AccountID" type="text" />
-                    <input class="form-control" id="AccountName" name="AccountName" type="text" title="Account Name" aria-label="Account Name" />
-                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup account" title="Lookup account">
+                    <input class="form-control" id="AccountID" name="AccountID" type="text" />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup account" title="Lookup account" data-lookup="account">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="llex-row llex-row--compact">
-                  <label class="llex-label" for="LoanSeries">Loan Series</label>
-                  <input class="form-control form-control-sm llex-small" id="LoanSeries" name="LoanSeries" type="text" />
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="AccountName">Account Name</label>
+                  <input class="form-control form-control-sm" id="AccountName" name="AccountName" type="text" readonly />
                 </div>
-
-                <div class="llex-row llex-row--compact">
-                  <label class="llex-label" for="TotalLegalExpense">Total Legal Expense</label>
-                  <input class="form-control form-control-sm llex-small" id="TotalLegalExpense" name="TotalLegalExpense" type="text" value="0.00" />
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="LoanSeries">Loan Series</label>
+                  <input class="form-control form-control-sm" id="LoanSeries" name="LoanSeries" type="text" readonly />
+                </div>
+                <div class="col-md-2 col-6">
+                  <label class="cbs-label" for="TotalLegalExpense">Total Legal Expense</label>
+                  <input class="form-control form-control-sm" id="TotalLegalExpense" name="TotalLegalExpense" type="text" value="0.00" readonly />
                 </div>
               </div>
             </div>
           </section>
 
+          <!-- Transaction Details Section -->
           <section class="llex-panel" aria-label="Transaction Details">
             <div class="lm-section-header">Transaction Details</div>
-            <div class="p-2">
-              <div class="llex-txn-grid">
-                <div class="llex-txn-left">
-                  <div class="llex-row">
-                    <label class="llex-label llex-label--em" for="TransferType">Transfer Type</label>
-                    <select class="form-select form-select-sm" id="TransferType" name="TransferType">
-                      <option value="">--Select--</option>
-                      <option>Transfer</option>
-                      <option>Cash</option>
-                    </select>
-                  </div>
+            <div class="container-fluid px-2 py-2">
+              <div class="row g-2">
+                <div class="col-md-3">
+                  <label class="cbs-label cbs-label--required" for="TransferType">Transfer Type</label>
+                  <select class="form-select form-select-sm" id="TransferType" name="TransferType">
+                    <option value="">--Select--</option>
+                    <option value="T">Transfer</option>
+                    <option value="C">Cash</option>
+                  </select>
+                </div>
 
-                  <div class="llex-row">
-                    <label class="llex-label llex-label--em" for="TransactionType">Transaction Type</label>
-                    <select class="form-select form-select-sm" id="TransactionType" name="TransactionType">
-                      <option value="">--Select--</option>
-                      <option>Legal Expense</option>
-                    </select>
+                <div class="col-md-3">
+                  <label class="cbs-label" for="Till">Till</label>
+                  <input class="form-control form-control-sm" id="Till" name="Till" type="text" readonly />
+                </div>
+
+                <div class="col-md-3">
+                  <label class="cbs-label cbs-label--required" for="TransactionType">Transaction Type</label>
+                  <select class="form-select form-select-sm" id="TransactionType" name="TransactionType">
+                    <option value="">--Select--</option>
+                    <option value="LE">Legal Expense</option>
+                  </select>
+                </div>
+
+                <div class="col-md-3">
+                  <label class="cbs-label cbs-label--required" for="AccountType">Account Type</label>
+                  <select class="form-select form-select-sm" id="AccountType" name="AccountType">
+                    <option value="">--Select--</option>
+                    <option value="G">GL</option>
+                    <option value="C">CASA</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label class="cbs-label cbs-label--conditional" for="ContraBranchID">Branch ID</label>
+                  <div class="input-group input-group-sm">
+                    <input class="form-control" id="ContraBranchID" name="ContraBranchID" type="text" style="max-width: 100px;" />
+                    <input class="form-control" id="ContraBranchName" name="ContraBranchName" type="text" title="Contra Branch Name" aria-label="Contra Branch Name" readonly />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup contra branch" title="Lookup contra branch" data-lookup="contra-branch">
+                      <i class="bi bi-search"></i>
+                    </button>
                   </div>
                 </div>
 
-                <div class="llex-txn-right">
-                  <div class="llex-row">
-                    <label class="llex-label" for="Till">Till</label>
-                    <input class="form-control form-control-sm" id="Till" name="Till" type="text" />
-                  </div>
-
-                  <div class="llex-row">
-                    <label class="llex-label llex-label--em" for="AccountType">Account Type</label>
-                    <select class="form-select form-select-sm" id="AccountType" name="AccountType">
-                      <option value="">--Select--</option>
-                      <option>GL</option>
-                      <option>CASA</option>
-                    </select>
-                  </div>
-                </div>
-              </div>
-
-              <div class="llex-row">
-                <label class="llex-label" for="ContraBranchID">Branch ID</label>
-                <div class="input-group input-group-sm">
-                  <input class="form-control llex-code" id="ContraBranchID" name="ContraBranchID" type="text" />
-                  <input class="form-control" id="ContraBranchName" name="ContraBranchName" type="text" title="Branch Name" aria-label="Contra Branch Name" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup contra branch" title="Lookup contra branch">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="llex-row">
-                <label class="llex-label" for="ContraAccountID">Account ID</label>
-                <div class="input-group input-group-sm">
-                  <input class="form-control llex-code" id="ContraAccountID" name="ContraAccountID" type="text" />
-                  <input class="form-control" id="ContraAccountName" name="ContraAccountName" type="text" title="Account Name" aria-label="Contra Account Name" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup contra account" title="Lookup contra account">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="llex-two-col">
-                <div class="llex-two-col__col">
-                  <div class="llex-row llex-row--compact">
-                    <label class="llex-label llex-label--em" for="FixedAmount">Fixed Amount</label>
-                    <input class="form-control form-control-sm" id="FixedAmount" name="FixedAmount" type="text" value="0.00" />
-                  </div>
-
-                  <div class="llex-row llex-row--compact">
-                    <label class="llex-label" for="LocalAmount">Local Amount</label>
-                    <input class="form-control form-control-sm" id="LocalAmount" name="LocalAmount" type="text" value="0.00" />
-                  </div>
-
-                  <div class="llex-row llex-row--compact">
-                    <label class="llex-label" for="ForexGainLoss">Forex Gain / Loss</label>
-                    <input class="form-control form-control-sm" id="ForexGainLoss" name="ForexGainLoss" type="text" value="0.00" />
+                <div class="col-md-6">
+                  <label class="cbs-label cbs-label--conditional" for="ContraAccountID">Account ID</label>
+                  <div class="input-group input-group-sm">
+                    <input class="form-control" id="ContraAccountID" name="ContraAccountID" type="text" style="max-width: 150px;" />
+                    <input class="form-control" id="ContraAccountName" name="ContraAccountName" type="text" title="Contra Account Name" aria-label="Contra Account Name" readonly />
+                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup contra account" title="Lookup contra account" data-lookup="contra-account">
+                      <i class="bi bi-search"></i>
+                    </button>
                   </div>
                 </div>
 
-                <div class="llex-two-col__col">
-                  <div class="llex-row llex-row--compact">
-                    <label class="llex-label llex-label--em" for="ExchangeRate">Exchange Rate</label>
-                    <input class="form-control form-control-sm" id="ExchangeRate" name="ExchangeRate" type="text" value="1.0000" />
-                  </div>
+                <div class="col-md-3">
+                  <label class="cbs-label cbs-label--required" for="FixedAmount">Fixed Amount</label>
+                  <input class="form-control form-control-sm" id="FixedAmount" name="FixedAmount" type="text" value="0.00" />
+                </div>
 
-                  <div class="llex-row llex-row--compact">
-                    <label class="llex-label" for="ReferenceNo">Reference No.</label>
-                    <input class="form-control form-control-sm" id="ReferenceNo" name="ReferenceNo" type="text" />
-                  </div>
+                <div class="col-md-3">
+                  <label class="cbs-label cbs-label--conditional" for="ExchangeRate">Exchange Rate</label>
+                  <input class="form-control form-control-sm" id="ExchangeRate" name="ExchangeRate" type="text" value="1.0000" />
+                </div>
+
+                <div class="col-md-3">
+                  <label class="cbs-label" for="LocalAmount">Local Amount</label>
+                  <input class="form-control form-control-sm" id="LocalAmount" name="LocalAmount" type="text" value="0.00" readonly />
+                </div>
+
+                <div class="col-md-3">
+                  <label class="cbs-label" for="ReferenceNo">Reference No.</label>
+                  <input class="form-control form-control-sm" id="ReferenceNo" name="ReferenceNo" type="text" maxlength="15" />
+                </div>
+
+                <div class="col-md-6">
+                  <label class="cbs-label" for="ForexGainLoss">Forex Gain / Loss</label>
+                  <input class="form-control form-control-sm" id="ForexGainLoss" name="ForexGainLoss" type="text" value="0.00" readonly />
+                </div>
+
+                <div class="col-md-12">
+                  <label class="cbs-label cbs-label--required" for="Narration">Narration</label>
+                  <input class="form-control form-control-sm" id="Narration" name="Narration" type="text" maxlength="100" />
                 </div>
               </div>
 
-              <div class="llex-row llex-row--narr">
-                <label class="llex-label llex-label--em" for="Narration">Narration</label>
-                <input class="form-control form-control-sm" id="Narration" name="Narration" type="text" />
-              </div>
-
-              <div class="llex-mid-actions" aria-label="Transaction row actions">
-                <button type="button" class="btn btn-sm btn-outline-secondary llex-mid-btn" data-action="new">New</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary llex-mid-btn" data-action="alter">Alter</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary llex-mid-btn" data-action="remove">Remove</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary llex-mid-btn" data-action="update">Update</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary llex-mid-btn" data-action="clear">Clear</button>
+              <!-- Transaction Action Buttons -->
+              <div class="d-flex gap-2 mt-3 flex-wrap">
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="new">New</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="alter">Alter</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="remove">Remove</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="update">Update</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="clear">Clear</button>
               </div>
             </div>
           </section>
 
+          <!-- Transactions Grid -->
           <section class="llex-grid" aria-label="Transactions">
-            <div class="table-responsive">
-              <table class="table table-sm align-middle mb-0 llex-table">
-                <thead class="table-light">
+            <div class="table-responsive" style="max-height: 350px; overflow-y: auto;">
+              <table class="table table-sm align-middle mb-0 table-bordered table-hover">
+                <thead class="table-light sticky-top">
                   <tr>
-                    <th>ContraBranchID</th>
-                    <th>TrxType</th>
-                    <th>AccountType</th>
-                    <th>ContraAccountID</th>
-                    <th class="text-end">Amount</th>
-                    <th class="text-end">LocalAmount</th>
-                    <th class="text-end">ExchangeRate</th>
-                    <th>ReferenceNo</th>
-                    <th>TrxDescription</th>
+                    <th style="min-width: 100px;">Contra Branch ID</th>
+                    <th style="min-width: 120px;">Transaction Type</th>
+                    <th style="min-width: 100px;">Account Type</th>
+                    <th style="min-width: 150px;">Contra Account ID</th>
+                    <th class="text-end" style="min-width: 120px;">Amount</th>
+                    <th class="text-end" style="min-width: 120px;">Local Amount</th>
+                    <th class="text-end" style="min-width: 100px;">Exchange Rate</th>
+                    <th style="min-width: 120px;">Reference No</th>
+                    <th style="min-width: 200px;">Narration</th>
                   </tr>
                 </thead>
                 <tbody data-llex-rows></tbody>
               </table>
-              <div class="p-3 text-muted" data-llex-empty>No records to display.</div>
+            </div>
+            <div class="p-3 text-muted" data-llex-empty style="display: none;">No transactions to display.</div>
+          </section>
+
+          <!-- Behind The Scene Section -->
+          <section class="llex-panel" aria-label="Behind The Scene">
+            <div class="lm-section-header">Behind The Scene</div>
+            <div class="container-fluid px-2 py-2">
+              <div class="row g-2">
+                <div class="col-md-3">
+                  <label class="cbs-label" for="CurrencyID">Currency ID</label>
+                  <input class="form-control form-control-sm" id="CurrencyID" name="CurrencyID" type="text" readonly />
+                </div>
+
+                <div class="col-md-3">
+                  <label class="cbs-label" for="ProductID">Product ID</label>
+                  <input class="form-control form-control-sm" id="ProductID" name="ProductID" type="text" readonly />
+                </div>
+
+                <div class="col-md-3">
+                  <label class="cbs-label" for="SystemDate">System Date</label>
+                  <input class="form-control form-control-sm" id="SystemDate" name="SystemDate" type="text" readonly />
+                </div>
+
+                <div class="col-md-3">
+                  <label class="cbs-label" for="DayStatus">Day Status</label>
+                  <input class="form-control form-control-sm" id="DayStatus" name="DayStatus" type="text" readonly />
+                </div>
+              </div>
             </div>
           </section>
 
-          <div class="llex-footer" aria-label="Totals">
-            <div class="llex-footer__left">
-              <label class="llex-footer-label" for="UnpostedAmount">Unposted Amount</label>
-              <input class="form-control form-control-sm llex-unposted" id="UnpostedAmount" name="UnpostedAmount" type="text" value="0.00" readonly />
+          <!-- Unposted Amount Footer -->
+          <div class="llex-footer d-flex justify-content-between align-items-center p-2 border-top" aria-label="Totals">
+            <div class="d-flex align-items-center gap-2">
+              <label class="cbs-label mb-0" for="UnpostedAmount">Unposted Amount</label>
+              <input class="form-control form-control-sm" id="UnpostedAmount" name="UnpostedAmount" type="text" value="0.00" readonly style="width: 150px;" />
             </div>
-            <div class="llex-footer__right">
-              <button type="button" class="btn btn-sm btn-outline-secondary llex-proceed" data-action="proceed">Proceed</button>
-            </div>
+            <button type="button" class="btn btn-sm btn-primary" data-action="proceed">Proceed</button>
           </div>
 
-          <div class="llex-error" role="status" aria-live="polite" data-llex-error hidden>
-            Failed to convert parameter value from a String to an Int32.
+          <!-- Error Display -->
+          <div class="alert alert-danger mt-2" role="status" aria-live="polite" data-llex-error hidden>
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <span data-error-message></span>
           </div>
-
-          <div class="llex-brand" aria-label="Footer">BR.Net Web Banking</div>
         </section>
 
+        <!-- Right Side Action Buttons -->
         <aside class="llex-actions" aria-label="Actions">
           <div class="llex-actions__stack">
+            <button type="button" class="llex-action-btn" data-action="view">View</button>
             <button type="button" class="llex-action-btn" data-action="denomination">Denomination</button>
             <button type="button" class="llex-action-btn llex-action-btn--primary" data-action="add">Add</button>
+            <button type="button" class="llex-action-btn" data-action="edit">Edit</button>
             <button type="button" class="llex-action-btn" data-action="save">Save</button>
             <button type="button" class="llex-action-btn" data-action="cancel">Cancel</button>
             <button type="button" class="llex-action-btn" data-action="back">Back</button>
@@ -226,15 +255,16 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../../../../assets/js/environment.js"></script>
-  <script src="../../../../../assets/js/config.js"></script>
-  <script src="../../../../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../../../../assets/js/auth/auth.config.js"></script>
-  <script src="../../../../../assets/js/auth/auth.service.js"></script>
-  <script src="../../../../../assets/js/app.js"></script>
-  <script src="../../../../../assets/js/services/search.service.js"></script>
-  <script src="../../../../../assets/js/pages/Loans/Loan-Maintenance/Data-Entry/Legal-Expense/legal-expense-service.js"></script>
-  <script src="../../../../../assets/js/pages/Loans/Loan-Maintenance/Data-Entry/Legal-Expense/legal-expense.js"></script>
+  <script src="../../../../assets/js/environment.js"></script>
+  <script src="../../../../assets/js/config.js"></script>
+  <script src="../../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../../assets/js/services/search.service.js"></script>
+  <script src="../../../../assets/js/app.js"></script>
+  <script src="../../../../assets/js/services/loans/legalExpenseService.js"></script>
+  <script src="../../../../assets/js/pages/loans/loan-maintenance/dataentry/legal-expense.js"></script>
 </body>
 
 </html>

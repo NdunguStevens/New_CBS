@@ -15,6 +15,9 @@
     let DirectionType = "A"; // 'A' = Account, 'S' = Series, 'R' = RefNo
     let lastGetLoanKey = "";
     let EventID = "NONE";
+    
+    // Store LoanStatusID mappings for icon display
+    let loanStatusIdMap = {};
   
     // DOM Elements
     const form = document.getElementById("loan-form");
@@ -147,8 +150,46 @@
         console.log('[LoanMaintenance] Initializing dropdowns...');
         await LoanMaintenanceService.initializeAllDropdowns();
         console.log('[LoanMaintenance] Dropdowns initialized successfully');
+        
+        // Fetch LoanStatusID system codes for icon display logic
+        fetchLoanStatusCodes();
       } catch (error) {
         console.error('[LoanMaintenance] Failed to initialize dropdowns:', error);
+      }
+    }
+
+    /**
+     * Fetch LoanStatusID codes from database
+     */
+    async function fetchLoanStatusCodes() {
+      try {
+        if (!window.LookupService) {
+          console.warn('[LoanMaintenance] LookupService not available');
+          return;
+        }
+
+        console.log('[LoanMaintenance] Fetching LoanStatusID codes...');
+        
+        // Fetch system codes for LoanStatusID using LookupService
+        const codeOptions = await window.LookupService.getSystemCodeOptions('LoanStatusID');
+        
+        if (codeOptions && Array.isArray(codeOptions) && codeOptions.length > 0) {
+          // Map code to description: { 'A': 'Active Loan', 'F': 'Fully Paid', etc. }
+          // LookupService returns array of { value, label, order }
+          codeOptions.forEach((item) => {
+            loanStatusIdMap[item.value] = {
+              code: item.value,
+              description: item.label,
+              isActive: true // Assume active if returned by service
+            };
+          });
+          
+          console.log('[LoanMaintenance] LoanStatusID codes loaded:', loanStatusIdMap);
+        } else {
+          console.warn('[LoanMaintenance] No LoanStatusID codes returned from LookupService');
+        }
+      } catch (error) {
+        console.error('[LoanMaintenance] Error fetching LoanStatusID codes:', error);
       }
     }
 
@@ -277,6 +318,7 @@
               ],
               autoSearch: !!accountIDValue,
               onSelect: (record) => {
+                // Use the record that was clicked by the user
                 document.getElementById('AccountID').value = record.AccountID || '';
                 document.getElementById('LoanSeries').value = record.LoanSeries || '';
                 const accountName = record.AccountName || record.Name || '';
@@ -448,13 +490,13 @@
         // Don't proceed if field is empty
         if (!value) {
           setValue(relatedFieldId, '');
-          return;
+          return null;
         }
 
         try {
           if (!window.SearchService) {
             console.warn('[LoanMaintenance] SearchService not available');
-            return;
+            return null;
           }
 
           // Build WHERE statement with LIKE operator (partial match)
@@ -485,7 +527,7 @@
 
           if (!response) {
             console.warn('[LoanMaintenance] No response from SearchService');
-            return;
+            return null;
           }
 
           // Handle response data - response structure has Details array
@@ -517,14 +559,17 @@
 
             console.log('[LoanMaintenance] GetDescription result found:', { fieldId, displayValue, record });
             setValue(relatedFieldId, displayValue);
+            return record; // Return the record so caller can access additional fields
           } else {
             // No match found - clear related field
             console.warn(`[LoanMaintenance] No match found for ${fieldId}: ${value}`);
             setValue(relatedFieldId, '');
+            return null;
           }
         } catch (error) {
           console.error(`[LoanMaintenance] GetDescription lookup failed for ${fieldId}:`, error);
           // Fail silently - user can manually search if needed
+          return null;
         }
       };
 
@@ -545,11 +590,54 @@
         });
       }
 
-      // Account ID - lookup loan account details
+      // Account ID - lookup loan account details (also populates LoanSeries)
       const accountIdEl = document.getElementById('AccountID');
       if (accountIdEl) {
-        accountIdEl.addEventListener('blur', () => {
-          performLookup('AccountID', 'AccountName', 'LoanID', 'AccountID');
+        accountIdEl.addEventListener('blur', async () => {
+          const value = getValue('AccountID');
+          if (!value) {
+            setInputValue('AccountName', '');
+            setInputValue('LoanSeries', '');
+            return;
+          }
+          try {
+            if (!window.SearchService) {
+              console.warn('[LoanMaintenance] SearchService not available');
+              return;
+            }
+            const branchId = getValue('BranchID');
+            // Build WHERE statement only (DB already orders by LoanSeries DESC)
+            let whereStmt = `AccountID = '${value.replace(/'/g, "''")}'`;
+            if (branchId) {
+              whereStmt += ` AND OurBranchID = '${branchId.replace(/'/g, "''")}'`;
+            }
+            const response = await window.SearchService.searchClients({
+              TableID: 'LoanID',
+              WhereStmt: whereStmt,
+              AdvFilterString: '',
+              PrevOrNext: '1',
+              RefID: '',
+              OperatorID: getOperatorId(),
+              ModuleID: '4300',
+              OurBranchID: branchId || value,
+              SearchKey: ''
+            });
+            const responseData = response?.Details || response?.Data || [];
+            if (responseData.length > 0) {
+              const record = responseData[0]; // Always pick first row (most recent LoanSeries)
+              console.log('[LoanMaintenance] AccountID blur: Picked first record from', responseData.length, 'results. LoanSeries:', record.LoanSeries);
+              setInputValue('AccountName', record.AccountName || record.Name || '');
+              setInputValue('LoanSeries', record.LoanSeries || '');
+            } else {
+              console.warn('[LoanMaintenance] AccountID blur: No records found for AccountID:', value);
+              setInputValue('AccountName', '');
+              setInputValue('LoanSeries', '');
+            }
+          } catch (error) {
+            console.error('[LoanMaintenance] AccountID blur lookup failed:', error);
+            setInputValue('AccountName', '');
+            setInputValue('LoanSeries', '');
+          }
         });
       }
 
@@ -1528,6 +1616,36 @@
         const accountNameField = document.getElementById("AccountName");
         if (accountNameField && !accountNameField.value) {
           setInputValue("AccountName", status.AccountName || status.AccountTitle || status.Name || "");
+        }
+
+        // Show/hide closed loan icon based on status
+        const imgClosed = document.getElementById("imgClosed");
+        if (imgClosed && status) {
+          const loanStatusID = status.LoanStatusID || status.LoanStatus || '';
+          
+          console.log('[LoanMaintenance] Icon check - LoanStatusID:', loanStatusID);
+          console.log('[LoanMaintenance] LoanStatusID Map:', loanStatusIdMap);
+          
+          // Closed statuses (from the provided data):
+          // B (Bad Debt), C (Charge Off), F (Fully Paid), N (NPA), P (Paid Off), W (Write Off), X (Cancelled)
+          // Active/ongoing: A (Active Loan), R (Rescheduled), S (Sanctioned Loan), T (Refinanced)
+          const closedStatusCodes = ["B", "C", "F", "N", "P", "W", "X"];
+          const isClosed = closedStatusCodes.includes(loanStatusID);
+          
+          // Get status description from map if available
+          const statusInfo = loanStatusIdMap[loanStatusID] || {};
+          const statusDescription = statusInfo.description || loanStatusID;
+          
+          if (isClosed) {
+            // Use a simple closed icon (circle with slash)
+            imgClosed.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23dc2626' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E";
+            imgClosed.style.display = 'block';
+            imgClosed.title = 'Loan Status: ' + statusDescription;
+            console.log('[LoanMaintenance] Icon displayed for status:', loanStatusID, '-', statusDescription);
+          } else {
+            imgClosed.style.display = 'none';
+            console.log('[LoanMaintenance] Icon hidden - Active loan status:', loanStatusID);
+          }
         }
       }
       
