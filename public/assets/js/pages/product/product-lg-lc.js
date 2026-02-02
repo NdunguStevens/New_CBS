@@ -12,6 +12,98 @@
     NOT_FOUND: "notFound"
   };
 
+  // Child form paths - following Account Maintenance pattern
+  const CHILD_FORMS = {
+    'gl-interface': '../data-entry/product-gl-interface.html',
+    'documents': '../data-entry/product-documents.html',
+    'udf': '../data-entry/product-udf.html',
+    'charges': '../data-entry/product-charges.html'
+  };
+
+  // Forms that require a loaded product before navigation
+  const PRODUCT_REQUIRED_FORMS = ['gl-interface', 'documents', 'udf', 'charges'];
+
+  // Helper to get overlay elements
+  function getOverlayEls() {
+    return {
+      overlay: document.querySelector('[data-child-inline]'),
+      iframe: document.querySelector('[data-child-iframe]'),
+      mainForm: document.querySelector('[data-main-form]'),
+      mainContainer: document.querySelector('.main-container')
+    };
+  }
+
+  // Toggle child overlay visibility with animations
+  function setOverlayOpen(isOpen) {
+    const { overlay, mainForm, mainContainer } = getOverlayEls();
+    if (!overlay || !mainContainer) return;
+
+    if (isOpen) {
+      mainContainer.classList.add('child-opening');
+      overlay.hidden = false;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          mainContainer.classList.add('child-open');
+          overlay.classList.add('is-visible');
+          overlay.classList.remove('is-closing');
+
+          setTimeout(() => {
+            mainContainer.classList.remove('child-opening');
+          }, 350);
+        });
+      });
+    } else {
+      mainContainer.classList.remove('child-opening');
+      overlay.classList.add('is-closing');
+      overlay.classList.remove('is-visible');
+
+      setTimeout(() => {
+        mainContainer.classList.remove('child-open');
+        overlay.hidden = true;
+        overlay.classList.remove('is-closing');
+      }, 350);
+    }
+  }
+
+  // Open a child form in the inline overlay
+  function openChildForm(childKey) {
+    const path = CHILD_FORMS[childKey];
+    const { iframe } = getOverlayEls();
+    if (!path || !iframe) return;
+
+    // Check if this form requires a loaded product
+    if (PRODUCT_REQUIRED_FORMS.includes(childKey)) {
+      const productId = document.getElementById('Product')?.value?.trim();
+      if (!productId) {
+        uiAlert('Please load a product before accessing this feature.', {
+          title: 'Product Required',
+          variant: 'warning'
+        });
+        return;
+      }
+    }
+
+    // Show loading state and load the iframe
+    iframe.onload = function () {
+      // Theme vars can be applied here if needed
+    };
+    const cacheBust = `v=${Date.now()}`;
+    const separator = path.includes('?') ? '&' : '?';
+    iframe.src = `${path}${separator}${cacheBust}`;
+    setOverlayOpen(true);
+  }
+
+  // Close child form
+  function closeChildForm() {
+    const { iframe } = getOverlayEls();
+    if (iframe) iframe.src = 'about:blank';
+    setOverlayOpen(false);
+  }
+
+  // Expose closeChildForm globally for child forms to call
+  global.closeChildForm = closeChildForm;
+
   const setFeedback = (message, variant = "info") => {
     const node = document.getElementById("plglcFeedback");
     if (!node) return;
@@ -145,6 +237,11 @@
     });
   };
 
+  // Expose styled dialogs for child iframes (data-entry pages) to avoid native alerts.
+  global.ProductLgLcUi = { uiAlert, uiConfirm };
+  global.uiAlert = uiAlert;
+  global.uiConfirm = uiConfirm;
+
   const setModeLabel = (mode) => {
     const label = document.querySelector("[data-plglc-mode-label]");
     if (!label) return;
@@ -177,12 +274,12 @@
     return instance;
   };
 
-  const toggleFormEnabled = (form, enabled) => {
+  const toggleFormEnabled = (form, enabled, { respectAlwaysEnabled = true } = {}) => {
     if (!form) return;
     const fields = Array.from(form.querySelectorAll("input, select, textarea"));
     fields.forEach((field) => {
       if (field.readOnly) return;
-      if (field.closest("[data-always-enabled]")) return;
+      if (respectAlwaysEnabled && field.closest("[data-always-enabled]")) return;
       field.disabled = !enabled;
     });
   };
@@ -237,6 +334,14 @@
     if (value == null || value === "") return null;
     const parsed = Number(value);
     return isNaN(parsed) ? null : parsed;
+  };
+
+  const pickFirstSearchRow = (payload) => {
+    const data = payload?.data || payload || {};
+    if (Array.isArray(data.SearchResults) && data.SearchResults.length) return data.SearchResults[0];
+    if (Array.isArray(data.Details) && data.Details.length) return data.Details[0];
+    if (Array.isArray(data) && data.length) return data[0];
+    return null;
   };
 
   const renderCheckboxList = (container, options) => {
@@ -638,6 +743,208 @@
     console.log("[ProductLgLc] Add button after:", addBtn, "disabled:", addBtn?.disabled);
   };
 
+  // =========================================================================
+  // SIDEBAR NAV SECTIONS (accordion behavior)
+  // =========================================================================
+  const setSectionOpen = (section, open) => {
+    if (!section) return;
+    const items = section.querySelector('.nav-items, .nav-items--card');
+    const arrow = section.querySelector('.nav-arrow, .nav-arrow--card');
+    const arrowIcon = arrow?.querySelector('i');
+
+    if (open) {
+      section.classList.add('is-open');
+      if (items) items.hidden = false;
+      if (arrow) arrow.setAttribute('aria-expanded', 'true');
+      if (arrowIcon) {
+        arrowIcon.classList.remove('bi-chevron-down');
+        arrowIcon.classList.add('bi-chevron-up');
+      }
+    } else {
+      section.classList.remove('is-open');
+      if (items) items.hidden = true;
+      if (arrow) arrow.setAttribute('aria-expanded', 'false');
+      if (arrowIcon) {
+        arrowIcon.classList.remove('bi-chevron-up');
+        arrowIcon.classList.add('bi-chevron-down');
+      }
+    }
+  };
+
+  const wireNavSections = () => {
+    const sections = Array.from(document.querySelectorAll('[data-nav-section]'));
+    if (!sections.length) return;
+
+    sections.forEach(section => {
+      const header = section.querySelector('.nav-header, .nav-header--card');
+      if (!header) return;
+
+      header.addEventListener('click', function (e) {
+        // Don't toggle if clicking on the badge number
+        if (e.target.closest('.nav-badge')) return;
+
+        const sidebar = document.getElementById('main-sidebar');
+        const mainContainer = document.querySelector('.main-container');
+        const toggle = document.getElementById('sidebarToggle');
+        const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
+
+        // If sidebar is collapsed, expand it first and open this section
+        if (isCollapsed) {
+          sidebar.classList.remove('collapsed');
+          if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
+
+          // Close all sections first, then open the clicked one
+          sections.forEach(s => setSectionOpen(s, false));
+          setSectionOpen(section, true);
+          section.classList.add('expanded');
+          return;
+        }
+
+        const willOpen = !section.classList.contains('is-open');
+
+        // behave like a dropdown: opening one closes the other
+        sections.forEach(s => setSectionOpen(s, false));
+        setSectionOpen(section, willOpen);
+
+        // Add expanded class for CSS styling
+        if (willOpen) {
+          section.classList.add('expanded');
+        } else {
+          section.classList.remove('expanded');
+        }
+      });
+    });
+
+    // ensure initial state is consistent with markup
+    sections.forEach(section => {
+      const initiallyOpen = section.classList.contains('is-open');
+      setSectionOpen(section, initiallyOpen);
+    });
+  };
+
+  // =========================================================================
+  // SIDEBAR TOGGLE (expand/collapse sidebar)
+  // =========================================================================
+  const wireSidebarToggle = () => {
+    const sidebar = document.getElementById('main-sidebar');
+    const toggle = document.getElementById('sidebarToggle');
+    const mainContainer = document.querySelector('.main-container');
+    if (!sidebar || !toggle) return;
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      const isCollapsed = sidebar.classList.contains('collapsed');
+
+      if (isCollapsed) {
+        // Expanding
+        sidebar.classList.remove('collapsed');
+        if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+        toggle.setAttribute('aria-expanded', 'true');
+        // Restore nav-items visibility based on section state
+        document.querySelectorAll('.nav-section--card').forEach(section => {
+          const items = section.querySelector('.nav-items--card');
+          if (items) {
+            const isSectionOpen = section.classList.contains('is-open');
+            items.hidden = !isSectionOpen;
+          }
+        });
+      } else {
+        // Collapsing
+        sidebar.classList.add('collapsed');
+        if (mainContainer) mainContainer.classList.add('sidebar-collapsed');
+        toggle.setAttribute('aria-expanded', 'false');
+        // Show all nav-items when collapsed (for icon display)
+        document.querySelectorAll('.nav-items--card').forEach(items => {
+          items.hidden = false;
+        });
+      }
+    });
+  };
+
+  // =========================================================================
+  // COLLAPSIBLE FORM SECTIONS
+  // =========================================================================
+  const wireCollapsibleSections = () => {
+    document.querySelectorAll('.form-section[data-section]').forEach(section => {
+      const header = section.querySelector('[data-section-toggle]');
+      const content = section.querySelector('[data-section-content]');
+      const toggleBtn = section.querySelector('.section-toggle-btn');
+
+      if (!header || !content) return;
+
+      header.addEventListener('click', function (e) {
+        // Don't toggle if clicking on a button (except the toggle button itself)
+        if (e.target.closest('button') && !e.target.closest('.section-toggle-btn')) return;
+
+        const isCollapsed = section.classList.contains('collapsed');
+
+        if (isCollapsed) {
+          // Expand
+          section.classList.remove('collapsed');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          // Collapse
+          section.classList.add('collapsed');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  };
+
+  // =========================================================================
+  // SUBMODULE SEARCH
+  // =========================================================================
+  const wireSubmoduleSearch = () => {
+    const searchInput = document.getElementById('submoduleSearch');
+    const clearBtn = document.getElementById('submoduleSearchClear');
+    if (!searchInput) return;
+
+    const allItems = Array.from(document.querySelectorAll('.sidebar-item, .sidebar-item--enhanced'));
+    const allSections = Array.from(document.querySelectorAll('[data-nav-section]'));
+
+    const performSearch = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.hidden = !query;
+
+      if (!query) {
+        // Reset: show all items, collapse all sections
+        allItems.forEach(item => item.style.display = '');
+        allSections.forEach(section => setSectionOpen(section, false));
+        return;
+      }
+
+      // Filter items
+      allItems.forEach(item => {
+        const text = (item.textContent || '').toLowerCase();
+        item.style.display = text.includes(query) ? '' : 'none';
+      });
+
+      // Expand sections that have visible items
+      allSections.forEach(section => {
+        const visibleItems = section.querySelectorAll('.sidebar-item:not([style*="display: none"]), .sidebar-item--enhanced:not([style*="display: none"])');
+        setSectionOpen(section, visibleItems.length > 0);
+      });
+    };
+
+    searchInput.addEventListener('input', performSearch);
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        searchInput.value = '';
+        performSearch();
+      }
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        performSearch();
+        searchInput.focus();
+      });
+    }
+  };
+
   const init = () => {
     const form = document.getElementById("product-lg-lc-form");
     if (!form) return;
@@ -645,20 +952,17 @@
     let hasLoadedRecord = false;
     let currentRecord = null;
 
-    // Match Deposit Maintenance: collapsible left nav sections.
-    document.querySelectorAll(".cm-dataentry-toggle[aria-controls]").forEach((toggle) => {
-      toggle.addEventListener("click", () => {
-        const targetId = toggle.getAttribute("aria-controls");
-        if (!targetId) return;
+    // Wire sidebar navigation sections (accordion behavior)
+    wireNavSections();
 
-        const list = document.getElementById(targetId);
-        if (!list) return;
+    // Wire sidebar toggle button (expand/collapse sidebar)
+    wireSidebarToggle();
 
-        const isExpanded = toggle.getAttribute("aria-expanded") === "true";
-        toggle.setAttribute("aria-expanded", String(!isExpanded));
-        list.classList.toggle("is-collapsed", isExpanded);
-      });
-    });
+    // Wire collapsible form sections
+    wireCollapsibleSections();
+
+    // Wire submodule search functionality
+    wireSubmoduleSearch();
 
     // Match Deposit Maintenance: clear iframe when modal closes.
     const productDataEntryModalEl = document.getElementById("productDataEntryModal");
@@ -667,10 +971,13 @@
       if (productDataEntryIframeEl) productDataEntryIframeEl.src = "about:blank";
     });
 
-    const setActiveNav = (key) => {
-      const items = Array.from(document.querySelectorAll(".cm-legacy-nav__item[data-plglc-dataentry]"));
+    let activeDataEntryKey = "gl-interface";
+
+    const setActiveNav = (key, { remember = true } = {}) => {
+      const items = Array.from(document.querySelectorAll(".sidebar-item[data-child-form], .sidebar-item--enhanced[data-child-form]"));
       if (!items.length) return;
-      items.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.plglcDataentry === key));
+      items.forEach((item) => item.classList.toggle("active", item.getAttribute('data-child-form') === key));
+      if (remember) activeDataEntryKey = key;
     };
 
     const applyMode = (mode) => {
@@ -689,7 +996,7 @@
 
       if (mode === MODES.NOT_FOUND) {
         // Record Not Found State: Only ProductID and ProductType enabled
-        toggleFormEnabled(form, false);
+        toggleFormEnabled(form, false, { respectAlwaysEnabled: false });
         
         // Enable ProductID and ProductType for viewing/searching
         if (productField) {
@@ -710,7 +1017,7 @@
 
       if (mode === MODES.VIEW) {
         // View Mode: Only ProductID and ProductType enabled for searching
-        toggleFormEnabled(form, false);
+        toggleFormEnabled(form, false, { respectAlwaysEnabled: false });
         
         // Enable only ProductID and ProductType in VIEW mode
         if (productField) {
@@ -724,7 +1031,7 @@
           canEdit: hasLoadedRecord,
           canDelete: hasLoadedRecord,
           canSave: false,
-          canCancel: true
+          canCancel: hasLoadedRecord
         });
         return;
       }
@@ -738,7 +1045,7 @@
       if (productDescField) productDescField.readOnly = false;
 
       // Add / Edit Mode State: Save ✅, Cancel ✅; others disabled.
-      toggleFormEnabled(form, true);
+      toggleFormEnabled(form, true, { respectAlwaysEnabled: false });
       setActionState({
         canAdd: false,
         canEdit: false,
@@ -1220,13 +1527,70 @@
       applyMode(MODES.VIEW);
     });
 
-    prevBtn?.addEventListener("click", () => {
-      setFeedback("Previous is not wired yet (UI only).", "warning");
-    });
+    const navigateRelative = async (delta) => {
+      const currentId = extractId(getFieldValue("Product"));
+      if (!currentId) {
+        setFeedback("Load a product first, then use navigation.", "warning");
+        return;
+      }
 
-    nextBtn?.addEventListener("click", () => {
-      setFeedback("Next is not wired yet (UI only).", "warning");
-    });
+      if (!global.ServiceLoader?.loadProductLgLcService) {
+        setFeedback("Service loader is not available on this page.", "warning");
+        return;
+      }
+
+      setFeedback(delta < 0 ? "Loading previous product..." : "Loading next product...", "info");
+
+      await global.ServiceLoader.loadProductLgLcService();
+      if (!global.ProductLgLcService?.getSearchResult) {
+        setFeedback("Search service is unavailable.", "danger");
+        return;
+      }
+
+      const session = global.AuthService?.getSession?.() || null;
+      const bankId = session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
+      const branchId = session?.branchID || session?.BranchID || global.Environment?.BranchID || global.Environment?.branchID || "1201";
+      const operatorId = session?.operatorID || session?.OperatorID || session?.operatorId || "";
+
+      const requestData = {
+        TableID: "ProductID",
+        AdvFilterString: `BankID='${bankId}' AND ProductTypeID IN ('LG','LC','AP','CD')`,
+        WhereStmt: "1=1",
+        PrevOrNext: delta > 0 ? "1" : "0", // Next = "1", Prev = "0" per legacy search contract
+        RefID: currentId,
+        OperatorID: operatorId,
+        ModuleID: 2512,
+        OurBranchID: branchId,
+        SearchKey: currentId,
+        LanguageID: "en"
+      };
+
+      try {
+        const response = await global.ProductLgLcService.getSearchResult(requestData);
+        if (!response?.success) {
+          setFeedback(response?.message || "No more records.", "warning");
+          return;
+        }
+
+        const row = pickFirstSearchRow(response);
+        const nextId = extractId(row?.ProductID || row?.productID || row?.ProductId || row?.productId);
+        if (!nextId || nextId.toLowerCase() === currentId.toLowerCase()) {
+          setFeedback("No more records found.", "info");
+          return;
+        }
+
+        const productField = document.getElementById("Product");
+        if (productField) productField.value = nextId;
+        await fetchProduct();
+      } catch (err) {
+        console.error("[ProductLgLc] Navigation failed", err);
+        setFeedback("Navigation failed. Check console for details.", "danger");
+      }
+    };
+
+    prevBtn?.addEventListener("click", () => navigateRelative(-1));
+
+    nextBtn?.addEventListener("click", () => navigateRelative(1));
 
     document.querySelectorAll("[data-plglc-search]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -1242,39 +1606,32 @@
       });
     });
 
-    const dataEntryPages = {
-      "gl-interface": {
-        title: "Product GL Interface",
-        // Use the shared data-entry page under modules/data-entry
-        src: "../data-entry/product-gl-interface.html"
-      },
-      documents: {
-        title: "Product Documents",
-        src: "../data-entry/product-documents.html"
-      },
-      udf: {
-        title: "User Defined Fields",
-        src: "../data-entry/product-udf.html"
-      },
-      charges: {
-        title: "Product Charges",
-        src: "../data-entry/product-charges.html"
-      }
-    };
+    // Wire sidebar items with data-child-form (Account Maintenance pattern)
+    document.querySelectorAll('.sidebar-item[data-child-form], .sidebar-item--enhanced[data-child-form]').forEach(item => {
+      item.addEventListener('click', function (e) {
+        e.stopPropagation();
 
-    document.querySelectorAll(".cm-legacy-nav__item[data-plglc-dataentry]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.plglcDataentry;
-        setActiveNav(key);
+        const sidebar = document.getElementById('main-sidebar');
+        const mainContainer = document.querySelector('.main-container');
+        const toggle = document.getElementById('sidebarToggle');
+        const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
 
-        const page = dataEntryPages[key];
-        if (!page) {
-          setFeedback("This submenu section is not wired yet (UI only).", "info");
-          return;
+        // If sidebar is collapsed, expand it first
+        if (isCollapsed) {
+          sidebar.classList.remove('collapsed');
+          if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
         }
 
-        setFeedback(null);
-        openDataEntryPage(page);
+        // Set active state
+        document.querySelectorAll('.sidebar-item[data-child-form], .sidebar-item--enhanced[data-child-form]').forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+
+        const childKey = this.getAttribute('data-child-form');
+        if (childKey) {
+          setActiveNav(childKey);
+          openChildForm(childKey);
+        }
       });
     });
 
@@ -1282,7 +1639,7 @@
       event.preventDefault();
     });
 
-    // Default state: matches Security Maintenance default (View ✅, Cancel ✅).
+    // Default state: initial view-only (only Product ID, Product Type, and View enabled).
     applyMode(MODES.VIEW);
     setActiveNav("gl-interface");
     setHeader({ title: "Product (LG,LC)", subtitle: "Maintain LG/LC product parameters." });
