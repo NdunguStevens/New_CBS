@@ -1263,12 +1263,12 @@
 
       const requestData = {
         TableID: "ProductID",
-        AdvFilterString: `BankID='${bankId}'`,
+        AdvFilterString: `BankID='${bankId}' AND ProductTypeID IN ('LG','LC','AP','CD')`,
         WhereStmt: "1=1",
         PrevOrNext: delta > 0 ? "1" : "0", // Next = "1", Prev = "0" per legacy search contract
         RefID: currentId,
         OperatorID: operatorId,
-        ModuleID: 2505,
+        ModuleID: 2512,
         OurBranchID: branchId,
         SearchKey: currentId,
         LanguageID: "en"

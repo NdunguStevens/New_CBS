@@ -1224,10 +1224,26 @@
         const productIdInput = document.getElementById("ProductId");
 
         try {
-          await global.ProductSearchService.openSearchModal((productId) => {
-            if (productIdInput) productIdInput.value = productId;
-            setFeedback("Product selected. Click View to load details.", "info");
-          });
+          const session = global.AuthService?.getSession?.() || null;
+          const bankId =
+            session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
+          const advFilterString = `BankID='${bankId}'`;
+
+          await global.ProductSearchService.openSearchModal(
+            (productId) => {
+              if (productIdInput) productIdInput.value = productId;
+              setFeedback("Product selected. Click View to load details.", "info");
+            },
+            {
+              moduleId: 2505,
+              advFilterString,
+              prevOrNext: 0,
+              refId: null,
+              searchKey: null,
+              tableId: "ProductID",
+              languageId: "en"
+            }
+          );
         } catch (err) {
           console.error("[PBD] Product search failed:", err);
           setFeedback("Product search failed. Check console for details.", "danger");
