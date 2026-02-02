@@ -23,6 +23,130 @@
     node.textContent = message;
   };
 
+  const toUiText = (value) => {
+    if (value === null || value === undefined) return "";
+    if (typeof value === "string") return value;
+    if (value instanceof Error) return value.message || String(value);
+    if (typeof value === "object") {
+      const preferred =
+        value.message ||
+        value.Message ||
+        value.error ||
+        value.Error ||
+        value.details ||
+        value.Details;
+      if (typeof preferred === "string") return preferred;
+      try {
+        return JSON.stringify(value, null, 2);
+      } catch {
+        return String(value);
+      }
+    }
+    return String(value);
+  };
+
+  const normalizeUiOptions = (titleOrOptions, defaults) => {
+    if (typeof titleOrOptions === "string") return { ...defaults, title: titleOrOptions };
+    if (titleOrOptions && typeof titleOrOptions === "object") return { ...defaults, ...titleOrOptions };
+    return { ...defaults };
+  };
+
+  const showMessageModal = ({ title, message, confirmMode, okText, cancelText, variant }) => {
+    const modalEl = document.getElementById("pbdMessageModal");
+    const titleEl = document.getElementById("pbdMessageModalLabel");
+    const bodyEl = document.getElementById("pbdMessageModalBody");
+    const okBtn = modalEl?.querySelector("[data-pbd-message-ok]");
+    const cancelBtn = modalEl?.querySelector("[data-pbd-message-cancel]");
+
+    const safeTitle = toUiText(title) || (confirmMode ? "Confirm" : "Message");
+    const safeMessage = toUiText(message);
+    const safeOkText = toUiText(okText) || (confirmMode ? "Yes" : "OK");
+    const safeCancelText = toUiText(cancelText) || "Cancel";
+    const safeVariant = variant || (confirmMode ? "warning" : "info");
+
+    // Fallback if Bootstrap/modal markup isn't available.
+    if (!modalEl || !window.bootstrap?.Modal) {
+      if (confirmMode) return Promise.resolve(window.confirm(safeMessage));
+      window.alert(safeMessage);
+      return Promise.resolve(true);
+    }
+
+    modalEl.setAttribute("data-pbd-variant", safeVariant);
+
+    if (titleEl) titleEl.textContent = safeTitle;
+    if (bodyEl) bodyEl.textContent = safeMessage;
+    if (cancelBtn) {
+      cancelBtn.hidden = !confirmMode;
+      cancelBtn.textContent = safeCancelText;
+    }
+    if (okBtn) okBtn.textContent = safeOkText;
+
+    const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl, { backdrop: "static", keyboard: true });
+
+    return new Promise((resolve) => {
+      let resolved = false;
+
+      const cleanup = () => {
+        okBtn?.removeEventListener("click", onOk);
+        cancelBtn?.removeEventListener("click", onCancel);
+        modalEl.removeEventListener("hidden.bs.modal", onHidden);
+      };
+
+      const finish = (value) => {
+        if (resolved) return;
+        resolved = true;
+        cleanup();
+        resolve(value);
+      };
+
+      const onOk = () => {
+        modal.hide();
+        finish(true);
+      };
+      const onCancel = () => {
+        modal.hide();
+        finish(false);
+      };
+      const onHidden = () => {
+        // If user closes via X/ESC, treat as cancel for confirm, ok for alert.
+        finish(confirmMode ? false : true);
+      };
+
+      okBtn?.addEventListener("click", onOk);
+      cancelBtn?.addEventListener("click", onCancel);
+      modalEl.addEventListener("hidden.bs.modal", onHidden);
+      modal.show();
+    });
+  };
+
+  const uiAlert = (message, titleOrOptions) => {
+    const opts = normalizeUiOptions(titleOrOptions, { title: "Message", okText: "OK", variant: "info" });
+    return showMessageModal({
+      title: opts.title,
+      message,
+      confirmMode: false,
+      okText: opts.okText,
+      variant: opts.variant
+    });
+  };
+
+  const uiConfirm = (message, titleOrOptions) => {
+    const opts = normalizeUiOptions(titleOrOptions, {
+      title: "Confirm",
+      okText: "Yes",
+      cancelText: "No",
+      variant: "warning"
+    });
+    return showMessageModal({
+      title: opts.title,
+      message,
+      confirmMode: true,
+      okText: opts.okText,
+      cancelText: opts.cancelText,
+      variant: opts.variant
+    });
+  };
+
   const setModeLabel = (mode) => {
     const label = document.querySelector("[data-pbd-mode-label]");
     if (!label) return;
@@ -676,7 +800,10 @@
         clearFormFields(form, { preserveKeys: true });
         setFeedback("Cannot add, Product is not maintained.", "warning");
         applyState(STATES.DEFAULT); // keeps Add disabled
-        alert("Cannot add, Product is not maintained for this Product ID. Maintain the product first in its main module.");
+        await uiAlert(
+          "Cannot add, Product is not maintained for this Product ID. Maintain the product first in its main module.",
+          { title: "Product Not Maintained", variant: "warning" }
+        );
         return;
       }
 
@@ -700,7 +827,10 @@
         clearFormFields(form, { preserveKeys: true });
         setFeedback("No record found. You can click Add to create it.", "warning");
         applyState(STATES.NOT_FOUND);
-        alert("Product Branch Detail not found. Click Add to create a new record for this Branch and Product.");
+        await uiAlert(
+          "Product Branch Detail not found. Click Add to create a new record for this Branch and Product.",
+          { title: "Record Not Found", variant: "warning" }
+        );
         return;
       }
 
@@ -863,9 +993,9 @@
       applyState(STATES.ADD);
     });
 
-    editBtn?.addEventListener("click", () => {
+    editBtn?.addEventListener("click", async () => {
       if (!currentRecord) {
-        alert("No record loaded to edit.");
+        await uiAlert("No record loaded to edit.", { title: "Edit", variant: "warning" });
         return;
       }
       setFeedback("Edit mode: update details then Save.", "info");
@@ -874,11 +1004,14 @@
 
     deleteBtn?.addEventListener("click", async () => {
       if (!currentRecord) {
-        alert("No record loaded to delete.");
+        await uiAlert("No record loaded to delete.", { title: "Delete", variant: "warning" });
         return;
       }
 
-      const confirmed = confirm("Are you sure you want to delete this Product Branch Detail?");
+      const confirmed = await uiConfirm("Are you sure you want to delete this Product Branch Detail?", {
+        title: "Confirm Delete",
+        variant: "danger"
+      });
       if (!confirmed) return;
 
       if (!global.ServiceLoader?.loadProductLgLcService) {

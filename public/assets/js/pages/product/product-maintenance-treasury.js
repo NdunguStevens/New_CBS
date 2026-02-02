@@ -116,10 +116,12 @@
 
   function bindModeButtons() {
     qsa("[data-shell-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-shell-mode");
-        if (!next || !MODES[next.toUpperCase()]) return;
-        setMode(MODES[next.toUpperCase()]);
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const next = (btn.getAttribute("data-shell-mode") || "").trim();
+        const mode = MODES[next.toUpperCase()];
+        if (!mode) return;
+        setMode(mode);
       });
     });
   }

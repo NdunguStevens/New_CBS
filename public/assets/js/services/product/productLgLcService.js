@@ -25,6 +25,49 @@
     },
 
     /**
+     * Get Treasury product combo data.
+     * Stored procedure: dbo.p_GetProductTreasuryCombo
+     * @param {object} requestData - { BankID, LanguageID }
+     */
+    getProductTreasuryCombo(requestData) {
+      const formId = "dbo.p_GetProductTreasuryCombo";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] getProductTreasuryCombo");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with legacy request contract expected by OldAPI
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
      * Get product branch details.
      * Stored procedure: dbo.p_GetProductBranchDetail
      * @param {object} requestData - { OurBranchID, ProductID, OperatorID, Direction }

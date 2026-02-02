@@ -145,6 +145,11 @@
     });
   };
 
+  // Expose styled dialogs for child iframes (data-entry pages) to avoid native alerts.
+  global.ProductLgLcUi = { uiAlert, uiConfirm };
+  global.uiAlert = uiAlert;
+  global.uiConfirm = uiConfirm;
+
   const setModeLabel = (mode) => {
     const label = document.querySelector("[data-plglc-mode-label]");
     if (!label) return;
@@ -177,12 +182,12 @@
     return instance;
   };
 
-  const toggleFormEnabled = (form, enabled) => {
+  const toggleFormEnabled = (form, enabled, { respectAlwaysEnabled = true } = {}) => {
     if (!form) return;
     const fields = Array.from(form.querySelectorAll("input, select, textarea"));
     fields.forEach((field) => {
       if (field.readOnly) return;
-      if (field.closest("[data-always-enabled]")) return;
+      if (respectAlwaysEnabled && field.closest("[data-always-enabled]")) return;
       field.disabled = !enabled;
     });
   };
@@ -237,6 +242,14 @@
     if (value == null || value === "") return null;
     const parsed = Number(value);
     return isNaN(parsed) ? null : parsed;
+  };
+
+  const pickFirstSearchRow = (payload) => {
+    const data = payload?.data || payload || {};
+    if (Array.isArray(data.SearchResults) && data.SearchResults.length) return data.SearchResults[0];
+    if (Array.isArray(data.Details) && data.Details.length) return data.Details[0];
+    if (Array.isArray(data) && data.length) return data[0];
+    return null;
   };
 
   const renderCheckboxList = (container, options) => {
@@ -667,10 +680,13 @@
       if (productDataEntryIframeEl) productDataEntryIframeEl.src = "about:blank";
     });
 
-    const setActiveNav = (key) => {
+    let activeDataEntryKey = "gl-interface";
+
+    const setActiveNav = (key, { remember = true } = {}) => {
       const items = Array.from(document.querySelectorAll(".cm-legacy-nav__item[data-plglc-dataentry]"));
       if (!items.length) return;
       items.forEach((btn) => btn.classList.toggle("is-active", btn.dataset.plglcDataentry === key));
+      if (remember) activeDataEntryKey = key;
     };
 
     const applyMode = (mode) => {
@@ -689,7 +705,7 @@
 
       if (mode === MODES.NOT_FOUND) {
         // Record Not Found State: Only ProductID and ProductType enabled
-        toggleFormEnabled(form, false);
+        toggleFormEnabled(form, false, { respectAlwaysEnabled: false });
         
         // Enable ProductID and ProductType for viewing/searching
         if (productField) {
@@ -710,7 +726,7 @@
 
       if (mode === MODES.VIEW) {
         // View Mode: Only ProductID and ProductType enabled for searching
-        toggleFormEnabled(form, false);
+        toggleFormEnabled(form, false, { respectAlwaysEnabled: false });
         
         // Enable only ProductID and ProductType in VIEW mode
         if (productField) {
@@ -724,7 +740,7 @@
           canEdit: hasLoadedRecord,
           canDelete: hasLoadedRecord,
           canSave: false,
-          canCancel: true
+          canCancel: hasLoadedRecord
         });
         return;
       }
@@ -738,7 +754,7 @@
       if (productDescField) productDescField.readOnly = false;
 
       // Add / Edit Mode State: Save ✅, Cancel ✅; others disabled.
-      toggleFormEnabled(form, true);
+      toggleFormEnabled(form, true, { respectAlwaysEnabled: false });
       setActionState({
         canAdd: false,
         canEdit: false,
@@ -1220,13 +1236,70 @@
       applyMode(MODES.VIEW);
     });
 
-    prevBtn?.addEventListener("click", () => {
-      setFeedback("Previous is not wired yet (UI only).", "warning");
-    });
+    const navigateRelative = async (delta) => {
+      const currentId = extractId(getFieldValue("Product"));
+      if (!currentId) {
+        setFeedback("Load a product first, then use navigation.", "warning");
+        return;
+      }
 
-    nextBtn?.addEventListener("click", () => {
-      setFeedback("Next is not wired yet (UI only).", "warning");
-    });
+      if (!global.ServiceLoader?.loadProductLgLcService) {
+        setFeedback("Service loader is not available on this page.", "warning");
+        return;
+      }
+
+      setFeedback(delta < 0 ? "Loading previous product..." : "Loading next product...", "info");
+
+      await global.ServiceLoader.loadProductLgLcService();
+      if (!global.ProductLgLcService?.getSearchResult) {
+        setFeedback("Search service is unavailable.", "danger");
+        return;
+      }
+
+      const session = global.AuthService?.getSession?.() || null;
+      const bankId = session?.bankID || session?.BankID || global.Environment?.BankID || global.Environment?.bankID || "00";
+      const branchId = session?.branchID || session?.BranchID || global.Environment?.BranchID || global.Environment?.branchID || "1201";
+      const operatorId = session?.operatorID || session?.OperatorID || session?.operatorId || "";
+
+      const requestData = {
+        TableID: "ProductID",
+        AdvFilterString: `BankID='${bankId}'`,
+        WhereStmt: "1=1",
+        PrevOrNext: delta > 0 ? "1" : "0", // Next = "1", Prev = "0" per legacy search contract
+        RefID: currentId,
+        OperatorID: operatorId,
+        ModuleID: 2505,
+        OurBranchID: branchId,
+        SearchKey: currentId,
+        LanguageID: "en"
+      };
+
+      try {
+        const response = await global.ProductLgLcService.getSearchResult(requestData);
+        if (!response?.success) {
+          setFeedback(response?.message || "No more records.", "warning");
+          return;
+        }
+
+        const row = pickFirstSearchRow(response);
+        const nextId = extractId(row?.ProductID || row?.productID || row?.ProductId || row?.productId);
+        if (!nextId || nextId.toLowerCase() === currentId.toLowerCase()) {
+          setFeedback("No more records found.", "info");
+          return;
+        }
+
+        const productField = document.getElementById("Product");
+        if (productField) productField.value = nextId;
+        await fetchProduct();
+      } catch (err) {
+        console.error("[ProductLgLc] Navigation failed", err);
+        setFeedback("Navigation failed. Check console for details.", "danger");
+      }
+    };
+
+    prevBtn?.addEventListener("click", () => navigateRelative(-1));
+
+    nextBtn?.addEventListener("click", () => navigateRelative(1));
 
     document.querySelectorAll("[data-plglc-search]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -1263,8 +1336,21 @@
     };
 
     document.querySelectorAll(".cm-legacy-nav__item[data-plglc-dataentry]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const key = btn.dataset.plglcDataentry;
+        const productId = extractId(getFieldValue("Product"));
+
+        if (!productId) {
+          await uiAlert("No product selected in parent page. Please view a product first.", {
+            title: "No Product",
+            variant: "warning"
+          });
+          setFeedback("Select a Product ID, then View, before opening data entry.", "warning");
+          // Restore previous active tab since we blocked navigation
+          setActiveNav(activeDataEntryKey, { remember: false });
+          return;
+        }
+
         setActiveNav(key);
 
         const page = dataEntryPages[key];
@@ -1282,7 +1368,7 @@
       event.preventDefault();
     });
 
-    // Default state: matches Security Maintenance default (View ✅, Cancel ✅).
+    // Default state: initial view-only (only Product ID, Product Type, and View enabled).
     applyMode(MODES.VIEW);
     setActiveNav("gl-interface");
     setHeader({ title: "Product (LG,LC)", subtitle: "Maintain LG/LC product parameters." });
