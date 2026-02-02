@@ -155,13 +155,19 @@
             }
         }
 
+        // Build AdvFilterString - use the input field value for GroupID filter when searching groups
+        let advFilterString = `OurBranchID='${currentBranchId}'`;
+        if (searchContext === 'group' && searchGroupId) {
+            advFilterString += ` AND GroupID='${searchGroupId}'`;
+        }
+
         const payload = {
             TableID: 'GroupID',
             OurBranchID: currentBranchId,
             WhereStmt: whereStmt,
             RefID: null,
             PrevOrNext: 0,
-            AdvFilterString: `OurBranchID='${currentBranchId}'${searchContext === 'group' ? ` AND CenterID='${urlParams.get('centerId') || ''}'` : ''}`,
+            AdvFilterString: advFilterString,
             OperatorID: 'CSADM',
             ModuleID: 5060,
             SearchKey: null,

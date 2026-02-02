@@ -19,14 +19,15 @@
   function qsa(sel, root = document) {
     return Array.from(root.querySelectorAll(sel));
   }
-
   function setToast(message, variant = "info") {
     const toast = qs("#fsToast");
-    if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
+    if (!toast) {
+      console.log(`[FixedAssetSettings] Toast (${variant}): ${message}`);
+      return;
+    }
     toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2200);
+    toast.className = `fa-alert show ${variant}`;
+    window.setTimeout(() => toast.classList.remove("show"), 5000);
   }
 
   function setMode(nextMode) {
@@ -48,159 +49,183 @@
       el.disabled = !isEditable;
     });
 
-    const saveBtn = qs('[data-fs-action="save"]');
-    const cancelBtn = qs('[data-fs-action="cancel"]');
-    if (saveBtn) saveBtn.disabled = !isEditable;
-    if (cancelBtn) cancelBtn.disabled = false; // Always allow clearing
+    // Action buttons
+    const viewBtn = qs('.btn-view');
+    const addBtn = qs('.btn-add');
+    const editBtn = qs('.btn-edit');
+    const deleteBtn = qs('.btn-delete');
+    const saveBtn = qs('.btn-save');
+    const cancelBtn = qs('.btn-cancel');
+
+    setButtonDisabled(viewBtn, false);
+    setButtonDisabled(addBtn, nextMode === MODES.VIEW);
+    setButtonDisabled(editBtn, nextMode === MODES.VIEW);
+    setButtonDisabled(deleteBtn, nextMode === MODES.VIEW);
+    setButtonDisabled(saveBtn, !isEditable);
+    setButtonDisabled(cancelBtn, false);
   }
 
-  function bindModeButtons() {
-    qsa("[data-shell-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-shell-mode");
-        if (!next || !MODES[next.toUpperCase()]) return;
-        setMode(MODES[next.toUpperCase()]);
-      });
-    });
+  function setButtonDisabled(btn, disabled) {
+    if (btn) btn.disabled = Boolean(disabled);
+  }
+
+  const isActionButton = (target) => {
+    const btn = target?.closest('.cm-shell__action');
+    if (!btn) return null;
+    if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
+    if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
+    if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };
+    if (btn.classList.contains('btn-delete')) return { btn, text: 'delete' };
+    if (btn.classList.contains('btn-save')) return { btn, text: 'save' };
+    if (btn.classList.contains('btn-cancel')) return { btn, text: 'cancel' };
+    const text = (btn.textContent || '').trim().toLowerCase();
+    return { btn, text };
+  };
+
+  function clearForm() {
+    const form = qs("#fa-settings-form");
+    if (form) {
+      form.reset();
+      qsa("select", form).forEach(s => { s.selectedIndex = -1; });
+      qsa("input[type='checkbox']", form).forEach(cb => { cb.checked = false; });
+    }
   }
 
   async function loadAndPopulateSettings() {
-    if (typeof console !== 'undefined' && console.log) {
-      console.log('[FixedAssets] loadAndPopulateSettings called');
-    }
     setToast('Loading Fixed Asset Settings...', 'info');
+
     // Load service if needed
     if (!window.FixedAssetsService) {
-      if (typeof console !== 'undefined' && console.log) {
-        console.log('[FixedAssets] FixedAssetsService not found on window. Attempting to load...');
-      }
       if (window.ServiceLoader?.loadFixedAssetsService) {
         await window.ServiceLoader.loadFixedAssetsService();
-        setToast('FixedAssetsService loaded.', 'info');
-        if (typeof console !== 'undefined' && console.log) {
-          console.log('[FixedAssets] FixedAssetsService loaded');
-        }
       } else {
         setToast("FixedAssetsService not available.", "danger");
-        if (typeof console !== 'undefined' && console.error) {
-          console.error('[FixedAssets] ServiceLoader or loadFixedAssetsService missing');
-        } else {
-          alert('[FixedAssets] ServiceLoader or loadFixedAssetsService missing');
-        }
         return;
       }
     }
-    // Example: get values from form or use defaults
+
     const BankID = window.Environment?.defaultBankId || '00';
     const OurBranchID = window.Environment?.defaultOurBranchId || '0101';
-    const OperatorID = 'CSADM';
-    setToast("Requesting settings from API...", "info");
-    if (typeof console !== 'undefined' && console.log) {
-      console.log('[FixedAssets] Requesting settings', { BankID, OurBranchID, OperatorID });
-    } else {
-      alert('[FixedAssets] Requesting settings: ' + JSON.stringify({ BankID, OurBranchID, OperatorID }));
-    }
+    const OperatorID = getOperatorId();
+
     try {
       const resp = await window.FixedAssetsService.getFASettings({ BankID, OurBranchID, OperatorID });
-      if (typeof console !== 'undefined' && console.log) {
-        console.log('[FixedAssets] API response:', resp);
-      } else {
-        alert('[FixedAssets] API response: ' + JSON.stringify(resp));
-      }
       if (resp && resp.success && resp.data) {
-        // Prefer Details01 if present and non-empty, else Details
         let d = null;
-        if (resp.data && Array.isArray(resp.data.Details01) && resp.data.Details01.length > 0) {
-          d = resp.data.Details01[0];
-        } else if (resp.data && Array.isArray(resp.data.Details) && resp.data.Details.length > 0) {
-          d = resp.data.Details[0];
+        const data = resp.data;
+        if (Array.isArray(data.Details01) && data.Details01.length > 0) {
+          d = data.Details01[0];
+        } else if (Array.isArray(data.Details) && data.Details.length > 0) {
+          d = data.Details[0];
         } else if (Array.isArray(resp.Details) && resp.Details.length > 0) {
           d = resp.Details[0];
+        } else if (typeof data === 'object' && !Array.isArray(data)) {
+          d = data;
         }
+
         if (d) {
           bindFixedAssetSettingsToForm(d);
           setToast("Settings loaded.", "success");
-          if (typeof console !== 'undefined' && console.log) {
-            console.log('[FixedAssets] Settings loaded and form populated');
-          } else {
-            alert('[FixedAssets] Settings loaded and form populated');
-          }
         } else {
           setToast("No settings found.", "warning");
-          if (typeof console !== 'undefined' && console.warn) {
-            console.warn('[FixedAssets] No settings found in response data');
-          } else {
-            alert('[FixedAssets] No settings found in response data');
-          }
         }
       } else {
         setToast(resp?.message || "Failed to load settings.", "danger");
-        if (typeof console !== 'undefined' && console.error) {
-          console.error('[FixedAssets] API call failed or returned no data', resp);
-        } else {
-          alert('[FixedAssets] API call failed or returned no data: ' + JSON.stringify(resp));
-        }
       }
     } catch (err) {
+      console.error("[FixedAssets] View error", err);
       setToast("Error loading settings.", "danger");
-      if (typeof console !== 'undefined' && console.error) {
-        console.error("[FixedAssets] View error", err);
-      } else {
-        alert('[FixedAssets] View error: ' + err);
-      }
+    } finally {
+      setMode(MODES.VIEW);
     }
   }
 
-  function bindActions() {
-    const saveBtn = qs('[data-fs-action="save"]');
-    const cancelBtn = qs('[data-fs-action="cancel"]');
-    const deleteBtn = qs('[data-fs-action="delete"]');
+  function getOperatorId() {
+    try {
+      const session = window.AuthService?.getSession?.();
+      return session?.operatorId || session?.operatorID || 'CSADM';
+    } catch {
+      return 'CSADM';
+    }
+  }
 
-    saveBtn?.addEventListener("click", () => {
-      if (state.mode === MODES.VIEW) {
-        setToast("Switch to Add/Edit before saving.", "warning");
-        return;
+  function formatDateTime(date = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  } async function handleSave() {
+    if (state.mode === MODES.VIEW) {
+      setToast("Switch to Add/Edit before saving.", "warning");
+      return;
+    }
+
+    setToast("Saving...", "info");
+
+    if (!window.FixedAssetsService) {
+      await window.ServiceLoader?.loadFixedAssetsService?.();
+    }
+
+    const operatorId = getOperatorId();
+    const now = formatDateTime();
+    const bankId = window.Environment?.defaultBankId || '00';
+
+    const requestData = {
+      BankID: bankId,
+      AutoAssetID: qs('#AutoAssetId')?.checked ? 1 : 0,
+      AssetIDLength: qs('#AssetIdLength')?.value || 0,
+      YearStartMonth: qs('#FinancialYearStart')?.value || '',
+      DepreciationPeriodID: qs('#DepreciationPeriod')?.value || '',
+      EligibilityPeriod: qs('#EligibilityPeriod')?.value || 0,
+      CutOffDay: qs('#CutoffDate')?.value || '',
+      CreatedBy: state.mode === MODES.ADD ? operatorId : (qs('#CreatedBy')?.value || operatorId),
+      CreatedOn: state.mode === MODES.ADD ? now : (qs('#CreatedOn')?.value || now),
+      ModifiedBy: operatorId,
+      ModifiedOn: now,
+      SupervisedBy: qs('#SupervisedBy')?.value || operatorId,
+      NewRecord: state.mode === MODES.ADD ? 1 : 0, // Concurrency skip for settings usually
+    };
+
+    try {
+      const resp = await window.FixedAssetsService.addEditFASettings(requestData);
+      if (resp && resp.success) {
+        setToast("Fixed Asset Settings saved successfully.", "success");
+        setMode(MODES.VIEW);
+        loadAndPopulateSettings();
+      } else {
+        setToast(resp?.message || "Failed to save settings.", "danger");
       }
-      setToast("Fixed Asset Settings saved.", "success");
-      setMode(MODES.VIEW);
-    });
+    } catch (err) {
+      console.error("Save error:", err);
+      setToast("An error occurred while saving.", "danger");
+    }
+  }
 
-    // Use a direct listener for clarity and reliability
-    document.addEventListener("click", (e) => {
-      const target = e.target.closest('[data-fs-action="cancel"]');
-      if (!target) return;
+  async function handleDelete() {
+    if (!confirm("Are you sure you want to reset/delete these settings?")) return;
 
-      console.log("[FixedAssetSettings] Cancel clicked");
-      e.preventDefault();
+    setToast("Deleting...", "info");
 
-      const form = document.getElementById("fa-settings-form");
-      if (form) {
-        form.reset();
-        const allElements = form.querySelectorAll("input, select, textarea");
-        allElements.forEach(el => {
-          if (el.type === 'checkbox' || el.type === 'radio') {
-            el.checked = false;
-          } else {
-            el.value = "";
-          }
-        });
-        qsa("select", form).forEach(s => { s.selectedIndex = -1; });
+    const bankId = window.Environment?.defaultBankId || '00';
+    const requestData = { BankID: bankId };
+
+    try {
+      const resp = await window.FixedAssetsService.deleteFASettings(requestData);
+      if (resp && resp.success) {
+        setToast("Settings deleted successfully.", "success");
+        clearForm();
+        setMode(MODES.VIEW);
+      } else {
+        setToast(resp?.message || "Failed to delete settings.", "danger");
       }
-
-      setToast("Screen cleared", "success");
-      setMode(MODES.VIEW);
-    });
-
-    deleteBtn?.addEventListener("click", () => {
-      setToast("Deleted (stub).", "danger");
-      setMode(MODES.VIEW);
-    });
+    } catch (err) {
+      console.error("Delete error:", err);
+      setToast("An error occurred while deleting.", "danger");
+    }
   }
 
   // Helper: bind fixed asset settings response to form fields
   function bindFixedAssetSettingsToForm(data) {
     if (!data || typeof data !== 'object') return;
-    // Map API keys to form field IDs
+
     const map = {
       AutoAssetID: 'AutoAssetId',
       AssetIDLength: 'AssetIdLength',
@@ -214,8 +239,8 @@
       ModifiedOn: 'ModifiedOn',
       SupervisedBy: 'SupervisedBy',
       SupervisedOn: 'SupervisedOn',
-      // Add more mappings as needed
     };
+
     Object.keys(map).forEach(function (apiKey) {
       const fieldId = map[apiKey];
       const el = qs(`#${fieldId}`);
@@ -224,11 +249,10 @@
       let val = data[apiKey];
 
       if (el.type === 'checkbox') {
-        el.checked = !!val;
+        el.checked = Boolean(val === true || val === 1 || val === "1" || val === "Y");
       } else if (el.tagName === "SELECT") {
         if (val != null) {
           el.value = val;
-          // Robust selection: if value doesn't match, try to match by option text
           if (el.selectedIndex === -1 || el.value !== String(val)) {
             const options = Array.from(el.options);
             const match = options.find(opt => opt.text.trim().toLowerCase() === String(val).trim().toLowerCase());
@@ -236,15 +260,55 @@
           }
         }
       } else {
+        if (typeof val === 'string' && val.includes('T')) {
+          val = val.split('T')[0];
+        }
         el.value = val == null ? '' : val;
       }
     });
   }
 
   window.addEventListener("load", () => {
-    bindModeButtons();
-    bindActions();
     setMode(MODES.VIEW);
     loadAndPopulateSettings();
+
+    // Centralized Click Handler
+    document.addEventListener('click', async (e) => {
+      const action = isActionButton(e.target);
+      if (!action) return;
+      if (action.btn.disabled) return;
+      e.preventDefault();
+
+      if (action.text === 'view') {
+        loadAndPopulateSettings();
+        setMode(MODES.VIEW);
+        return;
+      }
+      if (action.text === 'add') {
+        clearForm();
+        setMode(MODES.ADD);
+        setToast("Add mode active", "info");
+        return;
+      }
+      if (action.text === 'edit') {
+        setMode(MODES.UPDATE);
+        setToast("Edit mode active", "info");
+        return;
+      }
+      if (action.text === 'save') {
+        handleSave();
+        return;
+      }
+      if (action.text === 'cancel') {
+        clearForm();
+        setToast("Screen cleared", "success");
+        setMode(MODES.VIEW);
+        return;
+      }
+      if (action.text === 'delete') {
+        handleDelete();
+        return;
+      }
+    });
   });
 })();

@@ -23,6 +23,7 @@ const disbursalData = [
 
 let currentData = null;
 let editMode = false;
+let servicesReady = false;
 
 // Context for passing to search dialogs
 const parentContext = {
@@ -378,29 +379,61 @@ async function handleViewBranch() {
     if (!branchId || branchId === parentContext.branchId) return;
 
     try {
-        if (!window.LookupService) {
-            console.warn('[Disbursement Reversal] LookupService not available');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available', 'error');
             return;
         }
 
-        const result = await window.LookupService.getBranches({ BankID: "00" });
+        showStatus('Loading branch details...', 'info');
 
-        if (result.success) {
+        // API call using LookupService
+        const payload = {
+            TableID: 'BranchID',
+            OurBranchID: branchId,
+            WhereStmt: `OurBranchID='${branchId}'`,
+            RefID: null,
+            PrevOrNext: 0,
+            AdvFilterString: '',
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
+            ModuleID: 5060,
+            SearchKey: null,
+            LanguageID: 'en'
+        };
+
+        console.log('[Disbursement Reversal] Branch lookup payload:', payload);
+
+        const result = await window.LookupService.getSearchResult(payload);
+
+        console.log('[Disbursement Reversal] Branch lookup result:', result);
+
+        if (result && result.success && result.data) {
             const branches = Array.isArray(result.data) ? result.data : (result.Details || []);
-            const branch = branches.find(b => b.OurBranchID === branchId);
-
-            if (branch) {
+            
+            if (branches && branches.length > 0) {
+                const branch = branches.find(b => b.OurBranchID === branchId) || branches[0];
+                
                 document.getElementById('branchName').value = branch.BranchName || '';
                 parentContext.branchId = branch.OurBranchID;
-                showStatus(`Branch '${branch.BranchName}' loaded`, 'success');
+                
+                // Clear dependent fields
+                clearCenterFields();
+                clearGroupFields();
+                clearSchemeFields();
+                
+                showStatus('Branch loaded successfully', 'success');
             } else {
-                showStatus('Branch not found', 'error');
+                document.getElementById('branchName').value = '';
+                showStatus(`Branch '${branchId}' not found`, 'error');
             }
         } else {
-            showStatus('Branch not found', 'error');
+            document.getElementById('branchName').value = '';
+            showStatus(`Branch '${branchId}' not found`, 'error');
         }
     } catch (error) {
         console.error('[Disbursement Reversal] Error loading branch:', error);
+        document.getElementById('branchName').value = '';
         showStatus('Error loading branch details', 'error');
     }
 }
@@ -411,43 +444,61 @@ async function handleViewCenter() {
     if (!centerId || centerId === parentContext.centerId) return;
 
     try {
-        if (!window.LookupService) {
-            console.warn('[Disbursement Reversal] LookupService not available');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available', 'error');
             return;
         }
 
+        showStatus('Loading center details...', 'info');
+
+        // API call using LookupService
         const payload = {
             TableID: 'GroupID',
             OurBranchID: parentContext.branchId || '0101',
             WhereStmt: `GroupID='${centerId}'`,
             RefID: null,
             PrevOrNext: 0,
-            AdvFilterString: '',
-            OperatorID: 'CSADM',
+            AdvFilterString: `OurBranchID='${parentContext.branchId || '0101'}'`,
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
             ModuleID: 5060,
             SearchKey: null,
             LanguageID: 'en'
         };
 
+        console.log('[Disbursement Reversal] Center lookup payload:', payload);
+
         const result = await window.LookupService.getSearchResult(payload);
 
-        if (result.success && result.data) {
-            const groups = Array.isArray(result.data) ? result.data : (result.data.Details || result.Details || []);
-            const center = groups.find(g => g.GroupID === centerId);
+        console.log('[Disbursement Reversal] Center lookup result:', result);
 
-            if (center) {
+        if (result && result.success && result.data) {
+            const centers = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (centers && centers.length > 0) {
+                const center = centers.find(c => c.GroupID === centerId) || centers[0];
+                
                 document.getElementById('centerName').value = center.GroupName || '';
                 parentContext.centerId = center.GroupID;
                 parentContext.centerName = center.GroupName;
-                showStatus(`Center '${center.GroupName}' loaded`, 'success');
+                
+                // Clear dependent fields
+                clearGroupFields();
+                clearSchemeFields();
+                
+                showStatus('Center loaded successfully', 'success');
             } else {
-                showStatus('Center not found', 'error');
+                document.getElementById('centerName').value = '';
+                showStatus(`Center '${centerId}' not found`, 'error');
             }
         } else {
-            showStatus('Center not found', 'error');
+            document.getElementById('centerName').value = '';
+            showStatus(`Center '${centerId}' not found`, 'error');
         }
     } catch (error) {
         console.error('[Disbursement Reversal] Error loading center:', error);
+        document.getElementById('centerName').value = '';
         showStatus('Error loading center details', 'error');
     }
 }
@@ -464,11 +515,16 @@ async function handleViewGroup() {
     }
 
     try {
-        if (!window.LookupService) {
-            console.warn('[Disbursement Reversal] LookupService not available');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available', 'error');
             return;
         }
 
+        showStatus('Loading group details...', 'info');
+
+        // API call using LookupService
         const payload = {
             TableID: 'SubGroupID',
             OurBranchID: parentContext.branchId || '0101',
@@ -476,31 +532,44 @@ async function handleViewGroup() {
             RefID: null,
             PrevOrNext: 0,
             AdvFilterString: `GroupID='${centerId}'`,
-            OperatorID: 'CSADM',
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
             ModuleID: 5060,
             SearchKey: null,
             LanguageID: 'en'
         };
 
+        console.log('[Disbursement Reversal] Group lookup payload:', payload);
+        console.log('[Disbursement Reversal] Using centerId from context:', centerId);
+
         const result = await window.LookupService.getSearchResult(payload);
 
-        if (result.success && result.data) {
-            const groups = Array.isArray(result.data) ? result.data : (result.data.Details || result.Details || []);
-            const group = groups.find(g => g.SubGroupID === groupId);
+        console.log('[Disbursement Reversal] Group lookup result:', result);
 
-            if (group) {
+        if (result && result.success && result.data) {
+            const groups = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (groups && groups.length > 0) {
+                const group = groups.find(g => g.SubGroupID === groupId) || groups[0];
+                
                 document.getElementById('groupName').value = group.SubGroupName || '';
                 parentContext.groupId = group.SubGroupID;
                 parentContext.groupName = group.SubGroupName;
-                showStatus(`Group '${group.SubGroupName}' loaded`, 'success');
+                
+                // Clear dependent fields
+                clearSchemeFields();
+                
+                showStatus('Group loaded successfully', 'success');
             } else {
-                showStatus('Group not found', 'error');
+                document.getElementById('groupName').value = '';
+                showStatus(`Group '${groupId}' not found`, 'error');
             }
         } else {
-            showStatus('Group not found', 'error');
+            document.getElementById('groupName').value = '';
+            showStatus(`Group '${groupId}' not found`, 'error');
         }
     } catch (error) {
         console.error('[Disbursement Reversal] Error loading group:', error);
+        document.getElementById('groupName').value = '';
         showStatus('Error loading group details', 'error');
     }
 }
@@ -516,48 +585,63 @@ async function handleViewScheme() {
         loadForm(data);
         currentData = JSON.parse(JSON.stringify(data));
         loadLoanAccountsTable(data.loanAccounts);
+        parentContext.schemeId = schemeId;
         showStatus(`Loan accounts loaded for scheme '${schemeId}'`, 'success');
         return;
     }
 
     // Try API lookup if no sample data
     try {
-        if (!window.LookupService) {
-            showStatus('Scheme not found in sample data', 'warning');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available', 'error');
             return;
         }
 
+        showStatus('Loading scheme details...', 'info');
+
+        // API call using LookupService
         const payload = {
-            TableID: 'GroupDefaultSchemeID',
-            WhereStmt: `LoanSchemeID='${schemeId}'`,
+            TableID: 'GroupLoanSchemeID',
+            OurBranchID: parentContext.branchId || '0101',
+            WhereStmt: `GroupLoanSchemeID='${schemeId}'`,
             RefID: null,
             PrevOrNext: 0,
-            AdvFilterString: "SchemeTypeID = 'P'",
-            OperatorID: 'CSADM',
+            AdvFilterString: '',
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
             ModuleID: 5060,
-            OurBranchID: parentContext.branchId || '0101',
             SearchKey: null,
             LanguageID: 'en'
         };
 
+        console.log('[Disbursement Reversal] Scheme lookup payload:', payload);
+
         const result = await window.LookupService.getSearchResult(payload);
 
-        if (result.success && result.data) {
-            const schemes = result.data.Details || result.Details || [];
-            const scheme = schemes.find(s => s.LoanSchemeID === schemeId);
+        console.log('[Disbursement Reversal] Scheme lookup result:', result);
 
-            if (scheme) {
-                document.getElementById('schemeName').value = scheme.Description || '';
-                parentContext.schemeId = scheme.LoanSchemeID;
-                showStatus(`Scheme '${scheme.Description}' loaded`, 'success');
+        if (result && result.success && result.data) {
+            const schemes = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (schemes && schemes.length > 0) {
+                const scheme = schemes.find(s => s.GroupLoanSchemeID === schemeId) || schemes[0];
+                
+                document.getElementById('schemeName').value = scheme.GroupLoanSchemeName || scheme.SchemeName || '';
+                parentContext.schemeId = scheme.GroupLoanSchemeID;
+                
+                showStatus('Scheme loaded successfully', 'success');
             } else {
-                showStatus('Scheme not found', 'error');
+                document.getElementById('schemeName').value = '';
+                showStatus(`Scheme '${schemeId}' not found`, 'error');
             }
         } else {
-            showStatus('Scheme not found', 'error');
+            document.getElementById('schemeName').value = '';
+            showStatus(`Scheme '${schemeId}' not found`, 'error');
         }
     } catch (error) {
         console.error('[Disbursement Reversal] Error loading scheme:', error);
+        document.getElementById('schemeName').value = '';
         showStatus('Error loading scheme details', 'error');
     }
 }
