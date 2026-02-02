@@ -43,9 +43,9 @@
   function getContext() {
     var parentState = (window.parent && window.parent.AccountMaintenanceState) || {};
     return {
-      AccountID: parentState.AccountID || '',
-      OurBranchID: parentState.OurBranchID || '',
-      OperatorID: parentState.OperatorID || 'web_portal'
+      AccountID: (parentState.AccountID || '').trim(),
+      OurBranchID: (parentState.OurBranchID || '').trim(),
+      OperatorID: (parentState.OperatorID || '').trim()
     };
   }
 
@@ -87,7 +87,7 @@
 
     if (!state.rows.length) {
       var empty = document.createElement('tr');
-      empty.className = 'sc-empty';
+      empty.className = 'de-table__empty';
       empty.innerHTML = '<td colspan="4">No records to display.</td>';
       tbody.appendChild(empty);
       document.getElementById('recordCount').textContent = '0 records';
@@ -98,11 +98,11 @@
       var tr = document.createElement('tr');
 
       var tdApply = document.createElement('td');
-      tdApply.style.textAlign = 'center';
       var cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = !!row.apply;
       cb.disabled = !state.editing;
+      cb.className = 'am-checkbox';
       cb.addEventListener('change', function () {
         row.apply = cb.checked;
       });
@@ -124,6 +124,7 @@
         input.type = 'text';
         input.value = row.value || '';
         input.disabled = !state.editing;
+        input.className = 'de-input am-input';
         input.addEventListener('input', function () {
           row.value = input.value;
         });
@@ -170,18 +171,9 @@
 
   function wireTitleBar() {
     var btnClose = document.querySelector('[data-sc-close]');
-    var btnMin = document.querySelector('[data-sc-minimize]');
     var btnRefresh = document.querySelector('[data-sc-refresh]');
 
     if (btnClose) btnClose.addEventListener('click', postClose);
-
-    if (btnMin) {
-      btnMin.addEventListener('click', function () {
-        var root = document.querySelector('[data-sc-window]');
-        var minimized = root && root.classList.contains('sc-window--minimized');
-        setMinimized(!minimized);
-      });
-    }
 
     if (btnRefresh) btnRefresh.addEventListener('click', function (e) {
       e.preventDefault();
@@ -192,6 +184,9 @@
   function wireButtons() {
     var btnBack = document.querySelector('[data-sc-back]');
     if (btnBack) btnBack.addEventListener('click', postClose);
+
+    var btnView = document.querySelector('[data-action="view"]');
+    if (btnView) btnView.addEventListener('click', loadConditions);
 
     var btnEdit = document.querySelector('[data-sc-edit]');
     if (btnEdit) btnEdit.addEventListener('click', function () { setEditing(true); });
@@ -205,12 +200,21 @@
 
     var btnSave = document.querySelector('[data-sc-save]');
     if (btnSave) btnSave.addEventListener('click', saveConditions);
+
+    var btnClose = document.querySelector('[data-action="close"]');
+    if (btnClose) btnClose.addEventListener('click', postClose);
   }
 
   async function loadConditions() {
     var ctx = getContext();
-    if (!ctx.AccountID || !ctx.OurBranchID) {
+    if (!ctx.AccountID || !ctx.OurBranchID || !ctx.OperatorID) {
       showMessage('Load an account to view special conditions.');
+      return;
+    }
+
+    var service = window.AccountService;
+    if (!service || typeof service.getAccountSpecialConditions !== 'function') {
+      showMessage('Account service not available.');
       return;
     }
 
@@ -221,12 +225,14 @@
     });
 
     try {
+      var payload = {
+        OurBranchID: ctx.OurBranchID,
+        AccountID: ctx.AccountID,
+        OperatorID: ctx.OperatorID
+      };
+
       var resp = await Promise.race([
-        AccountService.getAccountSpecialConditions({
-          OurBranchID: ctx.OurBranchID,
-          AccountID: ctx.AccountID,
-          OperatorID: ctx.OperatorID
-        }),
+        service.getAccountSpecialConditions(payload),
         timeoutPromise
       ]);
 
