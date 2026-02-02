@@ -1,4 +1,132 @@
 document.addEventListener('DOMContentLoaded', function () {
+      // Initialize button states on page load
+      const buttons = {
+        add: document.getElementById('addBtn'),
+        edit: document.getElementById('editBtn'),
+        delete: document.getElementById('deleteBtn'),
+        save: document.getElementById('saveBtn'),
+        cancel: document.getElementById('cancelBtn'),
+        back: document.getElementById('backBtn'),
+        close: document.getElementById('closeBtn'),
+        // Grid toolbar buttons
+        alter: document.querySelector('.btn-alter'),
+        remove: document.querySelector('.btn-remove'),
+        update: document.querySelector('.btn-update'),
+        clear: document.querySelector('.btn-clear')
+      };
+
+      // On page load, only Edit, Delete, and Cancel should be enabled
+      if (buttons.add) buttons.add.disabled = true;
+      if (buttons.edit) buttons.edit.disabled = false;
+      if (buttons.delete) buttons.delete.disabled = false;
+      if (buttons.save) buttons.save.disabled = true;
+      if (buttons.cancel) buttons.cancel.disabled = false;
+      if (buttons.back) buttons.back.disabled = true;
+      if (buttons.close) buttons.close.disabled = true;
+      
+      // Disable grid toolbar buttons
+      if (buttons.alter) buttons.alter.disabled = true;
+      if (buttons.remove) buttons.remove.disabled = true;
+      if (buttons.update) buttons.update.disabled = true;
+      if (buttons.clear) buttons.clear.disabled = true;
+
+      console.log('[GL Interface] Initial button states set - Only Edit, Delete, and Cancel enabled');
+
+      // Handle Edit button click
+      if (buttons.edit) {
+        buttons.edit.addEventListener('click', function() {
+          console.log('[GL Interface] Edit button clicked');
+          
+          // Enable grid toolbar buttons
+          if (buttons.alter) buttons.alter.disabled = false;
+          if (buttons.remove) buttons.remove.disabled = false;
+          
+          // Enable Save and Cancel, disable Edit and Delete
+          if (buttons.save) buttons.save.disabled = false;
+          if (buttons.cancel) buttons.cancel.disabled = false;
+          if (buttons.edit) buttons.edit.disabled = true;
+          if (buttons.delete) buttons.delete.disabled = true;
+          
+          console.log('[GL Interface] Edit mode activated - Alter and Remove buttons enabled');
+        });
+      }
+
+      // Handle Alter button click
+      if (buttons.alter) {
+        buttons.alter.addEventListener('click', function() {
+          console.log('[GL Interface] Alter button clicked');
+          
+          // Enable Account ID field for editing
+          const accountIDInput = document.getElementById('accountID');
+          if (accountIDInput) {
+            accountIDInput.disabled = false;
+            accountIDInput.readOnly = false;
+            accountIDInput.focus();
+          }
+          
+          // Enable Update and Clear buttons
+          if (buttons.update) buttons.update.disabled = false;
+          if (buttons.clear) buttons.clear.disabled = false;
+          
+          console.log('[GL Interface] Alter mode activated - Account ID enabled, Update and Clear buttons enabled');
+        });
+      }
+
+      // Handle Update button click
+      if (buttons.update) {
+        buttons.update.addEventListener('click', function() {
+          console.log('[GL Interface] Update button clicked');
+          
+          // Enable Save and Cancel buttons
+          if (buttons.save) buttons.save.disabled = false;
+          if (buttons.cancel) buttons.cancel.disabled = false;
+          
+          console.log('[GL Interface] Update mode activated - Save and Cancel buttons enabled');
+        });
+      }
+
+      // Handle Cancel button click
+      if (buttons.cancel) {
+        buttons.cancel.addEventListener('click', function() {
+          console.log('[GL Interface] Cancel button clicked');
+          
+          // Clear form fields
+          const accountTagSelect = document.getElementById('accountTag');
+          const accountIDInput = document.getElementById('accountID');
+          
+          if (accountTagSelect) accountTagSelect.selectedIndex = 0;
+          if (accountIDInput) accountIDInput.value = '';
+          
+          // Clear row selection
+          document.querySelectorAll('.data-grid-table tbody tr').forEach(r => {
+            r.style.backgroundColor = '';
+          });
+          
+          console.log('[GL Interface] Form fields cleared');
+        });
+      }
+
+      // Handle Clear button click
+      if (buttons.clear) {
+        buttons.clear.addEventListener('click', function() {
+          console.log('[GL Interface] Clear button clicked');
+          
+          // Clear form fields
+          const accountTagSelect = document.getElementById('accountTag');
+          const accountIDInput = document.getElementById('accountID');
+          
+          if (accountTagSelect) accountTagSelect.selectedIndex = 0;
+          if (accountIDInput) accountIDInput.value = '';
+          
+          // Clear row selection
+          document.querySelectorAll('.data-grid-table tbody tr').forEach(r => {
+            r.style.backgroundColor = '';
+          });
+          
+          console.log('[GL Interface] Form fields cleared');
+        });
+      }
+
       const navigateToParent = function () {
         try {
           // Try to close via iframe parent communication
@@ -206,12 +334,54 @@ document.addEventListener('DOMContentLoaded', function () {
           console.log('[GL Interface] Grid data sample:', data[0]);
           data.forEach(item => {
             const row = document.createElement('tr');
+            // Store data in the row for later use
+            row.dataset.accountTag = item.Description || item.AccountTag || item.Tag || '';
+            row.dataset.accountId = item.AccountID || item.GLAccountNumber || item.AccountNumber || '';
+            row.dataset.accountName = item.AccountName || item.GLAccountName || item.Name || '';
+            
             // Map to actual field names from Details02
             row.innerHTML = `
               <td>${item.Description || item.AccountTag || item.Tag || ''}</td>
               <td>${item.AccountID || item.GLAccountNumber || item.AccountNumber || ''}</td>
               <td>${item.AccountName || item.GLAccountName || item.Name || ''}</td>
             `;
+            
+            // Add click event to bind data to form fields
+            row.style.cursor = 'pointer';
+            row.addEventListener('click', function() {
+              // Remove previous selection highlighting
+              document.querySelectorAll('.data-grid-table tbody tr').forEach(r => {
+                r.style.backgroundColor = '';
+              });
+              
+              // Highlight selected row
+              this.style.backgroundColor = '#e3f2fd';
+              
+              // Bind data to form fields
+              const accountTagSelect = document.getElementById('accountTag');
+              const accountIDInput = document.getElementById('accountID');
+              
+              if (accountTagSelect && this.dataset.accountTag) {
+                // Try to find and select the matching option
+                const options = accountTagSelect.options;
+                for (let i = 0; i < options.length; i++) {
+                  if (options[i].textContent === this.dataset.accountTag) {
+                    accountTagSelect.selectedIndex = i;
+                    break;
+                  }
+                }
+              }
+              
+              if (accountIDInput) {
+                accountIDInput.value = this.dataset.accountId || '';
+              }
+              
+              console.log('[GL Interface] Row clicked - Data bound to form:', {
+                accountTag: this.dataset.accountTag,
+                accountId: this.dataset.accountId
+              });
+            });
+            
             tableBody.appendChild(row);
           });
           console.log(`[GL Interface] Populated grid with ${data.length} rows`);
