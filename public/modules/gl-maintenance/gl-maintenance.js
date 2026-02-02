@@ -102,28 +102,28 @@ function searchGLAccountId() {
 
 function searchCurrencyId() {
   console.log('Searching for Currency ID...');
-  // Implement search modal/API call
-  const currencyId = prompt('Enter Currency ID to search:');
-  if (currencyId) {
-    document.getElementById('currencyIdField').value = currencyId;
+  if (typeof window.openCurrencySearch === 'function') {
+    window.openCurrencySearch();
+  } else {
+    alert('Currency search function not loaded');
   }
 }
 
 function searchMainAccountId() {
   console.log('Searching for Main Account ID...');
-  // Implement search modal/API call
-  const accountId = prompt('Enter Main Account ID to search:');
-  if (accountId) {
-    document.getElementById('mainAccountIdField').value = accountId;
+  if (typeof window.openMainAccountSearch === 'function') {
+    window.openMainAccountSearch();
+  } else {
+    alert('Main Account search function not loaded');
   }
 }
 
 function searchContraAccountId() {
   console.log('Searching for Contra Account ID...');
-  // Implement search modal/API call
-  const accountId = prompt('Enter Contra Account ID to search:');
-  if (accountId) {
-    document.getElementById('contraAccountIdField').value = accountId;
+  if (typeof window.openContraAccountSearch === 'function') {
+    window.openContraAccountSearch();
+  } else {
+    alert('Contra Account search function not loaded');
   }
 }
 
