@@ -363,6 +363,42 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load loan utilization service (workflow)
+   * @returns {Promise} Resolves when loan utilization service is loaded
+   */
+  async function loadLoanUtilizationService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/loanUtilizationService.js');
+  }
+
+  /**
+   * Load manual schedule service (workflow)
+   * @returns {Promise} Resolves when manual schedule service is loaded
+   */
+  async function loadManualScheduleService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/manualScheduleService.js');
+  }
+
+  /**
+   * Load repayment accounts service (workflow)
+   * @returns {Promise} Resolves when repayment accounts service is loaded
+   */
+  async function loadRepaymentAccountsService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/repaymentAccountsService.js');
+  }
+
+  /**
+   * Load bank syndicate service (workflow)
+   * @returns {Promise} Resolves when bank syndicate service is loaded
+   */
+  async function loadBankSyndicateService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/bankSyndicateService.js');
+  }
+
+  /**
    * Load premature clear effect service (utilities)
    * @returns {Promise} Resolves when premature clear effect service is loaded
    */
@@ -417,6 +453,7 @@ async function loadBaseRatesService() {
   }
 
   /**
+<<<<<<< Updated upstream
    * Load Product Bill Contract service
    * @returns {Promise} Resolves when Product Bill Contract service is loaded
    */
@@ -505,6 +542,14 @@ async function loadBaseRatesService() {
   async function loadOverdraftService() {
     await loadCore();
     await loadScript(assetUrl('services/Overdraft/overdraftService.js'));
+=======
+   * Load SPM loan application service (workflow/loans)
+   * @returns {Promise} Resolves when SPM loan application service is loaded
+   */
+  async function loadSPMLoanApplicationService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/spmLoanApplicationService.js');
+>>>>>>> Stashed changes
   }
 
   /**
@@ -698,16 +743,24 @@ async function loadBaseRatesService() {
     loadUnsupervisedDataViewService,
     loadLoanApplicationService,
     loadApplicationStatusIndividualService,
+    loadLoanUtilizationService,
+    loadManualScheduleService,
+    loadRepaymentAccountsService,
+    loadBankSyndicateService,
     loadPrematureClearEffectService,
     loadLoanAppraisalService,
     loadLoanApprovalsService,
     loadApplicationSearchService,
     loadClientSearchService,
     loadLoanCollateralsService,
+<<<<<<< Updated upstream
     loadProductService,
     loadProductLoanService,
     loadProductBillContractService,
     loadProductSBCACSService,
+=======
+    loadSPMLoanApplicationService,
+>>>>>>> Stashed changes
     loadSystemAuditService,
     loadUserService,
     loadBaseRatesService,

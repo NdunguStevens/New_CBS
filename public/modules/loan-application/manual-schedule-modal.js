@@ -3,11 +3,134 @@
 // State
 let scheduleData = [];
 let selectedRowIndex = null;
+let loanApplicationData = null;
+
+// Listen for messages from parent window
+window.addEventListener('message', function(event) {
+    console.log('Manual Schedule received message:', event.data);
+    
+    if (event.data.action === 'populateFromParent' && event.data.data) {
+        loanApplicationData = event.data.data;
+        console.log('Received loan application data:', loanApplicationData);
+        populateFromParent(loanApplicationData);
+    }
+});
 
 // Initialize on page load
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+    console.log('Manual Schedule modal DOM loaded');
+    
+    // Load service first
+    try {
+        if (window.ServiceLoader) {
+            await ServiceLoader.loadManualScheduleService();
+            console.log('Manual Schedule service loaded');
+        }
+    } catch (error) {
+        console.error('Error loading services:', error);
+    }
+
+    // Try to get data from parent window directly (fallback)
+    setTimeout(() => {
+        if (!loanApplicationData) {
+            console.log('Attempting to get data from parent directly...');
+            let parentWindow = window.parent;
+            
+            // If inside Bootstrap modal iframe, go up one more level
+            if (parentWindow && parentWindow.parent && parentWindow.parent !== parentWindow) {
+                parentWindow = parentWindow.parent;
+            }
+            
+            console.log('Parent window:', parentWindow);
+            console.log('Has getLoanApplicationData:', typeof parentWindow.getLoanApplicationData);
+            
+            if (parentWindow && parentWindow.getLoanApplicationData) {
+                loanApplicationData = parentWindow.getLoanApplicationData();
+                console.log('Got loan application data from parent:', loanApplicationData);
+                if (loanApplicationData) {
+                    populateFromParent(loanApplicationData);
+                }
+            } else {
+                console.warn('Cannot access parent getLoanApplicationData function');
+            }
+        }
+    }, 500); // Wait 500ms for parent to be ready
+
     initializeManualScheduleModal();
 });
+
+// Populate fields from parent window data
+function populateFromParent(data) {
+    console.log('populateFromParent called with:', data);
+    
+    const branchId = document.getElementById('branchId');
+    const branchName = document.getElementById('branchName');
+    const applicationId = document.getElementById('applicationId');
+
+    console.log('Elements found:', { branchId, branchName, applicationId });
+
+    if (branchId) {
+        branchId.value = data.branchId || '';
+        console.log('Set branchId to:', branchId.value);
+    } else {
+        console.error('branchId element not found');
+    }
+    
+    if (branchName) {
+        branchName.value = data.branchName || '';
+        console.log('Set branchName to:', branchName.value);
+    } else {
+        console.error('branchName element not found');
+    }
+    
+    if (applicationId) {
+        applicationId.value = data.applicationId || '';
+        console.log('Set applicationId to:', applicationId.value);
+    } else {
+        console.error('applicationId element not found');
+    }
+
+    console.log('Manual Schedule - Population complete');
+}
+
+// Fetch manual schedule data from backend
+async function fetchManualScheduleData() {
+    if (!loanApplicationData || !loanApplicationData.applicationId) {
+        showMessage('No application data available', 'warning');
+        return;
+    }
+
+    try {
+        console.log('Fetching manual schedule data for:', loanApplicationData);
+
+        const requestData = {
+            OurBranchID: loanApplicationData.branchId || '',
+            ApplicationID: loanApplicationData.applicationId || ''
+        };
+
+        console.log('Request data:', requestData);
+        const response = await ManualScheduleService.getManualLoanInstallmentTemp(requestData);
+        console.log('Manual schedule response:', response);
+
+        if (response && response.Details && response.Details.length > 0) {
+            scheduleData = response.Details;
+            renderScheduleTable();
+            showMessage('Manual schedule data loaded successfully', 'success');
+        } else if (response && response.Details01 && response.Details01.length > 0) {
+            scheduleData = response.Details01;
+            renderScheduleTable();
+            showMessage('Manual schedule data loaded successfully', 'success');
+        } else {
+            console.log('No schedule records found');
+            showMessage('No manual schedule records found', 'info');
+            scheduleData = [];
+            renderScheduleTable();
+        }
+    } catch (error) {
+        console.error('Error fetching manual schedule data:', error);
+        showMessage('Error loading manual schedule data: ' + (error.message || 'Unknown error'), 'error');
+    }
+}
 
 // Initialize modal handlers
 function initializeManualScheduleModal() {
@@ -106,9 +229,9 @@ function handleClear() {
 }
 
 // Handle view
-function handleView() {
-    console.log('View manual schedule');
-    showMessage('View mode activated', 'info');
+async function handleView() {
+    console.log('View manual schedule - fetching data from backend');
+    await fetchManualScheduleData();
     disableEdit();
 }
 
