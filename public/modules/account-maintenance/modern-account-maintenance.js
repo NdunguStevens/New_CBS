@@ -1,4 +1,4 @@
-// Account Maintenance JavaScript
+﻿// Account Maintenance JavaScript
 (function () {
     
     const CHILD_FORMS = {
@@ -72,6 +72,20 @@
         OperatingModeDescription: '',
         OperatingInstructions: ''
     };
+
+    function resetAccountMaintenanceState() {
+        window.AccountMaintenanceState = {
+            isAccountLoaded: false,
+            AccountID: '',
+            OurBranchID: '',
+            ClientID: '',
+            OperatorID: '',
+            OperatingModeID: '',
+            OperatingModeDescription: '',
+            OperatingInstructions: ''
+        };
+        currentMode = 'VIEW';
+    }
 
     // ============================================================================
     // PAGE LOADER UTILITY
@@ -206,17 +220,23 @@
                 return;
             }
         }
-        
+
+        // Force a fresh load every time the child is opened and show loading state
+        showPageLoader(true, 'Loading form...');
         iframe.onload = function () {
             applyThemeVarsToChildIframe();
+            showPageLoader(false);
         };
-        iframe.src = path;
+        const cacheBust = `v=${Date.now()}`;
+        const separator = path.includes('?') ? '&' : '?';
+        iframe.src = `${path}${separator}${cacheBust}`;
         setOverlayOpen(true);
     }
 
     function closeChildForm() {
         const { iframe } = getOverlayEls();
         if (iframe) iframe.src = 'about:blank';
+        showPageLoader(false);
         setOverlayOpen(false);
     }
 
@@ -436,7 +456,7 @@
                     });
                 } catch (error) {
                     console.error('[wireRecentActivities] View failed', error);
-                    showSystemToast('Unable to load account details.', { title: 'Load Error', variant: 'danger' });
+                    showErrorMessage('Unable to load account details.');
                 }
             });
             
@@ -447,10 +467,18 @@
 
     function wireSubmoduleSearch() {
         const searchInput = document.getElementById('submoduleSearch');
+        const clearButton = document.getElementById('submoduleSearchClear');
         if (!searchInput) return;
 
-        searchInput.addEventListener('input', function () {
-            const searchTerm = this.value.toLowerCase().trim();
+        const toggleClearVisibility = () => {
+            if (!clearButton) return;
+            const hasValue = Boolean(searchInput.value.trim());
+            clearButton.classList.toggle('is-visible', hasValue);
+            clearButton.setAttribute('aria-hidden', hasValue ? 'false' : 'true');
+        };
+
+        const applySubmoduleFilter = () => {
+            const searchTerm = searchInput.value.toLowerCase().trim();
             const allItems = document.querySelectorAll('.sidebar-item--enhanced[data-child-form]');
             const sections = document.querySelectorAll('.nav-section--card');
 
@@ -489,7 +517,21 @@
                     section.classList.remove('expanded');
                 }
             });
-        });
+
+            toggleClearVisibility();
+        };
+
+        searchInput.addEventListener('input', applySubmoduleFilter);
+
+        if (clearButton) {
+            clearButton.addEventListener('click', () => {
+                if (!searchInput.value) return;
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+                searchInput.focus();
+            });
+            toggleClearVisibility();
+        }
     }
 
     function updateBadgeCounts() {
@@ -526,6 +568,8 @@
             const data = event && event.data;
             if (!data || typeof data !== 'object') return;
             if (data.type === 'accountMaintenanceChildClose') closeChildForm();
+            if (data.type === 'accountMaintenanceOpenChild' && data.childKey) openChildForm(data.childKey);
+            if (data.type === 'accountMaintenanceReset') resetToDefaultState();
         });
 
         document.addEventListener('keydown', function (e) {
@@ -572,27 +616,70 @@
         return null;
     }
 
+    const sanitizeValue = (val = '') => String(val || '').replace(/'/g, "''").trim();
+    const getInputValue = (id) => (document.getElementById(id)?.value || '').trim();
+
+    let searchModalInstance = null;
+
+    function ensureSearchModal() {
+        if (searchModalInstance) return searchModalInstance;
+
+        if (typeof window.SearchModal !== 'function' || !window.SearchService) {
+            console.warn('[AccountMaintenance] SearchModal/SearchService not available');
+            return null;
+        }
+
+        searchModalInstance = new window.SearchModal({
+            prefix: 'amm',
+            moduleID: '1000',
+            getOperatorId: () => window.AccountMaintenanceState?.OperatorID || 'web_portal',
+            getOurBranchId: () => getInputValue('BranchID') || window.AccountMaintenanceState?.OurBranchID || '',
+            onError: (err) => {
+                console.error('[AccountMaintenance] Search error:', err);
+                if (typeof showSystemToast === 'function') {
+                    showSystemToast(err?.message || 'Search failed. Please try again.', { title: 'Search', variant: 'danger' });
+                }
+            }
+        });
+
+        return searchModalInstance;
+    }
+
     function wireLookupButtons() {
         document.querySelectorAll('.btn-lookup').forEach(btn => {
             btn.addEventListener('click', function () {
-                const input = resolveLookupInput(this);
-                if (input && input.id === 'ClientID') {
-                    openClientSearchPanel();
-                    return;
+                const targetId = this.getAttribute('data-target-input') || resolveLookupInput(this)?.id || '';
+                const normalized = (targetId || '').toLowerCase();
+
+                switch (normalized) {
+                    case 'clientid':
+                        openClientSearchPanel();
+                        return;
+                    case 'accountid':
+                        openAccountSearchPanel();
+                        return;
+                    case 'liquidationaccountid':
+                        openAccountSearchPanel({ targetId: 'LiquidationAccountID', targetNameId: 'LiquidationAccountName' });
+                        return;
+                    case 'productid':
+                        openProductSearchPanel();
+                        return;
+                    case 'branchid':
+                        openBranchSearchPanel();
+                        return;
+                    case 'passbookserialid':
+                        openPassbookSearch();
+                        return;
+                    case 'salesofficerid':
+                        openSalesOfficerSearch();
+                        return;
+                    default:
+                        if (typeof showSystemToast === 'function') {
+                            showSystemToast('Search is not available for this field.', { title: 'Search', variant: 'warning' });
+                        } else {
+                            console.warn('[AccountMaintenance] No search handler for target:', targetId);
+                        }
                 }
-                if (input && input.id === 'AccountID') {
-                    openAccountSearchPanel();
-                    return;
-                }
-                if (input && input.id === 'ProductID') {
-                    openProductSearchPanel();
-                    return;
-                }
-                if (input && input.id === 'BranchID') {
-                    openBranchSearchPanel();
-                    return;
-                }
-                alert('Lookup for: ' + (input ? input.value || 'Search' : 'Search'));
             });
         });
     }
@@ -769,6 +856,45 @@
         });
     }
 
+    let isAutoViewLoading = false;
+    let suppressBlurAutoView = false;
+
+    async function autoViewAccountFromId() {
+        if (isAutoViewLoading) return;
+
+        const accountIdInput = document.getElementById('AccountID');
+        const accountNameInput = document.getElementById('AccountName');
+        if (!accountIdInput || !accountNameInput) return;
+
+        const accountIdVal = accountIdInput.value.trim();
+        if (!accountIdVal) return;
+
+        // Skip if in ADD mode
+        if (currentMode === 'ADD') return;
+
+        currentMode = 'VIEW';
+        clearAllFieldErrors();
+
+        const result = validateViewAction();
+        if (!result.ok) {
+            displayValidationErrors(result);
+            return;
+        }
+
+        isAutoViewLoading = true;
+        showPageLoader(true, 'Loading account...');
+
+        try {
+            await tryGetAccount(0);
+        } catch (error) {
+            console.error('[AccountMaintenance] Auto-view failed on AccountID input:', error);
+        } finally {
+            isAutoViewLoading = false;
+            suppressBlurAutoView = false;
+            showPageLoader(false);
+        }
+    }
+
     function wireAccountControl() {
         const accountIdInput = document.getElementById('AccountID');
         const accountNameInput = document.getElementById('AccountName');
@@ -778,33 +904,18 @@
             if (!accountIdInput.value.trim()) accountNameInput.value = '';
         });
         
+        // Trigger View when user tabs away with AccountID filled
+        accountIdInput.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab') return;
+            if (!accountIdInput.value.trim()) return;
+            suppressBlurAutoView = true; // prevent double-trigger from blur
+            autoViewAccountFromId();
+        });
+
         // Trigger View when user pastes AccountID and tabs away (blur)
-        accountIdInput.addEventListener('blur', async () => {
-            const accountIdVal = accountIdInput.value.trim();
-            if (!accountIdVal) return;
-            
-            // Skip if account name is already populated (meaning already loaded)
-            if (accountNameInput.value.trim()) return;
-            
-            // Skip if in ADD mode
-            if (currentMode === 'ADD') return;
-            
-            // Auto-trigger View
-            // console.log('[AccountMaintenance] AccountID blur - triggering auto-view for:', accountIdVal);
-            currentMode = 'VIEW';
-            clearAllFieldErrors();
-            
-            const result = validateViewAction();
-            if (!result.ok) {
-                displayValidationErrors(result);
-                return;
-            }
-            
-            try {
-                await tryGetAccount(0);
-            } catch (error) {
-                console.error('[AccountMaintenance] Auto-view failed on AccountID blur:', error);
-            }
+        accountIdInput.addEventListener('blur', () => {
+            if (suppressBlurAutoView) return;
+            autoViewAccountFromId();
         });
     }
 
@@ -1001,23 +1112,33 @@
     // ============================================================================
 
     function openBranchSearchPanel() {
-        const modalElement = document.getElementById('branchLookupModal');
-        if (!modalElement) return;
-        
-        const ModalCtor = window.bootstrap?.Modal;
-        if (!ModalCtor) {
-            console.error('[AccountMaintenance] Bootstrap Modal not available');
-            return;
-        }
-        
-        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
-        modalInstance.show();
-        
-        const idInput = document.getElementById('branchSearchId');
-        if (idInput) {
-            setTimeout(() => idInput.focus(), 300);
-        }
-        resetBranchSearchPanel();
+        const modal = ensureSearchModal();
+        if (!modal) return;
+
+        const branchIdVal = getInputValue('BranchID');
+        const baseWhere = branchIdVal ? `OurBranchID='${sanitizeValue(branchIdVal)}'` : '';
+
+        modal.open({
+            title: 'Find Branch',
+            tableID: 'BranchID',
+            whereStmt: baseWhere,
+            searchFields: [
+                { name: 'branchId', label: 'Branch ID', column: 'OurBranchID' },
+                { name: 'branchName', label: 'Branch Name', column: 'BranchName' }
+            ],
+            displayFields: [
+                { key: 'OurBranchID', label: 'Branch ID' },
+                { key: 'BranchName', label: 'Branch Name' }
+            ],
+            onSelect: (record) => {
+                const bid = record.OurBranchID || record.BranchID || record.BranchId || record.branchId || '';
+                const bname = record.BranchName || record.Description || record.Name || '';
+                const input = document.getElementById('BranchID');
+                const nameInput = document.getElementById('BranchName');
+                if (input) input.value = bid;
+                if (nameInput) nameInput.value = bname;
+            }
+        });
     }
 
     function closeBranchSearchPanel() {
@@ -1188,23 +1309,33 @@
     // ============================================================================
 
     function openClientSearchPanel() {
-        const modalElement = document.getElementById('clientLookupModal');
-        if (!modalElement) return;
+        const modal = ensureSearchModal();
+        if (!modal) return;
 
-        const ModalCtor = window.bootstrap?.Modal;
-        if (!ModalCtor) {
-            console.error('[AccountMaintenance] Bootstrap Modal not available');
-            return;
-        }
+        const branchIdVal = getInputValue('BranchID');
+        const baseWhere = branchIdVal ? `OurBranchID='${sanitizeValue(branchIdVal)}'` : '';
 
-        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
-        modalInstance.show();
-
-        const idInput = document.getElementById('clientSearchId');
-        if (idInput) {
-            setTimeout(() => idInput.focus(), 300);
-        }
-        resetClientSearchPanel();
+        modal.open({
+            title: 'Find Client',
+            tableID: 'clientId',
+            whereStmt: baseWhere,
+            searchFields: [
+                { name: 'clientId', label: 'Client ID', column: 'ClientID' },
+                { name: 'clientName', label: 'Name', column: 'Name' }
+            ],
+            displayFields: [
+                { key: 'ClientID', label: 'Client ID' },
+                { key: 'Name', label: 'Name' }
+            ],
+            onSelect: (record) => {
+                const cid = record.ClientID || record.clientId || record.ID || '';
+                const cname = record.ClientName || record.Name || record.Description || '';
+                const idInput = document.getElementById('ClientID');
+                const nameInput = document.getElementById('ClientName');
+                if (idInput) idInput.value = cid;
+                if (nameInput) nameInput.value = cname;
+            }
+        });
     }
 
     function closeClientSearchPanel() {
@@ -1362,24 +1493,54 @@
     }
 
     // Account Search Functions
-    function openAccountSearchPanel() {
-        const modalElement = document.getElementById('accountLookupModal');
-        if (!modalElement) return;
+    function openAccountSearchPanel({ targetId = 'AccountID', targetNameId = 'AccountName' } = {}) {
+        const modal = ensureSearchModal();
+        if (!modal) return;
 
-        const ModalCtor = window.bootstrap?.Modal;
-        if (!ModalCtor) {
-            console.error('[AccountMaintenance] Bootstrap Modal not available');
-            return;
-        }
+        const branchIdVal = getInputValue('BranchID');
+        const clientIdVal = getInputValue('ClientID');
+        const filters = [];
+        if (branchIdVal) filters.push(`OurBranchID='${sanitizeValue(branchIdVal)}'`);
+        if (clientIdVal) filters.push(`ClientID='${sanitizeValue(clientIdVal)}'`);
+        const baseWhere = filters.join(' AND ');
 
-        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
-        modalInstance.show();
+        modal.open({
+            title: 'Find Account',
+            tableID: 'AccountID',
+            whereStmt: baseWhere,
+            searchFields: [
+                { name: 'accountId', label: 'Account ID', column: 'AccountID' },
+                { name: 'accountName', label: 'Account Name', column: 'Description' },
+                { name: 'clientName', label: 'Client Name', column: 'ClientName' }
+            ],
+            displayFields: [
+                { key: 'AccountID', label: 'Account ID' },
+                { key: 'Description', label: 'Account Name' },
+                { key: 'ClientName', label: 'Client Name' }
+            ],
+            onSelect: (record) => {
+                const aid = record.AccountID || record.accountId || record.ID || '';
+                const desc = record.Description || record.accountName || record.AccountName || record.Name || '';
+                const cname = record.ClientName || record.clientName || record.Client || '';
+                const idInput = document.getElementById(targetId);
+                const nameInput = document.getElementById(targetNameId);
+                if (idInput) idInput.value = aid;
+                if (nameInput) nameInput.value = desc || cname;
 
-        const idInput = document.getElementById('accountSearchId');
-        if (idInput) {
-            setTimeout(() => idInput.focus(), 300);
-        }
-        resetAccountSearchPanel();
+                // Populate client fields if empty when selecting main account
+                if (targetId === 'AccountID') {
+                    const clientIdInput = document.getElementById('ClientID');
+                    const clientNameInput = document.getElementById('ClientName');
+                    if (clientIdInput && !clientIdInput.value && (record.ClientID || record.clientId)) {
+                        clientIdInput.value = record.ClientID || record.clientId || '';
+                    }
+                    if (clientNameInput && !clientNameInput.value) {
+                        clientNameInput.value = cname || clientIdInput?.value || '';
+                    }
+                    tryGetAccount(0);
+                }
+            }
+        });
     }
 
     function closeAccountSearchPanel() {
@@ -1546,23 +1707,99 @@
 
     // Product Search Functions
     function openProductSearchPanel() {
-        const modalElement = document.getElementById('productLookupModal');
-        if (!modalElement) return;
+        const modal = ensureSearchModal();
+        if (!modal) return;
 
-        const ModalCtor = window.bootstrap?.Modal;
-        if (!ModalCtor) {
-            console.error('[AccountMaintenance] Bootstrap Modal not available');
-            return;
-        }
+        const branchIdVal = getInputValue('BranchID');
+        const baseWhere = branchIdVal ? `OurBranchID='${sanitizeValue(branchIdVal)}'` : '';
 
-        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
-        modalInstance.show();
+        modal.open({
+            title: 'Find Product',
+            tableID: 'ProductID',
+            whereStmt: baseWhere || '1=1',
+            searchFields: [
+                { name: 'productId', label: 'Product ID', column: 'ProductID' },
+                { name: 'productName', label: 'Product Name', column: 'Description' }
+            ],
+            displayFields: [
+                { key: 'ProductID', label: 'Product ID' },
+                { key: 'Description', label: 'Product Name' }
+            ],
+            onSelect: (record) => {
+                const pid = record.ProductID || record.productId || record.ID || '';
+                const desc = record.Description || record.ProductName || record.Name || '';
+                const idInput = document.getElementById('ProductID');
+                const nameInput = document.getElementById('ProductName');
+                if (idInput) idInput.value = pid;
+                if (nameInput) nameInput.value = desc;
 
-        const idInput = document.getElementById('productSearchId');
-        if (idInput) {
-            setTimeout(() => idInput.focus(), 300);
-        }
-        resetProductSearchPanel();
+                if (currentMode === 'ADD') {
+                    setTimeout(() => {
+                        fetchAccountOpeningDetails();
+                    }, 50);
+                }
+            }
+        });
+    }
+
+    function openPassbookSearch() {
+        const modal = ensureSearchModal();
+        if (!modal) return;
+
+        const branchIdVal = getInputValue('BranchID');
+        const baseWhere = branchIdVal ? `OurBranchID='${sanitizeValue(branchIdVal)}'` : '';
+
+        modal.open({
+            title: 'Find Passbook',
+            tableID: 'PassbookSerialID',
+            whereStmt: baseWhere,
+            searchFields: [
+                { name: 'passbookId', label: 'Passbook Serial ID', column: 'PBSerialID' },
+                { name: 'passbookName', label: 'Passbook Name', column: 'PassbookName' }
+            ],
+            displayFields: [
+                { key: 'PBSerialID', label: 'Passbook Serial ID' },
+                { key: 'PassbookName', label: 'Passbook Name' }
+            ],
+            onSelect: (record) => {
+                const pid = record.PBSerialID || record.PassbookSerialID || record.PassBookSerialID || record.ID || '';
+                const pname = record.PassbookName || record.PassBookName || record.Description || '';
+                const idInput = document.getElementById('PassbookSerialID');
+                const nameInput = document.getElementById('PassbookSerialName');
+                if (idInput) idInput.value = pid;
+                if (nameInput) nameInput.value = pname || pid;
+            }
+        });
+    }
+
+    function openSalesOfficerSearch() {
+        const modal = ensureSearchModal();
+        if (!modal) return;
+
+        const branchIdVal = getInputValue('BranchID');
+        const baseWhere = branchIdVal ? `BranchID='${sanitizeValue(branchIdVal)}'` : '';
+
+        modal.open({
+            title: 'Find Sales Officer',
+            tableID: 'OperatorID',
+            whereStmt: baseWhere,
+            searchFields: [
+                { name: 'officerId', label: 'Officer ID', column: 'OperatorID' },
+                { name: 'officerName', label: 'Officer Name', column: 'Name' }
+            ],
+            displayFields: [
+                { key: 'OperatorID', label: 'Officer ID' },
+                { key: 'Name', label: 'Officer Name' }
+            ],
+            onSelect: (record) => {
+                const oid = record.OperatorID || record.OfficerID || record.UserID || record.ID || '';
+                const oname = record.Name || record.FullName || record.Description || '';
+                const idInput = document.getElementById('SalesOfficerID');
+                const nameInput = document.getElementById('SalesOfficerName');
+                if (idInput) idInput.value = oid;
+                if (nameInput) nameInput.value = oname || oid;
+            }
+        });
     }
 
     function closeProductSearchPanel() {
@@ -1802,8 +2039,8 @@
         }
         
         try {
-            const AccountService = await ensureAccountServiceLoaded();
-            if (!AccountService?.getUnClearBalance) {
+            const accountservice = await ensureaccountserviceLoaded();
+            if (!accountservice?.getUnClearBalance) {
                 showSystemToast('Service not available.', { title: 'System Error', variant: 'danger' });
                 return;
             }
@@ -1815,7 +2052,7 @@
             
             // console.log('[AccountMaintenance] Fetching unclear balance details:', payload);
             
-            const result = await AccountService.getUnClearBalance(payload);
+            const result = await accountservice.getUnClearBalance(payload);
             
             if (result && result.ResponseData) {
                 showInfoDetailModal(result.ResponseData, label, 'unclearBalance', {
@@ -1844,6 +2081,10 @@
         const branchId = branchIdInput ? String(branchIdInput.value || '').trim() : '';
         const accountId = accountIdInput ? String(accountIdInput.value || '').trim() : '';
         
+        // Get the displayed summary value - remove commas to parse as number
+        const rawValue = valueEl ? valueEl.textContent?.trim() : '0.00';
+        const summaryValue = parseFloat(rawValue.replace(/,/g, '')) || 0;
+        
         if (!branchId || !accountId) {
             showSystemToast('Branch ID and Account ID are required.', { 
                 title: 'Missing Information', 
@@ -1853,8 +2094,8 @@
         }
         
         try {
-            const AccountService = await ensureAccountServiceLoaded();
-            if (!AccountService?.getUnsupervised) {
+            const accountservice = await ensureaccountserviceLoaded();
+            if (!accountservice?.getUnsupervised) {
                 showSystemToast('Service not available.', { title: 'System Error', variant: 'danger' });
                 return;
             }
@@ -1866,20 +2107,41 @@
                 TrxTypeID: 'CR' // Credits
             };
             
-            const result = await AccountService.getUnsupervised(payload);
+            const result = await accountservice.getUnsupervised(payload);
             
-            if (result && result.ResponseData) {
-                showInfoDetailModal(result.ResponseData, 'Un Supervised Credits', 'unsupervisedCredits', {
-                    icon: 'bi-arrow-down-circle',
-                    accentColor: '#10b981'
-                });
-            } else if (result && result.Details) {
-                showInfoDetailModal(result.Details, 'Un Supervised Credits', 'unsupervisedCredits', {
+            // Extract data from various possible response structures
+            let data = null;
+            if (result) {
+                if (result.ResponseData && (Array.isArray(result.ResponseData) ? result.ResponseData.length > 0 : true)) {
+                    data = result.ResponseData;
+                } else if (result.Details && (Array.isArray(result.Details) ? result.Details.length > 0 : true)) {
+                    data = result.Details;
+                } else if (result.Data && (Array.isArray(result.Data) ? result.Data.length > 0 : true)) {
+                    data = result.Data;
+                } else if (result.Records && (Array.isArray(result.Records) ? result.Records.length > 0 : true)) {
+                    data = result.Records;
+                } else if (Array.isArray(result) && result.length > 0) {
+                    data = result;
+                }
+            }
+            
+            if (data) {
+                showInfoDetailModal(data, 'Un Supervised Credits', 'unsupervisedCredits', {
                     icon: 'bi-arrow-down-circle',
                     accentColor: '#10b981'
                 });
             } else {
-                showSystemToast('No unsupervised credit transactions found.', { title: 'Information', variant: 'info' });
+                // Show summary value when no detail records available
+                const summaryData = [{
+                    'Description': 'Un Supervised Credits Total',
+                    'Amount': summaryValue,
+                    'Status': 'Pending Supervision',
+                    'Note': 'Detail breakdown not available'
+                }];
+                showInfoDetailModal(summaryData, 'Un Supervised Credits', 'unsupervisedCredits', {
+                    icon: 'bi-arrow-down-circle',
+                    accentColor: '#10b981'
+                });
             }
             
         } catch (error) {
@@ -1895,6 +2157,10 @@
         const branchId = branchIdInput ? String(branchIdInput.value || '').trim() : '';
         const accountId = accountIdInput ? String(accountIdInput.value || '').trim() : '';
         
+        // Get the displayed summary value - remove commas to parse as number
+        const rawValue = valueEl ? valueEl.textContent?.trim() : '0.00';
+        const summaryValue = parseFloat(rawValue.replace(/,/g, '')) || 0;
+        
         if (!branchId || !accountId) {
             showSystemToast('Branch ID and Account ID are required.', { 
                 title: 'Missing Information', 
@@ -1904,8 +2170,8 @@
         }
         
         try {
-            const AccountService = await ensureAccountServiceLoaded();
-            if (!AccountService?.getUnsupervised) {
+            const accountservice = await ensureaccountserviceLoaded();
+            if (!accountservice?.getUnsupervised) {
                 showSystemToast('Service not available.', { title: 'System Error', variant: 'danger' });
                 return;
             }
@@ -1917,20 +2183,41 @@
                 TrxTypeID: 'DR' // Debits
             };
             
-            const result = await AccountService.getUnsupervised(payload);
+            const result = await accountservice.getUnsupervised(payload);
             
-            if (result && result.ResponseData) {
-                showInfoDetailModal(result.ResponseData, 'Un Supervised Debits', 'unsupervisedDebits', {
-                    icon: 'bi-arrow-up-circle',
-                    accentColor: '#ef4444'
-                });
-            } else if (result && result.Details) {
-                showInfoDetailModal(result.Details, 'Un Supervised Debits', 'unsupervisedDebits', {
+            // Extract data from various possible response structures
+            let data = null;
+            if (result) {
+                if (result.ResponseData && (Array.isArray(result.ResponseData) ? result.ResponseData.length > 0 : true)) {
+                    data = result.ResponseData;
+                } else if (result.Details && (Array.isArray(result.Details) ? result.Details.length > 0 : true)) {
+                    data = result.Details;
+                } else if (result.Data && (Array.isArray(result.Data) ? result.Data.length > 0 : true)) {
+                    data = result.Data;
+                } else if (result.Records && (Array.isArray(result.Records) ? result.Records.length > 0 : true)) {
+                    data = result.Records;
+                } else if (Array.isArray(result) && result.length > 0) {
+                    data = result;
+                }
+            }
+            
+            if (data) {
+                showInfoDetailModal(data, 'Un Supervised Debits', 'unsupervisedDebits', {
                     icon: 'bi-arrow-up-circle',
                     accentColor: '#ef4444'
                 });
             } else {
-                showSystemToast('No unsupervised debit transactions found.', { title: 'Information', variant: 'info' });
+                // Show summary value when no detail records available
+                const summaryData = [{
+                    'Description': 'Un Supervised Debits Total',
+                    'Amount': summaryValue,
+                    'Status': 'Pending Supervision',
+                    'Note': 'Detail breakdown not available'
+                }];
+                showInfoDetailModal(summaryData, 'Un Supervised Debits', 'unsupervisedDebits', {
+                    icon: 'bi-arrow-up-circle',
+                    accentColor: '#ef4444'
+                });
             }
             
         } catch (error) {
@@ -1955,8 +2242,8 @@
         }
         
         try {
-            const AccountService = await ensureAccountServiceLoaded();
-            if (!AccountService?.getAccountFreezeTrx) {
+            const accountservice = await ensureaccountserviceLoaded();
+            if (!accountservice?.getAccountFreezeTrx) {
                 showSystemToast('Service not available.', { title: 'System Error', variant: 'danger' });
                 return;
             }
@@ -1967,7 +2254,7 @@
                 OperatorID: ''
             };
             
-            const result = await AccountService.getAccountFreezeTrx(payload);
+            const result = await accountservice.getAccountFreezeTrx(payload);
             
             if (result && result.ResponseData) {
                 showInfoDetailModal(result.ResponseData, 'Freezed Amount', 'freezedAmount', {
@@ -2005,8 +2292,8 @@
         }
         
         try {
-            const AccountService = await ensureAccountServiceLoaded();
-            if (!AccountService?.getPendingCharges) {
+            const accountservice = await ensureaccountserviceLoaded();
+            if (!accountservice?.getPendingCharges) {
                 showSystemToast('Service not available.', { title: 'System Error', variant: 'danger' });
                 return;
             }
@@ -2016,7 +2303,7 @@
                 AccountID: accountId
             };
             
-            const result = await AccountService.getPendingCharges(payload);
+            const result = await accountservice.getPendingCharges(payload);
             
             if (result && result.ResponseData) {
                 showInfoDetailModal(result.ResponseData, 'Pending Charges', 'pendingCharges', {
@@ -2054,8 +2341,8 @@
         }
         
         try {
-            const AccountService = await ensureAccountServiceLoaded();
-            if (!AccountService?.getODAccountDetail) {
+            const accountservice = await ensureaccountserviceLoaded();
+            if (!accountservice?.getODAccountDetail) {
                 showSystemToast('Service not available.', { title: 'System Error', variant: 'danger' });
                 return;
             }
@@ -2065,7 +2352,7 @@
                 AccountID: accountId
             };
             
-            const result = await AccountService.getODAccountDetail(payload);
+            const result = await accountservice.getODAccountDetail(payload);
             
             if (result && result.ResponseData) {
                 showInfoDetailModal(result.ResponseData, 'System Lien / OD Details', 'systemLien', {
@@ -2133,7 +2420,7 @@
         
         // Helper function to format date
         const formatDateValue = (value) => {
-            if (!value) return '—';
+            if (!value) return '-';
             try {
                 const date = new Date(value);
                 if (isNaN(date.getTime())) return value;
@@ -2202,7 +2489,7 @@
                         cellClass = 'date-cell';
                     }
                     
-                    return `<td class="${cellClass}">${value ?? '—'}</td>`;
+                    return `<td class="${cellClass}">${value ?? '-'}</td>`;
                 }).join('');
                 return `<tr data-row="${idx}">${cells}</tr>`;
             }).join('');
@@ -2625,7 +2912,7 @@
     }
     
     function handleGenericInfo(fieldId, label, valueEl) {
-        const value = valueEl?.textContent || '—';
+        const value = valueEl?.textContent || '-';
         showSystemToast(`${label}: ${value}`, { title: 'Field Information', variant: 'info' });
     }
 
@@ -2633,7 +2920,8 @@
         document.querySelectorAll('.btn-nav').forEach(btn => {
             btn.addEventListener('click', async function () {
                 const group = this.parentElement.querySelector('span')?.textContent || '';
-                const isPrevious = this.textContent.includes('◀');
+                const text = this.textContent || '';
+                const isPrevious = this.dataset?.direction === 'previous' || text.includes('<') || text.toLowerCase().includes('prev');
                 const direction = isPrevious ? -1 : 1;
                 const directionLabel = isPrevious ? 'Previous' : 'Next';
 
@@ -2645,7 +2933,7 @@
                         await tryGetAccount(direction);
                     } catch (error) {
                         console.error(`[AccountMaintenance] ${directionLabel} navigation failed`, error);
-                        showSystemToast(`Unable to load ${directionLabel.toLowerCase()} account.`, { title: 'Navigation Error', variant: 'danger' });
+                        showErrorMessage(`Unable to load ${directionLabel.toLowerCase()} account.`);
                     }
                 }
             });
@@ -2663,6 +2951,11 @@
 
         const clientId = clientIdInput ? String(clientIdInput.value || '').trim() : '';
         const accountId = accountIdInput ? String(accountIdInput.value || '').trim() : '';
+
+        // In ADD mode, AccountID is not required (it's generated by the database)
+        if (currentMode === 'ADD') {
+            return { ok: true, messages: [], fieldMessages: [], focusEl: null, invalidEls: [] };
+        }
 
         // Rules:
         // - If View clicked and both are empty: show both messages.
@@ -2807,16 +3100,16 @@
         }
 
         const payload = buildSavePayload();
-        const AccountService = window.AccountService;
-        if (!AccountService || typeof AccountService.saveAccount !== 'function') {
-            showSystemToast('AccountService not available for saving.', { title: 'System Error', variant: 'danger' });
+        const accountservice = window.accountservice;
+        if (!accountservice || typeof accountservice.saveAccount !== 'function') {
+            showErrorMessage('accountservice not available for saving.');
             return;
         }
 
         const saveBtn = Array.from(document.querySelectorAll('.btn-action')).find(b => b.textContent.trim() === 'Save');
         if (saveBtn) saveBtn.disabled = true;
         try {
-            const response = await AccountService.saveAccount(payload);
+            const response = await accountservice.saveAccount(payload);
 
             // Log the full database response
             // console.log('[AccountMaintenance] Save response from database:', response);
@@ -2837,7 +3130,8 @@
                 // console.log('[AccountMaintenance] Account created with ID:', accountId);
             }
 
-            showSystemToast(message, { title: 'Success', variant: 'success', timeoutMs: 4000 });
+            // Show success message in the validation summary area
+            showSuccessMessage(message);
 
             // Populate the AccountID field with the newly created account ID
             if (accountId) {
@@ -2863,7 +3157,7 @@
 
         } catch (error) {
             console.error('[AccountMaintenance] Save failed', error);
-            showSystemToast(error?.message || 'Unable to save account. Please try again.', { title: 'Save Error', variant: 'danger' });
+            showErrorMessage(error?.message || 'Unable to save account. Please try again.');
         } finally {
             if (saveBtn) saveBtn.disabled = false;
         }
@@ -2916,17 +3210,20 @@
     function refreshForm() {
         // console.log('[AccountMaintenance] Refreshing form...');
 
+        // Close any open submodule/child form first
+        closeChildForm();
+
         // Clear all controls except branch
         clearMainFormControls();
         
         // Clear Behind the Scene values
         document.querySelectorAll('.behind-scene-value').forEach(span => {
-            span.textContent = '—';
+            span.textContent = '-';
         });
         
         // Clear Audit Trail values
         document.querySelectorAll('.audit-value').forEach(span => {
-            span.textContent = '—';
+            span.textContent = '-';
         });
 
         // Reset to VIEW mode
@@ -2985,7 +3282,7 @@
         closeBtn.type = 'button';
         closeBtn.className = 'kairo-toast__close';
         closeBtn.setAttribute('aria-label', 'Close');
-        closeBtn.textContent = '×';
+        closeBtn.textContent = 'Ã—';
 
         const body = document.createElement('div');
         body.className = 'kairo-toast__body';
@@ -3127,11 +3424,29 @@
             const text = document.createElement('span');
             text.className = 'validation-summary__text';
             
+            // Create close button
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'validation-summary__close';
+            closeBtn.setAttribute('type', 'button');
+            closeBtn.setAttribute('aria-label', 'Close notification');
+            closeBtn.innerHTML = '<i class="bi bi-x"></i>';
+            closeBtn.addEventListener('click', () => hideValidationSummary());
+            
             summary.appendChild(icon);
             summary.appendChild(text);
+            summary.appendChild(closeBtn);
             
             // Insert at the top of the section
             targetSection.insertBefore(summary, targetSection.firstChild);
+        }
+        
+        // Remove success styling for error messages
+        summary.classList.remove('validation-summary--success');
+        
+        // Update icon for error
+        const iconEl = summary.querySelector('.validation-summary__icon');
+        if (iconEl) {
+            iconEl.className = 'bi bi-exclamation-circle validation-summary__icon';
         }
         
         // Update message and show
@@ -3139,13 +3454,78 @@
         if (textEl) textEl.textContent = message;
         summary.classList.add('is-visible');
     }
+
+    /**
+     * Show error message in validation summary area (convenience wrapper)
+     * @param {string} message - Error message text
+     */
+    function showErrorMessage(message) {
+        showValidationSummary(message);
+    }
     
     /**
      * Hide validation summary
      */
     function hideValidationSummary() {
         const summaries = document.querySelectorAll('.validation-summary');
-        summaries.forEach(s => s.classList.remove('is-visible'));
+        summaries.forEach(s => {
+            s.classList.remove('is-visible');
+            s.classList.remove('validation-summary--success');
+        });
+    }
+
+    /**
+     * Show success message in validation summary area
+     * @param {string} message - Success message text
+     * @param {HTMLElement} [sectionEl] - Optional section to show summary in
+     */
+    function showSuccessMessage(message, sectionEl) {
+        // Find the section content or form card
+        const targetSection = sectionEl || document.querySelector('.form-card .section-content');
+        if (!targetSection) return;
+        
+        // Look for existing summary or create one
+        let summary = targetSection.querySelector('.validation-summary');
+        if (!summary) {
+            summary = document.createElement('div');
+            summary.className = 'validation-summary';
+            summary.setAttribute('role', 'status');
+            summary.setAttribute('aria-live', 'polite');
+            
+            // Create icon
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-check-circle validation-summary__icon';
+            
+            // Create text
+            const text = document.createElement('span');
+            text.className = 'validation-summary__text';
+            
+            // Create close button
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'validation-summary__close';
+            closeBtn.setAttribute('type', 'button');
+            closeBtn.setAttribute('aria-label', 'Close notification');
+            closeBtn.innerHTML = '<i class="bi bi-x"></i>';
+            closeBtn.addEventListener('click', () => hideValidationSummary());
+            
+            summary.appendChild(icon);
+            summary.appendChild(text);
+            summary.appendChild(closeBtn);
+            
+            // Insert at the top of the section
+            targetSection.insertBefore(summary, targetSection.firstChild);
+        }
+        
+        // Update icon for success
+        const iconEl = summary.querySelector('.validation-summary__icon');
+        if (iconEl) {
+            iconEl.className = 'bi bi-check-circle validation-summary__icon';
+        }
+        
+        // Update message and show with success styling
+        const textEl = summary.querySelector('.validation-summary__text');
+        if (textEl) textEl.textContent = message;
+        summary.classList.add('is-visible', 'validation-summary--success');
     }
     
     /**
@@ -3160,16 +3540,47 @@
             return;
         }
         
-        // Show inline errors for each field
-        validation.invalidEls.forEach((el, index) => {
-            const message = validation.fieldMessages?.[index] || validation.messages?.[index] || 'This field is required';
-            showFieldError(el, message);
+        // Just highlight invalid fields (no inline error messages to avoid layout distortion)
+        validation.invalidEls.forEach((el) => {
+            highlightInvalidField(el);
         });
         
-        // Show summary message
-        const summaryMessage = validation.invalidEls.length === 1 
-            ? 'Please complete the required field highlighted below.'
-            : 'Please complete the required fields highlighted below.';
+        // Build list of required field names
+        const fieldNames = validation.invalidEls.map(el => {
+            // Try to get label text
+            const id = el.id || el.name;
+            if (id) {
+                // Look for associated label
+                const label = document.querySelector(`label[for="${id}"]`);
+                if (label) {
+                    return label.textContent.replace(/[*:]/g, '').trim();
+                }
+                // Look for label in parent container
+                const container = el.closest('.kairo-field, .form-group, [class*="kairo-"][class*="-control"]');
+                if (container) {
+                    const labelEl = container.querySelector('label, .kairo-field-label');
+                    if (labelEl) {
+                        return labelEl.textContent.replace(/[*:]/g, '').trim();
+                    }
+                }
+                // Format ID as readable name (e.g., "ProductID" -> "Product ID")
+                return id.replace(/([A-Z])/g, ' $1').replace(/ID$/i, ' ID').trim();
+            }
+            return 'Unknown Field';
+        }).filter(Boolean);
+        
+        // Build summary message with field names
+        let summaryMessage;
+        if (fieldNames.length === 1) {
+            summaryMessage = `Please complete the required field: ${fieldNames[0]}`;
+        } else if (fieldNames.length <= 3) {
+            summaryMessage = `Please complete the required fields: ${fieldNames.join(', ')}`;
+        } else {
+            // For many fields, show first 3 and count
+            const displayNames = fieldNames.slice(0, 3).join(', ');
+            const remaining = fieldNames.length - 3;
+            summaryMessage = `Please complete the required fields: ${displayNames} and ${remaining} more`;
+        }
         
         // Find the section containing the first invalid field
         const firstInvalidEl = validation.invalidEls[0];
@@ -3179,6 +3590,23 @@
         // Focus first invalid field
         if (validation.focusEl && typeof validation.focusEl.focus === 'function') {
             validation.focusEl.focus();
+        }
+    }
+    
+    /**
+     * Highlight a field as invalid (visual only - no inline error message)
+     * @param {HTMLElement} el - The input/select element
+     */
+    function highlightInvalidField(el) {
+        if (!el) return;
+        
+        // Add invalid class to field
+        el.classList.add('field-invalid');
+        
+        // Also add to parent kairo-control if applicable
+        const kairoControl = el.closest('[class*="kairo-"][class*="-control"]');
+        if (kairoControl) {
+            kairoControl.classList.add('field-invalid');
         }
     }
     
@@ -3202,7 +3630,7 @@
     }
 
     function markInvalid(el) {
-        showFieldError(el, 'This field is required');
+        highlightInvalidField(el);
     }
 
     // --- Service / Data binding (Loan Maintenance pattern) ---
@@ -3226,20 +3654,20 @@
         return promise;
     }
 
-    async function ensureAccountServiceLoaded() {
-        if (window.AccountService?.getAccount) return window.AccountService;
+    async function ensureaccountserviceLoaded() {
+        if (window.accountservice?.getAccount) return window.accountservice;
 
         // Prefer the shared loader if available; otherwise load it.
         if (!window.ServiceLoader) {
             await loadScriptOnce('/assets/js/services/shared/serviceLoader.js');
         }
 
-        // Load core dependencies needed by AccountService (Environment, CoreBankingConfig, CoreApi)
+        // Load core dependencies needed by accountservice (Environment, CoreBankingConfig, CoreApi)
         await window.ServiceLoader.loadCore();
 
-        // Load AccountService itself
-        await loadScriptOnce('/assets/js/services/Account/AccountService.js');
-        return window.AccountService;
+        // Load accountservice itself
+        await loadScriptOnce('/assets/js/services/Account/accountservice.js');
+        return window.accountservice;
     }
 
     function getOperatorId() {
@@ -3293,7 +3721,7 @@
         // Handle span/div display elements (Behind the Scene, audit fields, etc.)
         if (el.tagName === 'SPAN' || el.tagName === 'DIV') {
             if (value == null || value === '') {
-                el.textContent = '—';
+                el.textContent = '-';
                 el.classList.remove('negative');
                 return;
             }
@@ -3314,6 +3742,7 @@
             const dateFields = ['OpenDate', 'CreatedOn', 'ModifiedOn', 'SupervisedOn'];
             
             if (currencyFields.includes(fieldId)) {
+                el.setAttribute('data-type', 'currency');
                 const numVal = parseFloat(strValue);
                 if (!isNaN(numVal)) {
                     // Format with thousand separators and 2 decimal places
@@ -3334,6 +3763,7 @@
                     el.textContent = strValue;
                 }
             } else if (rateFields.includes(fieldId)) {
+                el.setAttribute('data-type', 'rate');
                 const numVal = parseFloat(strValue);
                 if (!isNaN(numVal)) {
                     el.textContent = numVal.toFixed(2) + '%';
@@ -3341,6 +3771,7 @@
                     el.textContent = strValue;
                 }
             } else if (dateFields.includes(fieldId)) {
+                el.setAttribute('data-type', 'date');
                 // Format ISO date to dd-mmm-yyyy format (with time if present)
                 if (strValue.includes('T') || strValue.includes('-')) {
                     try {
@@ -3619,10 +4050,10 @@
         // Show page loader
         showPageLoader(true, 'Loading account...');
         
-        const AccountService = await ensureAccountServiceLoaded();
-        if (!AccountService?.getAccount) {
+        const accountservice = await ensureaccountserviceLoaded();
+        if (!accountservice?.getAccount) {
             showPageLoader(false);
-            showSystemToast('Account service is not available.', { title: 'System Error', variant: 'danger' });
+            showErrorMessage('Account service is not available.');
             return;
         }
 
@@ -3639,8 +4070,9 @@
             DirectionType: direction === 0 ? 'A' : 'N'
         };
 
-        if (!payload.OurBranchID || !payload.AccountID) {
+        if (!payload.OurBranchID || (!payload.AccountID && currentMode !== 'ADD')) {
             // Show inline errors for missing fields
+            // Note: In ADD mode, AccountID is not required (it's generated by the database)
             const viewValidation = {
                 ok: false,
                 invalidEls: [],
@@ -3652,7 +4084,7 @@
                 viewValidation.fieldMessages.push('Branch is required');
                 viewValidation.messages.push('Branch is required');
             }
-            if (!payload.AccountID) {
+            if (!payload.AccountID && currentMode !== 'ADD') {
                 viewValidation.invalidEls.push(accountIdInput);
                 viewValidation.fieldMessages.push('Account ID is required');
                 viewValidation.messages.push('Account ID is required');
@@ -3664,11 +4096,11 @@
         }
 
         // console.log('[AccountMaintenance] Calling dbo.p_GetAccountCustomers', payload);
-        const result = await AccountService.getAccount(payload);
+        const result = await accountservice.getAccount(payload);
         if (!result?.success) {
             console.error('[AccountMaintenance] GetAccount failed', result);
             showPageLoader(false);
-            showSystemToast(result?.message || 'Unable to load account details.', { title: 'Load Error', variant: 'danger' });
+            showErrorMessage(result?.message || 'Unable to load account details.');
             return;
         }
 
@@ -3682,7 +4114,8 @@
         if (!hasData) {
             console.warn('[AccountMaintenance] Account not found - empty response', result);
             showPageLoader(false);
-            showSystemToast(`Account '${payload.AccountID}' not found. Please verify the Account ID and try again.`, { title: 'Account Not Found', variant: 'warning' });
+            showErrorMessage(`Account '${payload.AccountID}' not found. Please verify the Account ID and try again.`);
+            window.AccountMaintenanceState.isAccountLoaded = false;
             return;
         }
 
@@ -3748,16 +4181,34 @@
         
         console.log('[AccountMaintenance] Account loaded - state updated:', window.AccountMaintenanceState);
 
+        // Enable Edit, Save, Cancel buttons now that account is loaded
+        enableButtonsAfterLoad();
+
         showPageLoader(false);
-        showSystemToast('Account details loaded successfully.', { title: 'Loaded', variant: 'success', timeoutMs: 2500 });
+        
+        // Show success message in the validation summary area with Account ID
+        showSuccessMessage(`Account details loaded successfully. Account ID: ${loadedAccountID}`);
+    }
+
+    /**
+     * Enable Edit, Save, Cancel buttons after account data is loaded
+     */
+    function enableButtonsAfterLoad() {
+        document.querySelectorAll('.btn-action').forEach(btn => {
+            const action = btn.textContent.trim();
+            // Enable Edit, Save, Cancel after data is loaded
+            if (action === 'Edit' || action === 'Save' || action === 'Cancel') {
+                btn.disabled = false;
+            }
+        });
     }
 
     async function fetchAccountOpeningDetails() {
         // console.log('[fetchAccountOpeningDetails] Function called');
-        const AccountService = await ensureAccountServiceLoaded();
-        if (!AccountService?.getAccountOpeningDetails) {
+        const accountservice = await ensureaccountserviceLoaded();
+        if (!accountservice?.getAccountOpeningDetails) {
             console.error('[AccountMaintenance] Account service is not available');
-            showSystemToast('Account service is not available.', { title: 'System Error', variant: 'danger' });
+            showErrorMessage('Account service is not available.');
             return;
         }
 
@@ -3807,13 +4258,13 @@
             };
 
             // console.log('[AccountMaintenance] Fetching opening details with payload:', payload);
-            const result = await AccountService.getAccountOpeningDetails(payload);
+            const result = await accountservice.getAccountOpeningDetails(payload);
 
             // console.log('[AccountMaintenance] Opening details raw result:', result);
 
             if (!result?.success) {
                 console.error('[AccountMaintenance] GetAccountOpeningDetails failed:', result);
-                showSystemToast(result?.message || 'Unable to fetch account opening details.', { title: 'Load Error', variant: 'danger' });
+                showErrorMessage(result?.message || 'Unable to fetch account opening details.');
                 return;
             }
 
@@ -3927,12 +4378,12 @@
             
             // Clear Behind the Scene display values (span elements)
             formContent.querySelectorAll('.behind-scene-value').forEach(span => {
-                span.textContent = '—';
+                span.textContent = '-';
             });
             
             // Clear Audit Trail display values (span elements)
             formContent.querySelectorAll('.audit-value').forEach(span => {
-                span.textContent = '—';
+                span.textContent = '-';
             });
         }
 
@@ -3975,7 +4426,7 @@
             // console.log('[AccountMaintenance] Set OpenDate to:', formattedDate);
         }
 
-        // Disable View, Edit, and Add buttons (leave Save enabled for add mode)
+        // Disable View, Edit, and Add buttons; Enable Save and Cancel for add mode
         const actionButtons = document.querySelectorAll('.btn-action');
         // console.log('[enableAddMode] Found', actionButtons.length, 'action buttons');
 
@@ -3986,7 +4437,7 @@
                 btn.disabled = true;
                 // console.log('[enableAddMode] Disabled button:', action);
             }
-            if (action === 'Save') {
+            if (action === 'Save' || action === 'Cancel') {
                 btn.disabled = false;
                 // console.log('[enableAddMode] Enabled button:', action);
             }
@@ -4026,7 +4477,7 @@
                         await tryGetAccount(0);
                     } catch (error) {
                         console.error('[AccountMaintenance] View failed', error);
-                        showSystemToast('Unable to load account details.', { title: 'Load Error', variant: 'danger' });
+                        showErrorMessage('Unable to load account details.');
                     }
                 }
 
@@ -4075,6 +4526,58 @@
     }
     
     /**
+     * Initialize default button behavior
+     * - View button receives initial focus
+     * - Enter key triggers View action (not Save)
+     * - Tab order places View before Save
+     */
+    function wireDefaultButtonBehavior() {
+        const viewBtn = document.querySelector('.btn-action.btn-view, .action-buttons .btn-action:first-child');
+        const saveBtn = Array.from(document.querySelectorAll('.btn-action')).find(b => b.textContent.trim() === 'Save');
+        
+        // Set tabindex to ensure View comes before Save in tab order
+        if (viewBtn) {
+            viewBtn.setAttribute('tabindex', '1');
+        }
+        if (saveBtn) {
+            saveBtn.setAttribute('tabindex', '2');
+        }
+        
+        // Focus on View button after a short delay to allow DOM to settle
+        setTimeout(() => {
+            if (viewBtn) {
+                viewBtn.focus();
+            }
+        }, 300);
+        
+        // Handle Enter key to trigger View action (not Save)
+        document.addEventListener('keydown', (e) => {
+            // Only handle Enter key
+            if (e.key !== 'Enter') return;
+            
+            // Don't intercept Enter in textareas (allow line breaks)
+            if (e.target.tagName === 'TEXTAREA') return;
+            
+            // Don't intercept if user explicitly focuses a button
+            if (e.target.classList.contains('btn-action') || 
+                e.target.classList.contains('btn') ||
+                e.target.classList.contains('btn-nav') ||
+                e.target.classList.contains('btn-lookup')) return;
+            
+            // Don't intercept if in a modal
+            if (document.querySelector('.modal.show') || 
+                document.querySelector('.info-detail-overlay') ||
+                document.querySelector('[data-child-inline]:not([hidden])')) return;
+            
+            // Trigger View button if it exists and is enabled
+            if (viewBtn && !viewBtn.disabled) {
+                e.preventDefault();
+                viewBtn.click();
+            }
+        });
+    }
+    
+    /**
      * Handle Cancel button action
      * In ADD/EDIT mode: Show confirmation, then reset
      * In VIEW mode: Reset to default load state
@@ -4103,18 +4606,42 @@
     /**
      * Reset form to default load state
      */
+    /**
+     * Set initial button states on page load
+     * Only View and Add are enabled, Edit/Save/Cancel are disabled
+     */
+    function setInitialButtonStates() {
+        document.querySelectorAll('.btn-action').forEach(btn => {
+            const action = btn.textContent.trim();
+            btn.classList.remove('underline');
+            
+            // Only View and Add are enabled on load
+            if (action === 'View' || action === 'Add') {
+                btn.disabled = false;
+            } else {
+                // Edit, Save, Cancel are disabled until data is loaded or mode changes
+                btn.disabled = true;
+            }
+        });
+    }
+
     function resetToDefaultState() {
+        resetAccountMaintenanceState();
+
+        // Ensure any inline child overlay is closed so reopening starts fresh
+        closeChildForm();
+
         // Clear all form controls
         clearMainFormControls();
         
         // Clear Behind the Scene values
         document.querySelectorAll('.behind-scene-value').forEach(span => {
-            span.textContent = '—';
+            span.textContent = '-';
         });
         
         // Clear Audit Trail values
         document.querySelectorAll('.audit-value').forEach(span => {
-            span.textContent = '—';
+            span.textContent = '-';
         });
         
         // Reset mode
@@ -4123,21 +4650,8 @@
         // Disable form controls
         disableFormControls();
         
-        // Reset action buttons state
-        document.querySelectorAll('.btn-action').forEach(btn => {
-            const action = btn.textContent.trim();
-            btn.classList.remove('underline');
-            // Enable View and Add, disable Edit (Edit needs loaded data)
-            if (action === 'View' || action === 'Add') {
-                btn.disabled = false;
-            } else if (action === 'Edit') {
-                btn.disabled = false;
-            } else if (action === 'Save') {
-                btn.disabled = false;
-            } else if (action === 'Cancel') {
-                btn.disabled = false;
-            }
-        });
+        // Reset action buttons state - only View and Add enabled initially
+        setInitialButtonStates();
         
         // Clear any validation errors
         clearAllFieldErrors();
@@ -4352,7 +4866,7 @@
         // Initialize Behind the Scene and Audit Trail fields with dashes
         document.querySelectorAll('.behind-scene-value, .audit-value').forEach(span => {
             if (!span.textContent || span.textContent.trim() === '') {
-                span.textContent = '—';
+                span.textContent = '-';
             }
         });
         
@@ -4388,8 +4902,19 @@
         wirePlusButtons();
         wireNavButtons();
         wireActionButtons();
+        wireDefaultButtonBehavior();
+        setInitialButtonStates();
         wireCollapsibleSections();
         wireChildToolbar();
+
+        const resetForLifecycle = () => resetToDefaultState();
+        window.addEventListener('pagehide', resetForLifecycle);
+        window.addEventListener('beforeunload', resetForLifecycle);
+        window.addEventListener('pageshow', (event) => {
+            if (event && event.persisted) {
+                resetToDefaultState();
+            }
+        });
 
         // Populate City and Country dropdowns
         populateDropdowns();
@@ -4524,3 +5049,4 @@
         }
     }
 })();
+

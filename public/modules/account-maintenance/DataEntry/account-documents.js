@@ -373,9 +373,11 @@
   };
 
   const handleViewOrNavigate = async (direction = 0) => {
-    if (!window.AccountService?.getAccountDocuments) {
-      showSystemToast("AccountService not available.", "error");
-      console.error("[AccountDocuments] AccountService.getAccountDocuments not found");
+    const svc = window.accountservice || window.parent?.accountservice;
+
+    if (!svc?.getAccountDocuments) {
+      showSystemToast("accountservice not available.", "error");
+      console.error("[AccountDocuments] accountservice.getAccountDocuments not found");
       return;
     }
 
@@ -394,7 +396,7 @@
     try {
       console.log("[AccountDocuments] Calling getAccountDocuments with:", { DocumentID: documentId, Direction: direction });
       
-      const result = await window.AccountService.getAccountDocuments({
+      const result = await svc.getAccountDocuments({
         DocumentID: documentId,
         Direction: direction
       });
@@ -458,9 +460,11 @@
       return;
     }
 
-    if (!window.AccountService?.addEditAccountDocuments) {
-      showMessage("AccountService not available.", "error");
-      console.error("[AccountDocuments] AccountService.addEditAccountDocuments not found");
+    const svc = window.accountservice || window.parent?.accountservice;
+
+    if (!svc?.addEditAccountDocuments) {
+      showMessage("accountservice not available.", "error");
+      console.error("[AccountDocuments] accountservice.addEditAccountDocuments not found");
       return;
     }
 
@@ -482,7 +486,7 @@
 
       console.log("[AccountDocuments] Saving with mode:", state.editMode, "Data:", formData);
       
-      const result = await window.AccountService.addEditAccountDocuments({
+      const result = await svc.addEditAccountDocuments({
         ...formData,
         Mode: state.editMode
       });
@@ -523,11 +527,11 @@
 
   // Log initialization
   console.log("[AccountDocuments] Initialized with state:", state);
-  console.log("[AccountDocuments] AccountService available:", !!window.AccountService);
-  if (window.AccountService) {
+  console.log("[AccountDocuments] accountservice available:", !!window.accountservice);
+  if (window.accountservice) {
     console.log("[AccountDocuments] Service methods:", {
-      getAccountDocuments: !!window.AccountService.getAccountDocuments,
-      addEditAccountDocuments: !!window.AccountService.addEditAccountDocuments
+      getAccountDocuments: !!window.accountservice.getAccountDocuments,
+      addEditAccountDocuments: !!window.accountservice.addEditAccountDocuments
     });
   }
 
@@ -803,20 +807,31 @@
     el.addEventListener('change', handleClear);
   });
 
-  // Title bar buttons (refresh, minimize, close)
-  document.querySelectorAll(".acd-title-btn").forEach((btn) => {
+  // Title bar buttons (refresh, maximize, close)
+  document.querySelectorAll(".de-title-btn[data-action]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const action = btn.getAttribute("data-action");
-      if (action === "refresh") {
-        // Clear all validation errors before refresh
-        clearAllFieldErrors();
-        window.location.reload();
-      }
-      if (action === "minimize") {
-        windowEl?.classList.toggle("acd-window--minimized");
-      }
-      if (action === "close") {
-        window.parent?.postMessage({ type: "accountMaintenanceChildClose" }, "*");
+      const deWindow = document.querySelector('.de-window');
+      
+      switch(action) {
+        case "refresh":
+          // Clear all validation errors before refresh
+          clearAllFieldErrors();
+          window.location.reload();
+          break;
+        case "maximize":
+          const isMaximized = deWindow?.classList.toggle("de-window--maximized");
+          // Toggle icon between square and restore
+          const maxIcon = btn.querySelector('i');
+          if (maxIcon) {
+            maxIcon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+          }
+          btn.title = isMaximized ? 'Restore' : 'Maximize';
+          btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+          break;
+        case "close":
+          window.parent?.postMessage({ type: "accountMaintenanceChildClose" }, "*");
+          break;
       }
     });
   });

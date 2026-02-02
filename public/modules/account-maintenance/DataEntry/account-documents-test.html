@@ -1,4 +1,4 @@
-<!-- Account Documents Search Test Page -->
+﻿<!-- Account Documents Search Test Page -->
 <!-- Save as: public/modules/account-maintenance/DataEntry/account-documents-test.html -->
 <!-- Purpose: Test search functionality without loading full interface -->
 
@@ -20,6 +20,7 @@
         pre { background: #f0f0f0; padding: 10px; overflow-x: auto; }
         input { padding: 8px; width: 200px; }
     </style>
+  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
 </head>
 <body>
     <div class="test-container">
@@ -27,33 +28,33 @@
         
         <div class="test-section">
             <h2>1. Service Availability</h2>
-            <button onclick="checkServices()">Check Services</button>
+            <button class="am-btn am-btn-secondary" onclick="checkServices()">Check Services</button>
             <div id="serviceResult" class="test-item"></div>
         </div>
 
         <div class="test-section">
             <h2>2. Manual API Test</h2>
-            <input type="text" id="docId" placeholder="Enter Document ID" />
-            <button onclick="testApiCall()">Call API</button>
+            <input class="am-input" type="text" id="docId" placeholder="Enter Document ID" />
+            <button class="am-btn am-btn-secondary" onclick="testApiCall()">Call API</button>
             <div id="apiResult" class="test-item"></div>
         </div>
 
         <div class="test-section">
             <h2>3. Console Output</h2>
             <p>Check browser console (F12) for detailed logs</p>
-            <button onclick="testConsole()">Log Test Data</button>
+            <button class="am-btn am-btn-secondary" onclick="testConsole()">Log Test Data</button>
             <div id="consoleResult" class="test-item"></div>
         </div>
 
         <div class="test-section">
             <h2>4. Form Field Test</h2>
-            <button onclick="testFormFields()">Check Form Fields</button>
+            <button class="am-btn am-btn-secondary" onclick="testFormFields()">Check Form Fields</button>
             <div id="formResult" class="test-item"></div>
         </div>
 
         <div class="test-section">
             <h2>5. Response Data Extraction</h2>
-            <button onclick="testDataExtraction()">Test Data Extraction</button>
+            <button class="am-btn am-btn-secondary" onclick="testDataExtraction()">Test Data Extraction</button>
             <div id="extractResult" class="test-item"></div>
         </div>
     </div>
@@ -77,7 +78,7 @@
             let html = '<h3>Service Check Results:</h3>';
             Object.entries(checks).forEach(([name, status]) => {
                 const className = status ? 'success' : 'error';
-                html += `<div class="${className}">✓ ${name}: ${status ? 'Available' : 'Missing'}</div>`;
+                html += `<div class="${className}">âœ“ ${name}: ${status ? 'Available' : 'Missing'}</div>`;
             });
             result.innerHTML = html;
             console.log('[Test] Service checks:', checks);
@@ -227,3 +228,8 @@
     </script>
 </body>
 </html>
+
+
+
+
+

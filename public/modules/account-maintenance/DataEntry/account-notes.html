@@ -1,144 +1,140 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Notes</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
-  <link rel="stylesheet" href="account-notes.css?v=20250128" />
+  <link rel="stylesheet" href="../modern-account-maintenance.css?v=20260201" />
 </head>
 <body>
-  <div class="de-window">
-    <div class="de-title-bar" role="banner" aria-label="Window title bar">
-      <div class="de-title-bar__left">
-        <i class="bi bi-journal-text de-title-bar__icon" aria-hidden="true"></i>
-        <span class="de-title-bar__text">Account Notes</span>
+  <div class="window">
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <div class="am-header__left">
+        <i class="bi bi-journal-text" aria-hidden="true"></i>
+        <span class="am-header__title">Account Notes</span>
       </div>
-      <div class="de-title-bar__right" aria-label="Window controls">
-        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="de-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <main class="de-main de-main--with-panel">
-      <div class="de-form-shell" role="region" aria-label="Account Notes form">
-        <!-- Form Section -->
-        <section class="de-card">
-          <header class="de-card__header">
-            <span class="de-card__title">Note Details</span>
-            <div class="de-card__actions">
-              <button class="de-btn-icon" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
-                <i class="bi bi-eraser"></i>
-              </button>
-            </div>
-          </header>
-
-          <form class="de-card__body" autocomplete="off">
-            <div class="de-form-grid">
-              <div class="de-field de-field--full">
-                <label class="de-label de-label--blue" for="notes">Notes</label>
-                <textarea id="notes" name="notes" class="de-textarea bs-textarea" rows="6" placeholder="Enter account notes..."></textarea>
+    <main class="main-container" aria-label="Account Notes form">
+      <div class="form-content" role="region" aria-label="Account Notes form">
+        <div class="form-card" data-main-form>
+          <div class="form-section" data-section="note-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-journal-text"></i>Note Details</span>
+              <div class="section-actions">
+                <button class="am-btn am-btn-secondary" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
+                  <i class="bi bi-eraser"></i>
+                </button>
               </div>
             </div>
-          </form>
-        </section>
-
-        <!-- Behind The Scene Section -->
-        <section class="de-card de-card--bts" id="btsSection">
-          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
-            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle" aria-label="Toggle Behind The Scene">
-              <i class="bi bi-chevron-up"></i>
-            </button>
-          </header>
-
-          <div class="de-card__body de-card__body--bts" id="btsBody">
-            <div class="de-audit-grid">
-              <div class="de-audit-cell">
-                <span class="de-audit-label">Created By</span>
-                <span class="de-audit-value" id="MakerID">-</span>
-              </div>
-              <div class="de-audit-cell">
-                <span class="de-audit-label">Created On</span>
-                <span class="de-audit-value" id="MakerDT">-</span>
-              </div>
-              <div class="de-audit-cell">
-                <span class="de-audit-label">Checked By</span>
-                <span class="de-audit-value" id="CheckerID">-</span>
-              </div>
-              <div class="de-audit-cell">
-                <span class="de-audit-label">Checked On</span>
-                <span class="de-audit-value" id="CheckerDT">-</span>
-              </div>
-              <div class="de-audit-cell">
-                <span class="de-audit-label">Modified By</span>
-                <span class="de-audit-value" id="ModifierID">-</span>
-              </div>
-              <div class="de-audit-cell">
-                <span class="de-audit-label">Modified On</span>
-                <span class="de-audit-value" id="ModifierDT">-</span>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="notes">Notes</label>
+                  <textarea id="notes" name="notes" class="bs-input-text" rows="4" placeholder="Enter account notes..."></textarea>
+                </div>
+                <div class="col"></div>
               </div>
             </div>
           </div>
-        </section>
+
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle aria-expanded="true" aria-controls="btsBody">
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind the Scene</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" id="btsBody" data-section-content>
+              <div class="audit-section">
+                <div class="audit-block">
+                  <div class="audit-item">
+                    <label>Created By</label>
+                    <span class="audit-value" id="MakerID">-</span>
+                  </div>
+                  <div class="audit-item">
+                    <label>Created On</label>
+                    <span class="audit-value" id="MakerDT">-</span>
+                  </div>
+                </div>
+                <div class="audit-block">
+                  <div class="audit-item">
+                    <label>Checked By</label>
+                    <span class="audit-value" id="CheckerID">-</span>
+                  </div>
+                  <div class="audit-item">
+                    <label>Checked On</label>
+                    <span class="audit-value" id="CheckerDT">-</span>
+                  </div>
+                </div>
+                <div class="audit-block">
+                  <div class="audit-item">
+                    <label>Modified By</label>
+                    <span class="audit-value" id="ModifierID">-</span>
+                  </div>
+                  <div class="audit-item">
+                    <label>Modified On</label>
+                    <span class="audit-value" id="ModifierDT">-</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Right Action Panel -->
-      <aside class="de-action-panel" aria-label="Actions">
-        <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn" type="button" data-action="view" title="View">
-            <i class="bi bi-eye"></i><span>View</span>
-          </button>
-          <button class="de-action-btn" type="button" data-action="add" title="Add New">
-            <i class="bi bi-plus-circle"></i><span>Add</span>
-          </button>
-          <button class="de-action-btn" type="button" data-action="edit" title="Edit">
-            <i class="bi bi-pencil-square"></i><span>Edit</span>
-          </button>
-          <button class="de-action-btn de-action-btn--save" type="button" data-action="save" title="Save">
-            <i class="bi bi-check-lg"></i><span>Save</span>
-          </button>
-          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete" title="Delete">
-            <i class="bi bi-trash3"></i><span>Delete</span>
-          </button>
-          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel" title="Cancel">
-            <i class="bi bi-x-lg"></i><span>Cancel</span>
-          </button>
-          <button class="de-action-btn de-action-btn--close" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i><span>Close</span>
-          </button>
+      <aside class="action-panel" aria-label="Actions">
+        <div class="nav-group">
+          <button class="btn-nav" aria-label="Previous Client"><i class="bi bi-chevron-left"></i></button>
+          <span>Client</span>
+          <button class="btn-nav" aria-label="Next Client"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="nav-group">
+          <button class="btn-nav" aria-label="Previous Account"><i class="bi bi-chevron-left"></i></button>
+          <span>Account</span>
+          <button class="btn-nav" aria-label="Next Account"><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="action-buttons">
+          <button class="btn-action btn-view" type="button" data-action="view"><i class="bi bi-eye me-1"></i>View</button>
+          <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1"></i>Add</button>
+          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+          <button class="btn-action" type="button" data-action="save"><i class="bi bi-check-lg me-1"></i>Save</button>
+          <button class="btn-action btn-cancel" type="button" data-action="cancel"><i class="bi bi-x-lg me-1"></i>Cancel</button>
+          <button class="btn-action" type="button" data-action="close"><i class="bi bi-box-arrow-right me-1"></i>Close</button>
         </div>
       </aside>
     </main>
 
-    <div class="de-message-bar" role="alert" aria-live="polite">
+    <div class="am-message-panel" role="alert" aria-live="polite">
       <i class="bi bi-info-circle"></i>
       <span></span>
     </div>
 
-    <footer class="de-status-bar" role="status">Ready</footer>
+    <footer class="status-bar" role="status">Ready</footer>
 
-    <!-- Loading Overlay -->
-    <div class="de-loading-overlay" id="loadingOverlay" hidden>
-      <div class="de-loading-spinner">
-        <i class="bi bi-arrow-repeat"></i>
-        <span>Loading notes...</span>
-      </div>
+    <div class="loading-overlay" id="loadingOverlay" hidden>
+      <div class="loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading notes...</span></div>
     </div>
   </div>
 
-  <!-- Service Scripts -->
   <script src="../../../assets/js/config.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../../assets/js/services/shared/lookupService.js"></script>
-  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="../../../assets/js/services/account/accountservice.js"></script>
   <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
   <script src="account-notes.js?v=20250128"></script>
 </body>
 </html>
+
+
+
 
 

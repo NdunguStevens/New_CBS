@@ -353,6 +353,11 @@
           <button type="button" class="lm-rail-print" aria-label="Print contract" title="Print contract" disabled>Print Contract</button>
         </div>
 
+        <!-- Closed Loan Indicator Icon -->
+        <div class="lm-loan-status-icon" style="text-align: center; padding: 16px 0; min-height: 40px; display: flex; align-items: center; justify-content: center;">
+          <img id="imgClosed" src="" alt="Loan Closed" title="Loan Closed" style="display: none; width: 32px; height: 32px;" />
+        </div>
+
         <div class="lm-rail-bottom" aria-label="Workflow">
           <button type="button" class="cm-shell__action" data-shell-mode="View">View</button>
           <button type="button" class="cm-shell__action" data-shell-mode="Update">Edit</button>
@@ -460,6 +465,8 @@
   <script src="../../../assets/js/services/shared/searchService.js"></script>
   <script src="../../../assets/js/shared/search-modal.js"></script>
   <script src="../../../assets/js/services/loans/loansService.js"></script>
+  <script src="../../../assets/js/services/loans/legalRemarksService.js"></script>
+  <script src="../../../assets/js/services/loans/loanUtilizationService.js"></script>
   
   <!-- Auth -->
   <script src="../../../assets/js/auth/auth.config.js"></script>

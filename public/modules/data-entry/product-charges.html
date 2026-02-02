@@ -18,6 +18,8 @@
 
   <div class="cm-workspace">
     <div class="p-2">
+      <div id="pcToast" class="alert d-none mb-2" role="alert" style="margin: 0;"></div>
+
       <div class="d-flex gap-2 align-items-stretch">
         <div class="flex-grow-1 min-w-0">
           <section class="card-surface p-0 overflow-hidden tr-panel" aria-label="Product charges">
@@ -35,7 +37,7 @@
                       <th scope="col" style="width: 140px;">Expiry Date</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody data-pc-grid-body>
                     <tr>
                       <td colspan="6" class="text-center align-middle text-muted" style="height: 360px;">No charges to display.</td>
                     </tr>
@@ -77,12 +79,16 @@
 
         <aside class="cm-legacy-actions card-surface" aria-label="Product charges actions">
           <div class="cm-legacy-actions__group">
-            <button type="button" class="cm-shell__action" disabled>Edit</button>
+            <button type="button" class="cm-shell__action" data-pc-action="edit" disabled>Edit</button>
           </div>
 
           <div class="cm-legacy-actions__group">
-            <button type="button" class="cm-shell__action cm-shell__action--success" disabled>Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger" disabled>Cancel</button>
+            <button type="button" class="cm-shell__action cm-shell__action--success" data-pc-action="save" disabled>Save</button>
+            <button type="button" class="cm-shell__action cm-shell__action--danger" data-pc-action="cancel" disabled>Cancel</button>
+          </div>
+
+          <div class="cm-legacy-actions__group">
+            <button type="button" class="cm-shell__action" data-pc-action="back">Back</button>
           </div>
         </aside>
       </div>
@@ -90,6 +96,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/pages/product/product-charges.js"></script>
 </body>
 
 </html>

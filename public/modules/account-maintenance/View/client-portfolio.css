@@ -4,15 +4,63 @@
    Version: 2.0.0 - January 2026
    ============================================================================ */
 
+/* Force form shell to scroll */
+.de-form-shell {
+  overflow-y: auto !important;
+  padding-bottom: 20px;
+}
+
 /* ============================================================================
-   PORTFOLIO TYPE SECTION
+   PORTFOLIO TYPE SECTION - Well Spaced with visible dropdown
    ============================================================================ */
 .cp-type-section {
   flex-shrink: 0;
+  margin-bottom: 12px;
 }
 
-.cp-type-section .de-form-grid--1col {
-  max-width: 300px;
+.cp-type-body {
+  padding: 16px 20px !important;
+}
+
+.cp-type-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 350px;
+}
+
+.cp-type-field .de-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+/* Ensure portfolio type select is visible and properly styled */
+#portfolioType {
+  height: 38px;
+  min-height: 38px;
+  padding: 8px 32px 8px 12px;
+  font-size: 13px;
+  background-color: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #334155;
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 8px center;
+  background-repeat: no-repeat;
+  background-size: 20px 20px;
+}
+
+#portfolioType:hover {
+  border-color: #94a3b8;
+}
+
+#portfolioType:focus {
+  border-color: #0f766e;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1);
 }
 
 /* ============================================================================
@@ -21,9 +69,10 @@
 .de-card--grid {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  min-height: 180px;
+  max-height: 220px;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .de-card--grid .de-card__header {
@@ -694,4 +743,72 @@
 
 .cp-net-funds-value.positive {
   color: #bbf7d0;
+}
+
+/* ============================================================================
+   CONSOLIDATED VALUES - BTS Theme (Teal left border style)
+   ============================================================================ */
+.cp-consolidated-card {
+  margin-top: 12px;
+  border: none;
+  border-left: 4px solid #0f766e;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.cp-consolidated-card .de-card__header {
+  background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 0;
+}
+
+.cp-consolidated-card .de-card__title {
+  font-weight: 600;
+  font-size: var(--de-font-size-base);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cp-consolidated-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+}
+
+.cp-consolidated-item {
+  padding: 14px 20px;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.cp-consolidated-item:nth-child(2),
+.cp-consolidated-item:nth-child(4) {
+  border-right: none;
+}
+
+.cp-consolidated-item:nth-child(3),
+.cp-consolidated-item:nth-child(4) {
+  border-bottom: none;
+}
+
+.cp-consolidated-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.cp-consolidated-value {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+  text-align: right;
+  font-family: 'Consolas', 'Monaco', monospace;
 }

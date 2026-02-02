@@ -6,6 +6,7 @@
   <title>Account Signatories</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="account-signatories.css?v=20250128g" />
+  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
 </head>
 <body>
   <div class="asg-window">
@@ -14,10 +15,10 @@
         <i class="bi bi-people asg-title-bar__icon" aria-hidden="true"></i>
         <span class="asg-title-bar__text">Account Signatories</span>
       </div>
-      <div class="asg-title-bar__right" aria-label="Window controls">
-        <button class="asg-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="asg-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="asg-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="asg-title-bar__right" role="toolbar" aria-label="Window controls">
+        <button class="asg-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="asg-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="asg-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -28,7 +29,7 @@
           <header class="asg-card__header">
             <span class="asg-card__title">Signatory Details</span>
             <div class="asg-card__actions">
-              <button class="asg-btn-icon" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
+              <button class="asg-btn-icon am-btn am-btn-secondary" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
                 <i class="bi bi-eraser"></i>
               </button>
             </div>
@@ -37,49 +38,49 @@
           <form class="asg-card__body" autocomplete="off">
             <div class="asg-form-grid">
               <div class="asg-field">
-                <label class="asg-label asg-label--blue" for="signatoryId">Signatory ID</label>
+                <label class="asg-label asg-label--blue am-label" for="signatoryId">Signatory ID</label>
                 <div class="asg-input-group">
-                  <input id="signatoryId" name="signatoryId" type="text" class="asg-input bs-input-text" />
-                  <button class="asg-btn-lookup" type="button" data-lookup="signatoryId" title="Lookup Signatory" aria-label="Lookup Signatory"><i class="bi bi-search"></i></button>
+                  <input id="signatoryId" name="signatoryId" type="text" class="asg-input bs-input-text am-input" />
+                  <button class="asg-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="signatoryId" title="Lookup Signatory" aria-label="Lookup Signatory"><i class="bi bi-search"></i></button>
                 </div>
               </div>
 
               <div class="asg-field">
-                <label class="asg-label" for="groupId">Group ID</label>
+                <label class="asg-label am-label" for="groupId">Group ID</label>
                 <div class="asg-input-group">
-                  <input id="groupId" name="groupId" type="text" class="asg-input bs-input-text" />
-                  <button class="asg-btn-lookup" type="button" data-lookup="groupId" title="Lookup Group" aria-label="Lookup Group"><i class="bi bi-search"></i></button>
+                  <input id="groupId" name="groupId" type="text" class="asg-input bs-input-text am-input" />
+                  <button class="asg-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="groupId" title="Lookup Group" aria-label="Lookup Group"><i class="bi bi-search"></i></button>
                 </div>
               </div>
 
               <div class="asg-field">
-                <label class="asg-label asg-label--blue" for="signatoryType">Signatory Type</label>
-                <select id="signatoryType" name="signatoryType" class="asg-select bs-select">
+                <label class="asg-label asg-label--blue am-label" for="signatoryType">Signatory Type</label>
+                <select id="signatoryType" name="signatoryType" class="asg-select bs-select am-select">
                   <option value="">Select...</option>
                 </select>
               </div>
 
               <div class="asg-field">
-                <label class="asg-label" for="sequenceNo">Sequence No</label>
-                <input id="sequenceNo" name="sequenceNo" type="text" class="asg-input bs-input-text" />
+                <label class="asg-label am-label" for="sequenceNo">Sequence No</label>
+                <input id="sequenceNo" name="sequenceNo" type="text" class="asg-input bs-input-text am-input" />
               </div>
 
               <div class="asg-field">
-                <label class="asg-label" for="limit">Limit</label>
-                <input id="limit" name="limit" type="text" class="asg-input bs-input-text" />
+                <label class="asg-label am-label" for="limit">Limit</label>
+                <input id="limit" name="limit" type="text" class="asg-input bs-input-text am-input" />
               </div>
 
               <div class="asg-field asg-field--checkbox">
-                <label class="asg-checkbox-label">
-                  <input id="isMandatory" name="isMandatory" type="checkbox" class="asg-checkbox bs-checkbox" />
+                <label class="asg-checkbox-label am-label">
+                  <input id="isMandatory" name="isMandatory" type="checkbox" class="asg-checkbox bs-checkbox am-checkbox" />
                   <span>Is Mandatory</span>
                 </label>
               </div>
 
               <div class="asg-field asg-field--span2">
-                <label class="asg-label" for="mandates">Mandates</label>
+                <label class="asg-label am-label" for="mandates">Mandates</label>
                 <div class="asg-multiselect" id="mandatesContainer">
-                  <button type="button" class="asg-multiselect__trigger" id="mandatesTrigger">
+                  <button type="button" class="asg-multiselect__trigger am-btn am-btn-secondary" id="mandatesTrigger">
                     <span class="asg-multiselect__text">Select mandates...</span>
                     <i class="bi bi-chevron-down"></i>
                   </button>
@@ -89,11 +90,6 @@
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div class="asg-field asg-field--full">
-                <label class="asg-label asg-label--blue" for="signatoryName">Signatory Name</label>
-                <input id="signatoryName" name="signatoryName" type="text" class="asg-input bs-input-text" readonly />
               </div>
             </div>
 
@@ -105,10 +101,10 @@
           <header class="asg-card__header">
             <span class="asg-card__title">Signatories List</span>
             <div class="asg-card__toolbar">
-              <button class="asg-btn-tool" type="button" data-action="add" title="Add New Signatory" aria-label="Add New Signatory">
+              <button class="asg-btn-tool am-btn am-btn-primary" type="button" data-action="add" title="Add New Signatory" aria-label="Add New Signatory">
                 <i class="bi bi-plus-lg"></i>
               </button>
-              <button class="asg-btn-tool" type="button" data-action="refresh" title="Refresh List" aria-label="Refresh List">
+              <button class="asg-btn-tool am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh List" aria-label="Refresh List">
                 <i class="bi bi-arrow-clockwise"></i>
               </button>
             </div>
@@ -122,8 +118,8 @@
                     <th scope="col">Signatory Id</th>
                     <th scope="col">Signatory Name</th>
                     <th scope="col">Type</th>
-                    <th scope="col">Group Id</th>
-                    <th scope="col">Seq</th>
+                    <th scope="col">Limit</th>
+                    <th scope="col">Ref</th>
                     <th scope="col">Mandatory</th>
                     <th scope="col" class="asg-table__col-actions">Actions</th>
                   </tr>
@@ -147,7 +143,7 @@
         <section class="asg-card asg-card--bts" id="btsSection">
           <header class="asg-card__header asg-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
             <span class="asg-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="asg-bts-toggle" aria-label="Toggle Behind The Scene">
+            <button type="button" class="asg-bts-toggle am-btn am-btn-secondary" aria-label="Toggle Behind The Scene">
               <i class="bi bi-chevron-up"></i>
             </button>
           </header>
@@ -155,11 +151,11 @@
           <div class="asg-card__body asg-card__body--bts" id="btsBody">
             <div class="asg-bts-values">
               <div class="asg-bts-item">
-                <label>Operating Mode</label>
+                <label class="am-label">Operating Mode</label>
                 <span class="asg-bts-value" id="operatingMode">-</span>
               </div>
               <div class="asg-bts-item">
-                <label>Operating Instruction</label>
+                <label class="am-label">Operating Instruction</label>
                 <span class="asg-bts-value" id="operatingInstruction">-</span>
               </div>
             </div>
@@ -197,38 +193,29 @@
       <!-- Right Action Panel -->
       <aside class="asg-action-panel" aria-label="Actions">
         <div class="asg-action-group">
-          <button class="asg-action-btn asg-action-btn--standard" type="button" data-action="signature" title="Capture Signature">
+          <button class="asg-action-btn asg-action-btn--standard am-btn am-btn-secondary" type="button" data-action="signature" title="Capture Signature">
             <i class="bi bi-pen"></i><span>Signature</span>
           </button>
-          <button class="asg-action-btn asg-action-btn--standard" type="button" data-action="photo" title="Capture Photo">
+          <button class="asg-action-btn asg-action-btn--standard am-btn am-btn-secondary" type="button" data-action="photo" title="Capture Photo">
             <i class="bi bi-camera"></i><span>Photo</span>
           </button>
-          <button class="asg-action-btn asg-action-btn--standard" type="button" data-action="both" title="Capture Both">
+          <button class="asg-action-btn asg-action-btn--standard am-btn am-btn-secondary" type="button" data-action="both" title="Capture Both">
             <i class="bi bi-collection"></i><span>Both</span>
           </button>
         </div>
 
         <div class="asg-action-group asg-action-group--bottom">
-          <button class="asg-action-btn" type="button" data-action="view" title="View">
-            <i class="bi bi-eye"></i><span>View</span>
-          </button>
-          <button class="asg-action-btn" type="button" data-action="add" title="Add New">
+          <button class="asg-action-btn am-btn am-btn-primary" type="button" data-action="add" title="Add New">
             <i class="bi bi-plus-circle"></i><span>Add</span>
           </button>
-          <button class="asg-action-btn" type="button" data-action="edit" title="Edit">
+          <button class="asg-action-btn asg-action-btn--default am-btn am-btn-secondary" type="button" data-action="edit" title="Edit">
             <i class="bi bi-pencil-square"></i><span>Edit</span>
           </button>
-          <button class="asg-action-btn asg-action-btn--save" type="button" data-action="save" title="Save">
+          <button class="asg-action-btn asg-action-btn--save am-btn am-btn-primary" type="button" data-action="save" title="Save">
             <i class="bi bi-check-lg"></i><span>Save</span>
           </button>
-          <button class="asg-action-btn asg-action-btn--delete" type="button" data-action="delete" title="Delete">
-            <i class="bi bi-trash3"></i><span>Delete</span>
-          </button>
-          <button class="asg-action-btn asg-action-btn--cancel" type="button" data-action="cancel" title="Cancel">
+          <button class="asg-action-btn asg-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel" title="Cancel">
             <i class="bi bi-x-lg"></i><span>Cancel</span>
-          </button>
-          <button class="asg-action-btn asg-action-btn--close" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i><span>Close</span>
           </button>
         </div>
       </aside>
@@ -264,3 +251,8 @@
   <script src="account-signatories.js?v=20250128n"></script>
 </body>
 </html>
+
+
+
+
+

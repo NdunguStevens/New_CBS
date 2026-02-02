@@ -317,7 +317,7 @@ function initializeProductMaintenancePage() {
             if (Array.isArray(accountingRuleData)) {
               select.innerHTML = '<option value="">--Select--</option>';
               for (const row of accountingRuleData) {
-                const value = row.SubCodeID ?? row.AccountingRuleID ?? row.Code ?? row.Value ?? row.ProductID;
+                const value = row.AccountingRuleID ?? row.SubCodeID ?? row.Code ?? row.Value ?? row.ProductID;
                 const label = row.CodeDescription ?? row.AccountingRuleName ?? row.Description ?? row.Label ?? value;
                 if (!value) continue;
 
@@ -352,7 +352,7 @@ function initializeProductMaintenancePage() {
             if (Array.isArray(accountClassData)) {
               select.innerHTML = '<option value="">--Select--</option>';
               for (const row of accountClassData) {
-                const value = row.SubCodeID ?? row.AccountClassID ?? row.Code ?? row.Value ?? row.ProductID;
+                const value = row.ProductClassID ?? row.AccountClassID ?? row.SubCodeID ?? row.Code ?? row.Value ?? row.ProductID;
                 const label = row.CodeDescription ?? row.AccountClassName ?? row.Description ?? row.Label ?? value;
                 if (!value) continue;
 
@@ -428,7 +428,7 @@ function initializeProductMaintenancePage() {
         if (!select) return;
 
         try {
-          const options = await LookupService.getSystemCodeOptions('CustomerRestrictionID');
+          const options = await LookupService.getSystemCodeOptions('ClientTypeID');
           if (Array.isArray(options)) {
             select.innerHTML = '<option value="">--Select--</option>';
             for (const opt of options) {
@@ -441,6 +441,7 @@ function initializeProductMaintenancePage() {
               optionEl.textContent = String(label);
               select.appendChild(optionEl);
             }
+            console.log(`  ✓ CustomerRestriction dropdown populated with ${options.length} options from ClientTypeID`);
           }
         } catch (error) {
           console.warn('⚠ Could not load CustomerRestrictions:', error.message);
@@ -557,61 +558,84 @@ function initializeProductMaintenancePage() {
         const debitCheckbox = document.getElementById('enableDebitInterest');
         const swappingCheckbox = document.getElementById('enableSwapping');
 
-        // Credit Interest fields
-        const creditFields = [
-          'CreditInterestType', 'CreditInterestRateID', 'CreditInterestCalcRule',
-          'CreditInterestRounding', 'CreditIntApplFreq', 'CreditInterestStartMonth',
-          'CreditIntAccrualFreq', 'CreditTaxRule', 'isInterestTaxableCredit', 'accrueInterestCredit'
-        ];
-
-        // Debit Interest fields
-        const debitFields = [
-          'DebitInterestType', 'DebitInterestRateID', 'DebitInterestCalcRule',
-          'DebitInterestRounding', 'DebitIntApplFreq', 'DebitInterestStartMonth',
-          'DebitIntAccrualFreq', 'DebitTaxRule', 'PenaltyRule', 'PenaltyGraceDays',
-          'isInterestTaxableDebit', 'chargePenalty'
-        ];
-
-        // Swapping fields
-        const swappingFields = [
-          'SwapProductID', 'CeilingAmount', 'Multiplier', 'MinPeriod',
-          'SwapOrder', 'TODRateID', 'MaxNoOfTOD', 'MaxTODLimit',
-          'autoSwapping', 'allowTOD'
-        ];
-
-        function toggleFields(fieldIds, enable) {
-          fieldIds.forEach(id => {
-            const field = document.getElementById(id);
-            if (field) {
-              field.disabled = !enable;
-            }
-          });
-        }
-
         // Initialize all sections as disabled
-        toggleFields(creditFields, false);
-        toggleFields(debitFields, false);
-        toggleFields(swappingFields, false);
+        toggleFields(creditFieldIds, false);
+        toggleFields(debitFieldIds, false);
+        toggleFields(swappingFieldIds, false);
 
         if (creditCheckbox) {
           creditCheckbox.addEventListener('change', function() {
-            toggleFields(creditFields, this.checked);
+            toggleFields(creditFieldIds, this.checked);
           });
         }
 
         if (debitCheckbox) {
           debitCheckbox.addEventListener('change', function() {
-            toggleFields(debitFields, this.checked);
+            toggleFields(debitFieldIds, this.checked);
           });
         }
 
         if (swappingCheckbox) {
           swappingCheckbox.addEventListener('change', function() {
-            toggleFields(swappingFields, this.checked);
+            toggleFields(swappingFieldIds, this.checked);
           });
         }
 
         console.log('✓ Section toggles initialized');
+      }
+
+      // Global field arrays for toggle functionality
+      const creditFieldIds = [
+        'CreditInterestType', 'CreditInterestRateID', 'CreditInterestCalcRule',
+        'CreditInterestRounding', 'CreditIntApplFreq', 'CreditInterestStartMonth',
+        'CreditIntAccrualFreq', 'CreditTaxRule', 'isInterestTaxableCredit', 'accrueInterestCredit'
+      ];
+
+      const debitFieldIds = [
+        'DebitInterestType', 'DebitInterestRateID', 'DebitInterestCalcRule',
+        'DebitInterestRounding', 'DebitIntApplFreq', 'DebitInterestStartMonth',
+        'DebitIntAccrualFreq', 'DebitTaxRule', 'PenaltyRule', 'PenaltyGraceDays',
+        'isInterestTaxableDebit', 'chargePenalty'
+      ];
+
+      const swappingFieldIds = [
+        'SwapProductID', 'CeilingAmount', 'Multiplier', 'MinPeriod',
+        'SwapOrder', 'TODRateID', 'MaxNoOfTOD', 'MaxTODLimit',
+        'autoSwapping', 'allowTOD'
+      ];
+
+      function toggleFields(fieldIds, enable) {
+        fieldIds.forEach(id => {
+          const field = document.getElementById(id);
+          if (field) {
+            field.disabled = !enable;
+          }
+        });
+      }
+
+      function showToast(message, type = 'success') {
+        // Remove any existing toast
+        const existingToast = document.querySelector('.toast-notification');
+        if (existingToast) {
+          existingToast.remove();
+        }
+
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `toast-notification toast-${type}`;
+        toast.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+        
+        // Add to body
+        document.body.appendChild(toast);
+        
+        // Show toast with animation
+        setTimeout(() => toast.classList.add('show'), 10);
+        
+        // Hide and remove after 4 seconds
+        setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => toast.remove(), 300);
+        }, 4000);
       }
 
       async function handleView() {
@@ -639,22 +663,30 @@ function initializeProductMaintenancePage() {
           console.log('  Data:', result.data);
           console.log('  Message:', result.message);
 
-          // Check if product data exists
-          const hasData = result.data && (
-            (result.data.Details01 && Array.isArray(result.data.Details01) && result.data.Details01.length > 0) ||
-            (result.data.ProductID && result.data.ProductID.trim() !== '')
-          );
+          // Check if product data exists - Details01 is the primary indicator
+          const hasData = result.data && 
+            result.data.Details01 && 
+            Array.isArray(result.data.Details01) && 
+            result.data.Details01.length > 0;
+
+          console.log('  Has Data (Details01 check):', hasData);
+          console.log('  Details01 length:', result.data?.Details01?.length);
 
           if (result.success && hasData) {
             currentProduct = result.data;
             displayProductDetails(result.data);
             enableFormFields(false);
             isEditMode = false;
+            
+            // Enable Edit button after successful view
+            const editBtn = document.querySelector('[data-shell-mode="Update"]');
+            if (editBtn) editBtn.disabled = false;
+            
             console.log('✓ Product loaded successfully');
           } else {
-            // Product does not exist
-            console.warn('⚠ Product does not exist');
-            alert(`Product ID "${productID}" does not exist. Please add a new product.`);
+            // Product does not exist or no details found
+            console.warn('⚠ Product does not exist or has no details');
+            showToast('No details found for that product', 'error');
             clearForm();
             currentProduct = null;
             document.getElementById('ProductID').value = productID; // Keep the typed ID
@@ -672,7 +704,7 @@ function initializeProductMaintenancePage() {
           console.error("Error loading product:", error);
           console.error("  Error message:", error.message);
           console.error("  Error stack:", error.stack);
-          alert("Error loading product details: " + error.message);
+          showToast("Error loading product details: " + error.message, 'error');
         }
       }
 
@@ -684,7 +716,7 @@ function initializeProductMaintenancePage() {
         enableFormFields(true);
         document.getElementById('ProductID').disabled = false;
         document.getElementById('ProductID').readOnly = false;
-        document.getElementById('ProductID').focus();
+        document.getElementById('ProductName').focus();
         
         // Enable Save button during Add mode
         const saveBtn = document.querySelector('[data-submit-action="save"]');
@@ -752,6 +784,20 @@ function initializeProductMaintenancePage() {
           return;
         }
 
+        // Validate Valid From and Valid To
+        const validFrom = document.getElementById('ValidFrom')?.value;
+        const validTo = document.getElementById('ValidTo')?.value;
+
+        if (!validFrom) {
+          showToast('Please enter Valid From', 'error');
+          return;
+        }
+
+        if (!validTo) {
+          showToast('Please enter Valid To', 'error');
+          return;
+        }
+
         const formData = getFormData();
         console.log('  Saving in', isEditMode ? 'UPDATE' : 'CREATE', 'mode');
         console.log('  Form data:', formData);
@@ -764,15 +810,15 @@ function initializeProductMaintenancePage() {
           console.log('  📦 Save response:', result);
 
           if (result.success) {
-            const message = isEditMode ? "Product updated successfully!" : "Product created successfully!";
+            const message = isEditMode ? "Data saved successfully" : "Product created successfully!";
             
-            // Show green success notification
-            showNotification(message, 'success');
+            // Show toast notification
+            showToast(message, 'success');
             
             console.log('  ✓', message);
             
-            // If we just created a product, load it to display
-            if (!isEditMode && productID) {
+            // Reload product data to reflect saved changes
+            if (productID) {
               try {
                 const viewResult = await ProductSBCACSService.getProductSB({
                   BankID: "00",
@@ -787,7 +833,7 @@ function initializeProductMaintenancePage() {
                   displayProductDetails(viewResult.data);
                 }
               } catch (err) {
-                console.warn('Could not reload product after creation:', err);
+                console.warn('Could not reload product after save:', err);
               }
             }
             
@@ -861,10 +907,14 @@ function initializeProductMaintenancePage() {
           return;
         }
 
-        console.log('📋 Displaying product details, data structure:', Object.keys(data));
+        console.log('📋 Displaying product details, data structure:', Array.isArray(data) ? 'Array' : Object.keys(data));
 
-        const productData = Array.isArray(data.Details01) && data.Details01.length > 0
+        const productData = Array.isArray(data) && data.length > 0
+          ? data[0]
+          : Array.isArray(data.Details01) && data.Details01.length > 0
           ? data.Details01[0]
+          : Array.isArray(data.Details) && data.Details.length > 0
+          ? data.Details[0]
           : data;
 
         console.log('📋 Using data structure:', Object.keys(productData));
@@ -885,8 +935,45 @@ function initializeProductMaintenancePage() {
         const validFromEl = document.getElementById('ValidFrom');
         const validToEl = document.getElementById('ValidTo');
 
-        if (validFromEl) validFromEl.value = productData.ValidFrom || productData.validFrom || "01/Jan/0001";
-        if (validToEl) validToEl.value = productData.ValidTo || productData.validTo || "31/Dec/9999";
+        // Convert dates to YYYY-MM-DD format for date inputs
+        function formatDateForInput(dateStr) {
+          if (!dateStr) return '';
+          try {
+            // Handle ISO format: 2025-03-02T00:00:00
+            if (dateStr.includes('T')) {
+              return dateStr.split('T')[0];
+            }
+            // Handle SQL format: 2025-03-02 00:00:00
+            if (dateStr.includes(' ')) {
+              return dateStr.split(' ')[0];
+            }
+            // If already in YYYY-MM-DD format
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+              return dateStr;
+            }
+            return '';
+          } catch (e) {
+            console.error('Error formatting date:', dateStr, e);
+            return '';
+          }
+        }
+
+        if (validFromEl) {
+          const validFromDate = productData.ValidFrom || productData.validFrom;
+          console.log('🔍 ValidFrom raw value:', validFromDate);
+          const formattedValidFrom = formatDateForInput(validFromDate);
+          console.log('🔍 ValidFrom formatted:', formattedValidFrom);
+          validFromEl.value = formattedValidFrom;
+          console.log('🔍 ValidFrom input value after set:', validFromEl.value);
+        }
+        if (validToEl) {
+          const validToDate = productData.ValidTo || productData.validTo;
+          console.log('🔍 ValidTo raw value:', validToDate);
+          const formattedValidTo = formatDateForInput(validToDate);
+          console.log('🔍 ValidTo formatted:', formattedValidTo);
+          validToEl.value = formattedValidTo;
+          console.log('🔍 ValidTo input value after set:', validToEl.value);
+        }
 
         // General Settings
         const custRestrictionEl = document.getElementById('CustomerRestriction');
@@ -894,9 +981,56 @@ function initializeProductMaintenancePage() {
         const acctClassEl = document.getElementById('AccountClassID');
         const isCardAllowedEl = document.getElementById('isCardAllowed');
 
-        if (custRestrictionEl) custRestrictionEl.value = productData.CustomerRestriction || productData.customerRestriction || "";
-        if (acctRuleEl) acctRuleEl.value = productData.AccountingRule || productData.accountingRule || "";
-        if (acctClassEl) acctClassEl.value = productData.AccountClassID || productData.accountClassID || "";
+        if (custRestrictionEl) {
+          const custRestrValue = productData.CustomerRestriction || productData.customerRestriction || productData.ClientTypeID || "";
+          custRestrictionEl.value = custRestrValue;
+          console.log('🔍 CustomerRestriction set to:', custRestrValue, 'Found in dropdown:', custRestrictionEl.value === custRestrValue);
+        }
+        if (acctRuleEl) {
+          const acctRuleValue = productData.AccountingRuleID || "";
+          console.log('🔍 AccountingRule - Attempting to set value:', acctRuleValue);
+          console.log('🔍 AccountingRule - Available options:', Array.from(acctRuleEl.options).map(o => ({value: o.value, text: o.textContent})));
+          
+          if (acctRuleValue) {
+            // Find the description from comboData
+            let description = acctRuleValue; // Default to value if description not found
+            if (comboData && comboData.Details) {
+              const matchingRow = comboData.Details.find(row => 
+                row.AccountingRuleID === acctRuleValue || 
+                row.SubCodeID === acctRuleValue || 
+                row.Code === acctRuleValue
+              );
+              if (matchingRow) {
+                description = matchingRow.CodeDescription || matchingRow.AccountingRuleName || matchingRow.Description || matchingRow.Label || acctRuleValue;
+                console.log('✓ Found description for', acctRuleValue, ':', description);
+              }
+            }
+            
+            // Check if option exists
+            let existingOption = Array.from(acctRuleEl.options).find(opt => opt.value === acctRuleValue);
+            
+            if (existingOption) {
+              // Option exists - force update its text to show description
+              console.log('✓ Updating existing option text from', existingOption.textContent, 'to', description);
+              existingOption.textContent = description;
+            } else {
+              // Option doesn't exist - create it with description
+              console.warn('⚠️ AccountingRule option not found in dropdown, creating it:', acctRuleValue);
+              const newOption = document.createElement('option');
+              newOption.value = acctRuleValue;
+              newOption.textContent = description;
+              acctRuleEl.appendChild(newOption);
+            }
+            
+            acctRuleEl.value = acctRuleValue;
+            console.log('🔍 AccountingRule - Value after set:', acctRuleEl.value, 'Display text:', acctRuleEl.selectedOptions[0]?.textContent);
+          }
+        }
+        if (acctClassEl) {
+          const acctClassValue = productData.AccountClassID || productData.accountClassID || productData.ProductClassID || productData.AccountClass || "";
+          acctClassEl.value = acctClassValue;
+          console.log('🔍 AccountClassID set to:', acctClassValue, 'Found in dropdown:', acctClassEl.value === acctClassValue);
+        }
         if (isCardAllowedEl) isCardAllowedEl.checked = Boolean(productData.IsCardAllowed || productData.isCardAllowed);
 
         // Credit Interest Procedure
@@ -985,20 +1119,37 @@ function initializeProductMaintenancePage() {
           if (!dateStr) return null;
           
           try {
-            // Parse DD/MMM/YYYY format
-            const parts = dateStr.split('/');
-            if (parts.length !== 3) return null;
+            let day, month, year;
             
-            const day = parts[0].padStart(2, '0');
-            const monthMap = {
-              'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
-              'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
-              'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
-            };
-            const month = monthMap[parts[1]];
-            const year = parts[2];
-            
-            if (!month) return null;
+            // Check if it's YYYY-MM-DD format (HTML date input)
+            if (dateStr.includes('-')) {
+              const parts = dateStr.split('-');
+              if (parts.length === 3) {
+                year = parts[0];
+                month = parts[1].padStart(2, '0');
+                day = parts[2].padStart(2, '0');
+              } else {
+                return null;
+              }
+            }
+            // Check if it's DD/MMM/YYYY format
+            else if (dateStr.includes('/')) {
+              const parts = dateStr.split('/');
+              if (parts.length !== 3) return null;
+              
+              day = parts[0].padStart(2, '0');
+              const monthMap = {
+                'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+                'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+                'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+              };
+              month = monthMap[parts[1]];
+              year = parts[2];
+              
+              if (!month) return null;
+            } else {
+              return null;
+            }
             
             return `${year}-${month}-${day} 00:00:00`;
           } catch (e) {
@@ -1007,6 +1158,14 @@ function initializeProductMaintenancePage() {
           }
         }
 
+        // Helper function to convert '--select--' to null
+        const getNullIfEmpty = (value) => {
+          if (!value || value === '--select--' || value.trim() === '') {
+            return null;
+          }
+          return value;
+        };
+
         return {
           // System fields
           BankID: defaultBankID,
@@ -1014,62 +1173,62 @@ function initializeProductMaintenancePage() {
           OperatorID: defaultOperatorID,
           
           // Product identification
-          ProductID: document.getElementById('ProductID')?.value || '',
-          Description: '', // Placeholder - add Description field to form if needed
-          ProductTypeID: document.getElementById('ProductTypes')?.value || '',
-          ProductCategoryID: document.getElementById('ProductCategory')?.value || '',
-          ProductClassID: document.getElementById('AccountClassID')?.value || '',
-          CurrencyID: document.getElementById('Currency')?.value || '',
+          ProductID: getNullIfEmpty(document.getElementById('ProductID')?.value) || '',
+          Description: getNullIfEmpty(document.getElementById('ProductName')?.value) || '',
+          ProductTypeID: getNullIfEmpty(document.getElementById('ProductTypes')?.value),
+          ProductCategoryID: getNullIfEmpty(document.getElementById('ProductCategory')?.value),
+          ProductClassID: getNullIfEmpty(document.getElementById('AccountClassID')?.value),
+          CurrencyID: getNullIfEmpty(document.getElementById('Currency')?.value),
           ValidFrom: convertDateToSQL(document.getElementById('ValidFrom')?.value) || '0001-01-01 00:00:00',
           ValidTo: convertDateToSQL(document.getElementById('ValidTo')?.value) || '9999-12-31 00:00:00',
           
           // General Settings
-          ProductCode: document.getElementById('ProductCode')?.value || '',
-          AccountingRule: document.getElementById('AccountingRule')?.value || null,
+          ProductCode: getNullIfEmpty(document.getElementById('ProductCode')?.value),
+          AccountingRule: getNullIfEmpty(document.getElementById('AccountingRule')?.value),
           IsCardAllowed: document.getElementById('isCardAllowed')?.checked ? 1 : 0,
           
           // TOD Settings
           AllowTOD: document.getElementById('allowTOD')?.checked ? 1 : 0,
-          MaxTODNo: document.getElementById('MaxNoOfTOD')?.value || null,
-          MaxTODLimit: document.getElementById('MaxTODLimit')?.value || null,
-          TODRateID: document.getElementById('TODRateID')?.value || null,
+          MaxTODNo: getNullIfEmpty(document.getElementById('MaxNoOfTOD')?.value),
+          MaxTODLimit: getNullIfEmpty(document.getElementById('MaxTODLimit')?.value),
+          TODRateID: getNullIfEmpty(document.getElementById('TODRateID')?.value),
           
           // Credit Interest Procedure
-          CrIntTypeID: document.getElementById('CreditInterestType')?.value || null,
-          CrIntRateID: document.getElementById('CreditInterestRateID')?.value || null,
-          CrIntCalcRuleID: document.getElementById('CreditInterestCalcRule')?.value || null,
-          CrRoundingID: document.getElementById('CreditInterestRounding')?.value || null,
-          CrIntApplFrequencyID: document.getElementById('CreditIntApplFreq')?.value || null,
-          CrIntStartMonth: document.getElementById('CreditInterestStartMonth')?.value || null,
+          CrIntTypeID: getNullIfEmpty(document.getElementById('CreditInterestType')?.value),
+          CrIntRateID: getNullIfEmpty(document.getElementById('CreditInterestRateID')?.value),
+          CrIntCalcRuleID: getNullIfEmpty(document.getElementById('CreditInterestCalcRule')?.value),
+          CrRoundingID: getNullIfEmpty(document.getElementById('CreditInterestRounding')?.value),
+          CrIntApplFrequencyID: getNullIfEmpty(document.getElementById('CreditIntApplFreq')?.value),
+          CrIntStartMonth: getNullIfEmpty(document.getElementById('CreditInterestStartMonth')?.value),
           IsCrIntTaxable: document.getElementById('isInterestTaxableCredit')?.checked ? 1 : 0,
-          CrIntTaxID: document.getElementById('CreditTaxRule')?.value || null,
+          CrIntTaxID: getNullIfEmpty(document.getElementById('CreditTaxRule')?.value),
           IsCrIntAcrl: document.getElementById('accrueInterestCredit')?.checked ? 1 : 0,
-          CrIntAcrlFrequencyID: document.getElementById('CreditIntAccrualFreq')?.value || null,
+          CrIntAcrlFrequencyID: getNullIfEmpty(document.getElementById('CreditIntAccrualFreq')?.value),
           
           // Debit Interest Procedure
-          DbIntTypeID: document.getElementById('DebitInterestType')?.value || null,
-          DbIntRateID: document.getElementById('DebitInterestRateID')?.value || null,
-          DbIntCalcRuleID: document.getElementById('DebitInterestCalcRule')?.value || null,
-          DbRoundingID: document.getElementById('DebitInterestRounding')?.value || null,
-          DbIntApplFrequencyID: document.getElementById('DebitIntApplFreq')?.value || null,
-          DbIntStartMonth: document.getElementById('DebitInterestStartMonth')?.value || null,
+          DbIntTypeID: getNullIfEmpty(document.getElementById('DebitInterestType')?.value),
+          DbIntRateID: getNullIfEmpty(document.getElementById('DebitInterestRateID')?.value),
+          DbIntCalcRuleID: getNullIfEmpty(document.getElementById('DebitInterestCalcRule')?.value),
+          DbRoundingID: getNullIfEmpty(document.getElementById('DebitInterestRounding')?.value),
+          DbIntApplFrequencyID: getNullIfEmpty(document.getElementById('DebitIntApplFreq')?.value),
+          DbIntStartMonth: getNullIfEmpty(document.getElementById('DebitInterestStartMonth')?.value),
           IsDbIntTaxable: document.getElementById('isInterestTaxableDebit')?.checked ? 1 : 0,
-          DbIntTaxID: document.getElementById('DebitTaxRule')?.value || null,
+          DbIntTaxID: getNullIfEmpty(document.getElementById('DebitTaxRule')?.value),
           IsDbIntAcrl: 0, // Not in form - default to 0
-          DbIntAcrlFrequencyID: document.getElementById('DebitIntAccrualFreq')?.value || null,
+          DbIntAcrlFrequencyID: getNullIfEmpty(document.getElementById('DebitIntAccrualFreq')?.value),
           
           // Penalty
           IsChargePenalty: document.getElementById('chargePenalty')?.checked ? 1 : 0,
-          PenaltyRuleID: document.getElementById('PenaltyRule')?.value || null,
-          PenaltyGraceDays: document.getElementById('PenaltyGraceDays')?.value || null,
+          PenaltyRuleID: getNullIfEmpty(document.getElementById('PenaltyRule')?.value),
+          PenaltyGraceDays: getNullIfEmpty(document.getElementById('PenaltyGraceDays')?.value),
           
           // Allow Swapping
           IsAllowSwapping: null, // Not in form
-          SwapProductID: document.getElementById('SwapProductID')?.value || null,
+          SwapProductID: getNullIfEmpty(document.getElementById('SwapProductID')?.value),
           SwapCeilingAmount: parseFloat(document.getElementById('CeilingAmount')?.value || 0),
           Multiplier: parseFloat(document.getElementById('Multiplier')?.value || 0),
           MinPeriod: parseInt(document.getElementById('MinPeriod')?.value || 0),
-          SwapDepCloseOrderID: document.getElementById('SwapOrder')?.value || null,
+          SwapDepCloseOrderID: getNullIfEmpty(document.getElementById('SwapOrder')?.value),
           IsAutoSwap: document.getElementById('autoSwapping')?.checked ? 1 : 0,
           
           // Audit fields
@@ -1089,6 +1248,9 @@ function initializeProductMaintenancePage() {
         formFields.forEach(field => {
           if (field.type === 'checkbox') {
             field.disabled = !enable;
+          } else if (field.type === 'date') {
+            // For date inputs, only use readOnly to preserve value display
+            field.readOnly = !enable;
           } else {
             field.readOnly = !enable;
             field.disabled = !enable;
@@ -1125,6 +1287,11 @@ function initializeProductMaintenancePage() {
         // Keep ProductID field editable
         document.getElementById('ProductID').disabled = false;
         document.getElementById('ProductID').readOnly = false;
+        
+        // Disable interest and swapping fields when form is cleared
+        toggleFields(creditFieldIds, false);
+        toggleFields(debitFieldIds, false);
+        toggleFields(swappingFieldIds, false);
       }
 
       function openProductSearchModal() {

@@ -332,19 +332,19 @@ const START_MENU_REGISTRY = {
     title: "Static Data",
     items: [
       { label: "Officers Maintenance", icon: "fas fa-user-tie", modalId: "officersMaintenanceModal" },
-      { label: "Region Maintenance", icon: "fas fa-map-location-dot" },
+      { label: "Region Maintenance", icon: "fas fa-map-location-dot", modalId: "regionMaintenanceModal" },
       { label: "Change Officer Portfolio", icon: "fas fa-person-hiking", modalId: "changeOfficerPortfolioModal" },
       { label: "Branch Settings", icon: "fas fa-sliders", modalId: "branchSettingsModal" },
-      { label: "Bank User Code", icon: "fas fa-user-secret" },
-      { label: "Branch User Code", icon: "fas fa-code" },
+      { label: "Bank User Code", icon: "fas fa-key", modalId: "bankUserCodeModal" },
+      { label: "Branch User Code", icon: "fas fa-code", modalId: "branchUserCodeModal" },
       { label: "Maintain Banks", icon: "fas fa-bank", modalId: "maintainBanksModal" },
-      { label: "Insurance companies", icon: "fas fa-shield" },
+      { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompanyModal" },
       { label: "Loan Classification", icon: "fas fa-layer-group" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar", modalId: "loanAnalysisModal" },
       { label: "Maintain Guarantors", icon: "fas fa-user-shield", modalId: "maintainGuarantorsModal" },
       { label: "NGO Maintenance", icon: "fas fa-handshake", modalId: "ngoMaintenanceModal" },
       { label: "Maintain Vendors", icon: "fas fa-handshake-angle", modalId: "maintainVendorsModal" },
-      { label: "Client Type WorkFlow", icon: "fas fa-diagram-project" },
+      { label: "Client Type WorkFlow", icon: "fas fa-diagram-project", modalId: "clientTypeWorkflowModal" },
       { label: "Transaction Description", icon: "fas fa-file-lines", modalId: "transactionDescriptionModal" },
       { label: "Maintain Identity Types", icon: "fas fa-id-card", modalId: "maintainIdentityTypesModal" },
       { label: "Location", icon: "fas fa-location-dot", modalId: "locationModal" },
@@ -540,11 +540,11 @@ function requireAuth() {
   if (typeof AuthService === 'undefined') return; // Safety check if script not loaded yet
 
   const page = document.body?.dataset?.page || '';
-  
+
   // Skip auth for submodule view pages (they're loaded in iframes from authenticated parent)
   // These pages have data-page ending in '-view' or are known iframe-only pages
   const isSubmoduleView = page.endsWith('-view') || page.includes('submodule');
-  
+
   // Also check if we're inside an iframe
   let isInIframe = false;
   try {
@@ -553,12 +553,12 @@ function requireAuth() {
     // Cross-origin iframe - assume we're in iframe
     isInIframe = true;
   }
-  
+
   if (isInIframe || isSubmoduleView) {
     console.log('[Auth] Skipping auth check - submodule view or iframe context');
     return; // Parent already authenticated
   }
-  
+
   if (!AuthService.isAuthenticated()) {
     window.location.replace(routeMap.login);
   }
@@ -840,18 +840,50 @@ function initLegacyModuleDashboard() {
 
   window.addEventListener("message", (event) => {
     const data = event?.data;
-    if (!data || data.type !== "kairo-modal-lock") return;
-    const modalId = data.modalId;
-    if (!modalId) return;
-    const modalEl = document.getElementById(modalId);
-    if (!modalEl) return;
+    if (!data) return;
 
-    ensureWindowModalGuard(modalEl);
+    if (data.type === "kairo-modal-lock") {
+      const modalId = data.modalId;
+      if (!modalId) return;
+      const modalEl = document.getElementById(modalId);
+      if (!modalEl) return;
 
-    const current = Number(modalEl.dataset.childLockCount || "0");
-    const next = Math.max(0, current + (data.locked ? 1 : -1));
-    modalEl.dataset.childLockCount = String(next);
-    modalEl.dataset.childLock = next > 0 ? "true" : "false";
+      ensureWindowModalGuard(modalEl);
+
+      const current = Number(modalEl.dataset.childLockCount || "0");
+      const next = Math.max(0, current + (data.locked ? 1 : -1));
+      modalEl.dataset.childLockCount = String(next);
+      modalEl.dataset.childLock = next > 0 ? "true" : "false";
+    }
+
+    // Handle window actions (minimize, maximize, close, refresh) from iframes
+    if (data.type === "kairo-action" && ["minimize", "maximize", "close", "refresh"].includes(data.action)) {
+      const action = data.action;
+      const modals = document.querySelectorAll(".legacy-modal");
+      modals.forEach((modalEl) => {
+        const iframe = modalEl.querySelector("iframe");
+        if (iframe && iframe.contentWindow === event.source) {
+          if (action === "minimize" && typeof minimizeModal === "function") {
+            minimizeModal(modalEl);
+          } else if (action === "maximize" && typeof toggleMaximizeModal === "function") {
+            const btnMaximize = modalEl.querySelector('[data-window-action="maximize"]');
+            toggleMaximizeModal(modalEl, btnMaximize);
+          } else if (action === "close" && typeof closeModalWindow === "function") {
+            closeModalWindow(modalEl);
+          } else if (action === "refresh") {
+            const btnRefresh = modalEl.querySelector('[data-window-action="refresh"]');
+            // Reuse the refresh logic already in app.js if possible
+            if (btnRefresh) {
+              btnRefresh.click();
+            } else {
+              // Fallback refresh logic
+              const src = iframe.src;
+              iframe.src = src;
+            }
+          }
+        }
+      });
+    }
   });
 
   const refreshModalIframes = (modalEl) => {
@@ -875,15 +907,30 @@ function initLegacyModuleDashboard() {
   };
 
   const openModal = (modalId) => {
-    if (!modalId) return;
+    if (!modalId) {
+      console.warn('[StartMenu] openModal called without modalId');
+      return;
+    }
+    
+    console.log(`[StartMenu] Opening modal: ${modalId}`);
 
-    const tryOpenInWindow = (targetWindow) => {
-      if (!targetWindow) return false;
+    const tryOpenInWindow = (targetWindow, windowName) => {
+      if (!targetWindow) {
+        console.log(`[StartMenu] ${windowName}: window is null`);
+        return false;
+      }
       const targetBootstrap = targetWindow.bootstrap;
-      if (!targetBootstrap?.Modal) return false;
+      if (!targetBootstrap?.Modal) {
+        console.log(`[StartMenu] ${windowName}: Bootstrap Modal not found`);
+        return false;
+      }
       const targetModalEl = targetWindow.document?.getElementById(modalId);
-      if (!targetModalEl) return false;
+      if (!targetModalEl) {
+        console.log(`[StartMenu] ${windowName}: Modal element '${modalId}' not found in DOM`);
+        return false;
+      }
 
+      console.log(`[StartMenu] ${windowName}: Found modal element, opening...`);
       refreshModalIframes(targetModalEl);
 
       if (typeof targetWindow.minimizeOtherWindows === "function") {
@@ -891,14 +938,15 @@ function initLegacyModuleDashboard() {
       }
       const instance = targetBootstrap.Modal.getOrCreateInstance(targetModalEl, modalOptions);
       instance.show();
+      console.log(`[StartMenu] Modal '${modalId}' opened successfully`);
       return true;
     };
 
-    if (tryOpenInWindow(window)) return;
-    if (window.parent && window.parent !== window && tryOpenInWindow(window.parent)) return;
-    if (window.top && window.top !== window && tryOpenInWindow(window.top)) return;
+    if (tryOpenInWindow(window, 'current')) return;
+    if (window.parent && window.parent !== window && tryOpenInWindow(window.parent, 'parent')) return;
+    if (window.top && window.top !== window && tryOpenInWindow(window.top, 'top')) return;
 
-    console.warn(`[StartMenu] Modal not found: ${modalId}`);
+    console.warn(`[StartMenu] Modal not found in any window: ${modalId}`);
   };
 
   // Expose openModal globally for iframe communication
@@ -1279,6 +1327,13 @@ function initLegacyModuleDashboard() {
     if (!modalEl) return;
     const dialog = modalEl.querySelector(".modal-dialog");
     if (!dialog) return;
+
+    // Reset any drag positioning so maximize can take full control.
+    dialog.style.removeProperty("position");
+    dialog.style.removeProperty("left");
+    dialog.style.removeProperty("top");
+    dialog.style.removeProperty("margin");
+
     const isMaximized = dialog.classList.toggle("is-maximized");
     const icon = trigger?.querySelector("i");
     if (icon) {
@@ -1402,6 +1457,57 @@ function initLegacyModuleDashboard() {
   window.closeModalWindow = closeModalWindow;
 
   document.querySelectorAll(".legacy-modal").forEach((modalEl) => {
+    // Enable dragging windows by grabbing their header.
+    // We do this once per modal via a data flag.
+    if (!modalEl.dataset.dragEnabled) {
+      modalEl.dataset.dragEnabled = "true";
+
+      const header = modalEl.querySelector(".modal-header");
+      const dialog = modalEl.querySelector(".modal-dialog");
+
+      if (header && dialog) {
+        const startDrag = (event) => {
+          // Only primary button drags.
+          if (event.button !== 0) return;
+          // Don't start drag from window controls.
+          if (event.target.closest("[data-window-controls], .window-controls, .window-control")) return;
+          // Don't drag when maximized.
+          if (dialog.classList.contains("is-maximized")) return;
+
+          const rect = dialog.getBoundingClientRect();
+          const startX = event.clientX;
+          const startY = event.clientY;
+          const originLeft = rect.left;
+          const originTop = rect.top;
+
+          // Switch to fixed positioning for consistent dragging.
+          dialog.style.position = "fixed";
+          dialog.style.margin = "0";
+          dialog.style.left = `${originLeft}px`;
+          dialog.style.top = `${originTop}px`;
+
+          const onMove = (moveEvent) => {
+            const dx = moveEvent.clientX - startX;
+            const dy = moveEvent.clientY - startY;
+            dialog.style.left = `${originLeft + dx}px`;
+            dialog.style.top = `${originTop + dy}px`;
+          };
+
+          const onUp = () => {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+            header.releasePointerCapture?.(event.pointerId);
+          };
+
+          header.setPointerCapture?.(event.pointerId);
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp, { once: true });
+        };
+
+        header.addEventListener("pointerdown", startDrag);
+      }
+    }
+
     modalEl.setAttribute("data-bs-backdrop", "false");
     modalEl.setAttribute("data-bs-keyboard", "true");
     modalEl.addEventListener("show.bs.modal", () => {
@@ -1444,6 +1550,14 @@ function initLegacyModuleDashboard() {
         removeTaskbarButton(modalEl.id);
         const dialog = modalEl.querySelector(".modal-dialog");
         dialog?.classList.remove("is-maximized");
+
+        // Clear any drag positioning when the window closes.
+        if (dialog) {
+          dialog.style.removeProperty("position");
+          dialog.style.removeProperty("left");
+          dialog.style.removeProperty("top");
+          dialog.style.removeProperty("margin");
+        }
       }
       setTaskbarState(modalEl.id, false);
       delete modalEl.dataset.windowState;
@@ -1922,11 +2036,11 @@ window.addEventListener('message', function (event) {
     });
     modalInstance.show();
   }
-  
+
   // Handle kairo-open-modal message type
   if (event.data && event.data.type === 'kairo-open-modal' && event.data.modalId) {
     const modalId = event.data.modalId;
-    
+
     // Try to use window.openKairoModal or fallback to bootstrap
     if (typeof window.openKairoModal === 'function') {
       window.openKairoModal(modalId);
@@ -1952,12 +2066,12 @@ window.addEventListener('message', function (event) {
       modalInstance.show();
     }
   }
-  
+
   // Handle close modal message from iframes
   if (event.data && (event.data.action === 'closeModal' || event.data.type === 'kairo-close-modal')) {
     const bootstrapLib = window.bootstrap;
     if (!bootstrapLib?.Modal) return;
-    
+
     // Find the modal containing the iframe that sent the message
     const modals = document.querySelectorAll('.legacy-modal');
     modals.forEach(modalEl => {

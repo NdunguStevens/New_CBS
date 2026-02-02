@@ -5,75 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Special Conditions</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
-  <link rel="stylesheet" href="account-special-conditions.css?v=20250128" />
+  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
 </head>
 <body>
-  <div class="de-window">
-    <div class="de-title-bar" role="banner">
+  <div class="de-window am-form" data-sc-window>
+    <div class="de-title-bar" role="banner" aria-label="Window title bar">
       <div class="de-title-bar__left">
-        <i class="bi bi-list-check de-title-bar__icon"></i>
-        <span class="de-title-bar__text">Special Conditions</span>
+        <i class="bi bi-list-check de-title-bar__icon" aria-hidden="true"></i>
+        <span class="de-title-bar__text">General Conditions</span>
       </div>
-      <div class="de-title-bar__right">
-        <button class="de-title-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn" type="button" data-action="minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="de-title-btn close" type="button" data-action="close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-sc-refresh title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-sc-close title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <main class="de-main de-main--with-panel">
-      <div class="de-form-shell" role="region">
-        <section class="de-card">
-          <header class="de-card__header"><span class="de-card__title">Special Conditions</span></header>
-          <form class="de-card__body" autocomplete="off">
-            <div class="de-form-grid de-form-grid--2col">
-              <div class="de-field">
-                <label class="de-label de-label--blue" for="conditionType">Condition Type</label>
-                <select id="conditionType" name="conditionType" class="de-select bs-select"><option>--Select--</option></select>
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue" for="effectiveDate">Effective Date</label>
-                <select id="effectiveDate" name="effectiveDate" class="de-select bs-select"><option>--Select--</option></select>
-              </div>
-              <div class="de-field">
-                <label class="de-label" for="expiryDate">Expiry Date</label>
-                <select id="expiryDate" name="expiryDate" class="de-select bs-select"><option>--Select--</option></select>
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue" for="conditionValue">Condition Value</label>
-                <input id="conditionValue" name="conditionValue" type="text" class="de-input bs-input-text" />
-              </div>
-              <div class="de-field de-field--full">
-                <label class="de-label" for="remarks">Remarks</label>
-                <textarea id="remarks" name="remarks" class="de-textarea bs-textarea" rows="2"></textarea>
-              </div>
-            </div>
-          </form>
-        </section>
-
-        <section class="de-card de-card--grid">
-          <header class="de-card__header"><span class="de-card__title">Conditions List</span><span class="de-record-count" id="recordCount">0 records</span></header>
-          <div class="de-card__body de-card__body--grid">
-            <div class="de-table-wrap">
-              <table class="de-table" id="conditionsGrid">
-                <thead><tr><th>Type</th><th>Effective</th><th>Expiry</th><th>Value</th><th>Remarks</th></tr></thead>
-                <tbody><tr class="de-table__empty"><td colspan="5">No records to display.</td></tr></tbody>
+    <main class="de-main de-main--with-panel am-content">
+      <div class="de-form-shell am-section-container" role="region" aria-label="General Conditions form">
+        <section class="de-card de-card--grid am-section">
+          <header class="de-card__header">
+            <span class="de-card__title">General Conditions</span>
+            <span class="de-record-count" id="recordCount">0 records</span>
+          </header>
+          <div class="de-card__body de-card__body--table am-section-body">
+            <div class="de-table-wrap" role="region" aria-label="Account special conditions" tabindex="0">
+              <table class="de-table" id="conditionsGrid" aria-label="Account special conditions">
+                <thead>
+                  <tr>
+                    <th>Apply</th>
+                    <th>Description</th>
+                    <th>Set</th>
+                    <th>Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="de-table__empty"><td colspan="4">No records to display.</td></tr>
+                </tbody>
               </table>
             </div>
           </div>
         </section>
-        <section class="de-card de-card--bts" id="btsSection">
-          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
+
+        <section class="de-card de-card--bts am-section" id="btsSection">
+          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
             <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle"><i class="bi bi-chevron-up"></i></button>
+            <button type="button" class="de-bts-toggle am-btn am-btn-secondary" aria-label="Toggle Behind The Scene">
+              <i class="bi bi-chevron-up"></i>
+            </button>
           </header>
-          <div class="de-card__body de-card__body--bts" id="btsBody">
+          <div class="de-card__body de-card__body--bts am-section-body" id="btsBody">
             <div class="de-audit-grid">
               <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
               <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
               <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
               <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
             </div>
@@ -81,34 +65,37 @@
         </section>
       </div>
 
-      <aside class="de-action-panel">
+      <aside class="de-action-panel" aria-label="Actions">
+        <div class="de-action-group">
+          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-sc-back title="Back"><i class="bi bi-arrow-left"></i><span>Back</span></button>
+        </div>
         <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
-          <button class="de-action-btn" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
-          <button class="de-action-btn" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
-          <button class="de-action-btn de-action-btn--save" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
-          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
-          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
-          <button class="de-action-btn de-action-btn--close" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i><span>Close</span>
-          </button>
+          <button class="de-action-btn de-action-btn--default am-btn am-btn-secondary" type="button" data-action="view" title="View"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn am-btn am-btn-primary" type="button" data-action="add" title="Add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="edit" data-sc-edit title="Edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="de-action-btn de-action-btn--save am-btn am-btn-primary" type="button" data-action="save" data-sc-save title="Save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="de-action-btn de-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel" data-sc-cancel title="Cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
+          <button class="de-action-btn de-action-btn--close am-btn am-btn-secondary" type="button" data-action="close" title="Close"><i class="bi bi-box-arrow-right"></i><span>Close</span></button>
         </div>
       </aside>
     </main>
 
-    <div class="de-message-bar" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <div class="de-message-bar am-message-panel hide" role="alert" aria-live="polite" id="messageBar"><i class="bi bi-info-circle"></i><span></span></div>
     <footer class="de-status-bar" role="status">Ready</footer>
-    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden>
+      <div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div>
+    </div>
   </div>
+
   <script src="../../../assets/js/config.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../../assets/js/services/shared/lookupService.js"></script>
-  <script src="../../../assets/js/services/shared/searchService.js"></script>
-  <script src="../../../assets/js/shared/search-modal.js"></script>
-  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="../../../assets/js/services/account/accountservice.js"></script>
   <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
   <script src="account-special-conditions.js?v=20250128"></script>
 </body>
 </html>
+
+
+

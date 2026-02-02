@@ -1,19 +1,21 @@
+@import "../../assets/css/account-maintenance.theme.css";
+
 /* ============================================================================
-   DATAENTRY BASE - Shared Enterprise UI Framework
-   Version: 1.0.0 - January 2026
-   Reference: Account Signatories Screen
-   ============================================================================
+  DATAENTRY BASE - Shared Enterprise UI Framework
+  Version: 1.0.0 - January 2026
+  Reference: Account Signatories Screen
+  ============================================================================
    
-   This is the SINGLE SOURCE OF TRUTH for all DataEntry and View module styling.
-   All screens should import this file and use the 'de-' (DataEntry) prefix.
+  This is the SINGLE SOURCE OF TRUTH for all DataEntry and View module styling.
+  All screens should import this file and use the 'de-' (DataEntry) prefix.
    
-   Usage:
-   1. Include Bootstrap Icons CDN
-   2. Include this CSS file
-   3. Use 'de-' prefixed classes in your HTML
-   4. Add module-specific overrides in your own CSS file if needed
+  Usage:
+  1. Include Bootstrap Icons CDN
+  2. Include this CSS file
+  3. Use 'de-' prefixed classes in your HTML
+  4. Add module-specific overrides in your own CSS file if needed
    
-   ============================================================================ */
+  ============================================================================ */
 
 /* CSS Reset */
 *, *::before, *::after {
@@ -118,71 +120,143 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: all 0.2s ease;
+}
+
+/* Minimized state */
+.de-window--minimized {
+  height: 32px;
+  min-height: 32px;
+}
+
+.de-window--minimized .de-main,
+.de-window--minimized .de-message-bar,
+.de-window--minimized .de-status-bar {
+  display: none;
+}
+
+/* Maximized state - full viewport */
+.de-window--maximized {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999;
+  border-radius: 0;
 }
 
 /* ============================================================================
-   TITLE BAR
+   TITLE BAR - Professional Enterprise Style
+   Features: Flexbox layout, 36x36px buttons, ellipsis title, accessible
    ============================================================================ */
 .de-title-bar {
   background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
   color: white;
-  height: 32px;
-  min-height: 32px;
+  height: 36px;
+  min-height: 36px;
   padding: 0 4px 0 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-shrink: 0;
   user-select: none;
+  box-sizing: border-box;
 }
 
 .de-title-bar__left {
   display: flex;
   align-items: center;
-  gap: var(--de-gap-sm);
+  gap: 8px;
   height: 100%;
+  min-width: 0; /* Allow flex shrink for ellipsis */
+  flex: 1;
 }
 
 .de-title-bar__icon {
   font-size: 14px;
   opacity: 0.9;
+  flex-shrink: 0;
 }
 
 .de-title-bar__text {
   font-weight: 500;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .de-title-bar__right {
   display: flex;
   align-items: center;
   height: 100%;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: 12px;
 }
 
 .de-title-btn {
   background: transparent;
   border: none;
   color: white;
-  width: 46px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.1s ease;
+  transition: background-color 0.15s ease;
+  border-radius: 4px;
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
 }
 
 .de-title-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.15);
 }
 
-.de-title-btn.close:hover {
-  background: #e81123;
+.de-title-btn:active {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.de-title-btn.close:hover,
+.de-title-btn[data-action="close"]:hover {
+  background-color: #e81123;
 }
 
 .de-title-btn i {
+  font-size: 14px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Title button specific icon sizes */
+.de-title-btn[data-action="refresh"] i {
+  font-size: 15px;
+}
+
+.de-title-btn[data-action="maximize"] i {
   font-size: 12px;
+}
+
+.de-title-btn[data-action="close"] i {
+  font-size: 14px;
+}
+
+/* Focus states for accessibility */
+.de-title-btn:focus {
+  outline: none;
+}
+
+.de-title-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: -2px;
 }
 
 /* ============================================================================
@@ -731,6 +805,33 @@ body {
   color: var(--de-primary);
 }
 
+/* Focus visible state for keyboard navigation */
+.de-action-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--de-primary);
+}
+
+/* Default/Primary action button - View is the default action 
+   This provides visual emphasis and receives initial focus on form load.
+   Enter key will trigger this button instead of Save. */
+.de-action-btn--default {
+  background: linear-gradient(180deg, var(--de-primary) 0%, var(--de-primary-dark) 100%);
+  border-color: transparent;
+  color: white;
+  font-weight: 600;
+}
+
+.de-action-btn--default:hover {
+  background: linear-gradient(180deg, var(--de-primary-dark) 0%, #2d5566 100%);
+  border-color: transparent;
+  color: white;
+}
+
+.de-action-btn--default:focus-visible {
+  box-shadow: 0 0 0 2px rgba(74, 124, 149, 0.5);
+}
+
+/* Save button - success colored but NOT the default action */
 .de-action-btn--save {
   background: var(--de-success-light);
   border-color: var(--de-success);
