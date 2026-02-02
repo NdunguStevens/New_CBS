@@ -317,7 +317,7 @@ function initializeProductMaintenancePage() {
             if (Array.isArray(accountingRuleData)) {
               select.innerHTML = '<option value="">--Select--</option>';
               for (const row of accountingRuleData) {
-                const value = row.SubCodeID ?? row.AccountingRuleID ?? row.Code ?? row.Value ?? row.ProductID;
+                const value = row.AccountingRuleID ?? row.SubCodeID ?? row.Code ?? row.Value ?? row.ProductID;
                 const label = row.CodeDescription ?? row.AccountingRuleName ?? row.Description ?? row.Label ?? value;
                 if (!value) continue;
 
@@ -352,7 +352,7 @@ function initializeProductMaintenancePage() {
             if (Array.isArray(accountClassData)) {
               select.innerHTML = '<option value="">--Select--</option>';
               for (const row of accountClassData) {
-                const value = row.SubCodeID ?? row.AccountClassID ?? row.Code ?? row.Value ?? row.ProductID;
+                const value = row.ProductClassID ?? row.AccountClassID ?? row.SubCodeID ?? row.Code ?? row.Value ?? row.ProductID;
                 const label = row.CodeDescription ?? row.AccountClassName ?? row.Description ?? row.Label ?? value;
                 if (!value) continue;
 
@@ -981,9 +981,56 @@ function initializeProductMaintenancePage() {
         const acctClassEl = document.getElementById('AccountClassID');
         const isCardAllowedEl = document.getElementById('isCardAllowed');
 
-        if (custRestrictionEl) custRestrictionEl.value = productData.CustomerRestriction || productData.customerRestriction || "";
-        if (acctRuleEl) acctRuleEl.value = productData.AccountingRule || productData.accountingRule || "";
-        if (acctClassEl) acctClassEl.value = productData.AccountClassID || productData.accountClassID || "";
+        if (custRestrictionEl) {
+          const custRestrValue = productData.CustomerRestriction || productData.customerRestriction || productData.ClientTypeID || "";
+          custRestrictionEl.value = custRestrValue;
+          console.log('🔍 CustomerRestriction set to:', custRestrValue, 'Found in dropdown:', custRestrictionEl.value === custRestrValue);
+        }
+        if (acctRuleEl) {
+          const acctRuleValue = productData.AccountingRuleID || "";
+          console.log('🔍 AccountingRule - Attempting to set value:', acctRuleValue);
+          console.log('🔍 AccountingRule - Available options:', Array.from(acctRuleEl.options).map(o => ({value: o.value, text: o.textContent})));
+          
+          if (acctRuleValue) {
+            // Find the description from comboData
+            let description = acctRuleValue; // Default to value if description not found
+            if (comboData && comboData.Details) {
+              const matchingRow = comboData.Details.find(row => 
+                row.AccountingRuleID === acctRuleValue || 
+                row.SubCodeID === acctRuleValue || 
+                row.Code === acctRuleValue
+              );
+              if (matchingRow) {
+                description = matchingRow.CodeDescription || matchingRow.AccountingRuleName || matchingRow.Description || matchingRow.Label || acctRuleValue;
+                console.log('✓ Found description for', acctRuleValue, ':', description);
+              }
+            }
+            
+            // Check if option exists
+            let existingOption = Array.from(acctRuleEl.options).find(opt => opt.value === acctRuleValue);
+            
+            if (existingOption) {
+              // Option exists - force update its text to show description
+              console.log('✓ Updating existing option text from', existingOption.textContent, 'to', description);
+              existingOption.textContent = description;
+            } else {
+              // Option doesn't exist - create it with description
+              console.warn('⚠️ AccountingRule option not found in dropdown, creating it:', acctRuleValue);
+              const newOption = document.createElement('option');
+              newOption.value = acctRuleValue;
+              newOption.textContent = description;
+              acctRuleEl.appendChild(newOption);
+            }
+            
+            acctRuleEl.value = acctRuleValue;
+            console.log('🔍 AccountingRule - Value after set:', acctRuleEl.value, 'Display text:', acctRuleEl.selectedOptions[0]?.textContent);
+          }
+        }
+        if (acctClassEl) {
+          const acctClassValue = productData.AccountClassID || productData.accountClassID || productData.ProductClassID || productData.AccountClass || "";
+          acctClassEl.value = acctClassValue;
+          console.log('🔍 AccountClassID set to:', acctClassValue, 'Found in dropdown:', acctClassEl.value === acctClassValue);
+        }
         if (isCardAllowedEl) isCardAllowedEl.checked = Boolean(productData.IsCardAllowed || productData.isCardAllowed);
 
         // Credit Interest Procedure
