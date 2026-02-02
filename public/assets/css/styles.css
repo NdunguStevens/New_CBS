@@ -1,3 +1,4 @@
+@import "../../assets/css/maincss.css";
 /* Sanction Details modal: enforce compact width */
 #billSanctionDetailsModal .modal-dialog {
   max-width: 35vw !important;
