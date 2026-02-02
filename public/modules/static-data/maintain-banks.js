@@ -1167,10 +1167,7 @@ console.log('⏰ Script load time:', new Date().toISOString());
             SWIFTCode: document.getElementById('swiftCode').value.trim() || '',
             CreatedBy: currentMode === 'add' ? "CSADM" : (currentBranchData?.CreatedBy || "CSADM"),
             ModifiedBy: "CSADM",
-            NewRecord: currentMode === 'add' ? 0 : (currentBranchData?.UpdateCount || 0), // Required for optimistic concurrency
-            // NewRecord: currentMode === 'add' ? 1 : 0
-            // NOTE: Removed timestamp fields (CreatedOn, ModifiedOn, SupervisedBy)
-            // The stored procedure p_AddEditBranches manages these fields internally
+            NewRecord: currentMode === 'add' ? 1 : (currentBranchData?.UpdateCount || 0), // 1 = INSERT new record, 0 = UPDATE existing record
         };
     }
 
@@ -1268,10 +1265,10 @@ console.log('⏰ Script load time:', new Date().toISOString());
 
                 const bankId = currentBranchData.BankID || currentBankData?.BankID || '';
                 const deleteData = {
-                    OurBranchID: '0101',
+                    OurBranchID: '0603',
                     BankID: bankId,
                     BranchID: currentBranchData.BranchID,
-                    NewRecord: 0
+                    NewRecord: currentBranchData.UpdateCount || 0 // Send current UpdateCount for optimistic concurrency
                 };
                 console.log('📤 Branch delete request:', deleteData);
 
