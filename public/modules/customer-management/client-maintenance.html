@@ -15,6 +15,17 @@
        Matching modern-account-maintenance patterns
        ============================================================================ */
     
+    /* Modal z-index fix - ensure modals appear above backdrop */
+    #clientLookupModal,
+    #applicationLookupModal,
+    #glAccountLookupModal {
+      z-index: 1060 !important;
+    }
+    
+    .modal-backdrop {
+      z-index: 1050 !important;
+    }
+    
     /* Hide react orbs */
     .cm-react-orbs {
       display: none !important;
@@ -558,49 +569,50 @@
     }
     
     /* ============================================================================
-       BEHIND THE SCENE SECTION STYLING
+       BEHIND THE SCENE SECTION STYLING - Info Panels
        ============================================================================ */
-    .audit-wrapper {
-      border-radius: 0 0 10px 10px !important;
-      overflow: hidden;
-      margin-bottom: 10px;
+    .audit-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
     }
     
-    .audit-section {
-      padding: 12px 14px !important;
+    .audit-panel__card {
+      background: #fff;
+      border: 1px solid #e5e9ee;
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     
-    .audit-row {
-      display: grid !important;
-      grid-template-columns: repeat(3, 1fr) !important;
-      gap: 14px !important;
-      margin-bottom: 10px !important;
+    .audit-panel__card:hover {
+      border-color: #4A90E2;
+      box-shadow: 0 2px 8px rgba(74, 144, 226, 0.1);
     }
     
-    .audit-row:last-child {
-      margin-bottom: 0 !important;
+    .audit-panel__label {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
     }
     
-    .audit-item {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 2px !important;
+    .audit-panel__value {
+      font-size: 12px;
+      font-weight: 500;
+      color: #1e293b;
+      min-height: 18px;
+      display: flex;
+      align-items: center;
     }
     
-    .audit-item label {
-      font-size: 11px !important;
-      font-weight: 500 !important;
-      color: #4A90E2 !important;
-    }
-    
-    .audit-item input {
-      height: 28px !important;
-      padding: 3px 8px !important;
-      border: 1px solid #dce1e8 !important;
-      border-radius: 4px !important;
-      font-size: 11px !important;
-      background: #f0f4f8 !important;
-      color: #334155 !important;
+    .audit-panel__value:empty::before {
+      content: '—';
+      color: #94a3b8;
     }
     
     /* Hidden items for search filtering */
@@ -845,9 +857,9 @@
               <section class="cm-stepper" data-stepper style="border: none;">
                 <div class="cm-stepper__nav" data-stepper-nav>
                   <button type="button" class="cm-stepper__trigger is-active" data-step-id="personal" data-step-index="1"
-                    data-step-default data-step-scope="individual,group,minor,employee"
-                    data-client-scope="individual,group,minor,employee"
-                    data-step-order="individual:1;group:1;minor:1;employee:1">
+                    data-step-default data-step-scope="individual,minor,employee"
+                    data-client-scope="individual,minor,employee"
+                    data-step-order="individual:1;minor:1;employee:1">
                     <div class="cm-stepper__text">
                       <span class="cm-stepper__label">Personal</span>
                     </div>
@@ -872,8 +884,8 @@
                 </div>
               </button>
               <button type="button" class="cm-stepper__trigger" data-step-id="employment" data-step-index="6"
-                data-step-scope="individual,employee,group" data-client-scope="individual,employee,group"
-                data-step-order="individual:3;employee:3;group:3">
+                data-step-scope="individual,employee" data-client-scope="individual,employee"
+                data-step-order="individual:3;employee:3">
                 <div class="cm-stepper__text">
                   <span class="cm-stepper__label">Employment</span>
                 </div>
@@ -1061,91 +1073,174 @@
 
               <article class="cm-stepper__panel" data-step-panel="corporate" data-step-scope="corporate,bank"
                 data-client-scope="corporate,bank">
-                <div class="cbs-grid cbs-grid--four cbs-grid--tight">
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="corpCompanyName">Company Name</label>
-                    <input type="text" id="corpCompanyName" name="CompanyName" class="bs-input-text" data-corporate-field
-                      required />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="corpTradingName">Trading Name</label>
-                    <input type="text" id="corpTradingName" name="TradingName" class="bs-input-text"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="registrationNumber">Registration Number</label>
-                    <input type="text" id="registrationNumber" name="RegistrationNumber" class="bs-input-text"
-                      data-corporate-field required />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="dateOfRegistration">Date of Registration</label>
-                    <input type="date" id="dateOfRegistration" name="DateOfRegistration" class="bs-input-date"
-                      data-corporate-field required />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="taxId">Tax Identification No</label>
-                    <input type="text" id="taxId" name="TaxId" class="bs-input-text" data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="licenseNo">License No</label>
-                    <input type="text" id="licenseNo" name="LicenseNo" class="bs-input-text" data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="constitution">Constitution</label>
-                    <input type="text" id="constitution" name="Constitution" class="bs-input-text"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="registeredAt">Registered At</label>
-                    <input type="text" id="registeredAt" name="RegisteredAt" class="bs-input-text"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label-mand" for="registeredOffice">Registered Office</label>
-                    <input type="text" id="registeredOffice" name="RegisteredOffice" class="bs-input-text"
-                      data-corporate-field required />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="incorporationCountry">Incorporation Country</label>
-                    <select id="incorporationCountry" name="IncorporationCountryID" class="bs-select"
-                      data-lookup="countries" data-corporate-field>
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="industry">Industry</label>
-                    <select id="industry" name="IndustryID" class="bs-select" data-lookup="industries"
-                      data-corporate-field>
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="turnover">Annual Turnover</label>
-                    <input type="number" id="turnover" name="AnnualTurnover" class="bs-input-number"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="employees">Number of Employees</label>
-                    <input type="number" id="employees" name="NumberOfEmployees" class="bs-input-number"
-                      data-corporate-field />
-                  </div>
-                  <div class="cbs-field cm-compact-field cbs-full">
-                    <label class="bs-label" for="natureOfBusiness">Nature Of Business</label>
-                    <textarea id="natureOfBusiness" name="NatureOfBusiness" class="bs-textarea" rows="2"
-                      data-corporate-field></textarea>
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="corpContact">Corporate Contact</label>
-                    <input type="text" id="corpContact" name="CorporateContactPerson" class="bs-input-text" />
-                  </div>
-                  <div class="cbs-field cm-compact-field">
-                    <label class="bs-label" for="corpPhone">Contact Phone</label>
-                    <input type="tel" id="corpPhone" name="CorporatePhone" class="bs-input-tel" />
-                  </div>
-                  <div class="cbs-field cm-compact-field cbs-full">
-                    <label class="bs-label" for="corpComments">Comments</label>
-                    <textarea id="corpComments" name="Comments" class="bs-textarea" rows="2"
-                      data-corporate-field></textarea>
+                <div class="cm-panel-card">
+                  <div class="cm-form-grid">
+                    <!-- Row 1: Company Name | Constitution | Line of Business | Description -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpCompanyName">Company Name</label>
+                      <input type="text" id="corpCompanyName" name="CompanyName" class="bs-input-text" data-corporate-field
+                        required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpConstitution">Constitution</label>
+                      <select id="corpConstitution" name="BusinessOwnershipID" class="bs-select" 
+                        data-lookup="businessOwnerships" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpLineOfBusiness">Line Of Business</label>
+                      <select id="corpLineOfBusiness" name="BusinessLineID" class="bs-select" 
+                        data-lookup="businessLines" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpDescription">Description</label>
+                      <input type="text" id="corpDescription" name="BusinessDescription" class="bs-input-text" 
+                        data-corporate-field />
+                    </div>
+                    
+                    <!-- Row 2: Identification Type | Date Of Registration | Identification No. | Registered Office -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpIdentificationType">Identification Type</label>
+                      <select id="corpIdentificationType" name="IdentificationTypeID" class="bs-select" 
+                        data-lookup="identificationTypes" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpRegistrationDate">Date Of Registration</label>
+                      <input type="date" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-date"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpRegistrationNumber">Identification No.</label>
+                      <input type="text" id="corpRegistrationNumber" name="RegistrationNumber" class="bs-input-text"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpRegisteredOffice">Registered Office</label>
+                      <input type="text" id="corpRegisteredOffice" name="RegisteredOffice" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    
+                    <!-- Row 3: Registered At | TIN Number | Business Started Year | No Of Employees -->
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpRegisteredAt">Registered At</label>
+                      <input type="text" id="corpRegisteredAt" name="RegistratedAt" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpTinNumber">TIN Number</label>
+                      <input type="text" id="corpTinNumber" name="corporateTinnumber" class="bs-input-text"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpBusinessStartedYear">Business Started Year</label>
+                      <input type="text" id="corpBusinessStartedYear" name="BusinessStartedYear" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpNoOfEmployees">No Of Employees / Members</label>
+                      <input type="number" id="corpNoOfEmployees" name="NoOfEmployees" class="bs-input-number"
+                        data-corporate-field />
+                    </div>
+                    
+                    <!-- Row 4: ID Issue Date | Issued By | ID Expiry Date | Country Of Incorporation -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpIssueDate">Identification Issue Date</label>
+                      <input type="date" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-date"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpIssuedBy">Issued By</label>
+                      <input type="text" id="corpIssuedBy" name="CorporateIssueBy" class="bs-input-text"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpExpiryDate">Identification Expiry Date</label>
+                      <input type="date" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-date"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpCountryOfIncorporation">Country Of Incorporation</label>
+                      <select id="corpCountryOfIncorporation" name="Countryofincorporation" class="bs-select"
+                        data-lookup="countries" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    
+                    <!-- Row 5: VAT Reg.No | VAT Reg. Date | Reporting GL AccountID | (empty) -->
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpVatRegNo">VAT Reg.No</label>
+                      <input type="text" id="corpVatRegNo" name="VATRegNumber" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpVatRegDate">VAT Reg. Date</label>
+                      <input type="date" id="corpVatRegDate" name="VATRegDate" class="bs-input-date"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpReportingGLAccountID">Reporting GL AccountID</label>
+                      <div class="input-group">
+                        <input type="text" id="corpReportingGLAccountID" name="ReportingGLID" class="bs-input-text"
+                          data-corporate-field readonly />
+                        <input type="hidden" id="corpReportingGLDescription" name="ReportingGLDescription" />
+                        <button class="btn btn-outline-secondary" type="button" data-gl-search aria-label="Search GL Account">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="cbs-field">
+                      <!-- Empty cell -->
+                    </div>
+                    
+                    <!-- Row 6: Comments | WebSite | (empty) | (empty) -->
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpComments">Comments</label>
+                      <input type="text" id="corpComments" name="Comments" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="corpWebsite">WebSite</label>
+                      <input type="text" id="corpWebsite" name="Website" class="bs-input-text"
+                        data-corporate-field />
+                    </div>
+                    <div class="cbs-field">
+                      <!-- Empty cell -->
+                    </div>
+                    <div class="cbs-field">
+                      <!-- Empty cell -->
+                    </div>
+                    
+                    <!-- Row 7: Opened By | Relationship Manager | Opened On | (empty) -->
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpOpenedBy">Opened By</label>
+                      <div class="input-group">
+                        <input type="text" id="corpOpenedBy" name="OpenedBy" class="bs-input-text"
+                          data-corporate-field required readonly />
+                        <button class="btn btn-outline-secondary" type="button" data-operator-search aria-label="Search Operator">
+                          <i class="bi bi-search"></i>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpRelationshipManager">Relationship Manager</label>
+                      <select id="corpRelationshipManager" name="RelationshipManager" class="bs-select" 
+                        data-lookup="relationshipManagers" data-corporate-field data-placeholder="--Select--" required>
+                        <option value="">--Select--</option>
+                      </select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label-mand" for="corpOpenedOn">Opened On</label>
+                      <input type="date" id="corpOpenedOn" name="OpenedOn" class="bs-input-date"
+                        data-corporate-field required />
+                    </div>
+                    <div class="cbs-field">
+                      <!-- Empty cell -->
+                    </div>
                   </div>
                 </div>
 
@@ -1286,7 +1381,7 @@
               </article>
 
               <article class="cm-stepper__panel" data-step-panel="employment"
-                data-step-scope="individual,employee,group" data-client-scope="individual,employee,group">
+                data-step-scope="individual,employee" data-client-scope="individual,employee">
                 <div class="cm-panel-card mb-3">
                   <div class="d-flex justify-content-between align-items-center mb-3">
                     <div>
@@ -1975,46 +2070,42 @@
               </button>
             </div>
             <div class="section-content" data-section-content>
-              <div class="audit-row">
-                <div class="audit-item">
-                  <label>Status</label>
-                  <input type="text" id="auditStatus" class="bs-input-text" data-client-status-pill readonly>
+              <div class="audit-panel">
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Status</span>
+                  <span class="audit-panel__value" id="auditStatus" data-audit-field="Status" data-client-status-pill></span>
                 </div>
-                <div class="audit-item">
-                  <label>Open Date</label>
-                  <input type="text" id="auditOpenDate" class="bs-input-text" data-client-opened-pill readonly>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Open Date</span>
+                  <span class="audit-panel__value" id="auditOpenDate" data-audit-field="OpenDate" data-client-opened-pill></span>
                 </div>
-                <div class="audit-item">
-                  <label>Closed Date</label>
-                  <input type="text" id="auditClosedDate" class="bs-input-text" readonly>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Closed Date</span>
+                  <span class="audit-panel__value" id="auditClosedDate" data-audit-field="ClosedDate"></span>
                 </div>
-              </div>
-              <div class="audit-row">
-                <div class="audit-item">
-                  <label>Created By</label>
-                  <input type="text" id="auditCreatedBy" class="bs-input-text" readonly>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Created By</span>
+                  <span class="audit-panel__value" id="auditCreatedBy" data-audit-field="CreatedBy"></span>
                 </div>
-                <div class="audit-item">
-                  <label>Modified By</label>
-                  <input type="text" id="auditModifiedBy" class="bs-input-text" readonly>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Modified By</span>
+                  <span class="audit-panel__value" id="auditModifiedBy" data-audit-field="ModifiedBy"></span>
                 </div>
-                <div class="audit-item">
-                  <label>Supervised By</label>
-                  <input type="text" id="auditSupervisedBy" class="bs-input-text" readonly>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Supervised By</span>
+                  <span class="audit-panel__value" id="auditSupervisedBy" data-audit-field="SupervisedBy"></span>
                 </div>
-              </div>
-              <div class="audit-row">
-                <div class="audit-item">
-                  <label>Created On</label>
-                  <input type="text" id="auditCreatedOn" class="bs-input-text" data-client-created-pill readonly>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Created On</span>
+                  <span class="audit-panel__value" id="auditCreatedOn" data-audit-field="CreatedOn" data-client-created-pill></span>
                 </div>
-                <div class="audit-item">
-                  <label>Modified On</label>
-                  <input type="text" id="auditModifiedOn" class="bs-input-text" data-client-modified-pill readonly>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Modified On</span>
+                  <span class="audit-panel__value" id="auditModifiedOn" data-audit-field="ModifiedOn" data-client-modified-pill></span>
                 </div>
-                <div class="audit-item">
-                  <label>Supervised On</label>
-                  <input type="text" id="auditSupervisedOn" class="bs-input-text" readonly>
+                <div class="audit-panel__card">
+                  <span class="audit-panel__label">Supervised On</span>
+                  <span class="audit-panel__value" id="auditSupervisedOn" data-audit-field="SupervisedOn"></span>
                 </div>
               </div>
             </div>
@@ -2026,7 +2117,7 @@
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Mode switch</p>
           <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="View" data-action-btn="view"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
-          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="Add" data-action-btn="new" disabled><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>New</button>
+          <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="Add" data-action-btn="new"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>New</button>
           <button type="button" class="cm-shell__action" data-shell-mode="Update" data-action-btn="edit" disabled><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
         </div>
         <div class="cm-legacy-actions__group">
@@ -2327,10 +2418,85 @@
     </div>
   </div>
 
+  <!-- GL Account Lookup Modal -->
+  <div class="modal fade" id="glAccountLookupModal" tabindex="-1" aria-labelledby="glAccountLookupModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
+          <h6 class="modal-title mb-0" id="glAccountLookupModalLabel">Find GL Account</h6>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" data-gl-lookup-refresh aria-label="Refresh">
+              <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
+        <div class="modal-body">
+          <form class="row g-3 align-items-end mb-3" data-gl-lookup-form>
+            <div class="col-md-4">
+              <label class="form-label">Account ID</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" data-gl-lookup-mode="AccountID">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" data-gl-lookup-field="AccountID" placeholder="e.g. 53000000" />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Description</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" data-gl-lookup-mode="Description">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" data-gl-lookup-field="Description" placeholder="Account description" />
+              </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-gl-lookup-reset><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+              <button type="submit" class="btn btn-primary btn-sm" data-gl-lookup-submit>
+                <i class="bi bi-search"></i> Search
+              </button>
+            </div>
+          </form>
+
+          <div class="position-relative" style="min-height: 300px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0" style="cursor: pointer;">
+                <thead>
+                  <tr>
+                    <th scope="col">Account ID</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">Short Name</th>
+                    <th scope="col">Type</th>
+                  </tr>
+                </thead>
+                <tbody data-gl-lookup-results></tbody>
+              </table>
+            </div>
+            <div data-gl-lookup-empty class="text-center py-5 text-muted">
+              Click Search to query GL accounts.
+            </div>
+            <div data-gl-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260126"></script>
+  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260131a"></script>
   
   <script>
     // Date formatting and hotkeys for client maintenance form

@@ -90,9 +90,14 @@
             }
         } catch (e) { }
 
+        // Read tableId from URL parameter, default to 'Client'
+        const urlParams = new URLSearchParams(window.location.search);
+        const tableId = urlParams.get('tableId') || 'Client';
+        const advFilter = urlParams.get('advFilter') || '';
+
         const payload = {
-            TableID: "Client", // Guessing TableID based on context
-            AdvFilterString: "",
+            TableID: tableId,
+            AdvFilterString: advFilter,
             WhereStmt: whereStmt,
             PrevOrNext: false,
             RefID: "",
@@ -126,7 +131,8 @@
         if (!tableBody) return;
 
         // Normalize data: result.data might be the array, or result.data.Details/Details01
-        // Usually Search returns Details as the list
+        // For introducer search: data.Details contains the array
+        // For regular client search: data.Details or data itself
         const rows = Array.isArray(data) ? data : (data.Details || []);
 
         if (rows.length === 0) {
@@ -137,11 +143,18 @@
         tableBody.innerHTML = rows.map((row, index) => {
             // Need to make sure we map the right fields. 
             // API usually returns PascalCase properties.
+            // For introducer search: IntroducerClientID, IntroducerClientName
+            // For regular client search: ClientID, ClientName
             const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
+
+            // Determine which fields to use based on what's available
+            const clientId = row.IntroducerClientID || row.ClientID || row.ClientId || '';
+            const clientName = row.IntroducerClientName || row.ClientName || row.Name || '';
+
             return `
                 <tr onclick="selectRow(this, ${index})" data-row="${jsonData}">
-                    <td>${row.ClientID || row.ClientId || ''}</td>
-                    <td>${row.ClientName || row.Name || ''}</td>
+                    <td>${clientId}</td>
+                    <td>${clientName}</td>
                     <td>${row.IDNumber || ''}</td>
                     <td>${row.ClientApplicationID || ''}</td>
                     <td>${row.AccountID || ''}</td>

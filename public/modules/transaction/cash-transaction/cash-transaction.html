@@ -50,14 +50,16 @@
                         <label for="branchNo" class="label-blue">Branch ID</label>
                         <input type="text" id="branchNo" style="width: 80px;" value="0325" />
                         <input type="text" id="branchName" class="input-full" value="Tillil" readonly />
-                        <button type="button" class="btn-lookup"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button type="button" class="btn-lookup" data-lookup="branch"><i
+                                class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
 
                     <div class="form-row">
                         <label for="accountId" class="label-blue">Account ID</label>
                         <input type="text" id="accountId" style="width: 150px;" />
                         <input type="text" id="accountName" class="input-full" readonly />
-                        <button type="button" class="btn-lookup"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button type="button" class="btn-lookup" data-lookup="account"><i
+                                class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
 
                     <!-- Transaction Details -->
@@ -80,7 +82,8 @@
                         <div class="col">
                             <label for="instrumentDate">Instrument Date</label>
                             <input type="date" id="instrumentDate" />
-                            <button type="button" class="btn-lookup btn-date" data-open-date="instrumentDate" aria-label="Open calendar">
+                            <button type="button" class="btn-lookup btn-date" data-open-date="instrumentDate"
+                                aria-label="Open calendar">
                                 <i class="fa-solid fa-calendar-days"></i>
                             </button>
                         </div>
@@ -94,14 +97,16 @@
                         <label for="transactionCurrencyId">Transaction Currency</label>
                         <input type="text" id="transactionCurrencyId" style="width: 80px;" />
                         <input type="text" id="transactionCurrencyName" class="input-full" readonly />
-                        <button type="button" class="btn-lookup"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button type="button" class="btn-lookup" data-lookup="currency"><i
+                                class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
 
                     <div class="form-row">
                         <label for="transactionId" class="label-blue">Transaction ID</label>
                         <input type="text" id="transactionId" style="width: 80px;" />
                         <input type="text" id="transactionIdName" class="input-full" readonly />
-                        <button type="button" class="btn-lookup"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button type="button" class="btn-lookup" data-lookup="transaction"><i
+                                class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
 
                     <div class="form-row">
@@ -119,7 +124,8 @@
                         <label for="costCenterId">CostCenter ID</label>
                         <input type="text" id="costCenterId" style="width: 80px;" />
                         <input type="text" id="costCenterName" class="input-full" readonly />
-                        <button type="button" class="btn-lookup"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        <button type="button" class="btn-lookup" data-lookup="cost-center"><i
+                                class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
 
                     <div class="form-row">
@@ -237,7 +243,7 @@
                             <div class="col">
                                 <label>Day Status</label>
                                 <input type="text" id="dayStatus" value="Open" style="width: 80px;" readonly />
-                                <button type="button" class="btn-lookup"
+                                <button type="button" class="btn-lookup" data-lookup="signature"
                                     style="width: auto; padding: 0 5px;">Signature</button>
                             </div>
                         </div>

@@ -15,10 +15,10 @@
         <i class="bi bi-journal-text de-title-bar__icon" aria-hidden="true"></i>
         <span class="de-title-bar__text">Account Notes</span>
       </div>
-      <div class="de-title-bar__right" aria-label="Window controls">
-        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="de-title-btn close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
+        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="de-title-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -88,7 +88,7 @@
       <!-- Right Action Panel -->
       <aside class="de-action-panel" aria-label="Actions">
         <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn" type="button" data-action="view" title="View">
+          <button class="de-action-btn de-action-btn--default" type="button" data-action="view" title="View">
             <i class="bi bi-eye"></i><span>View</span>
           </button>
           <button class="de-action-btn" type="button" data-action="add" title="Add New">

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Statement View - Modern Professional Statement Module
  * Version: 2.0.0 - January 2026
  */
@@ -262,9 +262,9 @@
     showLoader('Fetching account transactions...');
     setStatus('Loading...');
 
-    if (window.AccountService && typeof window.AccountService.getAccountTransactions === 'function') {
-      console.log('[StatementView] Using AccountService.getAccountTransactions');
-      window.AccountService.getAccountTransactions(requestData)
+    if (window.accountservice && typeof window.accountservice.getAccountTransactions === 'function') {
+      console.log('[StatementView] Using accountservice.getAccountTransactions');
+      window.accountservice.getAccountTransactions(requestData)
         .then(function(response) {
           console.log('[StatementView] API Response:', response);
           console.log('[StatementView] Response success:', response ? response.success : 'no response');
@@ -309,10 +309,10 @@
           hideLoader();
         });
     } else {
-      console.error('[StatementView] AccountService not available');
+      console.error('[StatementView] accountservice not available');
       setStatus('Service unavailable');
       hideLoader();
-      alert('AccountService is not loaded. Please refresh the page.');
+      alert('accountservice is not loaded. Please refresh the page.');
     }
   }
 
@@ -347,7 +347,8 @@
       var debit = parseFloat(String(debitRaw).replace(/,/g, '')) || 0;
       var creditRaw = row.Credit || row.CreditAmount || 0;
       var credit = parseFloat(String(creditRaw).replace(/,/g, '')) || 0;
-      var balanceRaw = row.Balance || row.Closing || row.ClosingBalance || 0;
+      // Pick balance from procedure - check multiple field names returned by dbo.p_GetAccountTransactions
+      var balanceRaw = row.RunningBalance || row.AccBalance || row.Balance || row.Closing || row.ClosingBalance || row.AccumulatedBalance || 0;
       var balance = parseFloat(String(balanceRaw).replace(/,/g, '')) || 0;
       
       dateVal = formatDateValue(dateVal);
@@ -468,8 +469,15 @@
     var refreshBtn = document.querySelector('.de-action-panel [data-action="refresh"]');
     var statementFor = document.getElementById('statementFor');
 
+    // Title bar buttons
+    var titleRefreshBtn = document.querySelector('.de-title-bar [data-action="refresh"]');
+    var titleMinimizeBtn = document.querySelector('.de-title-bar [data-action="minimize"]');
+    var titleMaximizeBtn = document.querySelector('.de-title-bar [data-action="maximize"]');
+    var titleCloseBtn = document.querySelector('.de-title-bar [data-action="close"]');
+
     console.log('[StatementView] View button found:', !!viewBtn);
     console.log('[StatementView] Print button found:', !!printBtn);
+    console.log('[StatementView] Title bar buttons found:', !!titleRefreshBtn, !!titleMinimizeBtn, !!titleMaximizeBtn, !!titleCloseBtn);
 
     if (viewBtn) {
       viewBtn.onclick = function(e) {
@@ -512,6 +520,65 @@
       };
     }
 
+    // Wire title bar buttons
+    if (titleRefreshBtn) {
+      titleRefreshBtn.onclick = function(e) {
+        e.preventDefault();
+        console.log('[StatementView] Title refresh clicked');
+        if (statementFor && statementFor.value !== '0') {
+          fetchStatement();
+        } else {
+          showError('Please select a Statement Period before refreshing.');
+        }
+      };
+    }
+
+    if (titleMinimizeBtn) {
+      titleMinimizeBtn.onclick = function(e) {
+        e.preventDefault();
+        console.log('[StatementView] Title minimize clicked');
+        var deWindow = document.querySelector('.de-window');
+        if (deWindow) {
+          deWindow.classList.toggle('de-window--minimized');
+        }
+      };
+    }
+
+    if (titleMaximizeBtn) {
+      titleMaximizeBtn.onclick = function(e) {
+        e.preventDefault();
+        console.log('[StatementView] Title maximize clicked');
+        var deWindow = document.querySelector('.de-window');
+        if (deWindow) {
+          deWindow.classList.toggle('de-window--maximized');
+          // Update icon based on state
+          var icon = titleMaximizeBtn.querySelector('i');
+          if (icon) {
+            if (deWindow.classList.contains('de-window--maximized')) {
+              icon.className = 'bi bi-front'; // Restore icon (overlapping squares)
+            } else {
+              icon.className = 'bi bi-copy'; // Maximize icon (two squares)
+            }
+          }
+        }
+      };
+    }
+
+    if (titleCloseBtn) {
+      titleCloseBtn.onclick = function(e) {
+        e.preventDefault();
+        console.log('[StatementView] Title close clicked');
+        // Notify parent to close this child form
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'accountMaintenanceChildClose' }, '*');
+          }
+        } catch (err) {
+          console.warn('[StatementView] Could not post close message:', err);
+        }
+      };
+    }
+
     if (statementFor) {
       statementFor.onchange = handlePeriodChange;
     }
@@ -542,3 +609,4 @@
     init();
   }
 })();
+
