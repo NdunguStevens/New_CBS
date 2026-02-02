@@ -306,7 +306,7 @@
                                     </button>
                                 </div>
                             </form>
-                            <div class="position-relative" style="min-height: 300px;">
+                            <div class="position-relative">
                                 <div class="table-responsive">
                                     <table class="table table-sm table-hover align-middle mb-0">
                                         <thead>
@@ -438,7 +438,7 @@
                     results.innerHTML = rows.map((r, idx) => {
                         const id = r[idColumn.charAt(0).toUpperCase() + idColumn.slice(1)] || r[idColumn] || '';
                         const name = r[nameColumn] || r.Name || r.Description || '';
-                        return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                        return `<tr data-result-index="${idx}">
                             <td>${id}</td>
                             <td>${name}</td>
                             <td class="text-end">

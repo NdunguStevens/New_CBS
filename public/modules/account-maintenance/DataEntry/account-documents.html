@@ -1,35 +1,35 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Documents</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="dataentry-base.css?v=20250128" />
+  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
   <link rel="stylesheet" href="account-documents.css?v=20250128" />
 </head>
 <body>
-  <div class="de-window">
+  <div class="de-window am-form">
     <div class="de-title-bar" role="banner" aria-label="Window title bar">
       <div class="de-title-bar__left">
         <i class="bi bi-file-earmark-text de-title-bar__icon" aria-hidden="true"></i>
         <span class="de-title-bar__text">Account Documents</span>
       </div>
       <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
-        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="de-title-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
     <main class="de-main de-main--with-panel">
       <div class="de-form-shell" role="region" aria-label="Account Documents form">
         <!-- Form Section -->
-        <section class="de-card">
+        <section class="de-card am-section">
           <header class="de-card__header">
             <span class="de-card__title">Document Details</span>
             <div class="de-card__actions">
-              <button class="de-btn-icon" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
+              <button class="de-btn-icon am-btn am-btn-secondary" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
                 <i class="bi bi-eraser"></i>
               </button>
             </div>
@@ -38,21 +38,21 @@
           <form class="de-card__body" autocomplete="off">
             <div class="de-form-grid">
               <div class="de-field de-field--span2">
-                <label class="de-label de-label--blue" for="documentId">Document ID</label>
+                <label class="de-label de-label--blue am-label" for="documentId">Document ID</label>
                 <div class="de-input-group">
-                  <input id="documentId" name="documentId" type="text" class="de-input bs-input-text" />
-                  <button class="de-btn-lookup" type="button" data-lookup="documentId" title="Lookup Document" aria-label="Lookup Document"><i class="bi bi-search"></i></button>
+                  <input id="documentId" name="documentId" type="text" class="de-input bs-input-text am-input" />
+                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="documentId" title="Lookup Document" aria-label="Lookup Document"><i class="bi bi-search"></i></button>
                 </div>
               </div>
 
               <div class="de-field de-field--span2">
-                <label class="de-label" for="documentName">Document Name</label>
-                <input id="documentName" name="documentName" type="text" class="de-input bs-input-text" readonly />
+                <label class="de-label am-label" for="documentName">Document Name</label>
+                <input id="documentName" name="documentName" type="text" class="de-input bs-input-text am-input" readonly />
               </div>
 
               <div class="de-field">
-                <label class="de-label de-label--blue" for="documentType">Document Type</label>
-                <select id="documentType" name="documentType" class="de-select bs-select">
+                <label class="de-label de-label--blue am-label" for="documentType">Document Type</label>
+                <select id="documentType" name="documentType" class="de-select bs-select am-select">
                   <option value="">Select...</option>
                   <option value="Original">Original</option>
                   <option value="Copy">Copy</option>
@@ -60,54 +60,54 @@
               </div>
 
               <div class="de-field">
-                <label class="de-label de-label--blue" for="documentClass">Document Class</label>
-                <select id="documentClass" name="documentClass" class="de-select bs-select">
+                <label class="de-label de-label--blue am-label" for="documentClass">Document Class</label>
+                <select id="documentClass" name="documentClass" class="de-select bs-select am-select">
                   <option value="">Select...</option>
                 </select>
               </div>
 
               <div class="de-field">
-                <label class="de-label de-label--blue" for="receivedBy">Received By</label>
-                <input id="receivedBy" name="receivedBy" type="text" class="de-input bs-input-text" />
+                <label class="de-label de-label--blue am-label" for="receivedBy">Received By</label>
+                <input id="receivedBy" name="receivedBy" type="text" class="de-input bs-input-text am-input" />
               </div>
 
               <div class="de-field">
-                <label class="de-label" for="receivedDate">Received Date</label>
-                <input id="receivedDate" name="receivedDate" type="date" class="de-input bs-input-text" />
+                <label class="de-label am-label" for="receivedDate">Received Date</label>
+                <input id="receivedDate" name="receivedDate" type="date" class="de-input bs-input-text am-input am-date" />
               </div>
 
               <div class="de-field">
-                <label class="de-label" for="location">Location</label>
-                <select id="location" name="location" class="de-select bs-select">
+                <label class="de-label am-label" for="location">Location</label>
+                <select id="location" name="location" class="de-select bs-select am-select">
                   <option value="">Select...</option>
                 </select>
               </div>
 
               <div class="de-field">
-                <label class="de-label" for="documentImage">Document Image</label>
+                <label class="de-label am-label" for="documentImage">Document Image</label>
                 <div class="de-input-group">
-                  <input id="documentImage" name="documentImage" type="text" class="de-input bs-input-text" />
-                  <button class="de-btn-lookup" type="button" data-action="browse" title="Browse" aria-label="Browse"><i class="bi bi-folder2-open"></i></button>
+                  <input id="documentImage" name="documentImage" type="text" class="de-input bs-input-text am-input" />
+                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-action="browse" title="Browse" aria-label="Browse"><i class="bi bi-folder2-open"></i></button>
                 </div>
               </div>
 
               <div class="de-field de-field--full">
-                <label class="de-label" for="remarks">Remarks</label>
-                <input id="remarks" name="remarks" type="text" class="de-input bs-input-text" />
+                <label class="de-label am-label" for="remarks">Remarks</label>
+                <input id="remarks" name="remarks" type="text" class="de-input bs-input-text am-input" />
               </div>
             </div>
           </form>
         </section>
 
         <!-- Grid Section -->
-        <section class="de-card de-card--grid">
+        <section class="de-card de-card--grid am-section">
           <header class="de-card__header">
             <span class="de-card__title">Documents List</span>
             <div class="de-card__toolbar">
-              <button class="de-btn-tool" type="button" data-action="add" title="Add New Document" aria-label="Add New Document">
+              <button class="de-btn-tool am-btn am-btn-primary" type="button" data-action="add" title="Add New Document" aria-label="Add New Document">
                 <i class="bi bi-plus-lg"></i>
               </button>
-              <button class="de-btn-tool" type="button" data-action="refresh" title="Refresh List" aria-label="Refresh List">
+              <button class="de-btn-tool am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh List" aria-label="Refresh List">
                 <i class="bi bi-arrow-clockwise"></i>
               </button>
             </div>
@@ -142,10 +142,10 @@
         </section>
 
         <!-- Behind The Scene Section -->
-        <section class="de-card de-card--bts" id="btsSection">
+        <section class="de-card de-card--bts am-section" id="btsSection">
           <header class="de-card__header de-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
             <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle" aria-label="Toggle Behind The Scene">
+            <button type="button" class="de-bts-toggle am-btn am-btn-secondary" aria-label="Toggle Behind The Scene">
               <i class="bi bi-chevron-up"></i>
             </button>
           </header>
@@ -184,38 +184,38 @@
       <!-- Right Action Panel -->
       <aside class="de-action-panel" aria-label="Actions">
         <div class="de-action-group">
-          <button class="de-action-btn" type="button" data-action="showImage" title="Show Image">
+          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="showImage" title="Show Image">
             <i class="bi bi-image"></i><span>Image</span>
           </button>
         </div>
 
         <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn de-action-btn--default" type="button" data-action="view" title="View">
+          <button class="de-action-btn de-action-btn--default am-btn am-btn-secondary" type="button" data-action="view" title="View">
             <i class="bi bi-eye"></i><span>View</span>
           </button>
-          <button class="de-action-btn" type="button" data-action="add" title="Add New">
+          <button class="de-action-btn am-btn am-btn-primary" type="button" data-action="add" title="Add New">
             <i class="bi bi-plus-circle"></i><span>Add</span>
           </button>
-          <button class="de-action-btn" type="button" data-action="edit" title="Edit">
+          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="edit" title="Edit">
             <i class="bi bi-pencil-square"></i><span>Edit</span>
           </button>
-          <button class="de-action-btn de-action-btn--save" type="button" data-action="save" title="Save">
+          <button class="de-action-btn de-action-btn--save am-btn am-btn-primary" type="button" data-action="save" title="Save">
             <i class="bi bi-check-lg"></i><span>Save</span>
           </button>
-          <button class="de-action-btn de-action-btn--delete" type="button" data-action="delete" title="Delete">
+          <button class="de-action-btn de-action-btn--delete am-btn am-btn-secondary" type="button" data-action="delete" title="Delete">
             <i class="bi bi-trash3"></i><span>Delete</span>
           </button>
-          <button class="de-action-btn de-action-btn--cancel" type="button" data-action="cancel" title="Cancel">
+          <button class="de-action-btn de-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel" title="Cancel">
             <i class="bi bi-x-lg"></i><span>Cancel</span>
           </button>
-          <button class="de-action-btn de-action-btn--close" type="button" data-action="close" title="Close">
+          <button class="de-action-btn de-action-btn--close am-btn am-btn-secondary" type="button" data-action="close" title="Close">
             <i class="bi bi-box-arrow-right"></i><span>Close</span>
           </button>
         </div>
       </aside>
     </main>
 
-    <div class="de-message-bar" role="alert" aria-live="polite">
+    <div class="de-message-bar am-message-panel" role="alert" aria-live="polite">
       <i class="bi bi-info-circle"></i>
       <span></span>
     </div>
@@ -245,3 +245,9 @@
   <script src="account-documents.js?v=20250128"></script>
 </body>
 </html>
+
+
+
+
+
+

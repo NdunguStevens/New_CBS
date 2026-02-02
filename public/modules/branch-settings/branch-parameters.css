@@ -1,20 +1,22 @@
 /* Branch Parameters - Matching Overdraft Applications Theme */
 
 :root {
-    --primary-blue: #4A90E2;
-    --primary-blue-dark: #357ABD;
-    --primary-purple: #7B68EE;
+    --primary-blue: #4a7c95;
+    --primary-blue-dark: #3a6377;
+    --primary-purple: #4a7c95;
     --border-color: #d1d9e6;
     --border-color-light: #e8ecf1;
     --bg-white: #ffffff;
-    --bg-light: #f8f9fa;
-    --bg-gradient: linear-gradient(135deg, #4A90E2 0%, #7B68EE 100%);
+    --bg-light: #eef2f7;
+    --bg-gradient: linear-gradient(135deg, #4a7c95 0%, #3a6377 100%);
     --text-primary: #2c3e50;
     --text-secondary: #6c757d;
     --text-muted: #95a5a6;
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.07);
     --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+
+    --focus-ring: 0 0 0 0.18rem rgba(74, 124, 149, 0.28);
 }
 
 * {
@@ -185,7 +187,11 @@ body {
 }
 
 .parameters-table tbody tr:hover {
-    background-color: #e3f2fd;
+    background-color: rgba(74, 124, 149, 0.10);
+}
+
+.parameters-table tbody tr.is-selected {
+    background-color: rgba(74, 124, 149, 0.16);
 }
 
 .parameters-table tbody td {
@@ -219,13 +225,31 @@ body {
 .parameters-table .form-control:focus {
     outline: none;
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+    box-shadow: var(--focus-ring);
 }
 
 .parameters-table .form-control:disabled,
 .parameters-table .form-control[readonly] {
     background-color: #e9ecef;
     cursor: not-allowed;
+}
+
+/* Narration / Help Text Panel (above Behind The Scene) */
+.param-narration-panel {
+    background: #d9eefb;
+    border: 1px solid rgba(74, 124, 149, 0.55);
+    border-radius: 3px;
+    padding: 8px 10px;
+    margin: 0 0 12px;
+    box-shadow: var(--shadow-sm);
+}
+
+.param-narration-text {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--text-primary);
+    white-space: normal;
+    word-break: break-word;
 }
 
 /* Behind The Scene Section */
@@ -270,7 +294,7 @@ body {
 .behind-scene-field label {
     font-size: 10px;
     font-weight: 600;
-    color: var(--primary-blue);
+    color: var(--text-primary);
     white-space: nowrap;
 }
 
@@ -288,7 +312,7 @@ body {
 .behind-scene-field .form-control:focus {
     outline: none;
     border-color: var(--primary-blue);
-    box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.1);
+    box-shadow: var(--focus-ring);
 }
 
 .behind-scene-field .form-control[readonly] {
@@ -358,7 +382,7 @@ body {
 }
 
 .btn-action.btn-edit:hover:not(:disabled) {
-    background: rgba(74, 144, 226, 0.1);
+    background: rgba(74, 124, 149, 0.10);
 }
 
 .btn-action.btn-save:hover:not(:disabled) {

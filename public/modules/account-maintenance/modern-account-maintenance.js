@@ -467,10 +467,18 @@
 
     function wireSubmoduleSearch() {
         const searchInput = document.getElementById('submoduleSearch');
+        const clearButton = document.getElementById('submoduleSearchClear');
         if (!searchInput) return;
 
-        searchInput.addEventListener('input', function () {
-            const searchTerm = this.value.toLowerCase().trim();
+        const toggleClearVisibility = () => {
+            if (!clearButton) return;
+            const hasValue = Boolean(searchInput.value.trim());
+            clearButton.classList.toggle('is-visible', hasValue);
+            clearButton.setAttribute('aria-hidden', hasValue ? 'false' : 'true');
+        };
+
+        const applySubmoduleFilter = () => {
+            const searchTerm = searchInput.value.toLowerCase().trim();
             const allItems = document.querySelectorAll('.sidebar-item--enhanced[data-child-form]');
             const sections = document.querySelectorAll('.nav-section--card');
 
@@ -509,7 +517,21 @@
                     section.classList.remove('expanded');
                 }
             });
-        });
+
+            toggleClearVisibility();
+        };
+
+        searchInput.addEventListener('input', applySubmoduleFilter);
+
+        if (clearButton) {
+            clearButton.addEventListener('click', () => {
+                if (!searchInput.value) return;
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+                searchInput.focus();
+            });
+            toggleClearVisibility();
+        }
     }
 
     function updateBadgeCounts() {
@@ -834,6 +856,45 @@
         });
     }
 
+    let isAutoViewLoading = false;
+    let suppressBlurAutoView = false;
+
+    async function autoViewAccountFromId() {
+        if (isAutoViewLoading) return;
+
+        const accountIdInput = document.getElementById('AccountID');
+        const accountNameInput = document.getElementById('AccountName');
+        if (!accountIdInput || !accountNameInput) return;
+
+        const accountIdVal = accountIdInput.value.trim();
+        if (!accountIdVal) return;
+
+        // Skip if in ADD mode
+        if (currentMode === 'ADD') return;
+
+        currentMode = 'VIEW';
+        clearAllFieldErrors();
+
+        const result = validateViewAction();
+        if (!result.ok) {
+            displayValidationErrors(result);
+            return;
+        }
+
+        isAutoViewLoading = true;
+        showPageLoader(true, 'Loading account...');
+
+        try {
+            await tryGetAccount(0);
+        } catch (error) {
+            console.error('[AccountMaintenance] Auto-view failed on AccountID input:', error);
+        } finally {
+            isAutoViewLoading = false;
+            suppressBlurAutoView = false;
+            showPageLoader(false);
+        }
+    }
+
     function wireAccountControl() {
         const accountIdInput = document.getElementById('AccountID');
         const accountNameInput = document.getElementById('AccountName');
@@ -843,33 +904,18 @@
             if (!accountIdInput.value.trim()) accountNameInput.value = '';
         });
         
+        // Trigger View when user tabs away with AccountID filled
+        accountIdInput.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab') return;
+            if (!accountIdInput.value.trim()) return;
+            suppressBlurAutoView = true; // prevent double-trigger from blur
+            autoViewAccountFromId();
+        });
+
         // Trigger View when user pastes AccountID and tabs away (blur)
-        accountIdInput.addEventListener('blur', async () => {
-            const accountIdVal = accountIdInput.value.trim();
-            if (!accountIdVal) return;
-            
-            // Skip if account name is already populated (meaning already loaded)
-            if (accountNameInput.value.trim()) return;
-            
-            // Skip if in ADD mode
-            if (currentMode === 'ADD') return;
-            
-            // Auto-trigger View
-            // console.log('[AccountMaintenance] AccountID blur - triggering auto-view for:', accountIdVal);
-            currentMode = 'VIEW';
-            clearAllFieldErrors();
-            
-            const result = validateViewAction();
-            if (!result.ok) {
-                displayValidationErrors(result);
-                return;
-            }
-            
-            try {
-                await tryGetAccount(0);
-            } catch (error) {
-                console.error('[AccountMaintenance] Auto-view failed on AccountID blur:', error);
-            }
+        accountIdInput.addEventListener('blur', () => {
+            if (suppressBlurAutoView) return;
+            autoViewAccountFromId();
         });
     }
 
@@ -4068,7 +4114,8 @@
         if (!hasData) {
             console.warn('[AccountMaintenance] Account not found - empty response', result);
             showPageLoader(false);
-            showSystemToast(`Account '${payload.AccountID}' not found. Please verify the Account ID and try again.`, { title: 'Account Not Found', variant: 'warning' });
+            showErrorMessage(`Account '${payload.AccountID}' not found. Please verify the Account ID and try again.`);
+            window.AccountMaintenanceState.isAccountLoaded = false;
             return;
         }
 
