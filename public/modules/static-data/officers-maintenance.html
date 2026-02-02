@@ -7,7 +7,7 @@
   <title>Officers Maintenance · Static Data</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
-  <link rel="stylesheet" href="./static-data.css" />
+  <!-- <link rel="stylesheet" href="./static-data.css" /> -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.min.css" />
 </head>
@@ -477,102 +477,86 @@
   </div>
 
   <div class="modal fade" id="officerLookupModal" tabindex="-1" aria-labelledby="officerLookupLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white justify-content-between">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-search"></i>
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content cm-lookup">
+        <div class="modal-header cm-lookup__header">
+          <div>
+            <p class="cm-lookup__eyebrow">Data Search</p>
             <h5 class="modal-title" id="officerLookupLabel">Find Officer</h5>
           </div>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
-        <div class="modal-body">
-          <form id="officerLookupForm" class="container-fluid p-0">
-            <div class="row g-3 align-items-center">
-              <div class="col-12 col-lg-8">
-                <div class="row g-2 align-items-center">
-                  <div class="col-12 col-md-2 text-md-end">
-                    <label class="form-label mb-0" for="officerSearchId">Officer ID</label>
-                  </div>
-                  <div class="col-12 col-md-3">
-                    <select class="form-select" id="officerSearchModeId">
-                      <option value="like" selected>Like</option>
-                      <option value="equals">Exact</option>
-                    </select>
-                  </div>
-                  <div class="col-12 col-md-7">
-                    <input type="text" class="form-control" id="officerSearchId" />
-                  </div>
-                </div>
-
-                <div class="row g-2 align-items-center mt-1">
-                  <div class="col-12 col-md-2 text-md-end">
-                    <label class="form-label mb-0" for="officerSearchName">Officer Name</label>
-                  </div>
-                  <div class="col-12 col-md-3">
-                    <select class="form-select" id="officerSearchModeName">
-                      <option value="like" selected>Like</option>
-                      <option value="equals">Exact</option>
-                    </select>
-                  </div>
-                  <div class="col-12 col-md-7">
-                    <input type="text" class="form-control" id="officerSearchName" />
-                  </div>
-                </div>
-
-                <div class="row g-2 align-items-center mt-1">
-                  <div class="col-12 col-md-2 text-md-end">
-                    <label class="form-label mb-0" for="officerSearchReportingBranch">Reporting Branch ID</label>
-                  </div>
-                  <div class="col-12 col-md-3">
-                    <select class="form-select" id="officerSearchModeReportingBranch">
-                      <option value="like" selected>Like</option>
-                      <option value="equals">Exact</option>
-                    </select>
-                  </div>
-                  <div class="col-12 col-md-7">
-                    <input type="text" class="form-control" id="officerSearchReportingBranch" />
-                  </div>
-                </div>
+        <div class="modal-body cm-lookup__body">
+          <form id="officerLookupForm" class="cm-lookup__filters row g-3 align-items-end" data-lookup-form>
+            <div class="col-md-4">
+              <label class="form-label">Officer ID</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="officerSearchModeId" data-lookup-mode="OfficerID" aria-label="Officer ID Filter Type" title="Officer ID Filter Type">
+                  <option value="Like" selected>Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="officerSearchId" data-lookup-field="OfficerID" placeholder="e.g. OF00092" title="Officer ID Search Term" />
               </div>
+            </div>
 
-              <div class="col-12 col-lg-4 d-flex justify-content-lg-end gap-2">
-                <button type="submit" class="btn btn-primary" id="officerSearchSubmit">
-                  <i class="bi bi-search me-1"></i>Search
-                </button>
-                <button type="button" class="btn btn-outline-secondary" id="officerSearchRefresh">
-                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                </button>
+            <div class="col-md-4">
+              <label class="form-label">Officer Name</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="officerSearchModeName" data-lookup-mode="OfficerName" aria-label="Officer Name Filter Type" title="Officer Name Filter Type">
+                  <option value="Like" selected>Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="officerSearchName" data-lookup-field="OfficerName" placeholder="e.g. John" title="Officer Name Search Term" />
               </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">Reporting Branch ID</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="officerSearchModeReportingBranch" data-lookup-mode="ReportingBranchID" aria-label="Reporting Branch Filter Type" title="Reporting Branch Filter Type">
+                  <option value="Like" selected>Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="officerSearchReportingBranch" data-lookup-field="ReportingBranchID" placeholder="e.g. 001" title="Reporting Branch Search Term" />
+              </div>
+            </div>
+
+            <div class="col-md-12 text-md-end cm-lookup__actions">
+              <button type="button" class="btn btn-outline-secondary" id="officerSearchRefresh" data-lookup-reset>Reset</button>
+              <button type="submit" class="btn btn-primary" id="officerSearchSubmit" data-lookup-submit>
+                <i class="bi bi-search"></i> Search
+              </button>
             </div>
           </form>
 
-          <div class="mt-3">
-            <div class="fw-semibold mb-2" style="border-bottom: 2px solid rgba(0,0,0,0.08); padding-bottom: 6px;">Search
-              Results</div>
-            <div class="position-relative" style="min-height: 220px;">
-              <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th scope="col">Officer ID</th>
-                      <th scope="col">Officer Name</th>
-                      <th scope="col" class="text-end">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="officerSearchResults"></tbody>
-                </table>
-              </div>
-              <div id="officerSearchEmpty" class="text-center py-5 text-muted">No records found.</div>
-              <div id="officerSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-                <div class="spinner-border text-primary" role="status"></div>
+          <div class="cm-lookup__results card-surface mt-3">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0 cm-lookup__table">
+                <thead>
+                  <tr>
+                    <th scope="col">Officer ID</th>
+                    <th scope="col">Officer Name</th>
+                    <th scope="col" class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="officerSearchResults" data-lookup-results></tbody>
+              </table>
+            </div>
+
+            <div id="officerSearchEmpty" class="cm-lookup__empty" data-lookup-empty>
+              Enter at least one filter above and click Search.
+            </div>
+
+            <div id="officerSearchLoading" class="cm-lookup__loading d-none" data-lookup-loading>
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="modal-footer justify-content-between">
+        <div class="modal-footer cm-lookup__footer justify-content-between">
           <div class="d-flex align-items-center gap-2">
             <button type="button" class="btn btn-outline-secondary btn-sm" id="officerSearchPrevious" disabled>
               <i class="bi bi-chevron-left"></i> Previous

@@ -322,11 +322,17 @@
     if (e) e.preventDefault();
 
     const idInput = (qs("#officerSearchId")?.value || "").trim();
-    const idMode = (qs("#officerSearchModeId")?.value || "like").trim();
+    const idModeRaw = (qs("#officerSearchModeId")?.value || "Like").trim();
     const nameInput = (qs("#officerSearchName")?.value || "").trim();
-    const nameMode = (qs("#officerSearchModeName")?.value || "like").trim();
+    const nameModeRaw = (qs("#officerSearchModeName")?.value || "Like").trim();
     const reportingBranchInput = (qs("#officerSearchReportingBranch")?.value || "").trim();
-    const reportingBranchMode = (qs("#officerSearchModeReportingBranch")?.value || "like").trim();
+    const reportingBranchModeRaw = (qs("#officerSearchModeReportingBranch")?.value || "Like").trim();
+
+    const normalizeMode = (v) => String(v || '').trim().toLowerCase();
+    const isExactMode = (v) => {
+      const m = normalizeMode(v);
+      return m === 'exact' || m === 'equals' || m === 'equal' || m === '=';
+    };
 
     const tbody = qs("#officerSearchResults");
     const emptyMsg = qs("#officerSearchEmpty");
@@ -345,7 +351,7 @@
 
       if (idInput) {
         const safeId = sanitizeSqlLiteral(idInput);
-        if (idMode === "equals") {
+        if (isExactMode(idModeRaw)) {
           clauses.push(`OfficerID = '${safeId}'`);
         } else {
           clauses.push(`OfficerID LIKE '%${safeId}%'`);
@@ -354,7 +360,7 @@
 
       if (nameInput) {
         const safeName = sanitizeSqlLiteral(nameInput);
-        if (nameMode === "equals") {
+        if (isExactMode(nameModeRaw)) {
           clauses.push(`(Name = '${safeName}' OR Names = '${safeName}' OR FullName = '${safeName}' OR OfficerName = '${safeName}')`);
         } else {
           clauses.push(`(Name LIKE '%${safeName}%' OR Names LIKE '%${safeName}%' OR FullName LIKE '%${safeName}%' OR OfficerName LIKE '%${safeName}%')`);
@@ -363,7 +369,7 @@
 
       if (reportingBranchInput) {
         const safeBranch = sanitizeSqlLiteral(reportingBranchInput);
-        if (reportingBranchMode === "equals") {
+        if (isExactMode(reportingBranchModeRaw)) {
           clauses.push(`ReportingBranchID = '${safeBranch}'`);
         } else {
           clauses.push(`ReportingBranchID LIKE '%${safeBranch}%'`);
@@ -1900,11 +1906,11 @@
       const branchEl = qs("#officerSearchReportingBranch");
       if (branchEl) branchEl.value = "";
       const idModeEl = qs("#officerSearchModeId");
-      if (idModeEl) idModeEl.value = "like";
+      if (idModeEl) idModeEl.value = "Like";
       const nameModeEl = qs("#officerSearchModeName");
-      if (nameModeEl) nameModeEl.value = "like";
+      if (nameModeEl) nameModeEl.value = "Like";
       const branchModeEl = qs("#officerSearchModeReportingBranch");
-      if (branchModeEl) branchModeEl.value = "like";
+      if (branchModeEl) branchModeEl.value = "Like";
       officerSearchState.currentPage = 0;
       officerSearchState.allResults = [];
       qs("#officerSearchResults").innerHTML = '';

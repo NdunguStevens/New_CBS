@@ -265,16 +265,23 @@
     function initializeNavigation() {
         const navToggle = document.querySelector('.nav-toggle');
         const navItems = document.querySelectorAll('.nav-item');
-        const navItemsContainer = document.querySelector('.nav-items');
+        const navItemsContainer = document.querySelector('.nav-items') || document.getElementById('nav-dataentry');
         const searchInput = document.getElementById('submoduleSearch');
-        const sidebarIconBtn = document.querySelector('.sidebar-icon-btn');
-        const sidebar = document.querySelector('.branch-sidebar');
+        const sidebarIconBtn = document.getElementById('sidebarToggle') || document.querySelector('.sidebar-toggle') || document.querySelector('.sidebar-icon-btn');
+        const sidebar = document.querySelector('.branch-sidebar') || document.querySelector('.sidebar');
+        const navArrow = navToggle?.querySelector?.('.nav-arrow');
 
         // Handle hamburger menu toggle (collapse/expand sidebar)
         if (sidebarIconBtn && sidebar) {
             sidebarIconBtn.addEventListener('click', function(e) {
                 e.stopPropagation();
                 sidebar.classList.toggle('collapsed');
+                try {
+                    const expanded = !sidebar.classList.contains('collapsed');
+                    sidebarIconBtn.setAttribute('aria-expanded', String(expanded));
+                } catch {
+                    // ignore
+                }
             });
         }
 
@@ -289,8 +296,23 @@
                 const isCollapsed = navToggle.classList.toggle('collapsed');
                 if (navItemsContainer) {
                     navItemsContainer.classList.toggle('collapsed');
+                    // Prefer semantic hiding to avoid relying on module CSS.
+                    navItemsContainer.hidden = isCollapsed;
+                }
+
+                if (navArrow) {
+                    navArrow.setAttribute('aria-expanded', String(!isCollapsed));
                 }
             });
+        }
+
+        // Ensure initial state is consistent.
+        if (navItemsContainer && navToggle) {
+            const isCollapsed = navToggle.classList.contains('collapsed');
+            navItemsContainer.hidden = isCollapsed;
+            if (navArrow) {
+                navArrow.setAttribute('aria-expanded', String(!isCollapsed));
+            }
         }
 
         // Handle navigation item clicks
@@ -341,8 +363,11 @@
 
                         // If an item matches, ensure dropdown is visible so the match is discoverable
                         if (itemMatch && navItemsContainer) {
-                            navItemsContainer.style.display = 'flex';
+                            navItemsContainer.hidden = false;
                             toggle.classList.remove('collapsed');
+                            if (navArrow) {
+                                navArrow.setAttribute('aria-expanded', 'true');
+                            }
                         }
                     } else {
                         section.style.display = '';

@@ -4,59 +4,70 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Branch Settings</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="branch-settings.css">
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
+    <!-- <link rel="stylesheet" href="branch-settings.css"> -->
 </head>
-<body>
+<body class="branch-settings copilot-theme" data-page="branch-settings">
+    <div class="window">
     <!-- Branch Settings Container -->
-    <div class="branch-container">
+    <div class="main-container branch-container">
         <!-- Left Sidebar Navigation -->
-        <div class="branch-sidebar">
+        <div class="sidebar branch-sidebar" id="main-sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-title">
-                    <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>
-                    <span>SUBMODULES</span>
-                </div>
-                <button type="button" class="sidebar-icon-btn" aria-label="Menu">
-                    <i class="bi bi-list" aria-hidden="true"></i>
+                <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i><span>SUBMODULES</span></span>
+                <button type="button" class="sidebar-toggle sidebar-icon-btn" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+                    <i class="bi bi-list"></i>
                 </button>
             </div>
 
             <div class="sidebar-search" role="search">
-                <input type="text" id="submoduleSearch" class="sidebar-search-input" placeholder="Search submodules..." autocomplete="off">
-                <span class="sidebar-search-icon" aria-hidden="true">
-                    <i class="bi bi-search"></i>
-                </span>
+                <input type="text" id="submoduleSearch" class="sidebar-search__input" placeholder="Search submodules..." autocomplete="off" aria-label="Search submodules">
+                <i class="bi bi-search sidebar-search__icon" aria-hidden="true"></i>
             </div>
 
-            <div class="nav-section">
-                <button type="button" class="nav-toggle collapsed" data-current-section="dataentry">
-                    <i class="bi bi-folder-fill" aria-hidden="true"></i>
-                    <span class="nav-toggle-label">Branch Settings</span>
-                    <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
-                </button>
-                <div class="nav-items collapsed">
+            <div class="sidebar-content">
+                <div class="nav-section nav-section--card" data-nav-section data-section-name="Data Entry">
+                    <div class="nav-toggle nav-header nav-header--card" data-current-section="dataentry" role="button" tabindex="0" aria-label="Toggle Branch Settings navigation">
+                        <div class="nav-header__content">
+                            <i class="bi bi-folder-fill nav-header__icon" aria-hidden="true"></i>
+                            <span class="nav-label nav-label--card">Branch Settings</span>
+                        </div>
+                        <div class="nav-header__badge">
+                            <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="true">
+                                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
 
-                    <button type="button" class="nav-item" data-section="branch-parameters">
-                        <i class="bi bi-sliders" aria-hidden="true"></i>
-                        <span>Branch Parameters</span>
-                    </button>
+                    <div class="nav-items nav-items--card" id="nav-dataentry">
+                        <button type="button" class="nav-item sidebar-item sidebar-item--enhanced" data-section="branch-parameters">
+                            <div class="sidebar-item__content">
+                                <i class="bi bi-sliders sidebar-item__icon" aria-hidden="true"></i>
+                                <div class="sidebar-item__text">
+                                    <div class="sidebar-item__title">Branch Parameters</div>
+                                    <div class="sidebar-item__description">Configure parameters</div>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Main Content Area -->
-        <div class="branch-content">
+        <section class="form-content branch-content" aria-label="Branch Settings Content">
             <!-- Branch Settings Form -->
             <div id="branchSettingsSection" class="content-section active">
             <div class="content-scroll">
                 <!-- Branch Details Section -->
                 <div class="form-card">
-                    <div class="card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" data-collapse-target="#branchDetailsBody">
-                        <h3>Branch Details</h3>
-                        <i class="bi bi-chevron-down collapse-icon" aria-hidden="true"></i>
+                    <div class="section-header" data-bs-toggle="collapse" data-bs-target="#branchDetailsBody" aria-expanded="true" aria-controls="branchDetailsBody" role="button" tabindex="0">
+                        <span><i class="bi bi-building"></i> Branch Details</span>
+                        <i class="bi bi-chevron-up toggle-icon" aria-hidden="true"></i>
                     </div>
-                    <div id="branchDetailsBody" class="collapsible-content">
+                    <div id="branchDetailsBody" class="collapse show">
                     <div class="form-grid">
                         <div class="form-row">
                             <label for="bankId" class="field-label">Bank ID</label>
@@ -193,11 +204,11 @@
 
                 <!-- Branch Financial Details Section -->
                 <div class="form-card">
-                    <div class="card-header collapsible-header" role="button" tabindex="0" aria-expanded="true" data-collapse-target="#branchFinancialBody">
-                        <h3>Branch Financial Details</h3>
-                        <i class="bi bi-chevron-down collapse-icon" aria-hidden="true"></i>
+                    <div class="section-header" data-bs-toggle="collapse" data-bs-target="#branchFinancialBody" aria-expanded="true" aria-controls="branchFinancialBody" role="button" tabindex="0">
+                        <span><i class="bi bi-cash-coin"></i> Branch Financial Details</span>
+                        <i class="bi bi-chevron-up toggle-icon" aria-hidden="true"></i>
                     </div>
-                    <div id="branchFinancialBody" class="collapsible-content">
+                    <div id="branchFinancialBody" class="collapse show">
                     <div class="form-grid">
                         <div class="form-row">
                             <label for="branchCashLimit" class="field-label">Branch Cash Limit</label>
@@ -236,30 +247,32 @@
                 </div>
 
                 <!-- Behind The Scene Section -->
-                <div class="scene-card">
-                    <div class="scene-header collapsible-header" role="button" tabindex="0" aria-expanded="true" data-collapse-target="#behindSceneBody">
-                        <h3>Behind The Scene</h3>
-                        <i class="bi bi-chevron-down collapse-icon" aria-hidden="true"></i>
+                <div class="form-card">
+                    <div class="section-header" data-bs-toggle="collapse" data-bs-target="#behindSceneBody" aria-expanded="true" aria-controls="behindSceneBody" role="button" tabindex="0">
+                        <span><i class="bi bi-eye"></i> Behind The Scene</span>
+                        <i class="bi bi-chevron-up toggle-icon" aria-hidden="true"></i>
                     </div>
-                    <div id="behindSceneBody" class="collapsible-content">
-                    <div class="scene-grid">
-                        <div class="scene-group">
-                            <label>Modified By</label>
-                            <input type="text" class="scene-input" readonly>
+                    <div id="behindSceneBody" class="collapse show">
+                        <div class="form-row two-col">
+                            <div class="col">
+                                <label class="bs-label" for="btsModifiedBy">Modified By</label>
+                                <input type="text" class="bs-input-text audit-input" id="btsModifiedBy" readonly />
+                            </div>
+                            <div class="col">
+                                <label class="bs-label" for="btsModifiedOn">Modified On</label>
+                                <input type="text" class="bs-input-text audit-input" id="btsModifiedOn" readonly />
+                            </div>
                         </div>
-                        <div class="scene-group">
-                            <label>Modified On</label>
-                            <input type="text" class="scene-input" readonly>
+                        <div class="form-row two-col">
+                            <div class="col">
+                                <label class="bs-label" for="btsSupervisedBy">Supervised By</label>
+                                <input type="text" class="bs-input-text audit-input" id="btsSupervisedBy" readonly />
+                            </div>
+                            <div class="col">
+                                <label class="bs-label" for="btsSupervisedOn">Supervised On</label>
+                                <input type="text" class="bs-input-text audit-input" id="btsSupervisedOn" readonly />
+                            </div>
                         </div>
-                        <div class="scene-group">
-                            <label>Supervised By</label>
-                            <input type="text" class="scene-input" readonly>
-                        </div>
-                        <div class="scene-group">
-                            <label>Supervised On</label>
-                            <input type="text" class="scene-input" readonly>
-                        </div>
-                    </div>
                     </div>
                 </div>
             </div>
@@ -268,28 +281,23 @@
 
             <!-- Branch Parameters Section -->
             <div id="branchParametersSection" class="content-section" style="display: none;">
-                <iframe src="branch-parameters.html" class="parameters-iframe" title="Branch Parameters"></iframe>
+                <iframe src="branch-parameters.html" class="parameters-iframe w-100 h-100 border-0" title="Branch Parameters"></iframe>
             </div>
             <!-- End Branch Parameters Section -->
-        </div>
+        </section>
 
         <!-- Right Action Panel -->
-        <div class="action-panel">
-            <button class="action-btn" id="btnEdit" type="button">
-                <i class="bi bi-pencil-square"></i>
-                <span>Edit</span>
-            </button>
-            <button class="action-btn" id="btnSave" type="button">
-                <i class="bi bi-save"></i>
-                <span>Save</span>
-            </button>
-            <button class="action-btn" id="btnCancel" type="button">
-                <i class="bi bi-x-circle"></i>
-                <span>Cancel</span>
-            </button>
-        </div>
+        <aside class="action-panel" aria-label="Actions">
+            <div class="action-buttons">
+                <button type="button" class="btn-action" id="btnEdit"><i class="bi bi-pencil-square"></i> Edit</button>
+                <button type="button" class="btn-action" id="btnSave"><i class="bi bi-save"></i> Save</button>
+                <button type="button" class="btn-action" id="btnCancel"><i class="bi bi-x-circle"></i> Cancel</button>
+            </div>
+        </aside>
+    </div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/environment.js"></script>
     <script src="../../assets/js/config.js"></script>
     <script src="../../assets/js/services/shared/coreApi.js"></script>
