@@ -99,17 +99,17 @@
                         <div class="form-grid two-col">
                             <div class="form-control-group">
                                 <label class="form-label">Amount Recovered</label>
-                                <input type="number" id="amountRecovered" placeholder="0.00" class="form-control">
+                                <input type="number" id="amountRecovered" placeholder="0.00" class="form-control" readonly>
                             </div>
                             <div class="form-control-group">
                                 <label class="form-label">Exchange Rate</label>
-                                <input type="number" id="exchangeRate" placeholder="1.00" class="form-control">
+                                <input type="number" id="exchangeRate" placeholder="1.00" class="form-control" readonly>
                             </div>
                             <div class="form-control-group">
                                 <label class="form-label">Credit Officer</label>
                                 <div class="segmented-input">
                                     <div class="id-part">
-                                        <input type="text" id="creditOfficer" placeholder="Officer ID">
+                                        <input type="text" id="creditOfficer" placeholder="Officer ID" readonly>
                                     </div>
                                     <div class="divider"></div>
                                     <div class="description-part">
@@ -122,25 +122,25 @@
                             </div>
                             <div class="form-control-group">
                                 <label class="form-label">Remarks</label>
-                                <input type="text" id="remarks" placeholder="Enter remarks" class="form-control">
+                                <input type="text" id="remarks" placeholder="Enter remarks" class="form-control" readonly>
                             </div>
                         </div>
                         <div class="form-grid two-col">
                             <div class="form-control-group">
                                 <label class="form-label">
-                                    <input type="checkbox" id="recoveredChargeOff">
+                                    <input type="checkbox" id="recoveredChargeOff" disabled>
                                     Recovered Against Charge Off
                                 </label>
                             </div>
                             <div class="form-control-group">
                                 <label class="form-label">
-                                    <input type="checkbox" id="recoveredForfeit">
+                                    <input type="checkbox" id="recoveredForfeit" disabled>
                                     Recovered Against Forfeit
                                 </label>
                             </div>
                         </div>
-                        <div class="form-control-group">
-                            <button type="button" class="btn-action" onclick="handleContinue()" style="margin-top: 10px;">
+                        <div class="form-control-group" style="justify-content: flex-end; margin-top: 10px;">
+                            <button type="button" class="btn-continue" onclick="handleContinue()">
                                 <i class="bi bi-arrow-right-circle"></i>
                                 Continue
                             </button>
@@ -180,16 +180,17 @@
                                 <table id="recoveryTable" class="data-table">
                                     <thead>
                                         <tr>
-                                            <th>Account Type</th>
+                                            <th>Name</th>
                                             <th>Account ID</th>
-                                            <th>Description</th>
-                                            <th>Transaction Type</th>
-                                            <th>Amount</th>
+                                            <th>Forfeited Amount</th>
+                                            <th>OS Forfeit</th>
+                                            <th>Recovered Amount</th>
+                                            <th>Recovery Status</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr class="empty-row">
-                                            <td colspan="5">No records</td>
+                                            <td colspan="6">No records</td>
                                         </tr>
                                     </tbody>
                                 </table>
@@ -202,23 +203,19 @@
             <!-- Action Panel -->
             <aside class="action-panel">
                 <div class="action-buttons">
-                    <button type="button" class="btn-action">
+                    <button type="button" class="btn-action" data-action="view">
                         <i class="bi bi-eye"></i>
                         View
                     </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-pencil"></i>
-                        Edit
+                    <button type="button" class="btn-action" data-action="add" disabled>
+                        <i class="bi bi-plus-circle"></i>
+                        Add
                     </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-trash"></i>
-                        Delete
-                    </button>
-                    <button type="button" class="btn-action">
+                    <button type="button" class="btn-action" data-action="save" disabled>
                         <i class="bi bi-floppy"></i>
                         Save
                     </button>
-                    <button type="button" class="btn-action">
+                    <button type="button" class="btn-action" data-action="cancel" disabled>
                         <i class="bi bi-x-circle"></i>
                         Cancel
                     </button>
@@ -229,14 +226,14 @@
 
     <!-- Center Search Modal -->
     <div class="modal fade" id="centerSearchModal" tabindex="-1" aria-labelledby="centerSearchModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="centerSearchModalLabel">Center Search</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-0">
-                    <iframe id="centerSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
+                    <iframe id="centerSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
                 </div>
             </div>
         </div>
@@ -244,14 +241,14 @@
 
     <!-- Group Search Modal -->
     <div class="modal fade" id="groupSearchModal" tabindex="-1" aria-labelledby="groupSearchModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="groupSearchModalLabel">Group Search</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-0">
-                    <iframe id="groupSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
+                    <iframe id="groupSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
                 </div>
             </div>
         </div>
@@ -259,14 +256,14 @@
 
     <!-- Client Search Modal -->
     <div class="modal fade" id="clientSearchModal" tabindex="-1" aria-labelledby="clientSearchModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="clientSearchModalLabel">Client Search</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-0">
-                    <iframe id="clientSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
+                    <iframe id="clientSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
                 </div>
             </div>
         </div>
@@ -274,24 +271,21 @@
 
     <!-- Officer Search Modal -->
     <div class="modal fade" id="officerSearchModal" tabindex="-1" aria-labelledby="officerSearchModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="officerSearchModalLabel">Credit Officer Search</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body p-0">
-                    <iframe id="officerSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
+                    <iframe id="officerSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
                 </div>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../../assets/js/environment.js"></script>
-    <script src="../../assets/js/auth/auth.config.js"></script>
-    <script src="../../assets/js/auth/auth.service.js"></script>
-    <script src="../../assets/js/app.js"></script>
+    <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="forfeit-recovery-new.js"></script>
 </body>
 

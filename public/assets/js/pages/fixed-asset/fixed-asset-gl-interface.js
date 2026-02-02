@@ -25,12 +25,13 @@
 
   function setToast(message, variant = "info") {
     const toast = qs("#faGlToast");
-    if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
+    if (!toast) {
+      console.log(`[FixedAssetGlInterface] Toast (${variant}): ${message}`);
+      return;
+    }
     toast.textContent = message;
-    // Increased duration for readability
-    window.setTimeout(() => toast.classList.add("d-none"), 3500);
+    toast.className = `fa-alert show ${variant}`;
+    window.setTimeout(() => toast.classList.remove("show"), 5000);
   }
 
   function setMode(nextMode) {
@@ -52,20 +53,20 @@
       el.disabled = !isEditable;
     });
 
-    const saveBtn = qs('[data-fa-gl-action="save"]');
-    const cancelBtn = qs('[data-fa-gl-action="cancel"]');
+    const viewBtn = qs('.btn-view');
+    const addBtn = qs('.btn-add');
+    const editBtn = qs('.btn-edit');
+    const deleteActionBtn = qs('.btn-delete');
+    const saveBtn = qs('.btn-save');
+    const cancelBtn = qs('.btn-cancel');
+    const backBtn = qs('.btn-back');
+
+    if (viewBtn) viewBtn.disabled = false;
+    if (addBtn) addBtn.disabled = (nextMode !== MODES.VIEW);
+    if (editBtn) editBtn.disabled = false;
+    if (deleteActionBtn) deleteActionBtn.disabled = false;
     if (saveBtn) saveBtn.disabled = !isEditable;
     if (cancelBtn) cancelBtn.disabled = false;
-
-    // When loading the GL Interface screen after selecting a Fixed Asset Type,
-    // Edit, Delete, and Back buttons should be enabled.
-    const editBtn = qs('[data-fa-gl-grid="alter"]');
-    const removeBtn = qs('[data-fa-gl-grid="remove"]');
-    const deleteActionBtn = qs('[data-fa-gl-action="delete"]');
-    const backBtn = qs('[data-fa-gl-action="back"]');
-    if (editBtn) editBtn.disabled = false;
-    if (removeBtn) removeBtn.disabled = false;
-    if (deleteActionBtn) deleteActionBtn.disabled = false;
     if (backBtn) backBtn.disabled = false;
     // Disable other toolbar buttons if any
     qsa('.fa-legacy-toolbar-btn').forEach(btn => {
@@ -480,21 +481,308 @@
     }).join("");
   }
 
-  function bindModeButtons() {
-    qsa("[data-shell-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-shell-mode");
-        if (!next || !MODES[next.toUpperCase()]) return;
-        setMode(MODES[next.toUpperCase()]);
+  const isActionButton = (target) => {
+    const btn = target?.closest('.cm-shell__action');
+    if (!btn) return null;
+    if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
+    if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
+    if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };
+    if (btn.classList.contains('btn-delete')) return { btn, text: 'delete' };
+    if (btn.classList.contains('btn-save')) return { btn, text: 'save' };
+    if (btn.classList.contains('btn-cancel')) return { btn, text: 'cancel' };
+    if (btn.classList.contains('btn-back')) return { btn, text: 'back' };
+    const text = (btn.textContent || '').trim().toLowerCase();
+    return { btn, text };
+  };
 
-        if (next.toUpperCase() === "VIEW") {
-          fetchGLInterface();
+
+  async function handleSave() {
+    if (state.mode === MODES.VIEW) {
+      setToast("Switch to Add or Edit mode before saving.", "warning");
+      return;
+    }
+
+    const session = getSessionSafe();
+    const env = window.Environment || {};
+    const bankId = env.BankID || env.defaultBankId || "00";
+    const operatorId = session?.OperatorID || "CSADM";
+
+    const subCodeId = qs("#AccountTag")?.value;
+    const accountId = qs("#AccountId")?.value;
+
+    if (!subCodeId) {
+      setToast("Account Tag is required.", "warning");
+      return;
+    }
+
+    const storedRelevantId = sessionStorage.getItem("kairo_fa_gl_relevant_id") || bankId;
+
+    let mark;
+    let finalAccountId = accountId;
+
+    // Logic for deferred removal
+    if (state.pendingDeleteTag && state.pendingDeleteTag === subCodeId) {
+      mark = 'R';
+      finalAccountId = ""; // Removal typically sends empty account ID
+    } else {
+      if (!accountId) {
+        setToast("Account ID is required.", "warning");
+        return;
+      }
+      // Determine ButtonMark: 'A' if tag exists in grid, else 'N'
+      const exists = state.mappings.some(m => (m.AccountTagID || m.SubCodeID) === subCodeId);
+      mark = exists ? 'A' : 'N';
+    }
+
+    // Build XML for DetailRecords as per SP p_AddEditGLInterface
+    const detailRecords = `<dt_Accounts><ButtonMark>${mark}</ButtonMark><AccountTagID>${subCodeId}</AccountTagID><AccountID>${finalAccountId}</AccountID></dt_Accounts>`;
+
+    const requestData = {
+      BankID: bankId,
+      RelevantID: storedRelevantId,
+      ModuleID: 8401,
+      OperatedBy: operatorId,
+      UpdateCount: state.updateCount || 0,
+      OperatedOn: new Date().toISOString().slice(0, 19).replace('T', ' '),
+      SupervisedBy: operatorId,
+      DetailRecords: detailRecords
+    };
+
+    setToast(mark === 'R' ? "Removing mapping..." : "Saving GL Interface...", "info");
+    console.log(`[FA GL Interface] Action (Mark: ${mark}) with:`, requestData);
+
+    try {
+      const resp = await window.FixedAssetsService.addEditGLInterface(requestData);
+      console.log("[FA GL Interface] Save Response:", resp);
+
+      if (resp && resp.success) {
+        setToast(mark === 'R' ? "Mapping removed successfully." : "GL Interface saved successfully.", "success");
+        state.pendingDeleteTag = null;
+        setMode(MODES.VIEW);
+        await fetchGLInterface(true); // silent fetch to keep success message
+      } else {
+        setToast(resp?.message || "Failed to save GL Interface.", "danger");
+      }
+    } catch (err) {
+      console.error("[FA GL Save Error]", err);
+      setToast("Error: " + err.message, "danger");
+    }
+  }
+
+  async function handleDelete() {
+    const session = getSessionSafe();
+    const env = window.Environment || {};
+    const bankId = env.BankID || env.defaultBankId || "00";
+    const storedRelevantId = sessionStorage.getItem("kairo_fa_gl_relevant_id") || bankId;
+    const updateCount = state.updateCount || 0;
+
+    const requestData = {
+      BankID: bankId,
+      RelevantID: storedRelevantId,
+      ModuleID: 8401,
+      UpdateCount: updateCount
+    };
+
+    setToast("Deleting GL Interface...", "info");
+
+    if (!window.FixedAssetsService?.deleteGLInterface) {
+      setToast("Delete service not available.", "danger");
+      return;
+    }
+
+    window.FixedAssetsService.deleteGLInterface(requestData)
+      .then(resp => {
+        if (resp && resp.success) {
+          setToast("GL Interface deleted.", "success");
+          state.pendingDeleteTag = null;
+          setMode(MODES.VIEW);
+          fetchGLInterface(true);
+        } else {
+          setToast(resp?.message || "Failed to delete GL Interface.", "danger");
         }
+      })
+      .catch(err => {
+        console.error("[FA GL Hard Delete Error]", err);
+        setToast("Error deleting GL Interface.", "danger");
+      });
+  }
+
+  // Account Tag dropdown listener
+  const tagSelect = qs("#AccountTag");
+
+  // Toolbar buttons
+  const alterBtn = qs('[data-fa-gl-grid="alter"]');
+  const removeBtn = qs('[data-fa-gl-grid="remove"]');
+
+  if (tagSelect) {
+    tagSelect.addEventListener("change", () => {
+      const val = tagSelect.value;
+      // In this flow, we don't auto-enable buttons here; 
+      // they enable only after a grid selection in Update mode.
+    });
+  }
+
+  // Alter button logic (Prepare for final save)
+  if (alterBtn) {
+    alterBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const subCodeId = tagSelect?.value;
+      const accountId = qs("#AccountId")?.value;
+
+      if (!subCodeId || !accountId) {
+        setToast("Please select a record and pick an Account ID first.", "warning");
+        return;
+      }
+
+      // Just notify user that they can now save their changes
+      setToast("Ready to update. Click Save to commit changes.", "info");
+
+      // Ensure Save button is enabled
+      const saveBtn = qs('[data-fa-gl-action="save"]');
+      if (saveBtn) saveBtn.disabled = false;
+    });
+  }
+
+  // Remove button logic (defer removal until Save)
+  if (removeBtn) {
+    removeBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      const subCodeId = tagSelect?.value;
+      if (!subCodeId) {
+        setToast("No item selected for removal.", "warning");
+        return;
+      }
+
+      // Defer removal: mark then require Save to commit
+      state.pendingDeleteTag = subCodeId;
+
+      // Clear Account fields to show it's being removed
+      const idInput = qs("#AccountId");
+      const nameInput = qs("#AccountName");
+      if (idInput) idInput.value = "";
+      if (nameInput) nameInput.value = "[TO BE REMOVED]";
+
+      setToast("Record marked for removal. Click Save to commit.", "warning");
+
+      // Enable Save button, disable alter to avoid conflicts
+      const saveBtn = qs('[data-fa-gl-action="save"]');
+      if (saveBtn) saveBtn.disabled = false;
+      if (alterBtn) alterBtn.disabled = true;
+      qsa('.fa-legacy-toolbar-btn').forEach(btn => {
+        if (btn !== removeBtn) btn.disabled = true;
       });
     });
   }
 
-  function bindActions() {
+  // Grid row selection
+  const grid = qs(".fa-gl-grid tbody");
+  let selectedRow = null;
+  if (grid) {
+    grid.addEventListener("click", (e) => {
+      const tr = e.target.closest("tr");
+      if (!tr || tr.cells.length < 2 || tr.querySelector('.text-muted')) return;
+
+      // "Clicking Edit allows you to select one item from the grid"
+      if (state.mode !== MODES.UPDATE) {
+        setToast("Please click Edit/Update to activate selection mode.", "info");
+        return;
+      }
+
+      if (selectedRow) selectedRow.classList.remove("table-active");
+      selectedRow = tr;
+      selectedRow.classList.add("table-active");
+
+      // Reset pending deletion if user selects a new row
+      state.pendingDeleteTag = null;
+
+      const subCodeId = tr.getAttribute('data-sub-code-id');
+      const id = tr.cells[1].textContent.trim();
+      const name = tr.cells[2]?.textContent.trim() || "";
+
+      const idInput = qs("#AccountId");
+      const nameInput = qs("#AccountName");
+
+      if (tagSelect) {
+        tagSelect.value = subCodeId;
+        tagSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (idInput) {
+        idInput.value = id;
+        idInput.dispatchEvent(new Event('input', { bubbles: true }));
+        idInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (nameInput) {
+        nameInput.value = name;
+        nameInput.dispatchEvent(new Event('input', { bubbles: true }));
+        nameInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      // Enable toolbar buttons once selected
+      if (alterBtn) alterBtn.disabled = false;
+      if (removeBtn) removeBtn.disabled = false;
+
+      qsa('.fa-legacy-toolbar-btn').forEach(btn => btn.disabled = false);
+    });
+  }
+
+
+  window.addEventListener("load", () => {
+    setMode(MODES.VIEW);
+    populateTags();
+    fetchGLInterface();
+
+    // Centralized Click Handler
+    document.addEventListener('click', async (e) => {
+      const action = isActionButton(e.target);
+      if (!action) {
+        // Handle search button which might not have cm-shell__action class
+        if (e.target.closest('.fa-gl-search')) {
+          e.preventDefault();
+          openAccountIdSearchModal();
+        }
+        return;
+      }
+      if (action.btn.disabled) return;
+      e.preventDefault();
+
+      if (action.text === 'view') {
+        fetchGLInterface();
+        setMode(MODES.VIEW);
+        return;
+      }
+      if (action.text === 'add') {
+        setMode(MODES.ADD);
+        setToast("Add mode active", "info");
+        return;
+      }
+      if (action.text === 'edit' || action.text === 'update') {
+        setMode(MODES.UPDATE);
+        setToast("Edit mode active", "info");
+        return;
+      }
+      if (action.text === 'save') {
+        handleSave();
+        return;
+      }
+      if (action.text === 'cancel') {
+        const form = qs("#fa-gl-form");
+        if (form) form.reset();
+        state.pendingDeleteTag = null;
+        setToast("Screen cleared", "success");
+        setMode(MODES.VIEW);
+        return;
+      }
+      if (action.text === 'delete') {
+        handleDelete();
+        return;
+      }
+      if (action.text === 'back') {
+        window.location.href = "fixed-asset-type.html";
+        return;
+      }
+    });
+
+    // Nav buttons
     qsa("[data-fa-type-nav]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.getAttribute("data-fa-type-nav") || "";
@@ -505,264 +793,5 @@
         }
       });
     });
-
-    qs('[data-fa-gl-action="save"]')?.addEventListener("click", async () => {
-      if (state.mode === MODES.VIEW) {
-        setToast("Switch to Add or Edit mode before saving.", "warning");
-        return;
-      }
-
-      const session = getSessionSafe();
-      const env = window.Environment || {};
-      const bankId = env.BankID || env.defaultBankId || "00";
-      const operatorId = session?.OperatorID || "CSADM";
-
-      const subCodeId = qs("#AccountTag")?.value;
-      const accountId = qs("#AccountId")?.value;
-
-      if (!subCodeId) {
-        setToast("Account Tag is required.", "warning");
-        return;
-      }
-
-      const storedRelevantId = sessionStorage.getItem("kairo_fa_gl_relevant_id") || bankId;
-
-      let mark;
-      let finalAccountId = accountId;
-
-      // Logic for deferred removal
-      if (state.pendingDeleteTag && state.pendingDeleteTag === subCodeId) {
-        mark = 'R';
-        finalAccountId = ""; // Removal typically sends empty account ID
-      } else {
-        if (!accountId) {
-          setToast("Account ID is required.", "warning");
-          return;
-        }
-        // Determine ButtonMark: 'A' if tag exists in grid, else 'N'
-        const exists = state.mappings.some(m => (m.AccountTagID || m.SubCodeID) === subCodeId);
-        mark = exists ? 'A' : 'N';
-      }
-
-      // Build XML for DetailRecords as per SP p_AddEditGLInterface
-      const detailRecords = `<dt_Accounts><ButtonMark>${mark}</ButtonMark><AccountTagID>${subCodeId}</AccountTagID><AccountID>${finalAccountId}</AccountID></dt_Accounts>`;
-
-      const requestData = {
-        BankID: bankId,
-        RelevantID: storedRelevantId,
-        ModuleID: 8401,
-        OperatedBy: operatorId,
-        UpdateCount: state.updateCount || 0,
-        OperatedOn: new Date().toISOString().slice(0, 19).replace('T', ' '),
-        SupervisedBy: operatorId,
-        DetailRecords: detailRecords
-      };
-
-      setToast(mark === 'R' ? "Removing mapping..." : "Saving GL Interface...", "info");
-      console.log(`[FA GL Interface] Action (Mark: ${mark}) with:`, requestData);
-
-      try {
-        const resp = await window.FixedAssetsService.addEditGLInterface(requestData);
-        console.log("[FA GL Interface] Save Response:", resp);
-
-        if (resp && resp.success) {
-          setToast(mark === 'R' ? "Mapping removed successfully." : "GL Interface saved successfully.", "success");
-          state.pendingDeleteTag = null;
-          setMode(MODES.VIEW);
-          await fetchGLInterface(true); // silent fetch to keep success message
-        } else {
-          setToast(resp?.message || "Failed to save GL Interface.", "danger");
-        }
-      } catch (err) {
-        console.error("[FA GL Save Error]", err);
-        setToast("Error: " + err.message, "danger");
-      }
-    });
-
-    qs('[data-fa-gl-action="cancel"]')?.addEventListener("click", (e) => {
-      e.preventDefault();
-      const form = qs("#fa-gl-form");
-      if (form) form.reset();
-      state.pendingDeleteTag = null;
-      setToast("Screen cleared", "success");
-      setMode(MODES.VIEW);
-    });
-
-    qs('.fa-gl-search')?.addEventListener("click", (e) => {
-      e.preventDefault();
-      openAccountIdSearchModal();
-    });
-
-    qs('[data-fa-gl-action="back"]')?.addEventListener("click", (e) => {
-      e.preventDefault();
-      window.location.href = "fixed-asset-type.html";
-    });
-
-    // Delete action button: hard delete via service
-    qs('[data-fa-gl-action="delete"]')?.addEventListener("click", (e) => {
-      e.preventDefault();
-
-      const session = getSessionSafe();
-      const env = window.Environment || {};
-      const bankId = env.BankID || env.defaultBankId || "00";
-      const storedRelevantId = sessionStorage.getItem("kairo_fa_gl_relevant_id") || bankId;
-      const updateCount = state.updateCount || 0;
-
-      const requestData = {
-        BankID: bankId,
-        RelevantID: storedRelevantId,
-        ModuleID: 8401,
-        UpdateCount: updateCount
-      };
-
-      setToast("Deleting GL Interface...", "info");
-
-      if (!window.FixedAssetsService?.deleteGLInterface) {
-        setToast("Delete service not available.", "danger");
-        return;
-      }
-
-      window.FixedAssetsService.deleteGLInterface(requestData)
-        .then(resp => {
-          if (resp && resp.success) {
-            setToast("GL Interface deleted.", "success");
-            state.pendingDeleteTag = null;
-            setMode(MODES.VIEW);
-            fetchGLInterface(true);
-          } else {
-            setToast(resp?.message || "Failed to delete GL Interface.", "danger");
-          }
-        })
-        .catch(err => {
-          console.error("[FA GL Hard Delete Error]", err);
-          setToast("Error deleting GL Interface.", "danger");
-        });
-    });
-
-    // Account Tag dropdown listener
-    const tagSelect = qs("#AccountTag");
-
-    // Toolbar buttons
-    const alterBtn = qs('[data-fa-gl-grid="alter"]');
-    const removeBtn = qs('[data-fa-gl-grid="remove"]');
-
-    if (tagSelect) {
-      tagSelect.addEventListener("change", () => {
-        const val = tagSelect.value;
-        // In this flow, we don't auto-enable buttons here; 
-        // they enable only after a grid selection in Update mode.
-      });
-    }
-
-    // Alter button logic (Prepare for final save)
-    if (alterBtn) {
-      alterBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        const subCodeId = tagSelect?.value;
-        const accountId = qs("#AccountId")?.value;
-
-        if (!subCodeId || !accountId) {
-          setToast("Please select a record and pick an Account ID first.", "warning");
-          return;
-        }
-
-        // Just notify user that they can now save their changes
-        setToast("Ready to update. Click Save to commit changes.", "info");
-
-        // Ensure Save button is enabled
-        const saveBtn = qs('[data-fa-gl-action="save"]');
-        if (saveBtn) saveBtn.disabled = false;
-      });
-    }
-
-    // Remove button logic (defer removal until Save)
-    if (removeBtn) {
-      removeBtn.addEventListener("click", (e) => {
-        e.preventDefault();
-        const subCodeId = tagSelect?.value;
-        if (!subCodeId) {
-          setToast("No item selected for removal.", "warning");
-          return;
-        }
-
-        // Defer removal: mark then require Save to commit
-        state.pendingDeleteTag = subCodeId;
-
-        // Clear Account fields to show it's being removed
-        const idInput = qs("#AccountId");
-        const nameInput = qs("#AccountName");
-        if (idInput) idInput.value = "";
-        if (nameInput) nameInput.value = "[TO BE REMOVED]";
-
-        setToast("Record marked for removal. Click Save to commit.", "warning");
-
-        // Enable Save button, disable alter to avoid conflicts
-        const saveBtn = qs('[data-fa-gl-action="save"]');
-        if (saveBtn) saveBtn.disabled = false;
-        if (alterBtn) alterBtn.disabled = true;
-        qsa('.fa-legacy-toolbar-btn').forEach(btn => {
-          if (btn !== removeBtn) btn.disabled = true;
-        });
-      });
-    }
-
-    // Grid row selection
-    const grid = qs(".fa-gl-grid tbody");
-    let selectedRow = null;
-    if (grid) {
-      grid.addEventListener("click", (e) => {
-        const tr = e.target.closest("tr");
-        if (!tr || tr.cells.length < 2 || tr.querySelector('.text-muted')) return;
-
-        // "Clicking Edit allows you to select one item from the grid"
-        if (state.mode !== MODES.UPDATE) {
-          setToast("Please click Edit/Update to activate selection mode.", "info");
-          return;
-        }
-
-        if (selectedRow) selectedRow.classList.remove("table-active");
-        selectedRow = tr;
-        selectedRow.classList.add("table-active");
-
-        // Reset pending deletion if user selects a new row
-        state.pendingDeleteTag = null;
-
-        const subCodeId = tr.getAttribute('data-sub-code-id');
-        const id = tr.cells[1].textContent.trim();
-        const name = tr.cells[2]?.textContent.trim() || "";
-
-        const idInput = qs("#AccountId");
-        const nameInput = qs("#AccountName");
-
-        if (tagSelect) {
-          tagSelect.value = subCodeId;
-          tagSelect.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        if (idInput) {
-          idInput.value = id;
-          idInput.dispatchEvent(new Event('input', { bubbles: true }));
-          idInput.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-        if (nameInput) {
-          nameInput.value = name;
-          nameInput.dispatchEvent(new Event('input', { bubbles: true }));
-          nameInput.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-
-        // Enable toolbar buttons once selected
-        if (alterBtn) alterBtn.disabled = false;
-        if (removeBtn) removeBtn.disabled = false;
-
-        qsa('.fa-legacy-toolbar-btn').forEach(btn => btn.disabled = false);
-      });
-    }
-  }
-
-  window.addEventListener("load", () => {
-    bindModeButtons();
-    bindActions();
-    setMode(MODES.VIEW);
-    populateTags();
-    fetchGLInterface();
   });
 })();

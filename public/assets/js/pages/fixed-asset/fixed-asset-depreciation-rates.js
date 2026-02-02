@@ -26,14 +26,12 @@
   function setToast(message, variant = "info") {
     const toast = qs("#faToast");
     if (!toast) {
-      console.log(`[FixedAssets] Toast (${variant}): ${message}`);
+      console.log(`[FixedAssetDepRates] Toast (${variant}): ${message}`);
       return;
     }
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
     toast.textContent = message;
-    // Keep visible for 4 seconds so user can read it
-    window.setTimeout(() => toast.classList.add("d-none"), 4000);
+    toast.className = `fa-alert show ${variant}`;
+    window.setTimeout(() => toast.classList.remove("show"), 5000);
   }
 
   function getSessionSafe() {
@@ -338,19 +336,18 @@
   }
 
   // --- Button logic refactor to match FundSourceMaintenance ---
-  function getActionButton(label) {
-    const desired = String(label || '').trim().toLowerCase();
-    return Array.from(document.querySelectorAll('.cp-actions .cm-shell__action')).find(
-      (btn) => (btn.textContent || '').trim().toLowerCase() === desired
-    );
-  }
-
-  const addBtn = () => getActionButton('Add');
-  const editBtn = () => getActionButton('Edit');
-  const deleteBtn = () => getActionButton('Delete');
-  const saveBtn = () => getActionButton('Save');
-  const cancelBtn = () => getActionButton('Cancel');
-  const viewBtn = () => getActionButton('View');
+  const isActionButton = (target) => {
+    const btn = target?.closest('.cm-shell__action');
+    if (!btn) return null;
+    if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
+    if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
+    if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };
+    if (btn.classList.contains('btn-delete')) return { btn, text: 'delete' };
+    if (btn.classList.contains('btn-save')) return { btn, text: 'save' };
+    if (btn.classList.contains('btn-cancel')) return { btn, text: 'cancel' };
+    const text = (btn.textContent || '').trim().toLowerCase();
+    return { btn, text };
+  };
 
   function setButtonDisabled(btn, disabled) {
     if (!btn) return;
@@ -385,21 +382,22 @@
   function updateActionState() {
     const hasRecord = !!state.currentRecord;
 
-    // FundSourceMaintenance-style behavior:
-    // - Default (page load): View + Cancel enabled, others disabled.
-    // - Record not found (after View): View + Add + Cancel enabled.
-    // - Record found: View + Edit + Delete + Cancel enabled.
-    // - Add/Edit modes: Save + Cancel enabled only.
+    const viewBtn = qs('.btn-view');
+    const addBtn = qs('.btn-add');
+    const editBtn = qs('.btn-edit');
+    const deleteBtn = qs('.btn-delete');
+    const saveBtn = qs('.btn-save');
+    const cancelBtn = qs('.btn-cancel');
 
     // Add Mode
     if (state.mode === MODES.ADD) {
       setFormDisabled(false, { keepRateIdEnabled: true });
-      setButtonDisabled(viewBtn(), true);
-      setButtonDisabled(addBtn(), true);
-      setButtonDisabled(editBtn(), true);
-      setButtonDisabled(deleteBtn(), true);
-      setButtonDisabled(saveBtn(), false);
-      setButtonDisabled(cancelBtn(), false);
+      setButtonDisabled(viewBtn, true);
+      setButtonDisabled(addBtn, true);
+      setButtonDisabled(editBtn, true);
+      setButtonDisabled(deleteBtn, true);
+      setButtonDisabled(saveBtn, false);
+      setButtonDisabled(cancelBtn, false);
       return;
     }
 
@@ -408,43 +406,43 @@
       setFormDisabled(false, { keepRateIdEnabled: false });
       const rateIdInput = qs('#RateId');
       if (rateIdInput) rateIdInput.disabled = true;
-      setButtonDisabled(viewBtn(), true);
-      setButtonDisabled(addBtn(), true);
-      setButtonDisabled(editBtn(), true);
-      setButtonDisabled(deleteBtn(), true);
-      setButtonDisabled(saveBtn(), false);
-      setButtonDisabled(cancelBtn(), false);
+      setButtonDisabled(viewBtn, true);
+      setButtonDisabled(addBtn, true);
+      setButtonDisabled(editBtn, true);
+      setButtonDisabled(deleteBtn, true);
+      setButtonDisabled(saveBtn, false);
+      setButtonDisabled(cancelBtn, false);
       return;
     }
 
     // View Mode
     setFormDisabled(true, { keepRateIdEnabled: true });
-    setButtonDisabled(cancelBtn(), false); // cancel always active
-    setButtonDisabled(saveBtn(), true);
+    setButtonDisabled(cancelBtn, false); // cancel always active
+    setButtonDisabled(saveBtn, true);
 
     if (hasRecord) {
       // Record Found
-      setButtonDisabled(viewBtn(), false);
-      setButtonDisabled(addBtn(), true);
-      setButtonDisabled(editBtn(), false);
-      setButtonDisabled(deleteBtn(), false);
+      setButtonDisabled(viewBtn, false);
+      setButtonDisabled(addBtn, true);
+      setButtonDisabled(editBtn, false);
+      setButtonDisabled(deleteBtn, false);
       return;
     }
 
     if (state.isSearching) {
       // Record Not Found
-      setButtonDisabled(viewBtn(), false);
-      setButtonDisabled(addBtn(), false);
-      setButtonDisabled(editBtn(), true);
-      setButtonDisabled(deleteBtn(), true);
+      setButtonDisabled(viewBtn, false);
+      setButtonDisabled(addBtn, false);
+      setButtonDisabled(editBtn, true);
+      setButtonDisabled(deleteBtn, true);
       return;
     }
 
     // Default State (Page Load)
-    setButtonDisabled(viewBtn(), false);
-    setButtonDisabled(addBtn(), true);
-    setButtonDisabled(editBtn(), true);
-    setButtonDisabled(deleteBtn(), true);
+    setButtonDisabled(viewBtn, false);
+    setButtonDisabled(addBtn, true);
+    setButtonDisabled(editBtn, true);
+    setButtonDisabled(deleteBtn, true);
   }
 
   function setMode(nextMode) {
@@ -807,12 +805,12 @@
       return;
     }
 
-    const btn = e.target.closest('.cp-actions .cm-shell__action');
-    if (!btn || btn.disabled) return;
-    const text = (btn.textContent || '').trim().toLowerCase();
+    const action = isActionButton(e.target);
+    if (!action) return;
+    if (action.btn.disabled) return;
     e.preventDefault();
 
-    if (text === 'add') {
+    if (action.text === 'add') {
       // Preserve RateId
       const preservedRateId = qs('#RateId')?.value || '';
       setMode(MODES.ADD);
@@ -825,7 +823,7 @@
       setToast('Add mode active', 'info');
       return;
     }
-    if (text === 'edit') {
+    if (action.text === 'edit' || action.text === 'update') {
       if (!state.currentRecord) {
         setToast('Load a record first (click View), then Edit.', 'warning');
         return;
@@ -834,7 +832,7 @@
       setToast('Edit mode active', 'info');
       return;
     }
-    if (text === 'cancel') {
+    if (action.text === 'cancel') {
       // If editing, revert to last loaded data
       if (state.mode === MODES.UPDATE && state.currentRecord) {
         bindDepreciationRatesToForm(state.currentRecord);
@@ -852,7 +850,7 @@
       setToast('Screen cleared', 'success');
       return;
     }
-    if (text === 'save') {
+    if (action.text === 'save') {
       if (state.mode === MODES.VIEW) {
         setToast('Switch to Add/Edit before saving.', 'warning');
         return;
@@ -903,7 +901,7 @@
       }
       return;
     }
-    if (text === 'delete') {
+    if (action.text === 'delete') {
       const rateId = (qs('#RateId')?.value || '').trim();
       if (!rateId) {
         setToast('No record selected to delete.', 'warning');
@@ -947,7 +945,7 @@
       }
       return;
     }
-    if (text === 'view') {
+    if (action.text === 'view') {
       await loadAndPopulateDepreciationRates();
       setMode(MODES.VIEW);
       return;
