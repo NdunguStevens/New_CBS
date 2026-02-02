@@ -6184,7 +6184,7 @@
       const header = document.createElement("div");
       header.style.cssText = `
       padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      background: #517a8e;
       color: white;
       display: flex;
       justify-content: space-between;
@@ -6255,7 +6255,7 @@
       const header = document.createElement("div");
       header.style.cssText = `
       padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      background: #517a8e;
       color: white;
       display: flex;
       justify-content: space-between;
@@ -6536,7 +6536,7 @@
       const header = document.createElement("div");
       header.style.cssText = `
       padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      background: #517a8e;
       color: white;
       display: flex;
       justify-content: space-between;
