@@ -2385,12 +2385,30 @@ function loadApplicationData(data) {
 
 // Search Handlers - Branch lookup from database
 async function searchBranch() {
-    if (!branchId.value || branchId.value.trim() === '') {
-        return;
+    // Open branch search modal
+    if (window.BranchSearchModal) {
+        console.log('Opening BranchSearchModal for Branch ID');
+        window.BranchSearchModal.open(branchId, branchName, (selectedBranch) => {
+            console.log('Branch selected:', selectedBranch);
+            
+            // Also sync to Client Branch ID if empty
+            if (!clientBranchId.value || clientBranchId.value.trim() === '') {
+                clientBranchId.value = selectedBranch.branchId || '';
+                clientBranchName.value = selectedBranch.branchName || '';
+            }
+            
+            showMessage('Branch selected: ' + (selectedBranch.branchName || selectedBranch.branchId), 'success');
+        });
+    } else {
+        // Fallback to direct lookup if modal not available
+        console.warn('BranchSearchModal not available, using direct lookup');
+        if (!branchId.value || branchId.value.trim() === '') {
+            showMessage('Please enter a Branch ID', 'warning');
+            return;
+        }
+        const enteredBranchId = branchId.value.trim();
+        await fetchBranchDetails(enteredBranchId, branchName, clientBranchId, clientBranchName, true);
     }
-
-    const enteredBranchId = branchId.value.trim();
-    await fetchBranchDetails(enteredBranchId, branchName, clientBranchId, clientBranchName, true);
 }
 
 async function fetchBranchDetails(branchIdValue, branchNameField, syncBranchIdField = null, syncBranchNameField = null, syncClientBranch = false) {
@@ -2649,13 +2667,23 @@ function searchApplication() {
 }
 
 async function searchClientBranch() {
-    if (!clientBranchId.value || clientBranchId.value.trim() === '') {
-        showMessage('Please enter a Client Branch ID', 'warning');
-        return;
+    // Open branch search modal for Client Branch
+    if (window.BranchSearchModal) {
+        console.log('Opening BranchSearchModal for Client Branch ID');
+        window.BranchSearchModal.open(clientBranchId, clientBranchName, (selectedBranch) => {
+            console.log('Client Branch selected:', selectedBranch);
+            showMessage('Client Branch selected: ' + (selectedBranch.branchName || selectedBranch.branchId), 'success');
+        });
+    } else {
+        // Fallback to direct lookup if modal not available
+        console.warn('BranchSearchModal not available, using direct lookup');
+        if (!clientBranchId.value || clientBranchId.value.trim() === '') {
+            showMessage('Please enter a Client Branch ID', 'warning');
+            return;
+        }
+        const enteredBranchId = clientBranchId.value.trim();
+        await fetchBranchDetails(enteredBranchId, clientBranchName, null, null, false);
     }
-
-    const enteredBranchId = clientBranchId.value.trim();
-    await fetchBranchDetails(enteredBranchId, clientBranchName, null, null, false);
 }
 
 function searchClient() {

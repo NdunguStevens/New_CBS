@@ -1,0 +1,356 @@
+/* =====================================================
+   BRANCH SEARCH MODAL - MATCHING LOAN APPLICATION THEME
+   Field sizes, fonts, and appearance match the main form
+   ===================================================== */
+
+:root {
+    --primary-blue: #2563eb;
+    --primary-dark: #1e40af;
+    --primary-light: #60a5fa;
+    --secondary-gray: #f8fafc;
+    --border-color: #cbd5e1;
+    --text-dark: #1e293b;
+    --text-muted: #64748b;
+    --white: #ffffff;
+    --success: #10b981;
+    --success-dark: #059669;
+}
+
+/* Modal Container */
+#branchSearchModal .modal-dialog {
+    max-width: 700px;
+}
+
+#branchSearchModal .modal-content {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+/* Modal Header - Matches loan application cards */
+#branchSearchModal .modal-header {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    padding: 8px 12px;
+    border: none;
+}
+
+#branchSearchModal .modal-title {
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#branchSearchModal .modal-title i {
+    font-size: 12px;
+}
+
+#branchSearchModal .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+    font-size: 8px;
+    padding: 6px;
+}
+
+#branchSearchModal .btn-close:hover {
+    opacity: 1;
+}
+
+/* Modal Body */
+#branchSearchModal .modal-body {
+    padding: 10px;
+    background: var(--secondary-gray);
+}
+
+/* Search Section - Matches form-card styling */
+#branchSearchModal .search-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+}
+
+#branchSearchModal .search-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+#branchSearchModal .search-field {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Labels - Matching loan application labels */
+#branchSearchModal .search-label {
+    min-width: 80px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--primary-blue);
+    text-align: right;
+    padding-right: 4px;
+}
+
+/* Inputs - Matching loan application form controls */
+#branchSearchModal .search-input {
+    flex: 1;
+    height: 22px;
+    padding: 2px 6px;
+    font-size: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    background: var(--white);
+    color: var(--text-dark);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#branchSearchModal .search-input:focus {
+    outline: none;
+    border-color: var(--primary-blue);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* Operator Select */
+#branchSearchModal .search-operator {
+    width: 80px;
+    height: 22px;
+    padding: 2px 6px;
+    font-size: 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    background: var(--white);
+    color: var(--text-dark);
+    cursor: pointer;
+}
+
+/* Search Buttons */
+#branchSearchModal .search-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+#branchSearchModal .search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#branchSearchModal .search-btn i {
+    font-size: 10px;
+}
+
+#branchSearchModal .search-btn-primary {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: white;
+}
+
+#branchSearchModal .search-btn-primary:hover {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+}
+
+#branchSearchModal .search-btn-secondary {
+    background: var(--white);
+    color: var(--text-muted);
+    border-color: var(--border-color);
+}
+
+#branchSearchModal .search-btn-secondary:hover {
+    background: var(--secondary-gray);
+    color: var(--text-dark);
+}
+
+/* Results Table */
+#branchSearchModal .results-section {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+#branchSearchModal .results-table {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 10px;
+}
+
+#branchSearchModal .results-table thead th {
+    background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark) 100%);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 6px 8px;
+    border: none;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+#branchSearchModal .results-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+#branchSearchModal .results-table tbody tr:hover {
+    background-color: rgba(37, 99, 235, 0.05);
+}
+
+#branchSearchModal .results-table tbody tr.selected {
+    background-color: rgba(37, 99, 235, 0.15) !important;
+}
+
+#branchSearchModal .results-table tbody td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-dark);
+    vertical-align: middle;
+}
+
+#branchSearchModal .results-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Results Container with scroll */
+#branchSearchModal .results-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Pagination */
+#branchSearchModal .pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border-top: 1px solid var(--border-color);
+    background: var(--secondary-gray);
+}
+
+#branchSearchModal .page-info {
+    font-size: 10px;
+    color: var(--text-muted);
+}
+
+#branchSearchModal .pagination-btns {
+    display: flex;
+    gap: 4px;
+}
+
+#branchSearchModal .page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    background: var(--white);
+    color: var(--primary-blue);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#branchSearchModal .page-btn:hover:not(:disabled) {
+    background: var(--primary-blue);
+    color: white;
+}
+
+#branchSearchModal .page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#branchSearchModal .page-btn i {
+    font-size: 10px;
+}
+
+/* Modal Footer */
+#branchSearchModal .modal-footer {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border-color);
+    background: var(--secondary-gray);
+}
+
+#branchSearchModal .modal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 14px;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#branchSearchModal .modal-btn i {
+    font-size: 10px;
+}
+
+#branchSearchModal .modal-btn-primary {
+    background: linear-gradient(135deg, var(--success) 0%, var(--success-dark) 100%);
+    color: white;
+}
+
+#branchSearchModal .modal-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--success-dark) 0%, var(--success) 100%);
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+}
+
+#branchSearchModal .modal-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#branchSearchModal .modal-btn-secondary {
+    background: var(--white);
+    color: var(--text-muted);
+    border-color: var(--border-color);
+}
+
+#branchSearchModal .modal-btn-secondary:hover {
+    background: var(--secondary-gray);
+    color: var(--text-dark);
+}
+
+/* No Results Message */
+#branchSearchModal .no-results {
+    text-align: center;
+    padding: 30px 20px !important;
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+#branchSearchModal .no-results i {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+}
+
+/* Loading Animation */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+#branchSearchModal .bi-hourglass-split {
+    animation: spin 2s linear infinite;
+}
