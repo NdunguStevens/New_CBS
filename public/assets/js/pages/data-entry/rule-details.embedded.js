@@ -112,122 +112,43 @@
   }
 
   function updateRuleDetailsButtons() {
-    // Try multiple selector strategies for action buttons
-    let actionBtns = qsa('.d-flex.justify-content-start.gap-2 button');
-    if (actionBtns.length === 0) {
-      console.log('[RuleDetails] Action button selector 1 failed, trying selector 2');
-      actionBtns = qsa('.d-flex button');
-      if (actionBtns.length === 0) {
-        console.log('[RuleDetails] Action button selector 2 failed, trying selector 3');
-        actionBtns = qsa('button.btn');
-        if (actionBtns.length === 0) {
-          console.log('[RuleDetails] Action button selector 3 failed, trying all buttons');
-          actionBtns = qsa('button');
-        }
-      }
-    }
+    // Collect all action-related buttons
+    const inlineBtns = {
+      new: qs('[data-inline-action="new"]'),
+      alter: qs('[data-inline-action="alter"]'),
+      remove: qs('[data-inline-action="remove"]'),
+      update: qs('[data-inline-action="update"]'),
+      clear: qs('[data-inline-action="clear"]')
+    };
 
-    // Find side buttons using the correct selector matching the HTML structure
-    const sideButtonsContainer = qs('.card-body.p-2 .d-grid.gap-2');
-    let sideBtns = sideButtonsContainer ? qsa('button', sideButtonsContainer) : [];
+    const sideBtns = {
+      view: qs('[data-rd-action="view"]'),
+      add: qs('[data-rd-action="add"]'),
+      edit: qs('[data-rd-action="edit"]'),
+      delete: qs('[data-rd-action="delete"]'),
+      save: qs('[data-rd-action="save"]'),
+      cancel: qs('[data-rd-action="cancel"]')
+    };
 
-    if (!sideBtns || sideBtns.length === 0) {
-      console.log('[RuleDetails] Side buttons container not found, trying fallback selectors');
-      sideBtns = qsa('[data-fa-action], [data-shell-mode]');
-    }
-
-    const hasNoRecords = !rdState.rules || rdState.rules.length === 0;
     const hasRecords = rdState.rules && rdState.rules.length > 0;
-    const hasSelected = rdState.selectedCombo !== null;
     const isEditable = rdState.mode === MODES.ADD || rdState.mode === MODES.EDIT;
 
-    console.log('[RuleDetails] updateRuleDetailsButtons called');
-    console.log('[RuleDetails] - mode:', rdState.mode);
-    console.log('[RuleDetails] - actionBtns found:', actionBtns.length);
-    console.log('[RuleDetails] - sideBtns found:', sideBtns?.length || 0);
-    console.log('[RuleDetails] - hasNoRecords:', hasNoRecords);
-    console.log('[RuleDetails] - hasRecords:', hasRecords);
-    console.log('[RuleDetails] - hasSelected:', hasSelected);
-    console.log('[RuleDetails] - isEditable:', isEditable);
+    console.log('[RuleDetails] updateRuleDetailsButtons - mode:', rdState.mode, 'hasRecords:', hasRecords);
 
-    if (sideBtns && sideBtns.length > 0) {
-      console.log('[RuleDetails] ✓ Found', sideBtns.length, 'side buttons');
+    // Update Side Buttons
+    setButtonDisabled(sideBtns.view, false);
+    setButtonDisabled(sideBtns.add, false); // Always allow adding
+    setButtonDisabled(sideBtns.edit, !hasRecords);
+    setButtonDisabled(sideBtns.delete, !hasRecords);
+    setButtonDisabled(sideBtns.save, !isEditable);
+    setButtonDisabled(sideBtns.cancel, false);
 
-      // Side panel buttons - map by text content for reliability
-      const viewBtn = sideBtns.find(btn => btn.textContent.includes('View'));
-      const addBtn = sideBtns.find(btn => btn.textContent.includes('Add'));
-      const editBtn = sideBtns.find(btn => btn.textContent.includes('Edit'));
-      const delBtn = sideBtns.find(btn => btn.textContent.includes('Delete'));
-      const saveBtn = sideBtns.find(btn => btn.textContent.includes('Save'));
-      const cancelBtn = sideBtns.find(btn => btn.textContent.includes('Cancel'));
-
-      // View button: always enabled
-      setButtonDisabled(viewBtn, false);
-
-      // Add button: ALWAYS enabled (even when no records exist, to allow creating first record)
-      // CRITICAL: This MUST be false to enable the button when there are missing records
-      setButtonDisabled(addBtn, false);
-      console.log('[RuleDetails] ✓ Add button ENABLED (sideBtns):', !addBtn?.disabled);
-
-      // Edit/Delete enabled when grid has records
-      setButtonDisabled(editBtn, !hasRecords);
-      setButtonDisabled(delBtn, !hasRecords);
-
-      // Save only enabled in ADD/EDIT mode
-      setButtonDisabled(saveBtn, !isEditable);
-
-      // Cancel: always enabled (allow user to cancel at any time)
-      setButtonDisabled(cancelBtn, false);
-
-      console.log('[RuleDetails] Side button states - View:', !viewBtn?.disabled, 'Add:', !addBtn?.disabled, 'Edit:', !editBtn?.disabled, 'Delete:', !delBtn?.disabled, 'Save:', !saveBtn?.disabled, 'Cancel:', !cancelBtn?.disabled);
-    } else {
-      console.warn('[RuleDetails] ⚠️ No side buttons found - attempting to enable Add button by direct selection');
-      // Direct selector for Add button as fallback
-      const addBtnDirect = qs('button[data-shell-mode="Add"]') || qsa('button').find(b => b.textContent.includes('Add'));
-      if (addBtnDirect) {
-        setButtonDisabled(addBtnDirect, false);
-        console.log('[RuleDetails] ✓ Add button ENABLED (direct selector):', !addBtnDirect?.disabled);
-      }
-    }
-
-    // Action buttons - mirror side panel buttons
-    if (actionBtns.length >= 5) {
-      setButtonDisabled(actionBtns[0], false);              // New - always enabled
-      setButtonDisabled(actionBtns[1], !hasRecords);        // Alter - enabled when grid has records
-      setButtonDisabled(actionBtns[2], !hasRecords);        // Remove - enabled when grid has records
-      setButtonDisabled(actionBtns[3], !isEditable);        // Update - enabled in ADD/EDIT mode
-      setButtonDisabled(actionBtns[4], !isEditable);        // Clear - enabled in ADD/EDIT mode
-
-
-      console.log('[RuleDetails] Action buttons state - New:', !actionBtns[0]?.disabled, 'Alter:', !actionBtns[1]?.disabled, 'Remove:', !actionBtns[2]?.disabled, 'Update:', !actionBtns[3]?.disabled, 'Clear:', !actionBtns[4]?.disabled);
-    } else {
-      console.warn('[RuleDetails] ⚠️ Expected 5+ action buttons but found:', actionBtns.length);
-      // Fallback: find New button directly
-      const newBtnDirect = qsa('button').find(b => b.textContent.includes('New'));
-      if (newBtnDirect) {
-        setButtonDisabled(newBtnDirect, false);
-        console.log('[RuleDetails] ✓ New button ENABLED (direct selector):', !newBtnDirect?.disabled);
-      }
-    }
-
-    // EMERGENCY FALLBACK: Scan all buttons on page and enable any that look like Add/New buttons
-    const allButtons = qsa('button');
-    let addButtonFound = false;
-    allButtons.forEach((btn, idx) => {
-      const btnText = btn.textContent.toLowerCase().trim();
-      if (btnText === 'add' || btnText === 'new' || btnText.includes('add')) {
-        if (!addButtonFound) {
-          console.log('[RuleDetails] 🔍 Found potential Add button at index', idx, ':', btn.textContent);
-          setButtonDisabled(btn, false);
-          console.log('[RuleDetails] ✓ Enabled button:', btn.textContent, 'disabled state:', btn.disabled);
-          addButtonFound = true;
-        }
-      }
-    });
-
-    if (addButtonFound) {
-      console.log('[RuleDetails] ✅ Add button activated via emergency fallback');
-    }
+    // Update Inline Buttons
+    setButtonDisabled(inlineBtns.new, false);
+    setButtonDisabled(inlineBtns.alter, !hasRecords);
+    setButtonDisabled(inlineBtns.remove, !hasRecords);
+    setButtonDisabled(inlineBtns.update, !isEditable);
+    setButtonDisabled(inlineBtns.clear, !isEditable);
   }
 
   async function loadAndMapProductTypes() {
@@ -555,6 +476,24 @@
     });
 
     console.log('[RuleDetails] Populated Event dropdown with', eventData.length, 'items');
+
+    // Auto-select first event if available and not already selected
+    if (eventSelect.options.length > 1 && !eventSelect.value) {
+      console.log('[RuleDetails] Auto-selecting first event:', eventSelect.options[1].value);
+      eventSelect.value = eventSelect.options[1].value;
+
+      // Trigger change event manually
+      eventSelect.dispatchEvent(new Event('change'));
+
+      // Auto-click View button to load data immediately
+      setTimeout(() => {
+        const viewBtn = qs('[data-rd-action="view"]');
+        if (viewBtn) {
+          console.log('[RuleDetails] Auto-clicking View button');
+          viewBtn.click();
+        }
+      }, 500);
+    }
 
     // Add change listener to filter components and account tags
     if (!eventSelect._changeListenerAdded) {
@@ -1560,376 +1499,329 @@
   }
 
   function bindActionButtons() {
-    const actionBtns = qsa('.d-flex.justify-content-start.gap-2 button');
+    console.log('[RuleDetails] ========== BINDING INLINE ACTION BUTTONS ==========');
 
-    console.log('[RuleDetails] ========== BINDING ACTION BUTTONS ==========');
-    console.log('[RuleDetails] Found', actionBtns.length, 'action buttons');
-    actionBtns.forEach((btn, idx) => {
-      console.log('[RuleDetails] Button[' + idx + ']:', btn.textContent.trim(), 'disabled:', btn.disabled);
+    const inlineBtns = {
+      new: qs('[data-inline-action="new"]'),
+      alter: qs('[data-inline-action="alter"]'),
+      remove: qs('[data-inline-action="remove"]'),
+      update: qs('[data-inline-action="update"]'),
+      clear: qs('[data-inline-action="clear"]')
+    };
+
+    inlineBtns.new?.addEventListener('click', () => {
+      console.log('[RuleDetails] NEW button clicked');
+      clearRuleDetailsForm();
+      const componentSelect = qs('#Component');
+      const debitSelect = qs('#DebitAccountTag');
+      const creditSelect = qs('#CreditAccountTag');
+      const narrationInput = qs('#Narration');
+
+      if (componentSelect) componentSelect.disabled = false;
+      if (debitSelect) debitSelect.disabled = false;
+      if (creditSelect) creditSelect.disabled = false;
+      if (narrationInput) narrationInput.disabled = false;
+
+      setFormMode(MODES.ADD);
+
+      const eventSelect = qs('#Event');
+      const selectedEventID = eventSelect?.value;
+      const componentsData = rdState.currentRuleDropdownData?.components || rdState.comboData?.mapping || [];
+
+      if (selectedEventID && componentSelect) {
+        const eventMappings = componentsData.filter(m => !m.EventID || m.EventID === selectedEventID);
+        const uniqueComponentIds = [...new Set(eventMappings.map(m => m.ComponentID || m.Component))].filter(Boolean);
+
+        while (componentSelect.options.length > 1) componentSelect.remove(1);
+        uniqueComponentIds.forEach(componentId => {
+          const componentData = componentsData.find(m => m.ComponentID === componentId || m.Component === componentId);
+          const option = document.createElement('option');
+          option.value = componentId;
+          option.textContent = componentData?.Description || componentId;
+          componentSelect.appendChild(option);
+        });
+      }
+      setToast('Add mode activated.', 'info');
     });
 
-    if (actionBtns.length >= 5) {
-      // New button
-      actionBtns[0].addEventListener('click', () => {
-        console.log('[RuleDetails] NEW button clicked');
-        const hasLoaded = rdState.rules && rdState.rules.length > 0;
+    // Alter button - enables editing of selected row
+    // Alter button - enables editing of selected row
+    inlineBtns.alter?.addEventListener('click', async () => {
+      console.log('[RuleDetails] ALTER button clicked');
 
-        // FIRST: Get field references BEFORE anything else
-        const componentSelect = qs('#Component') || qs('select[aria-label*="Component"]');
-        const debitSelect = qs('#DebitAccountTag') || qs('select[aria-label*="Debit"]');
-        const creditSelect = qs('#CreditAccountTag') || qs('select[aria-label*="Credit"]');
-        const narrationInput = qs('#Narration') || qs('input[aria-label="Narration"]');
+      // Check if there's a selected row in the grid
+      const selectedRow = qs('#RuleDetailsBody tr.table-active');
 
-        console.log('[RuleDetails] NEW: Field references obtained');
-        console.log('[RuleDetails] NEW: componentSelect:', !!componentSelect);
-        console.log('[RuleDetails] NEW: debitSelect:', !!debitSelect);
-        console.log('[RuleDetails] NEW: creditSelect:', !!creditSelect);
-        console.log('[RuleDetails] NEW: narrationInput:', !!narrationInput);
+      if (!selectedRow || selectedRow.cells.length === 1) {
+        setToast('Please select a row from the grid to edit.', 'warning');
+        return;
+      }
 
-        // SECOND: Clear the form
-        clearRuleDetailsForm();
+      // Get field references
+      const componentSelect = qs('#Component') || qs('select[aria-label*="Component"]');
+      const debitSelect = qs('#DebitAccountTag') || qs('select[aria-label*="Debit"]');
+      const creditSelect = qs('#CreditAccountTag') || qs('select[aria-label*="Credit"]');
+      const narrationInput = qs('#Narration') || qs('input[aria-label="Narration"]');
+      const eventSelect = qs('#Event');
 
-        // THIRD: Explicitly ENABLE all fields IMMEDIATELY (BEFORE setFormMode)
-        if (componentSelect) {
-          componentSelect.disabled = false;
-          console.log('[RuleDetails] NEW: Enabled componentSelect');
-        }
-        if (debitSelect) {
-          debitSelect.disabled = false;
-          console.log('[RuleDetails] NEW: Enabled debitSelect');
-        }
-        if (creditSelect) {
-          creditSelect.disabled = false;
-          console.log('[RuleDetails] NEW: Enabled creditSelect');
-        }
-        if (narrationInput) {
-          narrationInput.disabled = false;
-          console.log('[RuleDetails] NEW: Enabled narrationInput');
-        }
+      // First, ensure dropdowns are populated for the current event
+      const selectedEventID = eventSelect?.value;
+      if (selectedEventID) {
+        console.log('[RuleDetails] ALTER: Populating dropdowns for event:', selectedEventID);
+        await loadEventSpecificDropdowns();
+      }
 
-        // Verify they are enabled
-        console.log('[RuleDetails] NEW: After enable - Component disabled:', componentSelect?.disabled);
-        console.log('[RuleDetails] NEW: After enable - Debit disabled:', debitSelect?.disabled);
-        console.log('[RuleDetails] NEW: After enable - Credit disabled:', creditSelect?.disabled);
-        console.log('[RuleDetails] NEW: After enable - Narration disabled:', narrationInput?.disabled);
+      // Now populate the form fields from the selected row
+      // This will set the dropdown values to match the row data
+      populateInputFieldsFromRow(selectedRow);
 
-        // FOURTH: Set form mode (this will also enable fields, but won't override our setting)
-        setFormMode(MODES.ADD);
+      // Enable all fields for editing
+      if (componentSelect) {
+        componentSelect.disabled = false;
+        console.log('[RuleDetails] ALTER: Component enabled');
+      }
+      if (debitSelect) {
+        debitSelect.disabled = false;
+        console.log('[RuleDetails] ALTER: Debit enabled');
+      }
+      if (creditSelect) {
+        creditSelect.disabled = false;
+        console.log('[RuleDetails] ALTER: Credit enabled');
+      }
+      if (narrationInput) {
+        narrationInput.disabled = false;
+        console.log('[RuleDetails] ALTER: Narration enabled');
+      }
 
-        // FIFTH: Get the selected event and populate dropdowns accordingly
-        const eventSelect = qs('#Event');
-        const selectedEventID = eventSelect?.value;
+      // Set mode to EDIT
+      setFormMode(MODES.EDIT);
 
-        console.log('[RuleDetails] NEW: Selected Event ID:', selectedEventID);
+      // Store the selected row data and index for later update
+      const rowIndex = Array.from(selectedRow.parentElement.children).indexOf(selectedRow);
+      rdState.selectedCombo = {
+        rowElement: selectedRow,
+        rowIndex: rowIndex,
+        componentID: selectedRow.dataset.componentID,
+        drAccountTagID: selectedRow.dataset.drAccountTagID,
+        crAccountTagID: selectedRow.dataset.crAccountTagID,
+        narration: selectedRow.dataset.narration
+      };
 
-        // Use dropdown data from the current rule response if available
-        const componentsData = rdState.currentRuleDropdownData?.components || rdState.comboData?.mapping || [];
-        const debitTagsData = rdState.currentRuleDropdownData?.debitTags || rdState.comboData?.debitTags || [];
-        const creditTagsData = rdState.currentRuleDropdownData?.creditTags || rdState.comboData?.creditTags || [];
+      console.log('[RuleDetails] ALTER: Row data stored:', rdState.selectedCombo);
+      setToast('Edit the fields and click Update to save changes.', 'info');
+    });
 
-        console.log('[RuleDetails] NEW: Using dropdown data:', {
-          hasCurrentRuleData: !!rdState.currentRuleDropdownData,
-          componentsCount: componentsData.length,
-          debitTagsCount: debitTagsData.length,
-          creditTagsCount: creditTagsData.length
-        });
+    // Remove button
+    // Remove button
+    inlineBtns.remove?.addEventListener('click', () => {
+      console.log('[RuleDetails] ========== REMOVE BUTTON CLICKED ==========');
 
-        if (selectedEventID) {
-          // Event is selected - populate Component dropdown ONLY with components for this event
-          console.log('[RuleDetails] NEW: Event selected, loading event-specific components');
+      // Check if there's a selected row in the grid
+      const selectedRow = qs('#RuleDetailsBody tr.table-active');
 
-          // Filter components based on the selected event from current rule data
-          const eventMappings = componentsData.filter(m => !m.EventID || m.EventID === selectedEventID);
-          const uniqueComponentIds = [...new Set(eventMappings.map(m => m.ComponentID || m.Component))].filter(Boolean);
+      console.log('[RuleDetails] Selected row:', selectedRow);
+      console.log('[RuleDetails] Selected row cells length:', selectedRow?.cells?.length);
+      console.log('[RuleDetails] rdState.rules:', rdState.rules);
+      console.log('[RuleDetails] rdState.rules length:', rdState.rules?.length);
 
-          console.log('[RuleDetails] NEW: Components for event', selectedEventID, ':', uniqueComponentIds);
+      if (!selectedRow || selectedRow.cells.length === 1) {
+        console.warn('[RuleDetails] No valid row selected');
+        setToast('Please select a row from the grid to remove.', 'warning');
+        return;
+      }
 
-          // Clear component dropdown and populate with event-specific components
-          if (componentSelect) {
-            while (componentSelect.options.length > 1) {
-              componentSelect.remove(1);
-            }
+      // Get the row index
+      const tbody = selectedRow.parentElement;
+      const allRows = Array.from(tbody.children);
+      const rowIndex = allRows.indexOf(selectedRow);
 
-            uniqueComponentIds.forEach(componentId => {
-              const componentData = componentsData.find(m => m.ComponentID === componentId || m.Component === componentId);
-              const description = componentData?.Description || componentId;
-
-              const option = document.createElement('option');
-              option.value = componentId;
-              option.textContent = description;
-              componentSelect.appendChild(option);
-            });
-
-            console.log('[RuleDetails] NEW: Populated Component dropdown with', uniqueComponentIds.length, 'items for this event');
-
-            // Set up Component-to-Narration auto-fill
-            setupComponentToNarrationAutoFill(componentSelect);
-          }
-
-          // Populate Debit Account Tag dropdown
-          if (debitSelect && debitTagsData) {
-            while (debitSelect.options.length > 1) {
-              debitSelect.remove(1);
-            }
-
-            debitTagsData.forEach(tag => {
-              const option = document.createElement('option');
-              option.value = tag.SubCodeID || tag.DebitAccountTagID || tag.TagID || '';
-              option.textContent = tag.Description || tag.DebitAccountTag || option.value;
-              debitSelect.appendChild(option);
-            });
-
-            console.log('[RuleDetails] NEW: Populated Debit Account Tag dropdown with', debitTagsData.length, 'items');
-          }
-
-          // Populate Credit Account Tag dropdown
-          if (creditSelect && creditTagsData) {
-            while (creditSelect.options.length > 1) {
-              creditSelect.remove(1);
-            }
-
-            creditTagsData.forEach(tag => {
-              const option = document.createElement('option');
-              option.value = tag.SubCodeID || tag.CreditAccountTagID || tag.TagID || '';
-              option.textContent = tag.Description || tag.CreditAccountTag || option.value;
-              creditSelect.appendChild(option);
-            });
-
-            console.log('[RuleDetails] NEW: Populated Credit Account Tag dropdown with', creditTagsData.length, 'items');
-          }
-        } else {
-          // No event selected - clear Component dropdown with message
-          console.log('[RuleDetails] NEW: No event selected, clearing Component dropdown');
-
-          if (componentSelect) {
-            while (componentSelect.options.length > 1) {
-              componentSelect.remove(1);
-            }
-            // Add placeholder option
-            const placeholderOption = document.createElement('option');
-            placeholderOption.value = '';
-            placeholderOption.textContent = '--Select an Event first--';
-            placeholderOption.disabled = true;
-            componentSelect.appendChild(placeholderOption);
-          }
-        }
-
-        // Final check
-        console.log('[RuleDetails] NEW: Final state - Component disabled:', componentSelect?.disabled);
-        console.log('[RuleDetails] NEW: Final state - Debit disabled:', debitSelect?.disabled);
-        console.log('[RuleDetails] NEW: Final state - Credit disabled:', creditSelect?.disabled);
-        console.log('[RuleDetails] NEW: Final state - Narration disabled:', narrationInput?.disabled);
-
-        if (!hasLoaded) {
-          setToast('No records loaded. You can create a new rule detail. Enter the details and click Save.', 'info');
-        } else {
-          setToast('Enter rule details and click Save to add.', 'info');
-        }
+      console.log('[RuleDetails] Total rows in tbody:', allRows.length);
+      console.log('[RuleDetails] Row index:', rowIndex);
+      console.log('[RuleDetails] Row to remove:', {
+        index: rowIndex,
+        componentID: selectedRow.dataset.componentID,
+        drAccountTagID: selectedRow.dataset.drAccountTagID,
+        crAccountTagID: selectedRow.dataset.crAccountTagID
       });
 
-      // Alter button - enables editing of selected row
-      actionBtns[1].addEventListener('click', async () => {
-        console.log('[RuleDetails] ALTER button clicked');
+      // Confirm deletion
+      if (!confirm('Remove this rule detail? This action cannot be undone.')) {
+        console.log('[RuleDetails] User cancelled deletion');
+        return;
+      }
 
-        // Check if there's a selected row in the grid
-        const selectedRow = qs('#RuleDetailsBody tr.table-active');
+      console.log('[RuleDetails] User confirmed deletion');
 
-        if (!selectedRow || selectedRow.cells.length === 1) {
-          setToast('Please select a row from the grid to edit.', 'warning');
+      // Validate rdState.rules exists and has items
+      if (!rdState.rules || !Array.isArray(rdState.rules)) {
+        console.error('[RuleDetails] rdState.rules is not an array:', rdState.rules);
+        setToast('Error: Cannot remove record - data structure invalid.', 'danger');
+        return;
+      }
+
+      if (rdState.rules.length === 0) {
+        console.error('[RuleDetails] rdState.rules is empty');
+        setToast('Error: No records to remove.', 'danger');
+        return;
+      }
+
+      // Validate row index
+      if (rowIndex < 0 || rowIndex >= rdState.rules.length) {
+        console.error('[RuleDetails] Invalid row index:', rowIndex, 'Array length:', rdState.rules.length);
+        setToast('Error: Invalid row selection.', 'danger');
+        return;
+      }
+
+      console.log('[RuleDetails] BEFORE removal - rdState.rules:', JSON.stringify(rdState.rules));
+      console.log('[RuleDetails] Removing record at index:', rowIndex);
+      console.log('[RuleDetails] Record to remove:', rdState.rules[rowIndex]);
+
+      // Remove from rdState.rules array
+      const removedRecord = rdState.rules.splice(rowIndex, 1);
+
+      console.log('[RuleDetails] AFTER removal - rdState.rules:', JSON.stringify(rdState.rules));
+      console.log('[RuleDetails] Removed record:', removedRecord);
+      console.log('[RuleDetails] Remaining records count:', rdState.rules.length);
+
+      // Refresh the grid
+      console.log('[RuleDetails] Refreshing grid with', rdState.rules.length, 'records');
+      populateRuleDetailsGrid(rdState.rules);
+
+      // Clear form fields
+      clearRuleDetailsForm();
+
+      // Reset to VIEW mode
+      setFormMode(MODES.VIEW);
+
+      // Clear selection state
+      rdState.selectedCombo = null;
+      rdState.selectedComboIndex = -1;
+
+      setToast('Rule detail removed successfully.', 'success');
+      console.log('[RuleDetails] ========== REMOVE OPERATION COMPLETED ==========');
+    });
+
+    // Update button - handles both ADD and EDIT modes
+    console.log('[RuleDetails] Binding Update button');
+
+    inlineBtns.update?.addEventListener('click', (event) => {
+      console.log('[RuleDetails] ========================================');
+      console.log('[RuleDetails] UPDATE BUTTON CLICKED!');
+      console.log('[RuleDetails] Event:', event);
+      console.log('[RuleDetails] Target:', event.target);
+      console.log('[RuleDetails] Current mode:', rdState.mode);
+      console.log('[RuleDetails] MODES.ADD:', MODES.ADD);
+      console.log('[RuleDetails] Mode is ADD?', rdState.mode === MODES.ADD);
+      console.log('[RuleDetails] Button disabled?', inlineBtns.update?.disabled);
+      console.log('[RuleDetails] ========================================');
+
+      if (rdState.mode === MODES.ADD) {
+        // ADD mode: Create new record from form fields and add to grid
+        console.log('[RuleDetails] Processing ADD mode - creating new record');
+
+        // Get form field values
+        const componentSelect = qs('#Component');
+        const debitSelect = qs('#DebitAccountTag');
+        const creditSelect = qs('#CreditAccountTag');
+        const narrationInput = qs('#Narration');
+        const eventSelect = qs('#Event');
+
+        const componentID = componentSelect?.value || '';
+        const componentText = componentSelect?.options[componentSelect?.selectedIndex]?.textContent || '';
+        const debitTagID = debitSelect?.value || '';
+        const debitTagText = debitSelect?.options[debitSelect?.selectedIndex]?.textContent || '';
+        const creditTagID = creditSelect?.value || '';
+        const creditTagText = creditSelect?.options[creditSelect?.selectedIndex]?.textContent || '';
+        const narration = narrationInput?.value || '';
+        const eventID = eventSelect?.value || '';
+
+        console.log('[RuleDetails] Form values:', { componentID, debitTagID, creditTagID, narration, eventID });
+
+        // Validate required fields
+        if (!componentID || !debitTagID || !creditTagID) {
+          setToast('Please fill in all required fields (Component, Debit Tag, Credit Tag).', 'warning');
           return;
         }
 
-        // Get field references
-        const componentSelect = qs('#Component') || qs('select[aria-label*="Component"]');
-        const debitSelect = qs('#DebitAccountTag') || qs('select[aria-label*="Debit"]');
-        const creditSelect = qs('#CreditAccountTag') || qs('select[aria-label*="Credit"]');
-        const narrationInput = qs('#Narration') || qs('input[aria-label="Narration"]');
-        const eventSelect = qs('#Event');
-
-        // First, ensure dropdowns are populated for the current event
-        const selectedEventID = eventSelect?.value;
-        if (selectedEventID) {
-          console.log('[RuleDetails] ALTER: Populating dropdowns for event:', selectedEventID);
-          await loadEventSpecificDropdowns();
-        }
-
-        // Now populate the form fields from the selected row
-        // This will set the dropdown values to match the row data
-        populateInputFieldsFromRow(selectedRow);
-
-        // Enable all fields for editing
-        if (componentSelect) {
-          componentSelect.disabled = false;
-          console.log('[RuleDetails] ALTER: Component enabled');
-        }
-        if (debitSelect) {
-          debitSelect.disabled = false;
-          console.log('[RuleDetails] ALTER: Debit enabled');
-        }
-        if (creditSelect) {
-          creditSelect.disabled = false;
-          console.log('[RuleDetails] ALTER: Credit enabled');
-        }
-        if (narrationInput) {
-          narrationInput.disabled = false;
-          console.log('[RuleDetails] ALTER: Narration enabled');
-        }
-
-        // Set mode to EDIT
-        setFormMode(MODES.EDIT);
-
-        // Store the selected row data and index for later update
-        const rowIndex = Array.from(selectedRow.parentElement.children).indexOf(selectedRow);
-        rdState.selectedCombo = {
-          rowElement: selectedRow,
-          rowIndex: rowIndex,
-          componentID: selectedRow.dataset.componentID,
-          drAccountTagID: selectedRow.dataset.drAccountTagID,
-          crAccountTagID: selectedRow.dataset.crAccountTagID,
-          narration: selectedRow.dataset.narration
+        // Create new record object
+        const newRecord = {
+          SLNo: (rdState.rules?.length || 0) + 1,
+          EventID: eventID,
+          ComponentID: componentID,
+          Component: componentText,
+          DrAccountTagID: debitTagID,
+          DebitAccountTag: debitTagText,
+          CrAccountTagID: creditTagID,
+          CreditAccountTag: creditTagText,
+          DrTrxDescription: '',  // Not in current form
+          DebitTrxID: '',
+          CrTrxDescription: '',  // Not in current form
+          CreditTrxID: '',
+          Narration: narration
         };
 
-        console.log('[RuleDetails] ALTER: Row data stored:', rdState.selectedCombo);
-        setToast('Edit the fields and click Update to save changes.', 'info');
-      });
+        console.log('[RuleDetails] New record created:', newRecord);
 
-      // Remove button
-      actionBtns[2].addEventListener('click', () => {
-        console.log('[RuleDetails] ========== REMOVE BUTTON CLICKED ==========');
-
-        // Check if there's a selected row in the grid
-        const selectedRow = qs('#RuleDetailsBody tr.table-active');
-
-        console.log('[RuleDetails] Selected row:', selectedRow);
-        console.log('[RuleDetails] Selected row cells length:', selectedRow?.cells?.length);
-        console.log('[RuleDetails] rdState.rules:', rdState.rules);
-        console.log('[RuleDetails] rdState.rules length:', rdState.rules?.length);
-
-        if (!selectedRow || selectedRow.cells.length === 1) {
-          console.warn('[RuleDetails] No valid row selected');
-          setToast('Please select a row from the grid to remove.', 'warning');
-          return;
+        // Add to rules array
+        if (!rdState.rules) {
+          rdState.rules = [];
         }
+        rdState.rules.push(newRecord);
 
-        // Get the row index
-        const tbody = selectedRow.parentElement;
-        const allRows = Array.from(tbody.children);
-        const rowIndex = allRows.indexOf(selectedRow);
+        console.log('[RuleDetails] Added to rdState.rules, total records:', rdState.rules.length);
+        console.log('[RuleDetails] Current rdState.rules:', rdState.rules);
 
-        console.log('[RuleDetails] Total rows in tbody:', allRows.length);
-        console.log('[RuleDetails] Row index:', rowIndex);
-        console.log('[RuleDetails] Row to remove:', {
-          index: rowIndex,
-          componentID: selectedRow.dataset.componentID,
-          drAccountTagID: selectedRow.dataset.drAccountTagID,
-          crAccountTagID: selectedRow.dataset.crAccountTagID
-        });
-
-        // Confirm deletion
-        if (!confirm('Remove this rule detail? This action cannot be undone.')) {
-          console.log('[RuleDetails] User cancelled deletion');
-          return;
-        }
-
-        console.log('[RuleDetails] User confirmed deletion');
-
-        // Validate rdState.rules exists and has items
-        if (!rdState.rules || !Array.isArray(rdState.rules)) {
-          console.error('[RuleDetails] rdState.rules is not an array:', rdState.rules);
-          setToast('Error: Cannot remove record - data structure invalid.', 'danger');
-          return;
-        }
-
-        if (rdState.rules.length === 0) {
-          console.error('[RuleDetails] rdState.rules is empty');
-          setToast('Error: No records to remove.', 'danger');
-          return;
-        }
-
-        // Validate row index
-        if (rowIndex < 0 || rowIndex >= rdState.rules.length) {
-          console.error('[RuleDetails] Invalid row index:', rowIndex, 'Array length:', rdState.rules.length);
-          setToast('Error: Invalid row selection.', 'danger');
-          return;
-        }
-
-        console.log('[RuleDetails] BEFORE removal - rdState.rules:', JSON.stringify(rdState.rules));
-        console.log('[RuleDetails] Removing record at index:', rowIndex);
-        console.log('[RuleDetails] Record to remove:', rdState.rules[rowIndex]);
-
-        // Remove from rdState.rules array
-        const removedRecord = rdState.rules.splice(rowIndex, 1);
-
-        console.log('[RuleDetails] AFTER removal - rdState.rules:', JSON.stringify(rdState.rules));
-        console.log('[RuleDetails] Removed record:', removedRecord);
-        console.log('[RuleDetails] Remaining records count:', rdState.rules.length);
-
-        // Refresh the grid
-        console.log('[RuleDetails] Refreshing grid with', rdState.rules.length, 'records');
+        // Refresh grid
+        console.log('[RuleDetails] Calling populateRuleDetailsGrid with', rdState.rules.length, 'records');
         populateRuleDetailsGrid(rdState.rules);
 
-        // Clear form fields
-        clearRuleDetailsForm();
+        // Clear form fields (except Product Types and Event)
+        if (componentSelect) componentSelect.value = '';
+        if (debitSelect) debitSelect.value = '';
+        if (creditSelect) creditSelect.value = '';
+        if (narrationInput) narrationInput.value = '';
+        // Keep Event dropdown selected so user can add more records for same event
 
         // Reset to VIEW mode
         setFormMode(MODES.VIEW);
 
-        // Clear selection state
-        rdState.selectedCombo = null;
-        rdState.selectedComboIndex = -1;
+        setToast('Rule detail added to grid successfully.', 'success');
+        console.log('[RuleDetails] ADD operation completed successfully');
 
-        setToast('Rule detail removed successfully.', 'success');
-        console.log('[RuleDetails] ========== REMOVE OPERATION COMPLETED ==========');
-      });
+      } else if (rdState.mode === MODES.EDIT && rdState.selectedCombo) {
+        // EDIT mode: Update the existing record with amended values
+        console.log('[RuleDetails] Processing EDIT mode - updating existing record');
 
-      // Update button - handles both ADD and EDIT modes
-      console.log('[RuleDetails] Binding Update button (actionBtns[3])');
-      console.log('[RuleDetails] Update button element:', actionBtns[3]);
-      console.log('[RuleDetails] Update button text:', actionBtns[3]?.textContent);
-      console.log('[RuleDetails] Update button disabled:', actionBtns[3]?.disabled);
+        // Get form field values (the amended values)
+        const componentSelect = qs('#Component');
+        const debitSelect = qs('#DebitAccountTag');
+        const creditSelect = qs('#CreditAccountTag');
+        const narrationInput = qs('#Narration');
+        const eventSelect = qs('#Event');
 
-      actionBtns[3].addEventListener('click', (event) => {
-        console.log('[RuleDetails] ========================================');
-        console.log('[RuleDetails] UPDATE BUTTON CLICKED!');
-        console.log('[RuleDetails] Event:', event);
-        console.log('[RuleDetails] Target:', event.target);
-        console.log('[RuleDetails] Current mode:', rdState.mode);
-        console.log('[RuleDetails] MODES.ADD:', MODES.ADD);
-        console.log('[RuleDetails] Mode is ADD?', rdState.mode === MODES.ADD);
-        console.log('[RuleDetails] Button disabled?', actionBtns[3].disabled);
-        console.log('[RuleDetails] ========================================');
+        const componentID = componentSelect?.value || '';
+        const componentText = componentSelect?.options[componentSelect?.selectedIndex]?.textContent || '';
+        const debitTagID = debitSelect?.value || '';
+        const debitTagText = debitSelect?.options[debitSelect?.selectedIndex]?.textContent || '';
+        const creditTagID = creditSelect?.value || '';
+        const creditTagText = creditSelect?.options[creditSelect?.selectedIndex]?.textContent || '';
+        const narration = narrationInput?.value || '';
+        const eventID = eventSelect?.value || '';
 
-        if (rdState.mode === MODES.ADD) {
-          // ADD mode: Create new record from form fields and add to grid
-          console.log('[RuleDetails] Processing ADD mode - creating new record');
+        console.log('[RuleDetails] Amended form values:', { componentID, debitTagID, creditTagID, narration, eventID });
 
-          // Get form field values
-          const componentSelect = qs('#Component');
-          const debitSelect = qs('#DebitAccountTag');
-          const creditSelect = qs('#CreditAccountTag');
-          const narrationInput = qs('#Narration');
-          const eventSelect = qs('#Event');
+        // Validate required fields
+        if (!componentID || !debitTagID || !creditTagID) {
+          setToast('Please fill in all required fields (Component, Debit Tag, Credit Tag).', 'warning');
+          return;
+        }
 
-          const componentID = componentSelect?.value || '';
-          const componentText = componentSelect?.options[componentSelect?.selectedIndex]?.textContent || '';
-          const debitTagID = debitSelect?.value || '';
-          const debitTagText = debitSelect?.options[debitSelect?.selectedIndex]?.textContent || '';
-          const creditTagID = creditSelect?.value || '';
-          const creditTagText = creditSelect?.options[creditSelect?.selectedIndex]?.textContent || '';
-          const narration = narrationInput?.value || '';
-          const eventID = eventSelect?.value || '';
-
-          console.log('[RuleDetails] Form values:', { componentID, debitTagID, creditTagID, narration, eventID });
-
-          // Validate required fields
-          if (!componentID || !debitTagID || !creditTagID) {
-            setToast('Please fill in all required fields (Component, Debit Tag, Credit Tag).', 'warning');
-            return;
-          }
-
-          // Create new record object
-          const newRecord = {
-            SLNo: (rdState.rules?.length || 0) + 1,
+        // Find the record in rdState.rules using the rowIndex
+        const rowIndex = rdState.selectedCombo.rowIndex;
+        if (rowIndex >= 0 && rowIndex < rdState.rules.length) {
+          // Update the record in the array
+          rdState.rules[rowIndex] = {
+            ...rdState.rules[rowIndex],
             EventID: eventID,
             ComponentID: componentID,
             Component: componentText,
@@ -1937,183 +1829,106 @@
             DebitAccountTag: debitTagText,
             CrAccountTagID: creditTagID,
             CreditAccountTag: creditTagText,
-            DrTrxDescription: '',  // Not in current form
-            DebitTrxID: '',
-            CrTrxDescription: '',  // Not in current form
-            CreditTrxID: '',
             Narration: narration
           };
 
-          console.log('[RuleDetails] New record created:', newRecord);
+          console.log('[RuleDetails] Updated record at index', rowIndex, ':', rdState.rules[rowIndex]);
 
-          // Add to rules array
-          if (!rdState.rules) {
-            rdState.rules = [];
-          }
-          rdState.rules.push(newRecord);
-
-          console.log('[RuleDetails] Added to rdState.rules, total records:', rdState.rules.length);
-          console.log('[RuleDetails] Current rdState.rules:', rdState.rules);
-
-          // Refresh grid
-          console.log('[RuleDetails] Calling populateRuleDetailsGrid with', rdState.rules.length, 'records');
+          // Refresh grid with updated data
+          console.log('[RuleDetails] Refreshing grid with updated data');
           populateRuleDetailsGrid(rdState.rules);
 
-          // Clear form fields (except Product Types and Event)
+          // Clear form fields
           if (componentSelect) componentSelect.value = '';
           if (debitSelect) debitSelect.value = '';
           if (creditSelect) creditSelect.value = '';
           if (narrationInput) narrationInput.value = '';
-          // Keep Event dropdown selected so user can add more records for same event
 
           // Reset to VIEW mode
           setFormMode(MODES.VIEW);
 
-          setToast('Rule detail added to grid successfully.', 'success');
-          console.log('[RuleDetails] ADD operation completed successfully');
+          // Clear selection
+          rdState.selectedCombo = null;
+          rdState.selectedComboIndex = -1;
 
-        } else if (rdState.mode === MODES.EDIT && rdState.selectedCombo) {
-          // EDIT mode: Update the existing record with amended values
-          console.log('[RuleDetails] Processing EDIT mode - updating existing record');
-
-          // Get form field values (the amended values)
-          const componentSelect = qs('#Component');
-          const debitSelect = qs('#DebitAccountTag');
-          const creditSelect = qs('#CreditAccountTag');
-          const narrationInput = qs('#Narration');
-          const eventSelect = qs('#Event');
-
-          const componentID = componentSelect?.value || '';
-          const componentText = componentSelect?.options[componentSelect?.selectedIndex]?.textContent || '';
-          const debitTagID = debitSelect?.value || '';
-          const debitTagText = debitSelect?.options[debitSelect?.selectedIndex]?.textContent || '';
-          const creditTagID = creditSelect?.value || '';
-          const creditTagText = creditSelect?.options[creditSelect?.selectedIndex]?.textContent || '';
-          const narration = narrationInput?.value || '';
-          const eventID = eventSelect?.value || '';
-
-          console.log('[RuleDetails] Amended form values:', { componentID, debitTagID, creditTagID, narration, eventID });
-
-          // Validate required fields
-          if (!componentID || !debitTagID || !creditTagID) {
-            setToast('Please fill in all required fields (Component, Debit Tag, Credit Tag).', 'warning');
-            return;
-          }
-
-          // Find the record in rdState.rules using the rowIndex
-          const rowIndex = rdState.selectedCombo.rowIndex;
-          if (rowIndex >= 0 && rowIndex < rdState.rules.length) {
-            // Update the record in the array
-            rdState.rules[rowIndex] = {
-              ...rdState.rules[rowIndex],
-              EventID: eventID,
-              ComponentID: componentID,
-              Component: componentText,
-              DrAccountTagID: debitTagID,
-              DebitAccountTag: debitTagText,
-              CrAccountTagID: creditTagID,
-              CreditAccountTag: creditTagText,
-              Narration: narration
-            };
-
-            console.log('[RuleDetails] Updated record at index', rowIndex, ':', rdState.rules[rowIndex]);
-
-            // Refresh grid with updated data
-            console.log('[RuleDetails] Refreshing grid with updated data');
-            populateRuleDetailsGrid(rdState.rules);
-
-            // Clear form fields
-            if (componentSelect) componentSelect.value = '';
-            if (debitSelect) debitSelect.value = '';
-            if (creditSelect) creditSelect.value = '';
-            if (narrationInput) narrationInput.value = '';
-
-            // Reset to VIEW mode
-            setFormMode(MODES.VIEW);
-
-            // Clear selection
-            rdState.selectedCombo = null;
-            rdState.selectedComboIndex = -1;
-
-            setToast('Rule detail updated successfully.', 'success');
-            console.log('[RuleDetails] EDIT operation completed successfully');
-          } else {
-            console.error('[RuleDetails] Invalid row index:', rowIndex);
-            setToast('Error: Could not find the record to update.', 'danger');
-          }
+          setToast('Rule detail updated successfully.', 'success');
+          console.log('[RuleDetails] EDIT operation completed successfully');
         } else {
-          setToast('Please select a rule detail to update.', 'warning');
+          console.error('[RuleDetails] Invalid row index:', rowIndex);
+          setToast('Error: Could not find the record to update.', 'danger');
         }
-      });
+      } else {
+        setToast('Please select a rule detail to update.', 'warning');
+      }
+    });
 
-      // Clear button
-      actionBtns[4].addEventListener('click', () => {
-        console.log('[RuleDetails] Clear button clicked');
-        console.log('[RuleDetails] Clearing form fields and resetting to VIEW mode');
+    // Clear button
+    // Clear button
+    inlineBtns.clear?.addEventListener('click', () => {
+      console.log('[RuleDetails] Clear button clicked');
+      console.log('[RuleDetails] Clearing form fields and resetting to VIEW mode');
 
-        // Get form field references
-        const componentSelect = qs('#Component') || qs('select[aria-label*="Component"]');
-        const debitSelect = qs('#DebitAccountTag') || qs('select[aria-label*="Debit"]');
-        const creditSelect = qs('#CreditAccountTag') || qs('select[aria-label*="Credit"]');
-        const narrationInput = qs('#Narration') || qs('input[aria-label="Narration"]');
+      // Get form field references
+      const componentSelect = qs('#Component') || qs('select[aria-label*="Component"]');
+      const debitSelect = qs('#DebitAccountTag') || qs('select[aria-label*="Debit"]');
+      const creditSelect = qs('#CreditAccountTag') || qs('select[aria-label*="Credit"]');
+      const narrationInput = qs('#Narration') || qs('input[aria-label="Narration"]');
 
-        // Reset dropdowns to default "--Select--" option
-        if (componentSelect) {
-          componentSelect.value = '';
-          console.log('[RuleDetails] Component dropdown reset to default');
-        }
-        if (debitSelect) {
-          debitSelect.value = '';
-          console.log('[RuleDetails] Debit Account Tag dropdown reset to default');
-        }
-        if (creditSelect) {
-          creditSelect.value = '';
-          console.log('[RuleDetails] Credit Account Tag dropdown reset to default');
-        }
+      // Reset dropdowns to default "--Select--" option
+      if (componentSelect) {
+        componentSelect.value = '';
+        console.log('[RuleDetails] Component dropdown reset to default');
+      }
+      if (debitSelect) {
+        debitSelect.value = '';
+        console.log('[RuleDetails] Debit Account Tag dropdown reset to default');
+      }
+      if (creditSelect) {
+        creditSelect.value = '';
+        console.log('[RuleDetails] Credit Account Tag dropdown reset to default');
+      }
 
-        // Clear narration field
-        if (narrationInput) {
-          narrationInput.value = '';
-          console.log('[RuleDetails] Narration field cleared');
-        }
+      // Clear narration field
+      if (narrationInput) {
+        narrationInput.value = '';
+        console.log('[RuleDetails] Narration field cleared');
+      }
 
-        // Clear grid row selection (remove highlight)
-        const allRows = qsa('#RuleDetailsBody tr');
-        allRows.forEach(r => r.classList.remove('table-active'));
-        console.log('[RuleDetails] Grid row selection cleared');
+      // Clear grid row selection (remove highlight)
+      const allRows = qsa('#RuleDetailsBody tr');
+      allRows.forEach(r => r.classList.remove('table-active'));
+      console.log('[RuleDetails] Grid row selection cleared');
 
-        // Clear selection state but keep rules data intact
-        rdState.selectedCombo = null;
-        rdState.selectedComboIndex = -1;
-        console.log('[RuleDetails] Selection state cleared');
+      // Clear selection state but keep rules data intact
+      rdState.selectedCombo = null;
+      rdState.selectedComboIndex = -1;
+      console.log('[RuleDetails] Selection state cleared');
 
-        // Reset to VIEW mode - this will disable Clear and Update buttons
-        // and enable New, Alter, Remove buttons (based on grid state)
-        setFormMode(MODES.VIEW);
-        console.log('[RuleDetails] Mode reset to VIEW');
+      // Reset to VIEW mode - this will disable Clear and Update buttons
+      // and enable New, Alter, Remove buttons (based on grid state)
+      setFormMode(MODES.VIEW);
+      console.log('[RuleDetails] Mode reset to VIEW');
 
-        setToast('Form cleared. Grid data preserved.', 'info');
-        console.log('[RuleDetails] Clear operation completed - form cleared, buttons updated');
-      });
-    }
+      setToast('Form cleared. Grid data preserved.', 'info');
+      console.log('[RuleDetails] Clear operation completed - form cleared, buttons updated');
+    });
+
 
     // Bind the View button in the Actions card
     bindViewButton();
   }
 
   function bindViewButton() {
-    // Find the View button - it's the first btn-outline-info button in the Actions card
-    const allButtons = qsa('button.btn-outline-info');
-    let viewButton = null;
-    for (let btn of allButtons) {
-      if (btn.textContent.includes('View')) {
-        viewButton = btn;
-        break;
-      }
-    }
+    // Find the View button - it's the button with data-rd-action="view"
+    let viewButton = qs('[data-rd-action="view"]');
     if (!viewButton) {
-      const actionsCard = qs('.card:has(.bi-lightning) .btn-outline-info') || qs('.d-grid.gap-2 .btn-outline-info');
-      viewButton = actionsCard;
+      const allButtons = qsa('button');
+      for (let btn of allButtons) {
+        if (btn.textContent.includes('View')) {
+          viewButton = btn;
+          break;
+        }
+      }
     }
     if (viewButton) {
       // Remove any existing listeners to prevent duplicates
@@ -2172,22 +1987,16 @@
           rows = gridData;
         }
         console.log('[RuleDetails][DEBUG] rows to populate grid:', rows);
-        // Populate the grid with rows from service response (do NOT clear here, populateRuleDetailsGrid will do it)
+        // Populate the grid with rows from service response
         populateRuleDetailsGrid(rows);
         // Only auto-populate if there are real data rows
         if (rows.length > 0) {
           const tbody = qs('#RuleDetailsBody');
           if (tbody && tbody.rows.length > 0) {
             const firstRow = tbody.rows[0];
-            // Check if this is a real data row (has 5+ cells and not placeholder)
             if (firstRow.cells.length >= 5 && !firstRow.textContent.includes('No records to display')) {
-              console.log('[RuleDetails][DEBUG] Auto-populating form from first row');
               populateInputFieldsFromRow(firstRow);
-            } else {
-              console.warn('[RuleDetails][DEBUG] First row is placeholder, skipping auto-populate. Cells:', firstRow.cells.length);
             }
-          } else {
-            console.warn('[RuleDetails][DEBUG] tbody is empty or not found after grid population');
           }
         }
         setToast(`Loaded ${rows.length} rule detail(s).`, rows.length > 0 ? 'success' : 'info');
@@ -2199,33 +2008,31 @@
   }
 
   function bindSideButtons() {
-    // Find the side panel buttons using the actual HTML structure
-    // The buttons are in a card-body with class 'p-2' and d-grid gap-2
-    const sideButtonsContainer = qs('.card-body.p-2 .d-grid.gap-2');
+    // Find the side panel buttons using the de-action-panel structure or direct data attributes
+    const sideButtonsContainer = qs('.de-action-panel');
+    const allActionBtns = qsa('[data-rd-action]');
 
-    if (!sideButtonsContainer) {
-      console.warn('[RuleDetails] Side buttons container not found');
+    // Combine buttons from container and from direct selection for robustness
+    const btns = Array.from(new Set([
+      ...(sideButtonsContainer ? qsa('button', sideButtonsContainer) : []),
+      ...allActionBtns
+    ]));
+
+    if (btns.length === 0) {
+      console.warn('[RuleDetails] No action buttons found for binding');
       return;
     }
 
-    const sideBtns = qsa('button', sideButtonsContainer);
+    console.log('[RuleDetails] Binding', btns.length, 'action buttons');
 
-    if (!sideBtns || sideBtns.length === 0) {
-      console.warn('[RuleDetails] No side buttons found in container');
-      return;
-    }
+    const viewBtn = btns.find(btn => btn.getAttribute('data-rd-action') === 'view' || btn.textContent.includes('View'));
+    const addBtn = btns.find(btn => btn.getAttribute('data-rd-action') === 'add' || btn.textContent.includes('Add'));
+    const editBtn = btns.find(btn => btn.getAttribute('data-rd-action') === 'edit' || btn.textContent.includes('Edit'));
+    const delBtn = btns.find(btn => btn.getAttribute('data-rd-action') === 'delete' || btn.textContent.includes('Delete'));
+    const saveBtn = btns.find(btn => btn.getAttribute('data-rd-action') === 'save' || btn.textContent.includes('Save'));
+    const cancelBtn = btns.find(btn => btn.getAttribute('data-rd-action') === 'cancel' || btn.textContent.includes('Cancel'));
 
-    console.log('[RuleDetails] Found', sideBtns.length, 'side buttons');
-
-    // Map buttons by their text content for reliability
-    const viewBtn = sideBtns.find(btn => btn.textContent.includes('View'));
-    const addBtn = sideBtns.find(btn => btn.textContent.includes('Add'));
-    const editBtn = sideBtns.find(btn => btn.textContent.includes('Edit'));
-    const delBtn = sideBtns.find(btn => btn.textContent.includes('Delete'));
-    const saveBtn = sideBtns.find(btn => btn.textContent.includes('Save'));
-    const cancelBtn = sideBtns.find(btn => btn.textContent.includes('Cancel'));
-
-    console.log('[RuleDetails] Side buttons mapped:', {
+    console.log('[RuleDetails] Action buttons mapped:', {
       view: !!viewBtn,
       add: !!addBtn,
       edit: !!editBtn,
@@ -2242,151 +2049,73 @@
 
     addBtn?.addEventListener('click', () => {
       console.log('[RuleDetails] ADD (side button) clicked');
-      const hasLoaded = rdState.rules && rdState.rules.length > 0;
 
-      // FIRST: Get field references BEFORE anything else
-      const componentSelect = qs('#Component') || qs('select[aria-label*="Component"]');
-      const debitSelect = qs('#DebitAccountTag') || qs('select[aria-label*="Debit"]');
-      const creditSelect = qs('#CreditAccountTag') || qs('select[aria-label*="Credit"]');
-      const narrationInput = qs('#Narration') || qs('input[aria-label="Narration"]');
+      // Get field references
+      const componentSelect = qs('#Component');
+      const debitSelect = qs('#DebitAccountTag');
+      const creditSelect = qs('#CreditAccountTag');
+      const narrationInput = qs('#Narration');
 
-      console.log('[RuleDetails] ADD: Field references obtained');
-      console.log('[RuleDetails] ADD: componentSelect:', !!componentSelect);
-      console.log('[RuleDetails] ADD: debitSelect:', !!debitSelect);
-      console.log('[RuleDetails] ADD: creditSelect:', !!creditSelect);
-      console.log('[RuleDetails] ADD: narrationInput:', !!narrationInput);
-
-      // SECOND: Clear the form
+      // Clear the form
       clearRuleDetailsForm();
 
-      // THIRD: Explicitly ENABLE all fields IMMEDIATELY (BEFORE setFormMode)
-      if (componentSelect) {
-        componentSelect.disabled = false;
-        console.log('[RuleDetails] ADD: Enabled componentSelect');
-      }
-      if (debitSelect) {
-        debitSelect.disabled = false;
-        console.log('[RuleDetails] ADD: Enabled debitSelect');
-      }
-      if (creditSelect) {
-        creditSelect.disabled = false;
-        console.log('[RuleDetails] ADD: Enabled creditSelect');
-      }
-      if (narrationInput) {
-        narrationInput.disabled = false;
-        console.log('[RuleDetails] ADD: Enabled narrationInput');
-      }
+      // Explicitly ENABLE fields
+      if (componentSelect) componentSelect.disabled = false;
+      if (debitSelect) debitSelect.disabled = false;
+      if (creditSelect) creditSelect.disabled = false;
+      if (narrationInput) narrationInput.disabled = false;
 
-      console.log('[RuleDetails] ADD: Fields explicitly enabled before mode change');
-
-      // FOURTH: Set form mode
+      // Set form mode
       setFormMode(MODES.ADD);
 
-      // FIFTH: Get the selected event and populate dropdowns accordingly
+      // Populate dropdowns based on selected event
       const eventSelect = qs('#Event');
       const selectedEventID = eventSelect?.value;
 
-      console.log('[RuleDetails] ADD: Selected Event ID:', selectedEventID);
-
-      // Use dropdown data from the current rule response if available
       const componentsData = rdState.currentRuleDropdownData?.components || rdState.comboData?.mapping || [];
       const debitTagsData = rdState.currentRuleDropdownData?.debitTags || rdState.comboData?.debitTags || [];
       const creditTagsData = rdState.currentRuleDropdownData?.creditTags || rdState.comboData?.creditTags || [];
 
-      console.log('[RuleDetails] ADD: Using dropdown data:', {
-        hasCurrentRuleData: !!rdState.currentRuleDropdownData,
-        componentsCount: componentsData.length,
-        debitTagsCount: debitTagsData.length,
-        creditTagsCount: creditTagsData.length
-      });
-
-      if (selectedEventID) {
-        // Event is selected - populate Component dropdown ONLY with components for this event
-        console.log('[RuleDetails] ADD: Event selected, loading event-specific components');
-
-        // Filter components based on the selected event from current rule data
+      if (selectedEventID && componentSelect) {
         const eventMappings = componentsData.filter(m => !m.EventID || m.EventID === selectedEventID);
         const uniqueComponentIds = [...new Set(eventMappings.map(m => m.ComponentID || m.Component))].filter(Boolean);
 
-        console.log('[RuleDetails] ADD: Components for event', selectedEventID, ':', uniqueComponentIds);
-
-        // Clear component dropdown and populate with event-specific components
-        if (componentSelect) {
-          while (componentSelect.options.length > 1) {
-            componentSelect.remove(1);
-          }
-
-          uniqueComponentIds.forEach(componentId => {
-            const componentData = componentsData.find(m => m.ComponentID === componentId || m.Component === componentId);
-            const description = componentData?.Description || componentId;
-
-            const option = document.createElement('option');
-            option.value = componentId;
-            option.textContent = description;
-            componentSelect.appendChild(option);
-          });
-
-          console.log('[RuleDetails] ADD: Populated Component dropdown with', uniqueComponentIds.length, 'items for this event');
-        }
-
-        // Populate Debit Account Tag dropdown
-        if (debitSelect && debitTagsData) {
-          while (debitSelect.options.length > 1) {
-            debitSelect.remove(1);
-          }
-
-          debitTagsData.forEach(tag => {
-            const option = document.createElement('option');
-            option.value = tag.SubCodeID || tag.DebitAccountTagID || tag.TagID || '';
-            option.textContent = tag.Description || tag.DebitAccountTag || option.value;
-            debitSelect.appendChild(option);
-          });
-
-          console.log('[RuleDetails] ADD: Populated Debit Account Tag dropdown with', debitTagsData.length, 'items');
-        }
-
-        // Populate Credit Account Tag dropdown
-        if (creditSelect && creditTagsData) {
-          while (creditSelect.options.length > 1) {
-            creditSelect.remove(1);
-          }
-
-          creditTagsData.forEach(tag => {
-            const option = document.createElement('option');
-            option.value = tag.SubCodeID || tag.CreditAccountTagID || tag.TagID || '';
-            option.textContent = tag.Description || tag.CreditAccountTag || option.value;
-            creditSelect.appendChild(option);
-          });
-
-          console.log('[RuleDetails] ADD: Populated Credit Account Tag dropdown with', creditTagsData.length, 'items');
-        }
-      } else {
-        // No event selected - clear Component dropdown with message
-        console.log('[RuleDetails] ADD: No event selected, clearing Component dropdown');
-
-        if (componentSelect) {
-          while (componentSelect.options.length > 1) {
-            componentSelect.remove(1);
-          }
-          // Add placeholder option
-          const placeholderOption = document.createElement('option');
-          placeholderOption.value = '';
-          placeholderOption.textContent = '--Select an Event first--';
-          placeholderOption.disabled = true;
-          componentSelect.appendChild(placeholderOption);
-        }
+        while (componentSelect.options.length > 1) componentSelect.remove(1);
+        uniqueComponentIds.forEach(componentId => {
+          const componentData = componentsData.find(m => m.ComponentID === componentId || m.Component === componentId);
+          const description = componentData?.Description || componentId;
+          const option = document.createElement('option');
+          option.value = componentId;
+          option.textContent = description;
+          componentSelect.appendChild(option);
+        });
       }
 
-      if (!hasLoaded) {
-        setToast('No records loaded. You can create a new rule detail. Enter the details and click Save.', 'info');
-      } else {
-        setToast('Add mode activated. Fill in the details and click Save.', 'info');
+      if (debitSelect && debitTagsData) {
+        while (debitSelect.options.length > 1) debitSelect.remove(1);
+        debitTagsData.forEach(tag => {
+          const option = document.createElement('option');
+          option.value = tag.SubCodeID || tag.DebitAccountTagID || tag.TagID || '';
+          option.textContent = tag.Description || tag.DebitAccountTag || option.value;
+          debitSelect.appendChild(option);
+        });
       }
+
+      if (creditSelect && creditTagsData) {
+        while (creditSelect.options.length > 1) creditSelect.remove(1);
+        creditTagsData.forEach(tag => {
+          const option = document.createElement('option');
+          option.value = tag.SubCodeID || tag.CreditAccountTagID || tag.TagID || '';
+          option.textContent = tag.Description || tag.CreditAccountTag || option.value;
+          creditSelect.appendChild(option);
+        });
+      }
+
+      setToast('Add mode activated. Fill in the details and click Save.', 'info');
     });
 
     editBtn?.addEventListener('click', () => {
       if (rdState.selectedCombo) {
-        // Populate form fields from selected combo
         populateRuleDetailsFields(rdState.selectedCombo);
         setFormMode(MODES.EDIT);
         setToast('Edit mode activated. Modify the details and click Save.', 'info');
@@ -2398,7 +2127,7 @@
     delBtn?.addEventListener('click', () => {
       if (rdState.selectedCombo) {
         const component = rdState.selectedCombo.Component || rdState.selectedCombo.ComponentID || '';
-        if (confirm(`Delete rule detail for '${component}'? This action cannot be undone.`)) {
+        if (confirm(`Delete rule detail for '${component}'?`)) {
           removeRuleDetail();
         }
       }
@@ -2411,51 +2140,20 @@
     });
 
     cancelBtn?.addEventListener('click', () => {
-      console.log('[RuleDetails] Cancel button clicked');
-      console.log('[RuleDetails] Clearing form and resetting to VIEW mode');
-
-      // Clear all form fields
       clearRuleDetailsForm();
-
-      // Clear Event dropdown
       const eventSelect = qs('#Event');
-      if (eventSelect) {
-        eventSelect.value = '';
-        console.log('[RuleDetails] Event dropdown cleared');
-      }
+      if (eventSelect) eventSelect.value = '';
 
-      // Clear grid data - reset to empty state
       const tbody = qs('#RuleDetailsBody');
       if (tbody) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="5" class="py-4 text-center text-muted">
-              <i class="bi bi-inbox display-6 d-block mb-2"></i>
-              <small>No records to display</small>
-            </td>
-          </tr>
-        `;
-        console.log('[RuleDetails] Grid cleared and reset to empty state');
+        tbody.innerHTML = '<tr><td colspan="5" class="py-4 text-center text-muted"><small>No records to display</small></td></tr>';
       }
 
-      // Clear state data
       rdState.rules = [];
       rdState.selectedCombo = null;
       rdState.selectedComboIndex = -1;
-      rdState.currentRuleDropdownData = null;
-      rdState.accountingRuleId = null;
-      console.log('[RuleDetails] State data cleared');
-
-      // Reset form mode back to VIEW (disables all input fields)
       setFormMode(MODES.VIEW);
-
-      // Clear grid selection
-      const allRows = qsa('#RuleDetailsBody tr');
-      allRows.forEach(r => r.classList.remove('table-active'));
-      console.log('[RuleDetails] Grid row selection cleared');
-
-      setToast('Screen cleared. All data and state reset.', 'info');
-      console.log('[RuleDetails] Cancel operation completed - all data cleared');
+      setToast('Screen cleared.', 'info');
     });
   }
 
@@ -2715,12 +2413,119 @@
 
   // Initialize on load
   window.addEventListener('load', async () => {
-    console.log('[RuleDetails] Initializing Rule Details page');
+    console.log('[RuleDetails] Initializing Rule Details page - Version 2026.02.02.1645 (CSS Fixes)');
     await loadAndMapProductTypes();  // Load product types first for mapping
     await loadProductAccountingRule();  // This will call loadAccountingRuleCombos internally
     bindActionButtons();
+
+    // Hide loading overlay just in case
+    const overlay = qs('#loadingOverlay');
+    if (overlay) {
+      overlay.hidden = true;
+      console.log('[RuleDetails] Initialization complete, overlay hidden.');
+    }
     bindSideButtons();
     setFormMode(MODES.VIEW);
     updateRuleDetailsButtons();
   });
+
+  // ========== Section Toggle Functionality ==========
+  // Run immediately since script is at end of body (DOM is ready)
+  (function initSectionToggles() {
+    document.querySelectorAll('.de-card [data-section-toggle]').forEach(header => {
+      // Make header clickable with cursor pointer
+      header.style.cursor = 'pointer';
+
+      header.addEventListener('click', function (e) {
+        // Don't toggle if clicking on record count or other interactive elements
+        if (e.target.closest('.de-record-count')) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const section = this.closest('.de-card');
+        if (!section) return;
+
+        const content = section.querySelector('[data-section-content]');
+        const icon = this.querySelector('.de-btn-icon i') || this.querySelector('.de-card__toolbar .de-btn-icon i');
+        const toggleBtn = this.querySelector('.de-btn-icon') || this.querySelector('.de-card__toolbar .de-btn-icon');
+
+        if (content) {
+          const isHidden = content.hidden;
+          content.hidden = !isHidden;
+
+          // Toggle icon - clear both classes first then add the correct one
+          if (icon) {
+            icon.classList.remove('bi-chevron-up', 'bi-chevron-down');
+            icon.classList.add(isHidden ? 'bi-chevron-up' : 'bi-chevron-down');
+          }
+
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          }
+        }
+      });
+    });
+
+    // ========== Title Bar Controls ==========
+    document.querySelectorAll('.de-title-btn[data-action]').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const action = this.getAttribute('data-action');
+        if (action === 'close') {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'close-rule-details' }, '*');
+          } else {
+            window.close();
+          }
+        } else if (action === 'refresh') {
+          if (typeof loadProductAccountingRule === 'function') {
+            loadProductAccountingRule();
+          }
+        }
+      });
+    });
+
+    // ========== Back Button ==========
+    const backBtnEl = document.querySelector('[data-back]');
+    if (backBtnEl) {
+      backBtnEl.addEventListener('click', function () {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'close-rule-details' }, '*');
+        } else {
+          window.history.back();
+        }
+      });
+    }
+
+    // ========== Bridge for Action Buttons ==========
+    // Create a compatibility layer for the new button structure
+    window.getRuleDetailsButtons = function () {
+      return {
+        view: document.querySelector('[data-rd-action="view"]'),
+        add: document.querySelector('[data-rd-action="add"]'),
+        edit: document.querySelector('[data-rd-action="edit"]'),
+        delete: document.querySelector('[data-rd-action="delete"]'),
+        save: document.querySelector('[data-rd-action="save"]'),
+        cancel: document.querySelector('[data-rd-action="cancel"]'),
+        // Inline buttons
+        new: document.querySelector('[data-inline-action="new"]'),
+        alter: document.querySelector('[data-inline-action="alter"]'),
+        remove: document.querySelector('[data-inline-action="remove"]'),
+        update: document.querySelector('[data-inline-action="update"]'),
+        clear: document.querySelector('[data-inline-action="clear"]')
+      };
+    };
+
+    // ========== Set Active State for Action Buttons ==========
+    document.querySelectorAll('.de-action-panel .de-action-btn[data-rd-action]').forEach(btn => {
+      btn.addEventListener('click', function () {
+        // Remove active from all buttons except save/cancel
+        const action = this.getAttribute('data-rd-action');
+        if (['view', 'add', 'edit'].includes(action)) {
+          document.querySelectorAll('.de-action-panel .de-action-btn').forEach(b => b.classList.remove('de-action-btn--default'));
+          this.classList.add('de-action-btn--default');
+        }
+      });
+    });
+  })();
 })(window);
