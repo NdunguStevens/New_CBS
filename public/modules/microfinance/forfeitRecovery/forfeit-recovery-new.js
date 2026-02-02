@@ -26,6 +26,7 @@ const forfeitRecoveryData = [
 
 let currentData = null;
 let editMode = false;
+let servicesReady = false;
 
 // Context for passing to search dialogs
 const parentContext = {
@@ -43,6 +44,96 @@ document.addEventListener('DOMContentLoaded', async function() {
     await initializeServices();
     setupEventListeners();
     initializeDefaultValues();
+    
+    // Add snackbar styles
+    const style = document.createElement('style');
+    style.textContent = `
+        .snackbar-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+        
+        .snackbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 300px;
+            max-width: 500px;
+            padding: 14px 20px;
+            background: #323232;
+            color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            font-size: 14px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: auto;
+        }
+        
+        .snackbar.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .snackbar-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .snackbar-success {
+            background: #2e7d32;
+        }
+        
+        .snackbar-success .snackbar-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .snackbar-error {
+            background: #c62828;
+        }
+        
+        .snackbar-error .snackbar-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .snackbar-warning {
+            background: #f57c00;
+        }
+        
+        .snackbar-warning .snackbar-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .snackbar-info {
+            background: #0288d1;
+        }
+        
+        .snackbar-info .snackbar-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .snackbar-message {
+            flex: 1;
+            line-height: 1.4;
+        }
+    `;
+    document.head.appendChild(style);
 });
 
 /**
@@ -52,13 +143,23 @@ async function initializeServices() {
     if (window.ServiceLoader) {
         try {
             await window.ServiceLoader.loadCore();
+            // Load both LookupService and SearchService (used by search dialogs)
             await window.ServiceLoader.loadScript('../../../assets/js/services/shared/lookupService.js');
+            await window.ServiceLoader.loadScript('../../../assets/js/services/shared/searchService.js');
             await window.ServiceLoader.loadScript('../../../assets/js/services/microfinance/groupService.js');
+            
+            servicesReady = true;
             console.log('[Forfeit Recovery] Services loaded successfully');
+            console.log('[Forfeit Recovery] LookupService available:', !!window.LookupService);
+            console.log('[Forfeit Recovery] SearchService available:', !!window.SearchService);
+            console.log('[Forfeit Recovery] GroupService available:', !!window.GroupService);
         } catch (error) {
             console.error('[Forfeit Recovery] Error loading services:', error);
             showStatus('Failed to load required services', 'error');
         }
+    } else {
+        console.error('[Forfeit Recovery] ServiceLoader not found');
+        showStatus('ServiceLoader not available', 'error');
     }
 }
 
@@ -67,8 +168,34 @@ async function initializeServices() {
  */
 function initializeDefaultValues() {
     // Set default branch (used by group/center search)
-    parentContext.branchId = '0101';
+    parentContext.branchId = '0603';
     console.log('[Forfeit Recovery] Initialized with default branch:', parentContext.branchId);
+}
+
+/**
+ * Ensure services are loaded before using them
+ */
+async function ensureServicesLoaded() {
+    // If services are ready and LookupService exists, we're good
+    if (servicesReady && window.LookupService) {
+        return true;
+    }
+    
+    // If not ready, try to initialize
+    if (!servicesReady) {
+        console.log('[Forfeit Recovery] Services not ready, initializing...');
+        await initializeServices();
+    }
+    
+    // Final check
+    if (!window.LookupService) {
+        console.error('[Forfeit Recovery] LookupService still not available after initialization');
+        console.error('[Forfeit Recovery] ServiceLoader:', !!window.ServiceLoader);
+        console.error('[Forfeit Recovery] servicesReady:', servicesReady);
+        return false;
+    }
+    
+    return true;
 }
 
 /**
@@ -85,7 +212,7 @@ function setupEventListeners() {
         btn.addEventListener('click', handleActionClick);
     });
 
-    // Enter key and blur handlers for ID fields
+    // Enter key and blur handlers for ID fields - direct lookup without dialogs
     setupFieldListeners('centerId', handleViewCenter);
     setupFieldListeners('groupId', handleViewGroup);
     setupFieldListeners('clientId', handleViewClient);
@@ -156,11 +283,8 @@ function handleActionClick(event) {
         case 'view':
             handleView();
             break;
-        case 'edit':
-            handleEdit();
-            break;
-        case 'delete':
-            handleDelete();
+        case 'add':
+            handleAdd();
             break;
         case 'save':
             handleSave();
@@ -178,8 +302,8 @@ function handleActionClick(event) {
 /**
  * Open Center Search Dialog
  */
-function openCenterSearch() {
-    console.log('[Forfeit Recovery] Opening center search dialog');
+function openCenterSearch(searchFilter = '') {
+    console.log('[Forfeit Recovery] Opening center search dialog', searchFilter ? `with filter: ${searchFilter}` : '');
 
     const modal = document.getElementById('centerSearchModal');
     const iframe = document.getElementById('centerSearchFrame');
@@ -191,7 +315,11 @@ function openCenterSearch() {
     }
 
     modalTitle.textContent = 'Center Search';
-    iframe.src = '../../common/searchDialogs/group-search/group-search.html';
+    let url = `../../common/searchDialogs/group-search/group-search.html?context=center&branch=${parentContext.branchId || '0603'}`;
+    if (searchFilter) {
+        url += `&searchKey=${encodeURIComponent(searchFilter)}`;
+    }
+    iframe.src = url;
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
@@ -200,9 +328,17 @@ function openCenterSearch() {
 }
 
 /**
+ * Open Center Search with filter from input field
+ */
+function openCenterSearchWithFilter() {
+    const centerId = document.getElementById('centerId').value.trim();
+    openCenterSearch(centerId);
+}
+
+/**
  * Open Group Search Dialog (Subgroup within Center)
  */
-function openGroupSearch() {
+function openGroupSearch(searchFilter = '') {
     const centerId = document.getElementById('centerId').value.trim();
     
     if (!centerId) {
@@ -210,7 +346,7 @@ function openGroupSearch() {
         return;
     }
 
-    console.log('[Forfeit Recovery] Opening group search dialog');
+    console.log('[Forfeit Recovery] Opening group search dialog', searchFilter ? `with filter: ${searchFilter}` : '');
 
     const modal = document.getElementById('groupSearchModal');
     const iframe = document.getElementById('groupSearchFrame');
@@ -222,7 +358,11 @@ function openGroupSearch() {
     }
 
     modalTitle.textContent = 'Group Search';
-    iframe.src = '../../common/searchDialogs/subgroup-search/subgroup-search.html';
+    let url = '../../common/searchDialogs/subgroup-search/subgroup-search.html';
+    if (searchFilter) {
+        url += `?searchKey=${encodeURIComponent(searchFilter)}`;
+    }
+    iframe.src = url;
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
@@ -231,10 +371,31 @@ function openGroupSearch() {
 }
 
 /**
+ * Open Group Search with filter from input field
+ */
+function openGroupSearchWithFilter() {
+    const groupId = document.getElementById('groupId').value.trim();
+    openGroupSearch(groupId);
+}
+
+/**
  * Open Client Search Dialog
  */
-function openClientSearch() {
-    console.log('[Forfeit Recovery] Opening client search dialog');
+function openClientSearch(searchFilter = '') {
+    const centerId = document.getElementById('centerId').value.trim();
+    const groupId = document.getElementById('groupId').value.trim();
+    
+    if (!centerId) {
+        showStatus('Please select a Center first', 'error');
+        return;
+    }
+
+    if (!groupId) {
+        showStatus('Please select a Group first', 'error');
+        return;
+    }
+
+    console.log('[Forfeit Recovery] Opening client search dialog', searchFilter ? `with filter: ${searchFilter}` : '');
 
     const modal = document.getElementById('clientSearchModal');
     const iframe = document.getElementById('clientSearchFrame');
@@ -245,20 +406,32 @@ function openClientSearch() {
         return;
     }
 
-    modalTitle.textContent = 'Client Search';
-    iframe.src = '../../common/searchDialogs/client-search/client-search.html';
+    modalTitle.textContent = 'Exited Client Search';
+    let url = `../../common/searchDialogs/group-exited-client-search/group-exited-client-search.html?branch=${parentContext.branchId || '0603'}&centerId=${centerId}&groupId=${groupId}`;
+    if (searchFilter) {
+        url += `&searchKey=${encodeURIComponent(searchFilter)}`;
+    }
+    iframe.src = url;
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
 
-    console.log('[Forfeit Recovery] Client search dialog opened');
+    console.log('[Forfeit Recovery] Exited client search dialog opened');
+}
+
+/**
+ * Open Client Search with filter from input field
+ */
+function openClientSearchWithFilter() {
+    const clientId = document.getElementById('clientId').value.trim();
+    openClientSearch(clientId);
 }
 
 /**
  * Open Credit Officer Search Dialog
  */
-function openOfficerSearch() {
-    console.log('[Forfeit Recovery] Opening officer search dialog');
+function openOfficerSearch(searchFilter = '') {
+    console.log('[Forfeit Recovery] Opening officer search dialog', searchFilter ? `with filter: ${searchFilter}` : '');
 
     const modal = document.getElementById('officerSearchModal');
     const iframe = document.getElementById('officerSearchFrame');
@@ -270,12 +443,24 @@ function openOfficerSearch() {
     }
 
     modalTitle.textContent = 'Credit Officer Search';
-    iframe.src = '../../common/searchDialogs/active-officer-search/active-officer-search.html';
+    let url = '../../common/searchDialogs/active-officer-search/active-officer-search.html';
+    if (searchFilter) {
+        url += `?searchKey=${encodeURIComponent(searchFilter)}`;
+    }
+    iframe.src = url;
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
 
     console.log('[Forfeit Recovery] Officer search dialog opened');
+}
+
+/**
+ * Open Officer Search with filter from input field
+ */
+function openOfficerSearchWithFilter() {
+    const officerId = document.getElementById('creditOfficer').value.trim();
+    openOfficerSearch(officerId);
 }
 
 /**
@@ -286,40 +471,55 @@ function handleSearchMessage(event) {
 
     switch (type) {
         case 'GROUP_SELECTED':
-            // Center selected from group-search dialog
-            console.log('[Forfeit Recovery] Center selected:', event.data);
-            document.getElementById('centerId').value = event.data.groupId || '';
-            document.getElementById('centerName').value = event.data.groupName || '';
-            
-            parentContext.centerId = event.data.groupId || '';
-            parentContext.centerName = event.data.groupName || '';
-            
-            // Clear dependent fields
-            clearGroupFields();
-            clearClientFields();
-            
-            closeCenterSearchModal();
-            showStatus(`Center '${event.data.groupName}' selected`, 'success');
+            // Center selected from group-search dialog (context-aware)
+            if (event.data.context === 'center') {
+                console.log('[Forfeit Recovery] Center selected:', event.data);
+                document.getElementById('centerId').value = event.data.groupId || '';
+                document.getElementById('centerName').value = event.data.groupName || '';
+                
+                parentContext.centerId = event.data.groupId || '';
+                parentContext.centerName = event.data.groupName || '';
+                
+                // Clear dependent fields
+                clearGroupFields();
+                clearClientFields();
+                
+                closeCenterSearchModal();
+                showStatus(`Center '${event.data.groupName}' selected`, 'success');
+            }
             break;
 
         case 'SUBGROUP_SELECTED':
             // Group selected from subgroup-search dialog
             console.log('[Forfeit Recovery] Group selected:', event.data);
-            document.getElementById('groupId').value = event.data.subgroupId || '';
-            document.getElementById('groupName').value = event.data.subgroupName || '';
+            document.getElementById('groupId').value = event.data.subGroupId || event.data.subgroupId || '';
+            document.getElementById('groupName').value = event.data.subGroupName || event.data.subgroupName || '';
             
-            parentContext.groupId = event.data.subgroupId || '';
-            parentContext.groupName = event.data.subgroupName || '';
+            parentContext.groupId = event.data.subGroupId || event.data.subgroupId || '';
+            parentContext.groupName = event.data.subGroupName || event.data.subgroupName || '';
             
             // Clear dependent fields
             clearClientFields();
             
             closeGroupSearchModal();
-            showStatus(`Group '${event.data.subgroupName}' selected`, 'success');
+            showStatus(`Group '${event.data.subGroupName || event.data.subgroupName}' selected`, 'success');
+            break;
+
+        case 'EXITED_CLIENT_SELECTED':
+            // Exited client selected
+            console.log('[Forfeit Recovery] Exited client selected:', event.data);
+            document.getElementById('clientId').value = event.data.clientId || '';
+            document.getElementById('clientName').value = event.data.clientName || '';
+            
+            closeClientSearchModal();
+            showStatus(`Client '${event.data.clientName}' selected`, 'success');
+            
+            // Auto-load forfeit data for this client
+            loadForfeitData(event.data.clientId);
             break;
 
         case 'CLIENT_SELECTED':
-            // Client selected
+            // Handle regular client selection (for backwards compatibility)
             console.log('[Forfeit Recovery] Client selected:', event.data);
             document.getElementById('clientId').value = event.data.clientId || '';
             document.getElementById('clientName').value = event.data.data?.Name || event.data.data?.ClientName || '';
@@ -411,46 +611,66 @@ function clearClientFields() {
 async function handleViewCenter() {
     const centerId = document.getElementById('centerId').value.trim();
     
-    if (!centerId || centerId === parentContext.centerId) return;
+    if (!centerId) return;
+    
+    // If same as current, no need to reload
+    if (centerId === parentContext.centerId) return;
 
     try {
-        if (!window.LookupService) {
-            console.warn('[Forfeit Recovery] LookupService not available');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available. Please try again.', 'error');
             return;
         }
 
+
+        // Replicate group-search-modal.js search pattern for centers
         const payload = {
             TableID: 'GroupID',
-            OurBranchID: parentContext.branchId || '0101',
+            OurBranchID: parentContext.branchId || '0603',
             WhereStmt: `GroupID='${centerId}'`,
             RefID: null,
             PrevOrNext: 0,
-            AdvFilterString: '',
-            OperatorID: 'CSADM',
+            AdvFilterString: `OurBranchID='${parentContext.branchId || '0603'}'`,
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
             ModuleID: 5060,
             SearchKey: null,
             LanguageID: 'en'
         };
 
+        console.log('[Forfeit Recovery] Center lookup payload:', payload);
+
         const result = await window.LookupService.getSearchResult(payload);
 
-        if (result.success && result.data) {
-            const groups = Array.isArray(result.data) ? result.data : (result.data.Details || result.Details || []);
-            const center = groups.find(g => g.GroupID === centerId);
+        console.log('[Forfeit Recovery] Center lookup result:', result);
 
-            if (center) {
+        if (result && result.success && result.data) {
+            const groups = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (groups && groups.length > 0) {
+                const center = groups.find(g => g.GroupID === centerId) || groups[0];
+                
                 document.getElementById('centerName').value = center.GroupName || '';
                 parentContext.centerId = center.GroupID;
                 parentContext.centerName = center.GroupName;
+                
+                // Clear dependent fields
+                clearGroupFields();
+                clearClientFields();
+                
                 showStatus(`Center '${center.GroupName}' loaded`, 'success');
             } else {
+                document.getElementById('centerName').value = '';
                 showStatus('Center not found', 'error');
             }
         } else {
+            document.getElementById('centerName').value = '';
             showStatus('Center not found', 'error');
         }
     } catch (error) {
         console.error('[Forfeit Recovery] Error loading center:', error);
+        document.getElementById('centerName').value = '';
         showStatus('Error loading center details', 'error');
     }
 }
@@ -467,43 +687,61 @@ async function handleViewGroup() {
     }
 
     try {
-        if (!window.LookupService) {
-            console.warn('[Forfeit Recovery] LookupService not available');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available. Please try again.', 'error');
             return;
         }
 
+
+        // Replicate subgroup-search-modal.js search pattern
         const payload = {
             TableID: 'SubGroupID',
-            OurBranchID: parentContext.branchId || '0101',
+            OurBranchID: parentContext.branchId || '0603',
             WhereStmt: `SubGroupID='${groupId}'`,
             RefID: null,
             PrevOrNext: 0,
             AdvFilterString: `GroupID='${centerId}'`,
-            OperatorID: 'CSADM',
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
             ModuleID: 5060,
             SearchKey: null,
             LanguageID: 'en'
         };
 
+        console.log('[Forfeit Recovery] Group lookup payload:', payload);
+        console.log('[Forfeit Recovery] Using centerId from context:', centerId);
+
+        // Use LookupService only (SearchService may not have getSearchResult method)
         const result = await window.LookupService.getSearchResult(payload);
 
-        if (result.success && result.data) {
-            const groups = Array.isArray(result.data) ? result.data : (result.data.Details || result.Details || []);
-            const group = groups.find(g => g.SubGroupID === groupId);
+        console.log('[Forfeit Recovery] Group lookup result:', result);
 
-            if (group) {
+        if (result && result.success && result.data) {
+            const groups = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (groups && groups.length > 0) {
+                const group = groups.find(g => g.SubGroupID === groupId) || groups[0];
+                
                 document.getElementById('groupName').value = group.SubGroupName || '';
                 parentContext.groupId = group.SubGroupID;
                 parentContext.groupName = group.SubGroupName;
+                
+                // Clear dependent fields
+                clearClientFields();
+                
                 showStatus(`Group '${group.SubGroupName}' loaded`, 'success');
             } else {
+                document.getElementById('groupName').value = '';
                 showStatus('Group not found', 'error');
             }
         } else {
+            document.getElementById('groupName').value = '';
             showStatus('Group not found', 'error');
         }
     } catch (error) {
         console.error('[Forfeit Recovery] Error loading group:', error);
+        document.getElementById('groupName').value = '';
         showStatus('Error loading group details', 'error');
     }
 }
@@ -524,44 +762,63 @@ async function handleViewClient() {
         return;
     }
 
-    // Try API lookup if no sample data
+    // Try API lookup if no sample data - using group exited client search
     try {
-        if (!window.LookupService) {
-            showStatus('Client not found in sample data', 'warning');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Client not found', 'error');
             return;
         }
 
+        const centerId = document.getElementById('centerId').value.trim();
+        const groupId = document.getElementById('groupId').value.trim();
+        
+        if (!centerId || !groupId) {
+            showStatus('Please select Center and Group first', 'error');
+            return;
+        }
+
+        // Replicate exited client search pattern
         const payload = {
-            TableID: 'ClientID',
-            OurBranchID: parentContext.branchId || '0101',
-            WhereStmt: `ClientID='${clientId}'`,
+            TableID: 'GroupExitedClientID',
+            OurBranchID: parentContext.branchId || '0603',
+            WhereStmt: `GroupExitedClientID='${clientId}'`,
             RefID: null,
             PrevOrNext: 0,
-            AdvFilterString: '',
-            OperatorID: 'CSADM',
-            ModuleID: 5060,
+            AdvFilterString: `OurBranchID='${parentContext.branchId || '0603'}' AND GroupID='${centerId}' AND SubGroupID='${groupId}'`,
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
+            ModuleID: 5170,
             SearchKey: null,
             LanguageID: 'en'
         };
 
+        console.log('[Forfeit Recovery] Exited client lookup payload:', payload);
+
         const result = await window.LookupService.getSearchResult(payload);
 
-        if (result.success && result.data) {
-            const clients = Array.isArray(result.data) ? result.data : (result.data.Details || result.Details || []);
-            const client = clients.find(c => c.ClientID === clientId);
+        console.log('[Forfeit Recovery] Exited client lookup result:', result);
 
-            if (client) {
-                document.getElementById('clientName').value = client.ClientName || client.Name || '';
-                showStatus(`Client '${client.ClientName || client.Name}' found`, 'success');
+        if (result && result.success && result.data) {
+            const clients = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (clients && clients.length > 0) {
+                const client = clients.find(c => c.GroupExitedClientID === clientId || c.ClientID === clientId) || clients[0];
+                
+                document.getElementById('clientName').value = client.GroupExitedClientName || client.ClientName || client.Name || '';
+                showStatus(`Exited client '${client.GroupExitedClientName || client.ClientName || client.Name}' found`, 'success');
             } else {
-                showStatus('Client not found', 'error');
+                document.getElementById('clientName').value = '';
+                showStatus('Exited client not found', 'error');
             }
         } else {
-            showStatus('Client not found', 'error');
+            document.getElementById('clientName').value = '';
+            showStatus('Exited client not found', 'error');
         }
     } catch (error) {
-        console.error('[Forfeit Recovery] Error loading client:', error);
-        showStatus('Error loading client details', 'error');
+        console.error('[Forfeit Recovery] Error loading exited client:', error);
+        document.getElementById('clientName').value = '';
+        showStatus('Error loading exited client details', 'error');
     }
 }
 
@@ -571,41 +828,53 @@ async function handleViewOfficer() {
     if (!officerId) return;
 
     try {
-        if (!window.LookupService) {
-            console.warn('[Forfeit Recovery] LookupService not available');
+        // Ensure services are loaded
+        const servicesAvailable = await ensureServicesLoaded();
+        if (!servicesAvailable) {
+            showStatus('Services not available. Please try again.', 'error');
             return;
         }
 
+
+        // Replicate active-officer-search pattern
         const payload = {
             TableID: 'ActiveOfficerID',
+            OurBranchID: parentContext.branchId || '0603',
             WhereStmt: `OfficerID='${officerId}'`,
             RefID: null,
             PrevOrNext: 0,
             AdvFilterString: "BankID='00' AND OfficerTypeID in ('CO','AO')",
-            OperatorID: 'CSADM',
+            OperatorID: window.CurrentUser?.OperatorID || 'CSADM',
             ModuleID: 5060,
-            OurBranchID: parentContext.branchId || '0101',
             SearchKey: null,
             LanguageID: 'en'
         };
 
+        console.log('[Forfeit Recovery] Officer lookup payload:', payload);
+
         const result = await window.LookupService.getSearchResult(payload);
 
-        if (result.success && result.data) {
-            const officers = Array.isArray(result.data) ? result.data : (result.data.Details || result.Details || []);
-            const officer = officers.find(o => o.OfficerID === officerId);
+        console.log('[Forfeit Recovery] Officer lookup result:', result);
 
-            if (officer) {
+        if (result && result.success && result.data) {
+            const officers = Array.isArray(result.data) ? result.data : (result.Details || []);
+            
+            if (officers && officers.length > 0) {
+                const officer = officers.find(o => o.OfficerID === officerId) || officers[0];
+                
                 document.getElementById('officerName').value = officer.OfficerName || '';
                 showStatus(`Officer '${officer.OfficerName}' loaded`, 'success');
             } else {
+                document.getElementById('officerName').value = '';
                 showStatus('Officer not found', 'error');
             }
         } else {
+            document.getElementById('officerName').value = '';
             showStatus('Officer not found', 'error');
         }
     } catch (error) {
         console.error('[Forfeit Recovery] Error loading officer:', error);
+        document.getElementById('officerName').value = '';
         showStatus('Error loading officer details', 'error');
     }
 }
@@ -659,16 +928,17 @@ function loadTransactionTable(transactions) {
 function loadRecoveryTable(details) {
     const tbody = document.querySelector('#recoveryTable tbody');
     if (!details || details.length === 0) {
-        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">No records</td></tr>';
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No records</td></tr>';
         return;
     }
     tbody.innerHTML = details.map(d => `
         <tr>
-            <td>${d.accountType || ''}</td>
+            <td>${d.name || d.clientName || ''}</td>
             <td>${d.accountId || ''}</td>
-            <td>${d.description || ''}</td>
-            <td>${d.transactionType || ''}</td>
-            <td>${d.amount || ''}</td>
+            <td>${d.forfeitedAmount || d.amount || ''}</td>
+            <td>${d.osForfeit || d.osAmount || ''}</td>
+            <td>${d.recoveredAmount || ''}</td>
+            <td>${d.recoveryStatus || d.status || ''}</td>
         </tr>
     `).join('');
 }
@@ -691,26 +961,44 @@ function handleContinue() {
 }
 
 function handleView() {
-    if (!currentData) {
-        showStatus('Select client first', 'error');
+    const centerId = document.getElementById('centerId').value.trim();
+    const groupId = document.getElementById('groupId').value.trim();
+    const clientId = document.getElementById('clientId').value.trim();
+    
+    // Validate all required fields
+    if (!centerId) {
+        showStatus('Please select a Center', 'error');
         return;
     }
-    showStatus(`Viewing forfeit recovery for client '${currentData.clientId}'`, 'info');
-}
-
-function handleEdit() {
-    editMode = !editMode;
-    setEditMode(editMode);
-    showStatus(editMode ? 'Edit mode enabled' : 'Edit mode disabled', 'info');
-}
-
-function handleDelete() {
-    if (!currentData) {
-        showStatus('Select client first', 'error');
+    
+    if (!groupId) {
+        showStatus('Please select a Group', 'error');
         return;
     }
-    showStatus('Recovery deleted', 'error');
+    
+    if (!clientId) {
+        showStatus('Please select a Client', 'error');
+        return;
+    }
+    
+    if (!currentData) {
+        showStatus('No forfeit recovery data found for this client', 'error');
+        return;
+    }
+    
+    // All validations passed - enable other buttons
+    enableActionButtons();
+    showStatus(`Viewing forfeit recovery for client '${currentData.clientId}'`, 'success');
+}
+
+function handleAdd() {
     clearForm();
+    editMode = true;
+    // Keep only View and Save active during add mode
+    document.querySelector('[data-action="add"]').disabled = true;
+    document.querySelector('[data-action="save"]').disabled = false;
+    document.querySelector('[data-action="cancel"]').disabled = false;
+    showStatus('Add mode enabled - enter forfeit recovery details', 'info');
 }
 
 function handleSave() {
@@ -720,7 +1008,6 @@ function handleSave() {
     }
     showStatus('Forfeit recovery saved', 'success');
     editMode = false;
-    setEditMode(false);
 }
 
 function handleCancel() {
@@ -752,6 +1039,9 @@ function clearForm() {
     parentContext.groupName = '';
     currentData = null;
     
+    // Disable action buttons except View
+    disableActionButtons();
+    
     showStatus('Cancelled', 'info');
 }
 
@@ -764,45 +1054,56 @@ function setEditMode(enabled) {
     document.getElementById('recoveredForfeit').disabled = !enabled;
 }
 
+function enableActionButtons() {
+    document.querySelector('[data-action="add"]').disabled = false;
+    document.querySelector('[data-action="save"]').disabled = false;
+    document.querySelector('[data-action="cancel"]').disabled = false;
+}
+
+function disableActionButtons() {
+    document.querySelector('[data-action="add"]').disabled = true;
+    document.querySelector('[data-action="save"]').disabled = true;
+    document.querySelector('[data-action="cancel"]').disabled = true;
+}
+
 /**
- * Show status message
+ * Show status message with snackbar
  */
-function showStatus(message, type = 'info') {
-    const statusEl = document.getElementById('statusMsg');
-    const textEl = statusEl.querySelector('.status-text');
-    const iconEl = statusEl.querySelector('i');
-
-    if (!statusEl || !textEl) {
-        console.log(`[Status] ${type}: ${message}`);
-        return;
+function showStatus(msg, type = 'info') {
+    // Create or get snackbar container
+    let container = document.getElementById('snackbarContainer');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'snackbarContainer';
+        container.className = 'snackbar-container';
+        document.body.appendChild(container);
     }
 
-    textEl.textContent = message;
+    // Create snackbar element
+    const snackbar = document.createElement('div');
+    snackbar.className = `snackbar snackbar-${type}`;
     
-    // Reset classes
-    statusEl.classList.remove('hidden', 'success', 'error', 'warning', 'info', 'danger');
-    statusEl.classList.add(type === 'danger' ? 'error' : type);
-
-    // Update icon
-    if (iconEl) {
-        switch (type) {
-            case 'success':
-                iconEl.className = 'bi bi-check-circle';
-                break;
-            case 'error':
-            case 'danger':
-                iconEl.className = 'bi bi-exclamation-circle';
-                break;
-            case 'warning':
-                iconEl.className = 'bi bi-exclamation-triangle';
-                break;
-            default:
-                iconEl.className = 'bi bi-info-circle';
-        }
-    }
-
-    // Auto-hide after 4 seconds
+    // Add icon based on type
+    const icons = {
+        success: '✓',
+        error: '✕',
+        warning: '⚠',
+        info: 'ℹ'
+    };
+    
+    snackbar.innerHTML = `
+        <span class="snackbar-icon">${icons[type] || icons.info}</span>
+        <span class="snackbar-message">${msg}</span>
+    `;
+    
+    container.appendChild(snackbar);
+    
+    // Trigger animation
+    setTimeout(() => snackbar.classList.add('show'), 10);
+    
+    // Remove after delay
     setTimeout(() => {
-        statusEl.classList.add('hidden');
+        snackbar.classList.remove('show');
+        setTimeout(() => snackbar.remove(), 300);
     }, 4000);
 }
