@@ -1,16 +1,16 @@
-  /**
-   * Load base rates service
-   * @returns {Promise} Resolves when base rates service is loaded
-   */
-  async function loadBaseRatesService() {
-    await loadCore();
-    await loadScript('/assets/js/services/baseRates/baseRatesService.js');
-  }
+/**
+ * Load base rates service
+ * @returns {Promise} Resolves when base rates service is loaded
+ */
+async function loadBaseRatesService() {
+  await loadCore();
+  await loadScript('/assets/js/services/baseRates/baseRatesService.js');
+}
 /**
  * Service Loader Utility
  * Dynamically loads service scripts and manages dependencies
  */
-;(function (global) {
+; (function (global) {
   const loadedScripts = new Set();
   const loadingPromises = new Map();
 
@@ -176,7 +176,7 @@
     await loadCore();
     await loadScript(assetUrl('services/shared/lookupService.js'));
   }
-  
+
   /**
    * Load custom dropdown codes lookup service
    * @returns {Promise} Resolves when custom codes lookup service is loaded
@@ -600,15 +600,6 @@
   }
 
   /**
-   * Load collateral service
-   * @returns {Promise} Resolves when collateral service is loaded
-   */
-  async function loadCollateralService() {
-    await loadCore();
-    await loadScript('/assets/js/services/collateral/collateralService.js');
-  }
-
-  /**
    * Load branches service (branchesService.js)
    * @returns {Promise}
    */
@@ -631,36 +622,12 @@
   }
 
   /**
-   * Load UI components
-   * @param {string[]} components - Array of component names
-   * @returns {Promise} Resolves when all components are loaded
-   */
-
-  /**
    * Load fixed assets service
    * @returns {Promise} Resolves when fixed assets service is loaded
    */
   async function loadFixedAssetsService() {
     await loadCore();
     await loadScript(assetUrl('services/fixedAssets/fixedAssetsService.js'));
-  }
-
-  /**
-   * Load group insurance type service
-   * @returns {Promise} Resolves when group insurance type service is loaded
-   */
-  async function loadGroupInsuranceTypeService() {
-    await loadCore();
-    await loadScript(assetUrl('services/groupInsuranceType/groupInsuranceTypeService.js'));
-  }
-
-  /**
-   * Load general ledger service
-   * @returns {Promise} Resolves when general ledger service is loaded
-   */
-  async function loadGeneralLedgerService() {
-    await loadCore();
-    await loadScript(assetUrl('services/generalLedger/generalLedgerService.js'));
   }
 
   async function loadUIComponents(components = []) {
@@ -746,12 +713,12 @@
     loadBaseRatesService,
     loadRoleService,
     loadChargesRatesService,
+    loadOtherModuleService: loadOtherModulesService,
     loadOtherModulesService,
     loadCostCenterService,
     loadTransactionSupervisionService,
     loadChargeService,
     loadOverdraftService,
-    loadSystemAuditService,
     loadStaticDataService,
     loadSystemUtilitiesService,
     loadFixedAssetsService,
@@ -764,7 +731,6 @@
     loadTreasuryService,
     loadProductLgLcService,
     loadExitTypeService,
-    
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

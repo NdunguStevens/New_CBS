@@ -8,113 +8,299 @@
     UPDATE: "Update",
   };
 
-  function qs(sel, root = document) {
-    return root.querySelector(sel);
-  }
+  const state = {
+    mode: MODES.VIEW,
+    gridMode: "VIEW", // ADD, EDIT
+    rateId: "",
+    details: [],
+    selectedRow: null,
+    selectedRowIndex: -1
+  };
 
-  function qsa(sel, root = document) {
-    return Array.from(root.querySelectorAll(sel));
-  }
-
-  function setToast(message, variant = "info") {
-    const toast = qs("#faRdToast");
-    if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2200);
-  }
-
-  function goTo(target) {
-    if (target === "data-entry") {
-      window.location.href = "fixed-asset-depreciation-rates.html";
-      return;
-    }
-    if (target === "rate-details") {
-      window.location.href = "fixed-asset-depreciation-rate-details.html";
-    }
-  }
+  const GRID_MODES = {
+    VIEW: "VIEW",
+    ADD: "ADD",
+    EDIT: "EDIT"
+  };
 
   function setMode(nextMode) {
+    state.mode = nextMode;
     const pill = qs("[data-page-function-pill]");
     if (pill) pill.textContent = `Mode · ${nextMode}`;
 
     const form = qs("#fa-rate-details-form");
     if (!form) return;
 
-    const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
+    // Main header fields
+    const effectiveDateInput = qs("#EffectiveDate");
+    const isMainEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
 
-    qsa("input, select, textarea", form).forEach((el) => {
-      if (el.hasAttribute("data-always-enabled")) {
-        el.disabled = false;
-        return;
+    if (effectiveDateInput) {
+      if (effectiveDateInput.hasAttribute("data-always-enabled")) {
+        effectiveDateInput.disabled = false;
+      } else {
+        effectiveDateInput.disabled = !isMainEditable;
       }
-      el.disabled = !isEditable;
-    });
+    }
 
-    qsa("button[data-always-enabled]", form).forEach((btn) => {
-      btn.disabled = false;
-    });
+    // Grid entry fields
+    updateGridInputsState();
+
+    // Main Action buttons
+    const viewBtn = qs('.btn-view');
+    const addBtn = qs('.btn-add');
+    const editBtn = qs('.btn-edit');
+    const deleteBtn = qs('.btn-delete');
+    const saveBtn = qs('.btn-save');
+    const cancelBtn = qs('.btn-cancel');
+
+    const hasData = state.details.length > 0;
+
+    setButtonDisabled(viewBtn, false);
+    setButtonDisabled(addBtn, nextMode === MODES.VIEW);
+    setButtonDisabled(editBtn, nextMode === MODES.VIEW && hasData);
+    setButtonDisabled(deleteBtn, nextMode === MODES.VIEW && hasData);
+    setButtonDisabled(saveBtn, !isMainEditable);
+    setButtonDisabled(cancelBtn, false);
+
+    updateGridButtons();
   }
 
-  function bindLeftNav() {
-    qsa("[data-fa-nav-target]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-fa-nav-target");
-        if (!target) return;
-        goTo(target);
-      });
-    });
+  function updateGridInputsState() {
+    const isGridEditable = state.gridMode === GRID_MODES.ADD || state.gridMode === GRID_MODES.EDIT;
+    const isMainEditable = state.mode === MODES.ADD || state.mode === MODES.UPDATE;
+
+    const canEditGrid = isMainEditable && isGridEditable;
+
+    qs("#FromYear") && (qs("#FromYear").disabled = !canEditGrid);
+    qs("#ToYear") && (qs("#ToYear").disabled = !canEditGrid);
+    qs("#Rate") && (qs("#Rate").disabled = !canEditGrid);
+  }
+
+  function setButtonDisabled(btn, disabled) {
+    if (btn) btn.disabled = Boolean(disabled);
+  }
+
+  function updateGridButtons() {
+    const isMainEditable = state.mode === MODES.ADD || state.mode === MODES.UPDATE;
+    const gridMode = state.gridMode;
+
+    const newBtn = qs('[data-rd-grid-action="new"]');
+    const alterBtn = qs('[data-rd-grid-action="alter"]');
+    const removeBtn = qs('[data-rd-grid-action="remove"]');
+    const updateBtn = qs('[data-rd-grid-action="update"]');
+    const clearBtn = qs('[data-rd-grid-action="clear"]');
+
+    if (!isMainEditable) {
+      [newBtn, alterBtn, removeBtn, updateBtn, clearBtn].forEach(btn => setButtonDisabled(btn, true));
+      return;
+    }
+
+    const hasSelection = state.selectedRowIndex >= 0;
+
+    setButtonDisabled(newBtn, gridMode !== GRID_MODES.VIEW);
+    setButtonDisabled(alterBtn, gridMode !== GRID_MODES.VIEW || !hasSelection);
+    setButtonDisabled(removeBtn, gridMode !== GRID_MODES.VIEW || !hasSelection);
+    setButtonDisabled(updateBtn, gridMode === GRID_MODES.VIEW);
+    setButtonDisabled(clearBtn, gridMode === GRID_MODES.VIEW);
+  }
+
+  const isActionButton = (target) => {
+    const btn = target?.closest('.cm-shell__action');
+    if (!btn) return null;
+    if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
+    if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
+    if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };
+    if (btn.classList.contains('btn-delete')) return { btn, text: 'delete' };
+    if (btn.classList.contains('btn-save')) return { btn, text: 'save' };
+    if (btn.classList.contains('btn-cancel')) return { btn, text: 'cancel' };
+    if (btn.classList.contains('btn-back')) return { btn, text: 'back' };
+    const text = (btn.textContent || '').trim().toLowerCase();
+    return { btn, text };
+  };
+
+  function clearGridInputs() {
+    qs("#FromYear") && (qs("#FromYear").value = "");
+    qs("#ToYear") && (qs("#ToYear").value = "");
+    qs("#Rate") && (qs("#Rate").value = "");
   }
 
   function bindActions() {
-    qsa("[data-rd-grid-action]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const action = btn.getAttribute("data-rd-grid-action") || "";
-        setToast(`${action.toUpperCase()} clicked.`, "info");
-      });
+    // Grid actions
+    const newBtn = qs('[data-rd-grid-action="new"]');
+    const alterBtn = qs('[data-rd-grid-action="alter"]');
+    const removeBtn = qs('[data-rd-grid-action="remove"]');
+    const updateBtn = qs('[data-rd-grid-action="update"]');
+    const clearBtn = qs('[data-rd-grid-action="clear"]');
+
+    newBtn?.addEventListener("click", () => {
+      state.gridMode = GRID_MODES.ADD;
+      clearGridInputs();
+      updateGridInputsState();
+      updateGridButtons();
+      setToast("Entering grid ADD mode", "info");
     });
 
-    const backBtn = qs('[data-fa-action="back"]');
-    backBtn?.addEventListener("click", () => goTo("data-entry"));
+    alterBtn?.addEventListener("click", () => {
+      if (state.selectedRowIndex < 0) return;
+      state.gridMode = GRID_MODES.EDIT;
+      populateInputsFromRow(state.details[state.selectedRowIndex]);
+      updateGridInputsState();
+      updateGridButtons();
+      setToast("Entering grid EDIT mode", "info");
+    });
 
-    // Use a direct listener for clarity and reliability
-    document.addEventListener("click", (e) => {
-      const target = e.target.closest('[data-fa-action="cancel"]');
-      if (!target) return;
+    removeBtn?.addEventListener("click", () => {
+      if (state.selectedRowIndex < 0) return;
+      if (!confirm("Remove this detail record from the grid?")) return;
 
-      console.log("[FixedAssetRateDetails] Cancel clicked");
-      e.preventDefault();
+      state.details.splice(state.selectedRowIndex, 1);
+      state.selectedRowIndex = -1;
+      populateRateDetailsGrid(state.details);
+      updateGridButtons();
+      setToast("Record removed from grid", "success");
+    });
 
-      const form = document.getElementById("fa-rate-details-form");
-      if (form) {
-        form.reset();
-        const allElements = form.querySelectorAll("input, select, textarea");
-        allElements.forEach(el => {
-          if (el.type === 'checkbox' || el.type === 'radio') {
-            el.checked = false;
-          } else {
-            el.value = "";
-          }
-        });
-        // Clear grid manually
-        const tbody = form.querySelector("table tbody");
-        if (tbody) tbody.innerHTML = '<tr><td colspan="3" class="text-muted py-2">No records to display.</td></tr>';
+    updateBtn?.addEventListener("click", () => {
+      const fromYear = qs("#FromYear")?.value;
+      const toYear = qs("#ToYear")?.value;
+      const rate = qs("#Rate")?.value;
+
+      if (!fromYear || !toYear || rate === "") {
+        setToast("Please fill all grid fields.", "warning");
+        return;
       }
 
+      const newRow = {
+        FromYear: fromYear,
+        ToYear: toYear,
+        DepreciationRate: rate
+      };
+
+      if (state.gridMode === GRID_MODES.ADD) {
+        state.details.push(newRow);
+      } else if (state.gridMode === GRID_MODES.EDIT) {
+        state.details[state.selectedRowIndex] = newRow;
+      }
+
+      state.gridMode = GRID_MODES.VIEW;
+      state.selectedRowIndex = -1;
+      populateRateDetailsGrid(state.details);
+      clearGridInputs();
+      updateGridInputsState();
+      updateGridButtons();
+      setToast("Grid updated", "success");
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      state.gridMode = GRID_MODES.VIEW;
+      clearGridInputs();
+      updateGridInputsState();
+      updateGridButtons();
+      setToast("Grid entry cancelled", "info");
+    });
+
+
+
+    async function handleSave() {
+      if (state.mode === MODES.VIEW) return;
+
+      const effectiveDate = qs("#EffectiveDate")?.value;
+      if (!effectiveDate) {
+        setToast("Effective Date is required.", "warning");
+        return;
+      }
+
+      if (state.details.length === 0) {
+        setToast("At least one detail row is required.", "warning");
+        return;
+      }
+
+      setToast("Saving details...", "info");
+
+      const service = await loadFixedAssetsService();
+      const operatorId = getOperatorId();
+      const now = new Date().toISOString();
+
+      const requestData = {
+        BankID: window.Environment?.defaultBankId || '00',
+        DepreciationRateID: state.rateId,
+        EffectiveDate: effectiveDate,
+        Details: state.details.map((d, idx) => ({
+          ...d,
+          SlabSlNo: idx + 1
+        })),
+        CreatedBy: operatorId,
+        CreatedOn: now,
+        SupervisedBy: operatorId,
+        NewRecord: state.mode === MODES.ADD ? 1 : 0
+      };
+
+      try {
+        const resp = await service.addEditFADepRateDetails(requestData);
+        if (resp && resp.success) {
+          setToast("Depreciation Rate Details saved successfully.", "success");
+          setMode(MODES.VIEW);
+          loadAndPopulateRateDetails();
+        } else {
+          setToast(resp?.message || "Failed to save details.", "danger");
+        }
+      } catch (err) {
+        console.error("Save error:", err);
+        setToast("Error saving details.", "danger");
+      }
+    }
+
+    function handleCancel() {
+      state.details = [];
+      state.selectedRowIndex = -1;
+      state.gridMode = GRID_MODES.VIEW;
+
+      const form = qs("#fa-rate-details-form");
+      if (form) form.reset();
+
+      populateRateDetailsGrid([]);
       setToast("Screen cleared", "success");
       setMode(MODES.VIEW);
-    });
+    }
+
+
+    async function handleDelete() {
+      const effectiveDate = qs("#EffectiveDate")?.value;
+      if (!effectiveDate) {
+        setToast("Please select a record by Effective Date to delete.", "warning");
+        return;
+      }
+
+      if (!confirm(`Delete all details for Effective Date: ${effectiveDate}?`)) return;
+
+      const service = await loadFixedAssetsService();
+      const requestData = {
+        BankID: window.Environment?.defaultBankId || '00',
+        DepreciationRateID: state.rateId,
+        EffectiveDate: effectiveDate
+      };
+
+      try {
+        const resp = await service.deleteFADepRateDetails(requestData);
+        if (resp && resp.success) {
+          setToast("Record deleted successfully.", "success");
+          handleCancel();
+        } else {
+          setToast(resp?.message || "Failed to delete record.", "danger");
+        }
+      } catch (err) {
+        console.error("Delete error:", err);
+        setToast("Error deleting record.", "danger");
+      }
+    }
+
   }
 
-  function bindModeButtons() {
-    qsa("[data-shell-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-shell-mode");
-        if (!next || !MODES[next.toUpperCase()]) return;
-        setMode(MODES[next.toUpperCase()]);
-      });
-    });
+  function populateInputsFromRow(row) {
+    qs("#FromYear") && (qs("#FromYear").value = row.FromYear || "");
+    qs("#ToYear") && (qs("#ToYear").value = row.ToYear || "");
+    qs("#Rate") && (qs("#Rate").value = row.DepreciationRate || "");
   }
 
   async function loadFixedAssetsService() {
@@ -126,15 +312,24 @@
     return null;
   }
 
+  function getOperatorId() {
+    try {
+      const session = window.AuthService?.getSession?.();
+      return session?.operatorId || session?.operatorID || 'CSADM';
+    } catch {
+      return 'CSADM';
+    }
+  }
+
   async function loadAndPopulateRateDetails() {
     const rateId = sessionStorage.getItem("kairo_fa_selected_rate_id");
+    state.rateId = rateId || "";
     if (!rateId) {
-      if (typeof console !== 'undefined' && console.warn) {
-        console.warn('[FixedAssets] No rate ID selected.');
-      }
+      setToast("No rate ID selected in session.", "warning");
       return;
     }
 
+    const effectiveDate = qs("#EffectiveDate")?.value || "";
     setToast(`Loading details for ${rateId}...`, 'info');
 
     const service = await loadFixedAssetsService();
@@ -143,59 +338,43 @@
       return;
     }
 
-    const effectiveDate = qs("#EffectiveDate")?.value || "";
-
     const requestData = {
       BankID: window.Environment?.defaultBankId || '00',
       OurBranchID: window.Environment?.defaultOurBranchId || '0101',
       DepreciationRateID: rateId,
-      EffectiveDate: undefined,
-      OperatorID: 'CSADM'
+      EffectiveDate: effectiveDate || undefined,
+      OperatorID: getOperatorId()
     };
 
     try {
       const resp = await service.getFADepRateDetails(requestData);
-      if (typeof console !== 'undefined' && console.log) {
-        console.log('[FixedAssets] Rate Details Response:', resp);
-      }
-
       if (resp && resp.success) {
-        // Extract Details01 from resp.data structure
         const details = resp.data && Array.isArray(resp.data.Details01) ? resp.data.Details01 : [];
+        state.details = details;
 
         if (details.length > 0) {
           populateRateDetailsGrid(details);
-          // Bind the first record to the audit/header fields
           bindRateDetailsToForm(details[0]);
           setToast("Details loaded.", "success");
         } else {
           setToast("Record doesn't exist", "warning");
-          const tbody = qs("table tbody");
-          if (tbody) tbody.innerHTML = '<tr><td colspan="3" class="text-muted py-2">No records to display.</td></tr>';
+          populateRateDetailsGrid([]);
         }
       } else {
         setToast(resp?.message || "Failed to load details.", "danger");
       }
     } catch (err) {
+      console.error("[FixedAssets] Details error", err);
       setToast("Error loading details.", "danger");
-      if (typeof console !== 'undefined' && console.error) {
-        console.error("[FixedAssets] Details error", err);
-      }
+    } finally {
+      setMode(MODES.VIEW);
     }
   }
 
   function bindRateDetailsToForm(data) {
-    if (!data || typeof data !== 'object') return;
-
+    if (!data) return;
     const map = {
-      BankID: 'BankID',
-      BankName: 'BankName',
-      DepreciationRateID: 'DepreciationRateID',
       EffectiveDate: 'EffectiveDate',
-      SlabSlNo: 'SlabSlNo',
-      FromYear: 'FromYear',
-      ToYear: 'ToYear',
-      DepreciationRate: 'DepreciationRate',
       CreatedBy: 'CreatedBy',
       CreatedOn: 'CreatedOn',
       SupervisedBy: 'SupervisedBy',
@@ -203,39 +382,12 @@
     };
 
     Object.keys(map).forEach(apiKey => {
-      const fieldId = map[apiKey];
-      const el = qs(`#${fieldId}`);
+      const el = qs(`#${map[apiKey]}`);
       if (!el) return;
-
       let val = data[apiKey];
-
-      if (el.tagName === "SELECT") {
-        if (val != null) {
-          el.value = val;
-          if (el.selectedIndex === -1 || el.value !== String(val)) {
-            const options = Array.from(el.options);
-            const match = options.find(opt => opt.text.trim().toLowerCase() === String(val).trim().toLowerCase());
-            if (match) el.value = match.value;
-          }
-        }
-      } else {
-        // Special handling for date-like fields to show only the date part if they are text inputs
-        if (['EffectiveDate', 'CreatedOn', 'SupervisedOn'].includes(apiKey) && typeof val === 'string' && val.includes('T')) {
-          val = val.split('T')[0];
-        }
-        if (el.type === 'checkbox') {
-          el.checked = !!val;
-        } else {
-          el.value = val == null ? '' : val;
-        }
-      }
+      if (typeof val === 'string' && val.includes('T')) val = val.split('T')[0];
+      el.value = val == null ? '' : val;
     });
-
-    // Also populate Rate field with DepreciationRate value
-    const rateEl = qs('#Rate');
-    if (rateEl && data.DepreciationRate != null) {
-      rateEl.value = data.DepreciationRate;
-    }
   }
 
   function populateRateDetailsGrid(records) {
@@ -243,33 +395,80 @@
     if (!tbody) return;
 
     if (!records || records.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="3" class="text-muted py-2">No records to display.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="3" class="text-muted py-2 text-center">No records to display.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = records.map(rec => `
-      <tr>
+    tbody.innerHTML = records.map((rec, idx) => `
+      <tr data-idx="${idx}" class="${state.selectedRowIndex === idx ? 'table-active' : ''}" style="cursor:pointer">
         <td>${rec.FromYear == null ? '' : rec.FromYear}</td>
         <td>${rec.ToYear == null ? '' : rec.ToYear}</td>
         <td>${rec.DepreciationRate == null ? '' : rec.DepreciationRate}</td>
       </tr>
     `).join('');
+
+    qsa("tr[data-idx]", tbody).forEach(tr => {
+      tr.addEventListener("click", () => {
+        state.selectedRowIndex = parseInt(tr.getAttribute("data-idx"));
+        populateRateDetailsGrid(state.details);
+        updateGridButtons();
+      });
+    });
   }
 
   window.addEventListener("load", async () => {
-    if (!window.FixedAssetsService && window.ServiceLoader?.loadFixedAssetsService) {
-      await window.ServiceLoader.loadFixedAssetsService();
-    }
     bindLeftNav();
     bindActions();
-    bindModeButtons();
     setMode(MODES.VIEW);
-
-    // Initial load based on what was selected in the main page
     loadAndPopulateRateDetails();
 
-    // Bind search/load button for specific EffectiveDate if needed
-    const searchBtn = qs('button[aria-label="Search Effective Date"]');
-    searchBtn?.addEventListener("click", () => loadAndPopulateRateDetails());
+    // Centralized Click Handler
+    document.addEventListener('click', async (e) => {
+      const action = isActionButton(e.target);
+      if (!action) {
+        if (e.target.closest('button[aria-label="Search Effective Date"]')) {
+          e.preventDefault();
+          loadAndPopulateRateDetails();
+        }
+        return;
+      }
+      if (action.btn.disabled) return;
+      e.preventDefault();
+
+      if (action.text === 'view') {
+        loadAndPopulateRateDetails();
+        return;
+      }
+      if (action.text === 'add') {
+        state.details = [];
+        populateRateDetailsGrid([]);
+        clearGridInputs();
+        setMode(MODES.ADD);
+        setToast("Add mode active", "info");
+        return;
+      }
+      if (action.text === 'edit' || action.text === 'update') {
+        setMode(MODES.UPDATE);
+        setToast("Edit mode active", "info");
+        return;
+      }
+      if (action.text === 'save') {
+        handleSave();
+        return;
+      }
+      if (action.text === 'cancel') {
+        handleCancel();
+        return;
+      }
+      if (action.text === 'delete') {
+        handleDelete();
+        return;
+      }
+      if (action.text === 'back') {
+        goTo("data-entry");
+        return;
+      }
+    });
+
   });
 })();

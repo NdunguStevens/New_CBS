@@ -240,6 +240,7 @@
       const id = el.getAttribute('id') || '';
       const name = el.getAttribute('name') || '';
       if (!isDateFieldName(id) && !isDateFieldName(name)) continue;
+      if (el.hasAttribute('data-native-date')) continue;
       // Skip inputs marked with data-no-flatpickr
       if (el.hasAttribute('data-no-flatpickr')) continue;
       if (!el.hasAttribute('data-date-picker')) {
