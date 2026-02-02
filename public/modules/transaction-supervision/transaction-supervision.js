@@ -93,6 +93,7 @@
     
     cacheDOM();
     attachEventListeners();
+    wireCollapsibleSections();
     
     // Load modules and categories in parallel
     await Promise.all([
@@ -749,20 +750,23 @@
     
     console.log(`📊 Found ${selectedRows.length} selected transaction(s)`);
     
-    // Show the reject reason modal
-    const modal = document.getElementById('rejectReasonModal');
+    // Show the reject reason modal using Bootstrap
+    const modalElement = document.getElementById('rejectReasonModal');
     const rejectReasonInput = document.getElementById('rejectReasonInput');
     
-    if (!modal || !rejectReasonInput) {
+    if (!modalElement || !rejectReasonInput) {
       console.error('❌ Modal elements not found');
       showMessage('Error: Modal not found', 'error');
       return;
     }
     
+    // Initialize Bootstrap modal
+    const bsModal = new bootstrap.Modal(modalElement);
+    
     // Clear previous input and show modal
     rejectReasonInput.value = '';
     document.getElementById('charCount').textContent = '0';
-    modal.style.display = 'flex';
+    bsModal.show();
     rejectReasonInput.focus();
     
     // Handle modal confirmation (one-time event)
@@ -777,8 +781,8 @@
       
       console.log('📝 Reject reason:', reason);
       
-      // Close modal
-      modal.style.display = 'none';
+      // Close modal using Bootstrap
+      bsModal.hide();
       
       try {
         let successCount = 0;
@@ -947,28 +951,8 @@
 
   // Modal event handlers
   function initializeModalHandlers() {
-    const modal = document.getElementById('rejectReasonModal');
-    const closeBtn = document.getElementById('closeRejectModal');
-    const cancelBtn = document.getElementById('cancelRejectBtn');
     const rejectReasonInput = document.getElementById('rejectReasonInput');
     const charCount = document.getElementById('charCount');
-    
-    // Close modal handlers
-    const closeModal = () => {
-      if (modal) modal.style.display = 'none';
-    };
-    
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-    
-    // Click outside modal to close
-    if (modal) {
-      modal.addEventListener('click', (e) => {
-        if (e.target === modal) {
-          closeModal();
-        }
-      });
-    }
     
     // Character counter
     if (rejectReasonInput && charCount) {
@@ -976,12 +960,74 @@
         charCount.textContent = rejectReasonInput.value.length;
       });
     }
+  }
+
+  // =========================================================================
+  // COLLAPSIBLE SECTIONS
+  // =========================================================================
+  function wireCollapsibleSections() {
+    const sections = document.querySelectorAll('.form-section[data-section]');
     
-    // Close on Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && modal && modal.style.display === 'flex') {
-        closeModal();
+    sections.forEach(section => {
+      const header = section.querySelector('[data-section-toggle]');
+      const content = section.querySelector('[data-section-content]');
+      const toggleBtn = header?.querySelector('.section-toggle-btn');
+      
+      if (!header || !content || !toggleBtn) return;
+      
+      // Set initial state from aria-expanded
+      const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      if (isExpanded) {
+        section.classList.add('expanded');
+        content.style.display = 'block';
+      } else {
+        section.classList.remove('expanded');
+        content.style.display = 'none';
       }
+      
+      // Toggle handler
+      const toggle = () => {
+        const isCurrentlyExpanded = section.classList.contains('expanded');
+        const willExpand = !isCurrentlyExpanded;
+        
+        section.classList.toggle('expanded', willExpand);
+        toggleBtn.setAttribute('aria-expanded', willExpand);
+        
+        // Update chevron icon
+        const icon = toggleBtn.querySelector('i');
+        if (icon) {
+          icon.className = willExpand ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+        }
+        
+        // Animate content
+        if (willExpand) {
+          content.style.display = 'block';
+          requestAnimationFrame(() => {
+            content.style.maxHeight = content.scrollHeight + 'px';
+            content.style.opacity = '1';
+          });
+        } else {
+          content.style.maxHeight = '0';
+          content.style.opacity = '0';
+          setTimeout(() => {
+            if (!section.classList.contains('expanded')) {
+              content.style.display = 'none';
+            }
+          }, 300);
+        }
+      };
+      
+      // Click on header or button
+      header.addEventListener('click', (e) => {
+        if (e.target.closest('.section-toggle-btn') || e.target === header) {
+          toggle();
+        }
+      });
+      
+      // Prevent toggle when clicking inside content
+      content.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
     });
   }
 
