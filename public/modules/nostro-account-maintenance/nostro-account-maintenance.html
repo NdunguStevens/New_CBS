@@ -25,18 +25,18 @@
           <section class="card-surface nam-top">
             <div class="form-row two-col">
               <div class="col">
-                <label class="bs-label" for="branchId">Branch ID</label>
+                <label class="label-blue" for="branchId">Branch ID <span class="required-asterisk">*</span></label>
                 <div class="input-group">
                   <input id="branchId" type="text" class="form-control bs-input-text" value="0101" />
                   <input id="branchName" type="text" class="form-control bs-input-text" value="Head Office" readonly />
-                  <button class="btn btn-outline-primary btn-lookup" type="button" aria-label="Lookup Branch" id="branchIdSearchBtn"><i class="bi bi-search"></i></button>
+                  <button class="btn btn-lookup" type="button" aria-label="Lookup Branch" id="branchIdSearchBtn"><i class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="col">
-                <label class="bs-label" for="accountId">Account ID</label>
+                <label class="label-blue" for="accountId">Account ID <span class="required-asterisk">*</span></label>
                 <div class="input-group">
                   <input id="accountId" type="text" class="form-control bs-input-text" />
-                  <button class="btn btn-outline-primary btn-lookup" type="button" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
+                  <button class="btn btn-lookup" type="button" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
                 </div>
               </div>
             </div>
@@ -46,35 +46,35 @@
             <h4 class="nam-section-title">Nostro Account Details</h4>
             <div class="form-row two-col">
               <div class="col">
-                <label class="bs-label" for="bankId">Bank ID</label>
+                <label class="label-blue" for="bankId">Bank ID <span class="required-asterisk">*</span></label>
                 <div class="input-group">
                   <input id="bankId" type="text" class="form-control bs-input-text" />
-                  <button class="btn btn-outline-primary btn-lookup" type="button" aria-label="Lookup Bank"><i class="bi bi-search"></i></button>
+                  <button class="btn btn-lookup" type="button" aria-label="Lookup Bank"><i class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="col">
-                <label class="bs-label" for="swiftBranchId">SwiftCode BranchID</label>
+                <label class="label-blue" for="swiftBranchId">SwiftCode BranchID <span class="required-asterisk">*</span></label>
                 <div class="input-group">
                   <input id="swiftBranchId" type="text" class="form-control bs-input-text" />
-                  <button class="btn btn-outline-primary btn-lookup" type="button" aria-label="Lookup Swift Branch" id="swiftBranchIdSearchBtn"><i class="bi bi-search"></i></button>
+                  <button class="btn btn-lookup" type="button" aria-label="Lookup Swift Branch" id="swiftBranchIdSearchBtn"><i class="bi bi-search"></i></button>
                 </div>
               </div>
             </div>
             <div class="form-row two-col">
               <div class="col">
-                <label class="bs-label" for="swiftCode">SWIFT Code</label>
+                <label class="label-blue" for="swiftCode">SWIFT Code <span class="required-asterisk">*</span></label>
                 <input id="swiftCode" type="text" class="form-control bs-input-text" />
               </div>
               <div class="col">
                 <div class="row g-2 align-items-center">
                   <div class="col">
-                    <label class="bs-label" for="cityId">City ID</label>
+                    <label class="label-blue" for="cityId">City ID <span class="required-asterisk">*</span></label>
                     <select id="cityId" class="form-select bs-select">
                       <option value="">--Select--</option>
                     </select>
                   </div>
                   <div class="col">
-                    <label class="bs-label" for="countryId">Country ID</label>
+                    <label class="label-blue" for="countryId">Country ID <span class="required-asterisk">*</span></label>
                     <select id="countryId" class="form-select bs-select">
                       <option value="">--Select--</option>
                     </select>
@@ -91,8 +91,11 @@
           </section>
 
           <section class="card-surface nam-section">
-            <h4 class="nam-section-title">Behind The Scene</h4>
-            <div class="form-row two-col">
+            <h4 class="nam-section-title" style="display: flex; justify-content: space-between; align-items: center; cursor: pointer;" onclick="toggleBehindTheSceneCollapse()">
+              <span>Behind The Scene</span>
+              <i class="bi bi-chevron-up" id="behindTheSceneChevron"></i>
+            </h4>
+            <div class="form-row two-col" id="behindTheSceneContent">
               <div class="col">
                 <label class="bs-label" for="currencyId">Currency ID</label>
                 <input id="currencyId" type="text" class="form-control bs-input-text" />
@@ -119,10 +122,6 @@
               </div>
             </div>
           </section>
-
-          <section class="card-surface nam-footer">
-            <h3 class="nam-footer-title">BR.Net Web Banking</h3>
-          </section>
         </div>
       </section>
 
@@ -143,6 +142,32 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function toggleBehindTheSceneCollapse() {
+      const content = document.getElementById('behindTheSceneContent');
+      const nextSiblings = [];
+      let sibling = content.nextElementSibling;
+      while (sibling && sibling.classList.contains('form-row')) {
+        nextSiblings.push(sibling);
+        sibling = sibling.nextElementSibling;
+      }
+      
+      const chevron = document.getElementById('behindTheSceneChevron');
+      const isCollapsed = content.classList.contains('is-collapsed');
+      
+      if (isCollapsed) {
+        content.classList.remove('is-collapsed');
+        nextSiblings.forEach(s => s.classList.remove('is-collapsed'));
+        chevron.classList.remove('bi-chevron-down');
+        chevron.classList.add('bi-chevron-up');
+      } else {
+        content.classList.add('is-collapsed');
+        nextSiblings.forEach(s => s.classList.add('is-collapsed'));
+        chevron.classList.remove('bi-chevron-up');
+        chevron.classList.add('bi-chevron-down');
+      }
+    }
+  </script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../assets/js/services/generalLedger/generalLedgerService.js"></script>
@@ -150,10 +175,10 @@
   <!-- Branch ID Search Modal -->
   <div class="modal fade" id="branchIdSearchModal" tabindex="-1" aria-labelledby="branchIdSearchModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content" style="border: 1px solid #8b9dc3;">
-        <div class="modal-header align-items-center" style="background: linear-gradient(to bottom, #e8ecf4 0%, #d0d8e8 100%); border-bottom: 1px solid #8b9dc3; padding: 0.4rem 0.75rem;">
+      <div class="modal-content" style="border: 1px solid #517a8e;">
+        <div class="modal-header align-items-center" style="background: #517a8e; border-bottom: 1px solid #517a8e; padding: 0.4rem 0.75rem;">
           <div class="d-flex align-items-center flex-grow-1">
-            <h5 class="modal-title flex-grow-1 mb-0" id="branchIdSearchModalLabel" style="font-size: 0.95rem; font-weight: 600; color: #1a1a1a;">Branch</h5>
+            <h5 class="modal-title flex-grow-1 mb-0" id="branchIdSearchModalLabel" style="font-size: 0.95rem; font-weight: 600; color: white;">Branch</h5>
             <div class="window-controls ms-2" style="display: flex; gap: 0.25rem;">
               <button type="button" class="btn btn-sm btn-light border" id="branchIdModalMinimizeBtn" title="Minimize" tabindex="-1" style="width: 26px; height: 24px; padding: 0; line-height: 1; background: #f0f0f0; border-color: #adadad;"><i class="bi bi-dash" style="font-size: 0.9rem;"></i></button>
               <button type="button" class="btn btn-sm btn-light border" id="branchIdModalMaximizeBtn" title="Maximize" tabindex="-1" style="width: 26px; height: 24px; padding: 0; line-height: 1; background: #f0f0f0; border-color: #adadad;"><i class="bi bi-square" style="font-size: 0.75rem;"></i></button>
@@ -221,7 +246,7 @@
   <div class="modal" id="swiftBranchIdSearchModal" tabindex="-1" aria-labelledby="swiftBranchIdSearchModalLabel" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-lg" style="margin-top: 60px;">
       <div class="modal-content" style="border-radius: 8px; overflow: hidden; box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);">
-        <div class="modal-header" style="background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%); color: white; padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.1); justify-content: space-between;">
+        <div class="modal-header" style="background: #517a8e; color: white; padding: 0.6rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.1); justify-content: space-between;">
           <h5 class="modal-title" id="swiftBranchIdSearchModalLabel" style="font-size: 1rem; font-weight: 600; margin: 0;">Swift Branch ID</h5>
           <div class="d-flex gap-2 ms-auto">
             <button type="button" class="btn btn-sm" id="swiftBranchIdModalMinimize" aria-label="Minimize" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); padding: 2px 8px; line-height: 1; border-radius: 4px; font-size: 0.75rem;">_</button>

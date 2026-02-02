@@ -518,6 +518,26 @@
         Checksum: ""
       };
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Add/Edit GL Type Group (unified for Add/Edit)
+     * @param {Object} requestData - { BankID, GLAccountTypeID, OperatedBy, OperatedOn, SupervisedBy, UpdateCount, DetailRecords }
+     * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
+     */
+    addEditGLTypeGroup(requestData) {
+      const now = new Date();
+      const pad = n => n.toString().padStart(2, '0');
+      const reqTime = `${pad(now.getMonth()+1)}/${pad(now.getDate())}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const envelope = {
+        RequestID: "dbo.p_AddEditGLTypeGroup",
+        FormId: "dbo.p_AddEditGLTypeGroup",
+        RequestData: requestData,
+        RequestTime: reqTime,
+        AppName: "PROJECT_KAIRO",
+        Checksum: ""
+      };
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
   
