@@ -103,6 +103,66 @@ console.log('⏰ Script load time:', new Date().toISOString());
     console.log('📊 Debug tools available at: window.MaintainBanksDebug');
     console.log('💡 Try: MaintainBanksDebug.populateTestData()');
 
+    // =========================================================================
+    // TOAST NOTIFICATION SYSTEM - Account Maintenance Pattern
+    // =========================================================================
+    
+    function ensureToastContainer() {
+        let el = document.querySelector('[data-kairo-toast-container]');
+        if (el) return el;
+        el = document.createElement('div');
+        el.className = 'kairo-toast-container';
+        el.setAttribute('data-kairo-toast-container', '');
+        el.setAttribute('aria-live', 'polite');
+        el.setAttribute('aria-relevant', 'additions');
+        document.body.appendChild(el);
+        return el;
+    }
+
+    function showToast(message, { title = 'Notification', variant = 'info', timeoutMs = 5000 } = {}) {
+        const container = ensureToastContainer();
+
+        const toast = document.createElement('div');
+        toast.className = `kairo-toast kairo-toast--${variant}`;
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-atomic', 'true');
+
+        const header = document.createElement('div');
+        header.className = 'kairo-toast__title';
+
+        const titleEl = document.createElement('div');
+        titleEl.textContent = title;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'kairo-toast__close';
+        closeBtn.setAttribute('aria-label', 'Close');
+        closeBtn.textContent = '×';
+
+        const body = document.createElement('div');
+        body.className = 'kairo-toast__body';
+        body.textContent = String(message || '');
+
+        header.appendChild(titleEl);
+        header.appendChild(closeBtn);
+        toast.appendChild(header);
+        toast.appendChild(body);
+        container.appendChild(toast);
+
+        const remove = () => {
+            try {
+                toast.classList.remove('is-show');
+                setTimeout(() => toast.remove(), 160);
+            } catch {
+                // ignore
+            }
+        };
+
+        closeBtn.addEventListener('click', remove);
+        setTimeout(() => toast.classList.add('is-show'), 0);
+        if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+    }
+
     // Initialize - check if DOM is already loaded or wait for it
     function initialize() {
         console.log('🎬 Initializing form and event listeners...');
@@ -266,15 +326,21 @@ console.log('⏰ Script load time:', new Date().toISOString());
     // Handle Toggle
     function handleToggle(event) {
         const toggle = event.currentTarget;
+        const navSection = toggle.closest('.nav-section');
         const navItems = toggle.nextElementSibling;
         const chevron = toggle.querySelector('.nav-chevron');
         
-        if (navItems.style.display === 'none') {
-            navItems.style.display = 'block';
-            chevron.style.transform = 'rotate(180deg)';
+        // Toggle expanded class on nav-section
+        if (navSection.classList.contains('expanded')) {
+            navSection.classList.remove('expanded');
+            if (chevron) {
+                chevron.style.transform = 'rotate(0deg)';
+            }
         } else {
-            navItems.style.display = 'none';
-            chevron.style.transform = 'rotate(0deg)';
+            navSection.classList.add('expanded');
+            if (chevron) {
+                chevron.style.transform = 'rotate(180deg)';
+            }
         }
     }
 
@@ -1184,7 +1250,7 @@ console.log('⏰ Script load time:', new Date().toISOString());
                 await loadBranchData(bankId, branchId);
             } else {
                 setBranchFormState('view');
-                showStatus('View mode activated', 'info');
+                showToast('View mode activated', { title: 'View', variant: 'info', timeoutMs: 2000 });
             }
         } else {
             const bankIdInput = document.getElementById('bankId');
@@ -1197,7 +1263,7 @@ console.log('⏰ Script load time:', new Date().toISOString());
             } else {
                 console.log('👁️ View mode: No BankID entered, switching to view mode only');
                 currentMode = 'view';
-                showStatus('View mode activated', 'info');
+                showToast('View mode activated', { title: 'View', variant: 'info', timeoutMs: 2000 });
                 setFormState('view');
             }
         }
@@ -1208,14 +1274,14 @@ console.log('⏰ Script load time:', new Date().toISOString());
             currentMode = 'add';
             currentBranchData = null;
             isBranchFormDirty = false;
-            showStatus('Add new branch record', 'info');
+            showToast('Add new branch record', { title: 'Data Entry', variant: 'info', timeoutMs: 3000 });
             setBranchFormState('add');
             clearBranchForm();
         } else {
             currentMode = 'add';
             currentBankData = null;
             isFormDirty = false;
-            showStatus('Add new bank record', 'info');
+            showToast('Ready to add new bank record', { title: 'Data Entry', variant: 'info', timeoutMs: 3000 });
             setFormState('add');
             clearForm();
         }
@@ -1224,23 +1290,23 @@ console.log('⏰ Script load time:', new Date().toISOString());
     function handleEdit() {
         if (currentSection === 'clearing-branches') {
             if (!currentBranchData) {
-                showStatus('Please select a branch to edit', 'warning');
+                showToast('Please select a branch to edit', { title: 'Edit', variant: 'warning', timeoutMs: 3000 });
                 return;
             }
             currentMode = 'edit';
             isBranchFormDirty = false;
             setBranchFormState('edit');
-            showStatus('✅ EDIT MODE ACTIVATED for branch. All fields are now editable. Make your changes and click SAVE.', 'success');
+            showToast('Edit mode activated. Make your changes and click Save.', { title: 'Edit Mode', variant: 'success', timeoutMs: 4000 });
             console.log('✅ Branch edit mode activated');
         } else {
             if (!currentBankData) {
-                showStatus('Please select a bank to edit', 'warning');
+                showToast('Please select a bank to edit', { title: 'Edit', variant: 'warning', timeoutMs: 3000 });
                 return;
             }
             currentMode = 'edit';
             isFormDirty = false; // Reset dirty flag, will be set when user modifies fields
             setFormState('edit');
-            showStatus('✅ EDIT MODE ACTIVATED for bank. All fields are now editable. Make your changes and click SAVE.', 'success');
+            showToast('Edit mode activated. All fields are now editable. Make your changes and click Save.', { title: 'Edit Mode', variant: 'success', timeoutMs: 4000 });
             console.log('✅ Bank edit mode activated');
         }
     }

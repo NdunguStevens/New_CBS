@@ -6,6 +6,9 @@
     <title>Maintain Banks</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <!-- Global Kairo Styles -->
+    <link rel="stylesheet" href="../../assets/css/styles.css">
+    <!-- Module-specific Styles -->
     <link rel="stylesheet" href="maintain-banks.css">
 </head>
 <body>
@@ -23,24 +26,20 @@
                 </div>
                 
                 <!-- DataEntry Dropdown -->
-                <div class="nav-section">
+                <div class="nav-section expanded">
                     <button type="button" class="nav-toggle" data-current-section="dataentry">
                         <i class="bi bi-pencil-square" aria-hidden="true"></i>
                         <span class="nav-toggle-label">DataEntry</span>
                         <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
                     </button>
-                    <div class="nav-items" style="display: none;">
+                    <div class="nav-items">
                         <button type="button" class="nav-item" data-section="bank-limit">
                             <i class="bi bi-cash-stack" aria-hidden="true"></i>
                             <span>Bank Limit Maintenance</span>
                         </button>
-                        <button type="button" class="nav-item" data-section="signatories">
-                            <i class="bi bi-pen-fill" aria-hidden="true"></i>
-                            <span>Signatories</span>
-                        </button>
                         <button type="button" class="nav-item" data-section="clearing-bank">
-                            <i class="bi bi-bank" aria-hidden="true"></i>
-                            <span>Clearing Bank</span>
+                            <i class="bi bi-pen-fill" aria-hidden="true"></i>
+                            <span>Clearing Bank Signatories</span>
                         </button>
                         <button type="button" class="nav-item" data-section="clearing-branches">
                             <i class="bi bi-building" aria-hidden="true"></i>
@@ -68,11 +67,12 @@
                                     <span>Bank Details</span>
                                 </div>
                                 <div class="card-body">
-                                    <div class="form-row">
+                                    <!-- Row 1: Bank ID and Short Name -->
+                                    <div class="form-row two-col">
                                         <div class="form-group">
                                             <label for="bankId" class="form-label">Bank ID</label>
                                             <div class="input-with-button">
-                                                <input type="text" id="bankId" class="form-control" placeholder="">
+                                                <input type="text" id="bankId" class="form-control">
                                                 <button type="button" class="btn-search" aria-label="Search Bank">
                                                     <i class="bi bi-search"></i>
                                                 </button>
@@ -81,35 +81,38 @@
 
                                         <div class="form-group">
                                             <label for="shortName" class="form-label">Short Name</label>
-                                            <input type="text" id="shortName" class="form-control" placeholder="">
+                                            <input type="text" id="shortName" class="form-control">
                                         </div>
                                     </div>
 
+                                    <!-- Row 2: Bank Name -->
                                     <div class="form-row">
-                                        <div class="form-group form-group-full">
+                                        <div class="form-group">
                                             <label for="bankName" class="form-label">Bank Name</label>
-                                            <input type="text" id="bankName" class="form-control" placeholder="">
+                                            <input type="text" id="bankName" class="form-control">
                                         </div>
                                     </div>
 
-                                    <div class="form-row">
+                                    <!-- Row 3: Type and Client ID -->
+                                    <div class="form-row two-col">
                                         <div class="form-group">
                                             <label for="type" class="form-label">Type</label>
                                             <select id="type" class="form-control">
-                                                <option value="">--Select--</option>
+                                                <option value="">Select Type</option>
                                             </select>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="clientId" class="form-label">Client ID</label>
-                                            <input type="text" id="clientId" class="form-control" placeholder="">
+                                            <input type="text" id="clientId" class="form-control">
                                         </div>
                                     </div>
 
+                                    <!-- Row 4: Credit Rating -->
                                     <div class="form-row">
                                         <div class="form-group">
                                             <label for="creditRating" class="form-label">Credit Rating</label>
-                                            <input type="text" id="creditRating" class="form-control" placeholder="">
+                                            <input type="text" id="creditRating" class="form-control">
                                         </div>
                                     </div>
                                 </div>
@@ -124,24 +127,24 @@
                                 <div class="card-body">
                                     <div class="form-row">
                                         <div class="form-group">
-                                            <div class="checkbox-group">
-                                                <input type="checkbox" id="isLocalClearing" class="form-checkbox">
-                                                <label for="isLocalClearing" class="checkbox-label">Is Local Clearing</label>
-                                            </div>
-                                        </div>
-
-                                        <div class="form-group">
-                                            <div class="checkbox-group">
-                                                <input type="checkbox" id="isForeignClearing" class="form-checkbox">
-                                                <label for="isForeignClearing" class="checkbox-label">Is Foreign Clearing</label>
+                                            <label class="form-label">Clearing Options</label>
+                                            <div style="display: flex; gap: 24px;">
+                                                <div class="checkbox-group">
+                                                    <input type="checkbox" id="isLocalClearing" class="form-checkbox">
+                                                    <label for="isLocalClearing" class="checkbox-label">Is Local Clearing</label>
+                                                </div>
+                                                <div class="checkbox-group">
+                                                    <input type="checkbox" id="isForeignClearing" class="form-checkbox">
+                                                    <label for="isForeignClearing" class="checkbox-label">Is Foreign Clearing</label>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
 
                                     <div class="form-row">
-                                        <div class="form-group form-group-full">
+                                        <div class="form-group">
                                             <label for="clearingThrough" class="form-label">Clearing Through</label>
-                                            <input type="text" id="clearingThrough" class="form-control" placeholder="">
+                                            <input type="text" id="clearingThrough" class="form-control">
                                         </div>
                                     </div>
                                 </div>
