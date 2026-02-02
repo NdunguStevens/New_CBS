@@ -121,6 +121,21 @@
         console.error('[SearchService] Bank search error:', error.message);
         throw error;
       }
+    },
+
+    /**
+     * Perform a search for sub groups
+     * @param {object} requestData - Search parameters (TableID should be 'SubGroupID')
+     * @returns {Promise} Normalized response
+     */
+    async searchSubGroups(requestData = {}) {
+      // Ensure TableID is set to SubGroupID
+      const payload = {
+        TableID: 'SubGroupID',
+        ModuleID: 5067,
+        ...requestData
+      };
+      return this.searchClients(payload);
     }
   };
 

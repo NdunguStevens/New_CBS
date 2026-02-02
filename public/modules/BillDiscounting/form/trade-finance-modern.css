@@ -94,6 +94,21 @@ body.tf-modern .module-layout {
     min-height: calc(100vh - var(--title-bar-height));
 }
 
+/* Reusable inline modal sizing for BD screens */
+.tf-inline-modal--md .modal-dialog {
+    max-width: 60vw;
+    width: 60vw;
+}
+.tf-inline-modal--md .modal-body {
+    height: 65vh;
+    overflow: hidden;
+}
+.tf-inline-modal--md .modal-body iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
 /* Sidebar (match modern-account-maintenance visual) */
 body.tf-modern .sidebar {
     background: var(--secondary);
@@ -235,7 +250,7 @@ body.tf-modern .form-label>i {
 
 /* Keep the existing grid, but make each field render as a row */
 body.tf-modern .form-grid {
-    gap: 6px 12px;
+    gap: 4px 8px;
 }
 
 /* Two-column layout for modern forms (like LG Application) */
@@ -264,7 +279,7 @@ body.tf-modern .form-control-group {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 4px;
+    gap: 3px;
     min-width: 0;
     margin-bottom: 0;
 }
@@ -418,6 +433,69 @@ body.tf-modern .btn-inline-search:active {
 
 body.tf-modern .segment-divider {
     display: none !important;
+}
+
+/* Narrow input helpers for small-value fields */
+body.tf-modern .form-control.narrow-xs {
+    max-width: 80px;
+    flex: 0 0 auto;
+}
+body.tf-modern .form-control.narrow-sm {
+    max-width: 120px;
+    flex: 0 0 auto;
+}
+
+/* BD Documentary: default labels black across all tabs; only required stay blue */
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .tab-pane .form-label {
+    color: #000000 !important;
+    text-transform: none;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .tab-pane .form-label.required {
+    color: var(--primary) !important;
+    text-transform: uppercase;
+    position: relative;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .tab-pane .form-label.required span.text-danger {
+    margin-left: 4px;
+}
+
+/* Header section: default labels black; only required stay blue */
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .tf-header-grid .form-label {
+    color: #000000 !important;
+    text-transform: none;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .tf-header-grid .form-label.required {
+    color: var(--primary) !important;
+    text-transform: uppercase;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .tf-header-grid .form-label.required span.text-danger {
+    margin-left: 4px;
+}
+
+/* Compact segmented controls */
+body.tf-modern .input-segmented {
+    gap: 2px;
+}
+
+/* Header-specific: give segmented controls a bit more breathing room for lookup buttons */
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .tf-header-grid .input-segmented {
+    gap: 6px;
+}
+body.tf-modern .input-segmented .segment-id,
+body.tf-modern .input-segmented .segment-desc {
+    height: 20px;
+    padding: 2px 5px;
+    font-size: 10px;
+}
+body.tf-modern .input-segmented .btn-inline-search {
+    width: 22px !important;
+    height: 22px !important;
+    font-size: 10px;
+}
+
+/* Reduce extra vertical whitespace inside cards */
+body.tf-modern .card-body {
+    padding: 8px 10px;
 }
 
 /* When a lookup has only ID + button (no name field), let ID span the first two columns.
@@ -582,13 +660,48 @@ body.tf-modern .tab-btn:active {
 }
 
 /* Per-tab soft accent tints (non-active) */
-body.tf-modern .btn-group .tab-btn:nth-child(1) { background: linear-gradient(180deg, #f6fbff 0%, #edf6ff 100%); border-color: #cfe2ff; color: #1b64d6; }
-body.tf-modern .btn-group .tab-btn:nth-child(2) { background: linear-gradient(180deg, #fdf9ff 0%, #f6f0ff 100%); border-color: #decdfa; color: #6a45c2; }
-body.tf-modern .btn-group .tab-btn:nth-child(3) { background: linear-gradient(180deg, #f8fff9 0%, #eefcf1 100%); border-color: #c7e8d1; color: #2f8a52; }
-body.tf-modern .btn-group .tab-btn:nth-child(4) { background: linear-gradient(180deg, #fffaf6 0%, #fff2e8 100%); border-color: #f2d4b8; color: #c06a1a; }
-body.tf-modern .btn-group .tab-btn:nth-child(5) { background: linear-gradient(180deg, #f7fbff 0%, #eef5ff 100%); border-color: #c9dbff; color: #1d6fd1; }
-body.tf-modern .btn-group .tab-btn:nth-child(6) { background: linear-gradient(180deg, #f6fffe 0%, #e9fbf7 100%); border-color: #c4eee2; color: #1c8a7a; }
-body.tf-modern .btn-group .tab-btn:nth-child(7) { background: linear-gradient(180deg, #fff8f8 0%, #ffecec 100%); border-color: #f4c9c9; color: #c13737; }
+/* Override: use subdued tabs like Client Maintenance for BD Documentary */
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group {
+    background: linear-gradient(180deg, #f3f6fb 0%, #e9edf4 100%);
+    border: 1px solid #d6deeb;
+    border-radius: 6px;
+    padding: 6px 8px;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group .tab-btn {
+    background: linear-gradient(180deg, #ffffff 0%, #f3f6fb 100%);
+    border: 1px solid #cbd5e0;
+    color: #1f2d3d;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 12px;
+    border-radius: 4px 4px 0 0;
+    box-shadow: none;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group .tab-btn i {
+    color: inherit;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group .tab-btn:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+    border-color: #9bb3df;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group .tab-btn.active,
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group .tab-btn[aria-selected="true"],
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group .tab-btn:active {
+    background: #ffffff;
+    color: #0f4fb3;
+    border-color: #9bb3df;
+    position: relative;
+}
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group .tab-btn.active::after,
+body.tf-modern[data-page="bill-inward-outward-documentary-application"] .btn-group .tab-btn[aria-selected="true"]::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #1f5cb5;
+}
 
 /* Per-tab hover accents */
 body.tf-modern .btn-group .tab-btn:nth-child(1):hover { border-color: #a9ccff; color: #0f4fb3; }

@@ -352,15 +352,20 @@ body {
   margin: 0;
 }
 .table thead {
-  background: linear-gradient(90deg, #5BA3F5 0%, #4A90E2 100%);
+  background: linear-gradient(180deg, #97BAE6 0%, #7AA8D8 50%, #6B9BCF 100%);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 2px solid #4A90E2;
 }
 .table thead th {
-  color: white;
+  color: #2C3E50;
   font-weight: bold;
   text-align: left;
   padding: 6px 10px;
   border: none;
   white-space: nowrap;
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
 }
 .table tbody tr {
   border-bottom: 1px solid #e0e0e0;
@@ -607,4 +612,15 @@ body {
 .action-btn.back { color: var(--text-dark); border-color: var(--text-dark); }
 .action-btn.back:hover { background: var(--text-dark); color: var(--white); }
 /* Search Modal Overlay */
+.modal-dialog-scrollable .modal-body {
+  overflow-y: auto;
+}
+
+.modal-body iframe {
+  display: block;
+  width: 100%;
+  min-height: 500px;
+  border: none;
+}
+
 /* Toast Notification */

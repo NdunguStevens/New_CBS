@@ -162,6 +162,17 @@
     console.log('[BillAccountApplication] ApplicationDate set to today:', displayDate);
   }
 
+  function setCreatedOnToToday() {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    const dateStr = `${yyyy}-${mm}-${dd}`;
+    setFieldValue('CreatedOn', dateStr);
+    const displayDate = formatDateDisplay(dateStr);
+    console.log('[BillAccountApplication] CreatedOn set to today:', displayDate);
+  }
+
   function setMode(mode) {
     activeMode = normalizeMode(mode);
     hideToast();
@@ -200,6 +211,8 @@
     if (activeMode === MODES.ADD) {
       // Set ApplicationDate to today's date in ADD mode
       setApplicationDateToToday();
+      // Show CreatedOn in ADD mode for display parity
+      setCreatedOnToToday();
       
       // Clear cached concurrency values so they don't interfere with new inserts
       lastLoadedUpdateCount = 0;
@@ -807,7 +820,7 @@
 
     const modalHTML = `
       <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
-        <div class="modal-dialog modal-xl">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="--bs-modal-width: 50vw;">
           <div class="modal-content">
             <div class="modal-header d-flex align-items-center justify-content-between" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); color: white;">
               <div class="d-flex align-items-center gap-3">
@@ -1396,7 +1409,8 @@
             ClientName: responseData.ClientName,
             ProductID: responseData.ProductID,
             ProductName: responseData.ProductName,
-            ApplicationDate: extractDatePart(responseData.ApplicationDate),
+            // If backend doesn't provide ApplicationDate, mirror CreatedOn (user request)
+            ApplicationDate: extractDatePart(responseData.ApplicationDate || responseData.CreatedOn),
             AccountID: responseData.AccountID,
             AccountName: responseData.AccountName,
             ReferenceNumber: responseData.ReferenceNumber,
@@ -2070,6 +2084,30 @@
     attachSearchHandler("[data-account-search]", () => form?.querySelector("[name=AccountID]")?.value, "searchAccounts", "Account", "AccountID", "AccountName");
     attachSearchHandler("[data-application-search]", () => form?.querySelector("[name=ApplicationID]")?.value, "searchApplications", "Application", "ApplicationID", "ClientName");
 
+    // Calendar toggle for native date inputs
+    document.querySelectorAll('[data-date-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const fieldName = btn.getAttribute('data-date-toggle');
+        const input = (btn.previousElementSibling && btn.previousElementSibling.tagName === 'INPUT')
+          ? btn.previousElementSibling
+          : form?.querySelector(`[name="${fieldName}"]`);
+        if (input) {
+          try {
+            if (typeof input.showPicker === 'function') {
+              input.showPicker();
+            } else {
+              input.focus();
+              input.click();
+            }
+          } catch {
+            input.focus();
+          }
+        }
+      });
+    });
+
     // Manual ApplicationID entry should auto-load the application when the user tabs out.
     const applicationIdInput = form?.querySelector('[name="ApplicationID"]');
     console.log("[BillAccountApplication] ApplicationID input element found:", !!applicationIdInput);
@@ -2336,20 +2374,41 @@
       });
     });
 
-    // Attach modal handlers
+    // Attach modal handlers (inline first, then parent as fallback)
     document.addEventListener(
       "click",
       (event) => {
         const target = event.target;
         if (!(target instanceof Element)) return;
-        const opener = target.closest?.("[data-open-parent-modal]");
-        if (!opener) return;
-        if (("disabled" in opener && opener.disabled) || opener.getAttribute?.("aria-disabled") === "true") {
-          return;
+
+        const inlineOpener = target.closest?.('[data-open-inline-modal]');
+        if (inlineOpener) {
+          const modalId = inlineOpener.dataset.openInlineModal;
+          if (modalId) {
+            event.preventDefault();
+            event.stopPropagation();
+            try {
+              const el = document.getElementById(modalId);
+              if (el) {
+                const modal = window.bootstrap?.Modal?.getOrCreateInstance(el);
+                modal?.show?.();
+                return;
+              }
+            } catch (err) {
+              console.warn('[BillAccountApplication] Failed to open inline modal', err);
+            }
+          }
         }
-        event.preventDefault();
-        event.stopPropagation();
-        openSanctionDetails(opener.dataset.openParentModal);
+
+        const parentOpener = target.closest?.('[data-open-parent-modal]');
+        if (parentOpener) {
+          if (("disabled" in parentOpener && parentOpener.disabled) || parentOpener.getAttribute?.("aria-disabled") === "true") {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          openSanctionDetails(parentOpener.dataset.openParentModal);
+        }
       },
       true
     );

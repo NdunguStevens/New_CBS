@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -12,10 +12,10 @@
   <div class="de-window">
     <div class="de-title-bar" role="banner">
       <div class="de-title-bar__left"><i class="bi bi-file-text de-title-bar__icon"></i><span class="de-title-bar__text">Statement View</span></div>
-      <div class="de-title-bar__right">
-        <button class="de-title-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn" type="button" data-action="minimize"><i class="bi bi-dash-lg"></i></button>
-        <button class="de-title-btn close" type="button" data-action="close"><i class="bi bi-x-lg"></i></button>
+      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
+        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="de-title-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
     <main class="de-main de-main--with-panel">
@@ -35,13 +35,17 @@
               </div>
               <div class="de-field">
                 <label class="de-label de-label--blue" for="fromDate">From Date</label>
-                <input id="fromDate" name="fromDate" type="text" class="de-input bs-input-date" placeholder="dd-mmm-yyyy" autocomplete="off" />
-                <button class="de-date-btn" type="button" id="fromDatePicker" aria-label="Pick from date"><i class="bi bi-calendar-date"></i></button>
+                <div class="de-date-wrapper">
+                  <input id="fromDate" name="fromDate" type="text" class="de-input bs-input-date" placeholder="dd-mmm-yyyy" autocomplete="off" />
+                  <button class="de-date-btn" type="button" id="fromDatePicker" aria-label="Pick from date"><i class="bi bi-calendar-date"></i></button>
+                </div>
               </div>
               <div class="de-field">
                 <label class="de-label de-label--blue" for="toDate">To Date</label>
-                <input id="toDate" name="toDate" type="text" class="de-input bs-input-date" placeholder="dd-mmm-yyyy" autocomplete="off" />
-                <button class="de-date-btn" type="button" id="toDatePicker" aria-label="Pick to date"><i class="bi bi-calendar-date"></i></button>
+                <div class="de-date-wrapper">
+                  <input id="toDate" name="toDate" type="text" class="de-input bs-input-date" placeholder="dd-mmm-yyyy" autocomplete="off" />
+                  <button class="de-date-btn" type="button" id="toDatePicker" aria-label="Pick to date"><i class="bi bi-calendar-date"></i></button>
+                </div>
               </div>
             </div>
           </div>
@@ -60,7 +64,7 @@
       </div>
       <aside class="de-action-panel">
         <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="de-action-btn de-action-btn--default" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
           <button class="de-action-btn" type="button" data-action="print"><i class="bi bi-printer"></i><span>Print</span></button>
           <button class="de-action-btn" type="button" data-action="reverse"><i class="bi bi-arrow-counterclockwise"></i><span>Reverse</span></button>
           <button class="de-action-btn" type="button" data-action="refresh"><i class="bi bi-arrow-clockwise"></i><span>Refresh</span></button>
@@ -74,7 +78,9 @@
   <script src="../../../assets/js/config.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../assets/js/services/account/AccountService.js"></script>
   <script src="view-base.js?v=20250128"></script>
   <script src="statement-view.js?v=20250128"></script>
 </body>
 </html>
+

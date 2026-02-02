@@ -29,4 +29,256 @@ document.addEventListener('DOMContentLoaded', function () {
       if (closeBtn) {
         closeBtn.addEventListener('click', navigateToParent);
       }
+
+      // Function to open account search modal
+      function openAccountSearchModal() {
+        console.log('[GL Interface] Opening account search modal');
+        
+        // Create modal overlay and iframe
+        const overlay = document.createElement('div');
+        overlay.className = 'account-search-modal-overlay';
+        overlay.style.cssText = `
+          position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+          background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(4px);
+          z-index: 9999; display: flex; align-items: center; justify-content: center;
+          padding: 20px;
+        `;
+
+        const modal = document.createElement('div');
+        modal.style.cssText = `
+          width: 900px; height: 600px; background: white;
+          border-radius: 16px; overflow: hidden;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          display: flex; flex-direction: column;
+        `;
+
+        const iframe = document.createElement('iframe');
+        iframe.src = '../common/account-search.html';
+        iframe.style.cssText = 'flex: 1; width: 100%; border: none;';
+
+        const header = document.createElement('div');
+        header.style.cssText = `
+          padding: 10px 20px; border-bottom: 1px solid #eee; 
+          display: flex; justify-content: space-between; align-items: center;
+          background: #0a6ba5; color: white; flex-shrink: 0;
+        `;
+        header.innerHTML = `
+          <div>
+            <div style="font-size: 11px; opacity: 0.9;">Account Maintenance</div>
+            <div style="font-weight:600; font-size: 16px;">Find an Existing Account</div>
+          </div>
+          <button class="close-btn" style="
+            border: 2px solid white; 
+            background: transparent; 
+            font-size: 32px; 
+            cursor: pointer; 
+            color: white; 
+            padding: 0; 
+            width: 40px; 
+            height: 40px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border-radius: 50%; 
+            line-height: 1; 
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+          ">&times;</button>
+        `;
+        
+        const closeBtn = header.querySelector('.close-btn');
+        closeBtn.addEventListener('mouseenter', function() {
+          this.style.background = 'rgba(255,255,255,0.2)';
+        });
+        closeBtn.addEventListener('mouseleave', function() {
+          this.style.background = 'transparent';
+        });
+
+        closeBtn.addEventListener('click', () => {
+          overlay.remove();
+          messageHandler.remove();
+        });
+
+        modal.appendChild(header);
+        modal.appendChild(iframe);
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            overlay.remove();
+            messageHandler.remove();
+          }
+        });
+
+        // Listen for account selection from modal
+        const messageHandler = {
+          handler: (event) => {
+            if (event.data && event.data.type === 'accountSelected') {
+              console.log('[GL Interface] Account selected from modal:', event.data.account);
+              const accountIDInput = document.getElementById('accountID');
+              if (accountIDInput && event.data.account) {
+                accountIDInput.value = event.data.account.AccountID || event.data.account.accountID || '';
+              }
+              overlay.remove();
+              messageHandler.remove();
+            } else if (event.data && event.data.type === 'closeAccountSearch') {
+              console.log('[GL Interface] Close button clicked in modal');
+              overlay.remove();
+              messageHandler.remove();
+            }
+          },
+          remove: () => {
+            window.removeEventListener('message', messageHandler.handler);
+          }
+        };
+
+        window.addEventListener('message', messageHandler.handler);
+      }
+
+      // Handle Account ID search button click
+      const accountSearchBtn = document.querySelector('.btn-lookup');
+      console.log('[GL Interface] Account search button found:', accountSearchBtn);
+      
+      if (accountSearchBtn) {
+        console.log('[GL Interface] Attaching click handler to account search button');
+        accountSearchBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          console.log('[GL Interface] Account search button clicked');
+          openAccountSearchModal();
+        });
+      } else {
+        console.error('[GL Interface] Account search button not found with selector .btn-lookup');
+      }
+
+      // Add F2 key handler to Account ID field
+      const accountIDInput = document.getElementById('accountID');
+      if (accountIDInput) {
+        accountIDInput.addEventListener('keydown', function(e) {
+          if (e.key === 'F2') {
+            e.preventDefault();
+            console.log('[GL Interface] F2 pressed on Account ID field');
+            openAccountSearchModal();
+          }
+        });
+        console.log('[GL Interface] F2 key handler attached to Account ID field');
+      } else {
+        console.warn('[GL Interface] Account ID input field not found');
+      }
+
+      // Function to populate Account Tag dropdown
+      function populateAccountTagDropdown(data) {
+        const accountTagSelect = document.getElementById('accountTag');
+        if (!accountTagSelect) {
+          console.error('Account Tag dropdown not found');
+          return;
+        }
+
+        // Clear existing options except the first one
+        accountTagSelect.innerHTML = '<option value="">--Select--</option>';
+
+        if (data && Array.isArray(data)) {
+          console.log('[GL Interface] Account Tag data sample:', data[0]);
+          data.forEach(item => {
+            const option = document.createElement('option');
+            // Map to actual field names from Details01
+            option.value = item.SubCodeID || item.AccountTagID || item.ID || item.Value || '';
+            option.textContent = item.Description || item.AccountTagName || item.Name || item.Text || item.Value || '';
+            accountTagSelect.appendChild(option);
+          });
+          console.log(`[GL Interface] Populated ${data.length} account tags`);
+        }
+      }
+
+      // Function to populate the grid
+      function populateGrid(data) {
+        const tableBody = document.querySelector('.data-grid-table tbody');
+        if (!tableBody) {
+          console.error('Grid table body not found');
+          return;
+        }
+
+        // Clear existing rows
+        tableBody.innerHTML = '';
+
+        if (data && Array.isArray(data) && data.length > 0) {
+          console.log('[GL Interface] Grid data sample:', data[0]);
+          data.forEach(item => {
+            const row = document.createElement('tr');
+            // Map to actual field names from Details02
+            row.innerHTML = `
+              <td>${item.Description || item.AccountTag || item.Tag || ''}</td>
+              <td>${item.AccountID || item.GLAccountNumber || item.AccountNumber || ''}</td>
+              <td>${item.AccountName || item.GLAccountName || item.Name || ''}</td>
+            `;
+            tableBody.appendChild(row);
+          });
+          console.log(`[GL Interface] Populated grid with ${data.length} rows`);
+        } else {
+          // Show empty state
+          const emptyRow = document.createElement('tr');
+          emptyRow.innerHTML = '<td colspan="3" style="text-align: center; color: var(--text-gray); padding: 20px;">No data available</td>';
+          tableBody.appendChild(emptyRow);
+          console.log('[GL Interface] No data to display in grid');
+        }
+      }
+
+      // Function to call the API
+      async function fetchGLInterfaceData(requestData) {
+        try {
+          console.log('[GL Interface] Fetching data with request:', requestData);
+
+          const Environment = window.Environment || {};
+          const BASE_URL = (Environment.baseUrlCommon || "http://172.16.2.31:3306").replace(/\/+$/, "");
+          const apiUrl = `${BASE_URL}/api/OldAPI`;
+          
+          console.log('[GL Interface] API URL:', apiUrl);
+          
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
+
+          const result = await response.json();
+          console.log('[GL Interface] API Response:', result);
+
+          // Process the response - use Details01 and Details02 from the result
+          if (result.Details01) {
+            console.log('[GL Interface] Populating Account Tag dropdown with Details01:', result.Details01);
+            populateAccountTagDropdown(result.Details01);
+          }
+
+          if (result.Details02) {
+            console.log('[GL Interface] Populating grid with Details02:', result.Details02);
+            populateGrid(result.Details02);
+          }
+
+        } catch (error) {
+          console.error('[GL Interface] Error fetching data:', error);
+          alert('Error loading GL Interface data: ' + error.message);
+        }
+      }
+
+      // Listen for messages from parent
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.type === 'init' && event.data.data) {
+          console.log('[GL Interface] Received init message from parent:', event.data.data);
+          fetchGLInterfaceData(event.data.data);
+        }
+      });
+
+      // Also check if data was passed via parent window
+      if (window.parent && window.parent.childFormRequestData) {
+        console.log('[GL Interface] Found request data in parent:', window.parent.childFormRequestData);
+        fetchGLInterfaceData(window.parent.childFormRequestData);
+      }
     });
+
