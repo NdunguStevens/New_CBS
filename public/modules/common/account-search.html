@@ -305,10 +305,10 @@
           }
           
           const requestData = {
-            RequestID: "Shared/GetSystemSearch",
-            FormId: "Shared/GetSystemSearch",
+            RequestID: "p_GetSearchResult",
+            FormId: "p_GetSearchResult",
             RequestData: {
-              TableID: "0102",
+              TableID: "GLActiveID",
               ModuleID: "2525",
               WhereStmt: searchCriteria.join(' AND ')
             },
@@ -325,8 +325,18 @@
           
           const result = await response.json();
           console.log('Search result:', result);
+          console.log('Search result structure:', {
+            hasDetails: !!result.Details,
+            hasDetails01: !!result.Details01,
+            hasData: !!result.data,
+            keys: Object.keys(result)
+          });
           
-          displayResults(result.Details01 || result.data || []);
+          // Check different possible response structures
+          let accountData = result.Details01 || result.Details || result.data || [];
+          console.log('Account data to display:', accountData);
+          
+          displayResults(accountData);
         } catch (error) {
           console.error('Search error:', error);
           resultsContainer.innerHTML = `<div class="empty-state">Error: ${error.message}</div>`;

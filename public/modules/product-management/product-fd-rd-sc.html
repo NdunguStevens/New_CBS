@@ -298,97 +298,97 @@
 
             <div class="form-row">
               <div class="form-col">
-                <label style="display: flex; align-items: center; gap: 4px;">
+                <label class="cbs-label" style="display: flex; align-items: center; gap: 4px;">
                   <input type="checkbox" id="IsInterestTaxable" style="height: 14px; width: 14px; margin: 0;">
                   Is Interest Taxable
                 </label>
               </div>
-              <div class="form-col">
-                <label>Tax Rule</label>
-                <select id="TaxRule"><option>--Select--</option></select>
+              <div class="cbs-field">
+                <label class="cbs-label">Tax Rule</label>
+                <select class="form-select" id="TaxRule"><option>--Select--</option></select>
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-col">
-                <label>Calculation Method</label>
-                <select id="CalculationMethod"><option>--Select--</option></select>
+            <div class="cbs-grid--product">
+              <div class="cbs-field">
+                <label class="cbs-label">Calculation Method</label>
+                <select class="form-select" id="CalculationMethod"><option>--Select--</option></select>
               </div>
-              <div class="form-col">
-                <label>Interest Rounding</label>
-                <select id="InterestRounding"><option>Nearest 0.01</option></select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-col">
-                <label>Compounding Frequency</label>
-                <select id="CompoundingFrequency"><option>--Select--</option></select>
-              </div>
-              <div class="form-col">
-                <label>Min. Period For Compounding</label>
-                <input type="text" id="MinPeriodForCompounding" />
+              <div class="cbs-field">
+                <label class="cbs-label">Interest Rounding</label>
+                <select class="form-select" id="InterestRounding"><option>Nearest 0.01</option></select>
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-col">
-                <label style="display: flex; align-items: center; gap: 4px;">
+            <div class="cbs-grid--product">
+              <div class="cbs-field">
+                <label class="cbs-label">Compounding Frequency</label>
+                <select class="form-select" id="CompoundingFrequency"><option>--Select--</option></select>
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Min. Period For Compounding</label>
+                <input type="text" class="form-control" id="MinPeriodForCompounding" />
+              </div>
+            </div>
+
+            <div class="cbs-grid--product">
+              <div class="cbs-field">
+                <label class="cbs-label" style="display: flex; align-items: center; gap: 4px;">
                   <input type="checkbox" id="AccrueInterest" style="height: 14px; width: 14px; margin: 0;">
                   Accrue Interest
                 </label>
               </div>
-              <div class="form-col">
-                <label>Accrual Frequency</label>
-                <select id="AccrualFrequency"><option>--Select--</option></select>
+              <div class="cbs-field">
+                <label class="cbs-label">Accrual Frequency</label>
+                <select class="form-select" id="AccrualFrequency"><option>--Select--</option></select>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Parameter Settings Section -->
-        <div style="margin-top: 0;">
+        <div>
           <div class="section-header">
             <input type="checkbox" id="isParameterSettingsApplicable">
             <span>Parameter Settings In</span>
           </div>
           <div class="section-content">
-            <div class="form-row">
-              <div class="form-col">
-                <label>Min. Deposit Amount</label>
-                <input type="text" id="MinDepositAmount" />
+            <div class="cbs-grid--product">
+              <div class="cbs-field">
+                <label class="cbs-label">Min. Deposit Amount</label>
+                <input type="text" class="form-control" id="MinDepositAmount" />
               </div>
-              <div class="form-col">
-                <label>Max. Deposit Amount</label>
-                <input type="text" id="MaxDepositAmount" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-col">
-                <label>Min. Term</label>
-                <input type="text" id="MinTerm" />
-              </div>
-              <div class="form-col">
-                <label>Max. Term</label>
-                <input type="text" id="MaxTerm" />
+              <div class="cbs-field">
+                <label class="cbs-label">Max. Deposit Amount</label>
+                <input type="text" class="form-control" id="MaxDepositAmount" />
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-col">
-                <label style="display: flex; align-items: center; gap: 4px;">
+            <div class="cbs-grid--product">
+              <div class="cbs-field">
+                <label class="cbs-label">Min. Term</label>
+                <input type="text" class="form-control" id="MinTerm" />
+              </div>
+              <div class="cbs-field">
+                <label class="cbs-label">Max. Term</label>
+                <input type="text" class="form-control" id="MaxTerm" />
+              </div>
+            </div>
+
+            <div class="cbs-grid--product">
+              <div class="cbs-field">
+                <label class="cbs-label" style="display: flex; align-items: center; gap: 4px;">
                   <input type="checkbox" id="AllowInterestWithdrawal" style="height: 14px; width: 14px; margin: 0;">
                   Allow Interest Withdrawal
                 </label>
               </div>
-              <div class="form-col">
-                <label>Interest Payout Mode</label>
-                <select id="InterestPayoutMode"><option>--Select--</option></select>
+              <div class="cbs-field">
+                <label class="cbs-label">Interest Payout Mode</label>
+                <select class="form-select" id="InterestPayoutMode"><option>--Select--</option></select>
               </div>
             </div>
 
-            <div class="form-row">
+            <div class="cbs-grid--product">
               <div class="form-col">
                 <label style="display: flex; align-items: center; gap: 4px;">
                   <input type="checkbox" id="AccrueInterestAfterMaturity" style="height: 14px; width: 14px; margin: 0;">
