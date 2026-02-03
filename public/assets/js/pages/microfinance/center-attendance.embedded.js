@@ -708,7 +708,7 @@
       try {
         // Get operator and branch from auth
         const operatorId = window.AuthService?.getOperatorId?.() || '001';
-        const branchId = window.AuthService?.getBranchId?.() || '0101';
+        const branchId = window.AuthService?.getBranchId?.() || '0603';
         
         console.log('[CenterAttendance] Fetching attendance data...', {
           centerId,

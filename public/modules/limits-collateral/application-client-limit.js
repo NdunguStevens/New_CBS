@@ -3,24 +3,963 @@
 // ========== STATE MANAGEMENT ==========
 let isEditMode = false;
 let currentRecord = null;
+let pendingNewRecordFlag = null; // 1 = Add, 0 = Edit
+
+// Snapshot used to restore data when Cancel is pressed in Add/Edit.
+let restoreSnapshotOnCancel = null;
 
 // Branch cache for efficient lookups
 const branchMap = new Map();
 
+// ========== SERVICES / API INTEGRATION ==========
+let applicationClientLimitsServicePromise = null;
+let searchServicePromise = null;
+let collateralServicePromise = null;
+let limitsCollateralServicePromise = null;
+let lastClientDetailsLookup = { by: null, value: null };
+
+function getActionButtons() {
+  return {
+    view: document.querySelector('.btn-action.btn-view'),
+    add: document.querySelector('.btn-action.btn-add'),
+    edit: document.querySelector('.btn-action.btn-edit'),
+    save: document.querySelector('.btn-action.btn-save'),
+    cancel: document.querySelector('.btn-action.btn-cancel')
+  };
+}
+
+function setActionButtonsMode(mode) {
+  const buttons = getActionButtons();
+  if (!buttons.view || !buttons.add || !buttons.edit || !buttons.save || !buttons.cancel) return;
+
+  const normalized = String(mode || '').trim().toLowerCase();
+
+  // Modes:
+  // - initial: before any successful View
+  // - viewloaded: record loaded (Edit allowed)
+  // - add/edit: data-entry modes (Save/Cancel allowed)
+  if (normalized === 'add' || normalized === 'edit') {
+    buttons.view.disabled = true;
+    buttons.add.disabled = true;
+    buttons.edit.disabled = true;
+    buttons.save.disabled = false;
+    buttons.cancel.disabled = false;
+    return;
+  }
+
+  if (normalized === 'viewloaded') {
+    buttons.view.disabled = false;
+    buttons.add.disabled = false;
+    buttons.edit.disabled = false;
+    buttons.save.disabled = true;
+    buttons.cancel.disabled = false;
+    return;
+  }
+
+  // Default/initial
+  buttons.view.disabled = false;
+  buttons.add.disabled = false;
+  buttons.edit.disabled = true;
+  buttons.save.disabled = true;
+  buttons.cancel.disabled = true;
+}
+
+function captureFormSnapshot() {
+  return {
+    branchId: (document.getElementById('branchId')?.value || '').trim(),
+    branchName: (document.getElementById('branchName')?.value || '').trim(),
+    referenceNo: (document.getElementById('referenceNo')?.value || '').trim(),
+    limitId: (document.getElementById('limitId')?.value || '').trim(),
+    clientId: (document.getElementById('clientId')?.value || '').trim(),
+    clientName: (document.getElementById('clientName')?.value || '').trim(),
+    currencyId: (document.getElementById('currencyId')?.value || '').trim(),
+    currencyName: (document.getElementById('currencyName')?.value || '').trim(),
+    limitType: (document.getElementById('limitType')?.value || '').trim(),
+    effectiveDate: (document.getElementById('effectiveDate')?.value || '').trim(),
+    expiryDate: (document.getElementById('expiryDate')?.value || '').trim(),
+    dpDefinition: (document.getElementById('dpDefinition')?.value || '').trim(),
+    appliedLimit: (document.getElementById('appliedLimit')?.value || '').trim(),
+    remarks: (document.getElementById('remarks')?.value || '').trim(),
+    behind: {
+      status: (document.getElementById('status')?.value || '').trim(),
+      withdrawnDate: (document.getElementById('withdrawnDate')?.value || '').trim(),
+      withdrawnReason: (document.getElementById('withdrawnReason')?.value || '').trim(),
+      createdBy: (document.getElementById('createdBy')?.value || '').trim(),
+      createdOn: (document.getElementById('createdOn')?.value || '').trim()
+    }
+  };
+}
+
+function restoreFormSnapshot(snapshot) {
+  if (!snapshot) return;
+
+  const branchIdEl = document.getElementById('branchId');
+  const branchNameEl = document.getElementById('branchName');
+  if (branchIdEl) branchIdEl.value = snapshot.branchId || '';
+  if (branchNameEl) branchNameEl.value = snapshot.branchName || '';
+
+  loadRecord({
+    branchId: snapshot.branchId,
+    limitId: snapshot.limitId,
+    clientId: snapshot.clientId,
+    clientName: snapshot.clientName,
+    currencyId: snapshot.currencyId,
+    currencyName: snapshot.currencyName,
+    limitType: snapshot.limitType,
+    effectiveDate: snapshot.effectiveDate,
+    expiryDate: snapshot.expiryDate,
+    dpDefinition: snapshot.dpDefinition,
+    appliedLimit: snapshot.appliedLimit,
+    remarks: snapshot.remarks,
+    referenceNo: snapshot.referenceNo
+  });
+
+  const referenceNoEl = document.getElementById('referenceNo');
+  if (referenceNoEl) referenceNoEl.value = snapshot.referenceNo || '';
+
+  if (snapshot.behind) {
+    const statusEl = document.getElementById('status');
+    const withdrawnDateEl = document.getElementById('withdrawnDate');
+    const withdrawnReasonEl = document.getElementById('withdrawnReason');
+    const createdByEl = document.getElementById('createdBy');
+    const createdOnEl = document.getElementById('createdOn');
+    if (statusEl) statusEl.value = snapshot.behind.status || '';
+    if (withdrawnDateEl) withdrawnDateEl.value = snapshot.behind.withdrawnDate || '';
+    if (withdrawnReasonEl) withdrawnReasonEl.value = snapshot.behind.withdrawnReason || '';
+    if (createdByEl) createdByEl.value = snapshot.behind.createdBy || '';
+    if (createdOnEl) createdOnEl.value = snapshot.behind.createdOn || '';
+  }
+}
+
+function setLimitIdEnabled(enabled) {
+  const limitIdEl = document.getElementById('limitId');
+  if (limitIdEl) limitIdEl.disabled = !enabled;
+
+  // Disable/enable the inline search button next to LimitID (if present)
+  const container = limitIdEl?.closest('.input-with-search');
+  const btn = container?.querySelector('button');
+  if (btn) btn.disabled = !enabled;
+}
+
+function getDefaultBranchContext() {
+  try {
+    const raw = window.localStorage?.getItem('nimble_auth_session');
+    const session = raw ? JSON.parse(raw) : {};
+    const branchId = String(
+      session.branchID ||
+      session.branchId ||
+      window.Environment?.OurBranchID ||
+      window.Environment?.defaultOurBranchId ||
+      '0101'
+    ).trim();
+    const branchName = String(
+      session.branchName ||
+      window.Environment?.OurBranchName ||
+      window.Environment?.defaultOurBranchName ||
+      ''
+    ).trim();
+    return { branchId, branchName };
+  } catch {
+    const branchId = String(window.Environment?.OurBranchID || window.Environment?.defaultOurBranchId || '0101').trim();
+    const branchName = String(window.Environment?.OurBranchName || window.Environment?.defaultOurBranchName || '').trim();
+    return { branchId, branchName };
+  }
+}
+
+function getOperatorId() {
+  return (
+    window.sessionStorage?.getItem('OperatorID') ||
+    window.sessionStorage?.getItem('operatorId') ||
+    window.sessionStorage?.getItem('username') ||
+    'web_portal'
+  );
+}
+
+function parseRefNoOrDefault() {
+  const raw = (document.getElementById('referenceNo')?.value || '').trim();
+  if (!raw) return 0;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseSmallIntOrDefault(value, fallback = 0) {
+  const n = Number(String(value ?? '').trim());
+  if (!Number.isFinite(n)) return fallback;
+  const rounded = Math.trunc(n);
+  if (rounded > 32767) return 32767;
+  if (rounded < -32768) return -32768;
+  return rounded;
+}
+
+function normalizeOldApiDate(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+
+  // If backend already returns legacy mm/dd/yyyy, keep it.
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(raw)) return raw;
+
+  // Try ISO date-time.
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const yyyy = String(d.getFullYear());
+  return `${mm}/${dd}/${yyyy}`;
+}
+
+function getWorkingDate() {
+  return (
+    window.Environment?.workingDate ||
+    window.Environment?.WorkingDate ||
+    ''
+  );
+}
+
+function getNowIsoNoMs() {
+  return new Date().toISOString().split('.')[0];
+}
+
+function toAmount(value) {
+  const n = Number(String(value ?? '').trim());
+  return Number.isFinite(n) ? n : 0;
+}
+
+function buildAddEditRequestData(newRecordFlag) {
+  const ourBranchId = (document.getElementById('branchId')?.value || window.Environment?.OurBranchID || window.Environment?.defaultOurBranchId || '').trim();
+  const operatorId = getOperatorId();
+  const refNo = parseRefNoOrDefault();
+
+  // Native date inputs (yyyy-mm-dd) are used for these fields.
+  const effectiveDate = getDateIsoValue('effectiveDate', null);
+  const expiryDate = getDateIsoValue('expiryDate', null);
+  const sanctionedDate = effectiveDate || getWorkingDate() || '';
+  const sanctionedLimit = toAmount(document.getElementById('appliedLimit')?.value);
+  const workingDate = getWorkingDate() || '';
+
+  const createdBy = (document.getElementById('createdBy')?.value || operatorId || '').trim();
+  const createdOn = (document.getElementById('createdOn')?.value || getNowIsoNoMs()).trim();
+
+  return {
+    OurBranchID: ourBranchId,
+    LimitID: (document.getElementById('limitId')?.value || '').trim(),
+    RefNo: refNo,
+    ClientID: (document.getElementById('clientId')?.value || '').trim(),
+    ChargeAccountID: '',
+    CurrencyID: (document.getElementById('currencyId')?.value || '').trim(),
+    EffectiveDate: effectiveDate,
+    ExpiryDate: expiryDate,
+    LimitTypeID: (document.getElementById('limitType')?.value || '').trim(),
+    SanctionedDate: sanctionedDate,
+    SanctionedLimit: sanctionedLimit,
+    DPDefinitionID: (document.getElementById('dpDefinition')?.value || '').trim(),
+    DrawingPower: sanctionedLimit,
+    Remarks: (document.getElementById('remarks')?.value || '').trim(),
+    WorkingDate: workingDate,
+    IsChildLimit: false,
+    ParentLimitID: '',
+    LimitLevel: '',
+    CreatedBy: createdBy,
+    CreatedOn: createdOn,
+    SupervisedBy: '',
+    NewRecord: newRecordFlag
+  };
+}
+
+async function ensureApplicationClientLimitsServiceLoaded() {
+  if (window.ApplicationClientLimitsService) return window.ApplicationClientLimitsService;
+  if (!window.ServiceLoader?.loadApplicationClientLimitsService) {
+    throw new Error('ServiceLoader.loadApplicationClientLimitsService is not available');
+  }
+
+  if (!applicationClientLimitsServicePromise) {
+    applicationClientLimitsServicePromise = (async () => {
+      await window.ServiceLoader.loadApplicationClientLimitsService();
+      return window.ApplicationClientLimitsService;
+    })();
+  }
+
+  return applicationClientLimitsServicePromise;
+}
+
+async function ensureSearchServiceLoaded() {
+  if (window.SearchService) return window.SearchService;
+  if (!window.ServiceLoader?.loadSearchService) {
+    throw new Error('ServiceLoader.loadSearchService is not available');
+  }
+
+  if (!searchServicePromise) {
+    searchServicePromise = (async () => {
+      await window.ServiceLoader.loadSearchService();
+      return window.SearchService;
+    })();
+  }
+
+  return searchServicePromise;
+}
+
+async function ensureCollateralServiceLoaded() {
+  if (window.CollateralService) return window.CollateralService;
+  if (!window.ServiceLoader?.loadCollateralService) {
+    throw new Error('ServiceLoader.loadCollateralService is not available');
+  }
+
+  if (!collateralServicePromise) {
+    collateralServicePromise = (async () => {
+      await window.ServiceLoader.loadCollateralService();
+      return window.CollateralService;
+    })();
+  }
+
+  return collateralServicePromise;
+}
+
+async function ensureLimitsCollateralServiceLoaded() {
+  if (window.LimitsCollateralService) return window.LimitsCollateralService;
+  if (!window.ServiceLoader?.loadLimitsCollateralService) {
+    throw new Error('ServiceLoader.loadLimitsCollateralService is not available');
+  }
+
+  if (!limitsCollateralServicePromise) {
+    limitsCollateralServicePromise = (async () => {
+      await window.ServiceLoader.loadLimitsCollateralService();
+      return window.LimitsCollateralService;
+    })();
+  }
+
+  return limitsCollateralServicePromise;
+}
+
+function sanitizeSqlLiteral(value) {
+  return String(value ?? '').replace(/'/g, "''");
+}
+
+function extractRowsFromSearchResponse(resp) {
+  if (!resp) return [];
+
+  const unwrap = (value) => {
+    if (!value) return [];
+
+    if (Array.isArray(value)) {
+      const first = value[0];
+      // Common OldAPI wrapper row: [{ ResponseCode/ResponseMessage, Details: [rows] }]
+      if (first && typeof first === 'object' && (first.ResponseCode !== undefined || first.ResponseMessage !== undefined)) {
+        if (Array.isArray(first.Details)) return unwrap(first.Details);
+        if (Array.isArray(first.Details01)) return unwrap(first.Details01);
+      }
+      return value;
+    }
+
+    if (typeof value === 'object') {
+      if (Array.isArray(value.Details)) return unwrap(value.Details);
+      if (Array.isArray(value.Details01)) return unwrap(value.Details01);
+      if (Array.isArray(value.SearchResults)) return unwrap(value.SearchResults);
+      if (Array.isArray(value.data)) return unwrap(value.data);
+      if (value.data && typeof value.data === 'object') return unwrap(value.data);
+    }
+
+    return [];
+  };
+
+  return unwrap(resp);
+}
+
+function extractRowsFromClientDetailsResponse(resp) {
+  // Common OldAPI shapes:
+  // 1) { Details: [ { ResponseCode, ResponseMessage, Details: [rows...] } ] }
+  // 2) { Details: [rows...] }
+  // 3) { data: [ ... ] } or { data: { Details: [...] } }
+  if (!resp) return [];
+
+  const tryUnwrap = (value) => {
+    if (!value) return [];
+
+    // Direct rows
+    if (Array.isArray(value) && value.length && typeof value[0] === 'object') {
+      // If this looks like a status wrapper row, unwrap nested Details.
+      const first = value[0];
+      if (first && (first.ResponseCode !== undefined || first.ResponseMessage !== undefined)) {
+        if (Array.isArray(first.Details)) return tryUnwrap(first.Details);
+        if (Array.isArray(first.Details01)) return tryUnwrap(first.Details01);
+      }
+      return value;
+    }
+
+    // Wrapper object
+    if (typeof value === 'object') {
+      if (Array.isArray(value.Details)) return tryUnwrap(value.Details);
+      if (Array.isArray(value.Details01)) return tryUnwrap(value.Details01);
+      if (Array.isArray(value.data)) return tryUnwrap(value.data);
+    }
+
+    return [];
+  };
+
+  const fromDetails = tryUnwrap(resp.Details);
+  if (fromDetails.length) return fromDetails;
+
+  const fromData = tryUnwrap(resp.data);
+  if (fromData.length) return fromData;
+
+  return [];
+}
+
+async function searchWithTableCandidates(tableCandidates, buildRequestData) {
+  const svc = await ensureSearchServiceLoaded();
+  let lastError = null;
+
+  for (const tableID of tableCandidates) {
+    try {
+      const requestData = buildRequestData(tableID);
+      // eslint-disable-next-line no-await-in-loop
+      const resp = await svc.searchClients(requestData);
+      // Some invalid TableIDs can still return success but empty Details.
+      // Treat success response as final; the caller can display empty state.
+      if (resp && resp.success) return resp;
+      lastError = new Error(resp?.message || 'Search failed');
+    } catch (e) {
+      lastError = e;
+      // Try next candidate
+    }
+  }
+
+  throw lastError || new Error('Search failed');
+}
+
+function pickFirstValue(obj, keys) {
+  for (const key of keys) {
+    const v = obj?.[key];
+    if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+  }
+  return '';
+}
+
+function normalizeDateForTextInput(value) {
+  const s = String(value ?? '').trim();
+  if (!s) return '';
+  // Common OldAPI/SQL ISO datetime: 2026-01-14T12:24:00 -> 2026-01-14
+  if (s.includes('T') && /^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10);
+  return s;
+}
+
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatIsoDateToLegacyDisplay(value) {
+  const iso = normalizeDateForTextInput(value);
+  if (!iso) return '';
+
+  // Already in legacy display format
+  if (/^\d{1,2}\/[A-Za-z]{3}\/\d{4}$/.test(iso)) return iso;
+
+  // ISO date: yyyy-mm-dd
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso;
+
+  const yyyy = m[1];
+  const mm = Number(m[2]);
+  const dd = m[3];
+  const mon = MONTHS_SHORT[mm - 1] || m[2];
+  return `${dd}/${mon}/${yyyy}`;
+}
+
+function parseLegacyDisplayToIso(value) {
+  const s = String(value ?? '').trim();
+  if (!s) return '';
+  if (s.includes('T') && /^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+
+  // DD/Mmm/YYYY (also tolerate spaces or dashes)
+  const legacy = s.match(/^(\d{1,2})[\/\- ]([A-Za-z]{3})[\/\- ](\d{4})$/);
+  if (legacy) {
+    const dd = legacy[1].padStart(2, '0');
+    const monStr = legacy[2].slice(0, 1).toUpperCase() + legacy[2].slice(1).toLowerCase();
+    const yyyy = legacy[3];
+    const idx = MONTHS_SHORT.indexOf(monStr);
+    if (idx >= 0) {
+      const mm = String(idx + 1).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+  }
+
+  return s;
+}
+
+function getDateIsoValue(displayId, isoId) {
+  const isoEl = isoId ? document.getElementById(isoId) : null;
+  const iso = (isoEl?.value || '').trim();
+  if (iso) return parseLegacyDisplayToIso(iso);
+  return parseLegacyDisplayToIso(document.getElementById(displayId)?.value || '');
+}
+
+function wireLegacyDatePicker(displayId, isoId, buttonId) {
+  const displayEl = document.getElementById(displayId);
+  const isoEl = document.getElementById(isoId);
+  const buttonEl = document.getElementById(buttonId);
+  if (!displayEl || !isoEl || !buttonEl) return;
+
+  const isFirefox = /firefox/i.test(navigator.userAgent || '');
+
+  function syncFromIso() {
+    displayEl.value = formatIsoDateToLegacyDisplay(isoEl.value || '');
+  }
+
+  function syncIsoFromDisplay() {
+    const iso = parseLegacyDisplayToIso(displayEl.value);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) isoEl.value = iso;
+  }
+
+  function ensureIsoInBody() {
+    // Some layouts apply `transform` on containers; this changes the containing
+    // block for `position: fixed` and makes viewport-based coordinates wrong.
+    // Keeping the ISO input under <body> ensures the anchor coords match.
+    if (isoEl.dataset.kairoIsoInBody === '1') return;
+    try {
+      document.body.appendChild(isoEl);
+      isoEl.dataset.kairoIsoInBody = '1';
+    } catch {
+      // If append fails for any reason, fallback to current DOM location.
+    }
+  }
+
+  buttonEl.addEventListener('click', () => {
+    syncIsoFromDisplay();
+
+    ensureIsoInBody();
+
+    // Anchor the native picker to the calendar button (very close to the icon).
+    // Compute the coordinates at the time of open (first click can be off if
+    // the page is still settling).
+    requestAnimationFrame(() => {
+      const btnRect = buttonEl.getBoundingClientRect();
+      const leftViewport = Math.round(Math.max(0, Math.min(btnRect.left, window.innerWidth - 1)));
+      const topViewport = Math.round(Math.max(0, Math.min(btnRect.top, window.innerHeight - 1)));
+      const leftPage = Math.round(window.scrollX + btnRect.left);
+      const topPage = Math.round(window.scrollY + btnRect.bottom);
+
+      // Firefox anchors the native popup more reliably using page coordinates
+      // (absolute positioning), especially inside scrollable/stacked layouts.
+      isoEl.style.position = isFirefox ? 'absolute' : 'fixed';
+      isoEl.style.left = `${isFirefox ? leftPage : leftViewport}px`;
+      isoEl.style.top = `${isFirefox ? topPage : topViewport}px`;
+      isoEl.style.width = '1px';
+      isoEl.style.height = '1px';
+      // Keep it effectively invisible but non-zero for browsers that dislike
+      // fully transparent controls for native UI anchoring.
+      isoEl.style.opacity = isFirefox ? '0.001' : '0';
+      isoEl.style.pointerEvents = 'auto';
+      isoEl.style.border = '0';
+      isoEl.style.padding = '0';
+      isoEl.style.margin = '0';
+      isoEl.style.zIndex = '2147483647';
+
+      try {
+        if (typeof isoEl.showPicker === 'function') {
+          isoEl.showPicker();
+        } else {
+          isoEl.focus();
+          isoEl.click();
+        }
+      } catch {
+        try { isoEl.focus(); } catch {}
+      }
+    });
+  });
+
+  isoEl.addEventListener('change', () => {
+    syncFromIso();
+  });
+
+  displayEl.addEventListener('blur', () => {
+    syncIsoFromDisplay();
+    syncFromIso();
+  });
+}
+
+function pickDetailsSection(payload, sectionKey) {
+  if (!payload) return [];
+
+  const direct = payload?.[sectionKey];
+  if (Array.isArray(direct)) return direct;
+
+  const fromData = payload?.data?.[sectionKey];
+  if (Array.isArray(fromData)) return fromData;
+
+  // Some normalized responses place the raw object under Details/data
+  // and keep the original wrapper separately.
+  const fromDetails0 = payload?.Details?.[0]?.[sectionKey];
+  if (Array.isArray(fromDetails0)) return fromDetails0;
+
+  const fromDataDetails0 = payload?.data?.Details?.[0]?.[sectionKey];
+  if (Array.isArray(fromDataDetails0)) return fromDataDetails0;
+
+  return [];
+}
+
+function extractLimitClientRows(resp) {
+  if (!resp) return { mainRow: null, summaryRow: null, raw: null };
+
+  // CoreApi normalizes most OldAPI responses into { success, data, Details }
+  // but we still defensively support raw shapes.
+  const payload = (resp.data && typeof resp.data === 'object') ? resp.data : resp;
+
+  const details02 = pickDetailsSection(payload, 'Details02');
+  const details01 = pickDetailsSection(payload, 'Details01');
+  const details00 = pickDetailsSection(payload, 'Details');
+
+  const mainRow = (details02 && details02.length) ? details02[0] : (details00 && details00.length ? details00[0] : null);
+  const summaryRow = (details01 && details01.length) ? details01[0] : null;
+
+  return { mainRow, summaryRow, raw: payload };
+}
+
+function mapLimitClientRowToFormData(row) {
+  return {
+    branchId: pickFirstValue(row, ['OurBranchID', 'BranchID', 'branchId', 'ourBranchId']),
+    limitId: String(pickFirstValue(row, ['LimitID', 'LimitId', 'limitId']) || ''),
+    clientId: String(pickFirstValue(row, ['ClientID', 'ClientId', 'clientId']) || ''),
+    clientName: String(pickFirstValue(row, ['ClientName', 'clientName', 'Name', 'Names', 'ClientFullName', 'ClientNames']) || ''),
+    currencyId: String(pickFirstValue(row, ['CurrencyID', 'CurrencyId', 'currencyId', 'CurrID']) || ''),
+    limitType: String(pickFirstValue(row, ['LimitType', 'limitType', 'LimitTypeID', 'LimitTypeId']) || ''),
+    effectiveDate: normalizeDateForTextInput(pickFirstValue(row, ['EffectiveDate', 'effectiveDate', 'EffDate'])),
+    expiryDate: normalizeDateForTextInput(pickFirstValue(row, ['ExpiryDate', 'expiryDate', 'ExpDate'])),
+    dpDefinition: String(pickFirstValue(row, ['DPDefinitionID', 'DpDefinitionID', 'DPDefinition', 'DpDefinition', 'dpDefinition', 'DpDef']) || ''),
+    appliedLimit: String(pickFirstValue(row, ['Sanctionedlimit', 'SanctionedLimit', 'AppliedLimit', 'appliedLimit', 'LimitAmount', 'Amount']) || ''),
+    remarks: String(pickFirstValue(row, ['Remarks', 'remarks', 'Comment', 'Comments']) || ''),
+    referenceNo: String(pickFirstValue(row, ['RefNo', 'RefNO', 'ReferenceNo', 'referenceNo']) || '')
+  };
+}
+
+async function fetchClientNameOnly(clientIdRaw) {
+  const clientNameEl = document.getElementById('clientName');
+  if (!clientNameEl) return;
+
+  const clientId = String(clientIdRaw || '').trim();
+  if (!clientId) {
+    clientNameEl.value = '';
+    return;
+  }
+
+  try {
+    const ourBranchId = (document.getElementById('branchId')?.value || window.Environment?.OurBranchID || window.Environment?.defaultOurBranchId || '').trim();
+    const operatorId = getOperatorId();
+    const safe = sanitizeSqlLiteral(clientId);
+
+    const tableCandidates = ['t_Client', 'clientId', 'Clients'];
+    const resp = await searchWithTableCandidates(tableCandidates, (tableID) => ({
+      TableID: tableID,
+      AdvFilterString: '',
+      WhereStmt: `ClientID = '${safe}'`,
+      PrevOrNext: '1',
+      RefID: '',
+      OperatorID: operatorId,
+      ModuleID: 1000,
+      OurBranchID: ourBranchId
+    }));
+
+    const rows = extractRowsFromSearchResponse(resp);
+    const first = rows && rows.length ? rows[0] : null;
+    const name = first ? String(first.Name || first.Names || first.ClientName || first.clientName || '') : '';
+    clientNameEl.value = name;
+  } catch (error) {
+    console.error('Error fetching client name:', error);
+    clientNameEl.value = '';
+  }
+}
+
+function loadBehindTheSceneFields(mainRow, summaryRow) {
+  const statusEl = document.getElementById('status');
+  const withdrawnDateEl = document.getElementById('withdrawnDate');
+  const withdrawnReasonEl = document.getElementById('withdrawnReason');
+  const createdByEl = document.getElementById('createdBy');
+  const createdOnEl = document.getElementById('createdOn');
+
+  const statusValue =
+    pickFirstValue(summaryRow, ['Status', 'LimitStatus', 'LimitStatusDesc']) ||
+    pickFirstValue(mainRow, ['Status', 'LimitStatusID', 'LimitStatus']) || '';
+
+  if (statusEl) statusEl.value = statusValue;
+
+  const withdrawnDateValue = normalizeDateForTextInput(pickFirstValue(summaryRow, ['WithdrawnDate']) || pickFirstValue(mainRow, ['WithdrawnDate']));
+  const withdrawnReasonValue = pickFirstValue(summaryRow, ['WithdrawnReason']) || pickFirstValue(mainRow, ['WithdrawnReason']) || '';
+
+  if (withdrawnDateEl) withdrawnDateEl.value = withdrawnDateValue;
+  if (withdrawnReasonEl) withdrawnReasonEl.value = withdrawnReasonValue;
+
+  const createdByValue = pickFirstValue(mainRow, ['CreatedBy']) || '';
+  const createdOnValue = normalizeDateForTextInput(pickFirstValue(mainRow, ['CreatedOn']) || '');
+
+  if (createdByEl) createdByEl.value = createdByValue;
+  if (createdOnEl) createdOnEl.value = createdOnValue;
+}
+
+async function fetchAndLoadClientDetails(by, source = 'manual') {
+  // While adding/editing, do not auto-fetch and override the user's in-progress changes.
+  // Exception: keep Client Name populated when Client ID changes.
+  if (isEditMode && by === 'client') {
+    const clientIdValue = (document.getElementById('clientId')?.value || '').trim();
+    await fetchClientNameOnly(clientIdValue);
+    return;
+  }
+  if (isEditMode) return;
+
+  const limitIdValue = (document.getElementById('limitId')?.value || '').trim();
+  const clientIdValue = (document.getElementById('clientId')?.value || '').trim();
+
+  const value = by === 'limit' ? limitIdValue : clientIdValue;
+  if (!value) return;
+
+  // De-dupe only successful lookups. If an earlier call failed/returned empty, allow retry.
+  if (lastClientDetailsLookup.by === by && lastClientDetailsLookup.value === value) return;
+
+  const ourBranchId = (document.getElementById('branchId')?.value || window.Environment?.OurBranchID || window.Environment?.defaultOurBranchId || '').trim();
+  const operatorId = getOperatorId();
+  const refNo = parseRefNoOrDefault();
+
+  const requestData = {
+    OurBranchID: ourBranchId,
+    LimitID: by === 'limit' ? value : null,
+    RefNo: refNo,
+    ClientID: by === 'client' ? value : null,
+    OperatorID: operatorId,
+    Direction: 0
+  };
+
+  try {
+    showStatus('Loading client details...', 'info');
+    const svc = await ensureApplicationClientLimitsServiceLoaded();
+    const resp = await svc.getClientDetails(requestData);
+
+    if (!resp?.success) {
+      showStatus(resp?.message || 'Failed to load client details', 'error');
+      return;
+    }
+
+    const { mainRow, summaryRow } = extractLimitClientRows(resp);
+
+    if (!mainRow) {
+      showStatus('No client details found', 'info');
+      return;
+    }
+
+    const formData = mapLimitClientRowToFormData(mainRow);
+
+    if (!formData.clientName) {
+      formData.clientName = String(pickFirstValue(summaryRow, ['ClientName', 'clientName', 'Name', 'Names', 'ClientFullName', 'ClientNames']) || '');
+    }
+
+    // If the backend returns these values, prefer them; otherwise keep what the user keyed.
+    if (!formData.limitId && limitIdValue) formData.limitId = limitIdValue;
+    if (!formData.clientId && clientIdValue) formData.clientId = clientIdValue;
+    if (!formData.referenceNo && document.getElementById('referenceNo')?.value) {
+      formData.referenceNo = document.getElementById('referenceNo').value;
+    }
+
+    loadRecord(formData);
+    // Populate Behind The Scene from Details01/Details02
+    loadBehindTheSceneFields(mainRow, summaryRow);
+    currentRecord = formData;
+    isEditMode = false;
+    enableClientLimitFields();
+
+    // Successful View enables Edit.
+    restoreSnapshotOnCancel = null;
+    setLimitIdEnabled(true);
+    setActionButtonsMode('viewLoaded');
+
+    // Mark as successfully fetched so we don't refetch the same key over and over.
+    lastClientDetailsLookup = { by, value };
+
+    showStatus(`Client details loaded (${source})`, 'success');
+  } catch (error) {
+    console.error('Error loading client details:', error);
+    showStatus('Error loading client details', 'error');
+  }
+}
+
+function wireClientDetailsAutoLookup() {
+  const limitIdInput = document.getElementById('limitId');
+  const clientIdInput = document.getElementById('clientId');
+
+  if (limitIdInput) {
+    limitIdInput.addEventListener('blur', () => fetchAndLoadClientDetails('limit', 'limitId.blur'));
+    limitIdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        fetchAndLoadClientDetails('limit', 'limitId.enter');
+      } else if (e.key === 'Tab') {
+        // Some pages rely on Tab navigation; blur will usually fire too.
+        // De-dupe inside fetchAndLoadClientDetails prevents double calls.
+        setTimeout(() => fetchAndLoadClientDetails('limit', 'limitId.tab'), 0);
+      }
+    });
+  }
+
+  if (clientIdInput) {
+    clientIdInput.addEventListener('blur', () => fetchAndLoadClientDetails('client', 'clientId.blur'));
+    clientIdInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        fetchAndLoadClientDetails('client', 'clientId.enter');
+      } else if (e.key === 'Tab') {
+        setTimeout(() => fetchAndLoadClientDetails('client', 'clientId.tab'), 0);
+      }
+    });
+  }
+}
+
+function buildSelectOptions(selectEl, items, placeholderLabel = '--Select--') {
+  if (!selectEl) return;
+
+  const currentValue = String(selectEl.value || '').trim();
+
+  selectEl.innerHTML = '';
+
+  const placeholderOption = document.createElement('option');
+  placeholderOption.value = '';
+  placeholderOption.textContent = placeholderLabel;
+  selectEl.appendChild(placeholderOption);
+
+  (items || []).forEach((item) => {
+    const value = String(item?.value ?? '').trim();
+    const label = String(item?.label ?? '').trim();
+    if (!value) return;
+
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = label || value;
+    selectEl.appendChild(opt);
+  });
+
+  // Preserve previously selected value where possible.
+  if (currentValue) {
+    setSelectValueOrFallback(selectEl, currentValue);
+  }
+}
+
+function setSelectValueOrFallback(selectEl, rawValue) {
+  if (!selectEl) return;
+  const value = String(rawValue || '').trim();
+  if (!value) return;
+
+  selectEl.value = value;
+  if (selectEl.value === value) return;
+
+  const target = value.toLowerCase();
+  const matchByLabel = Array.from(selectEl.options).find(
+    (o) => String(o.textContent || '').trim().toLowerCase() === target
+  );
+  if (matchByLabel) {
+    selectEl.value = matchByLabel.value;
+    return;
+  }
+
+  // If the value isn't in the list (e.g., backend returns legacy label/code),
+  // add a one-off option so the record can still display correctly.
+  const tempOption = document.createElement('option');
+  tempOption.value = value;
+  tempOption.textContent = value;
+  tempOption.dataset.temp = '1';
+  selectEl.appendChild(tempOption);
+  selectEl.value = value;
+}
+
+async function loadLimitTypeDropdown() {
+  const selectEl = document.getElementById('limitType');
+  if (!selectEl) return;
+
+  if (!window.LookupService) {
+    console.warn('[ApplicationClientLimit] LookupService is not available; Limit Type dropdown will remain unpopulated.');
+    return;
+  }
+
+  try {
+    const options = (typeof window.LookupService.getLimitTypes === 'function')
+      ? await window.LookupService.getLimitTypes()
+      : (typeof window.LookupService.getSystemCodeOptions === 'function')
+        ? await window.LookupService.getSystemCodeOptions('LimitTypeID')
+        : [];
+
+    if (!Array.isArray(options) || !options.length) {
+      // Keep placeholder only.
+      buildSelectOptions(selectEl, [], '--Select--');
+      return;
+    }
+
+    buildSelectOptions(selectEl, options, '--Select--');
+
+    // If a record is already loaded, try to re-apply it after options load.
+    if (currentRecord?.limitType) {
+      setSelectValueOrFallback(selectEl, currentRecord.limitType);
+    }
+  } catch (e) {
+    console.error('[ApplicationClientLimit] Failed to load Limit Types via LookupService (LimitTypeID):', e);
+    // Keep placeholder only.
+    buildSelectOptions(selectEl, [], '--Select--');
+  }
+}
+
+async function loadDpDefinitionDropdown() {
+  const selectEl = document.getElementById('dpDefinition');
+  if (!selectEl) return;
+
+  if (!window.LookupService) {
+    console.warn('[ApplicationClientLimit] LookupService is not available; DP Definition dropdown will remain unpopulated.');
+    // Keep placeholder only.
+    buildSelectOptions(selectEl, [], '--Select--');
+    return;
+  }
+
+  try {
+    const options = (typeof window.LookupService.getSystemCodeOptions === 'function')
+      ? await window.LookupService.getSystemCodeOptions('DPDefinitionID')
+      : [];
+
+    if (!Array.isArray(options) || !options.length) {
+      // Keep placeholder only.
+      buildSelectOptions(selectEl, [], '--Select--');
+      return;
+    }
+
+    buildSelectOptions(selectEl, options, '--Select--');
+
+    // If a record is already loaded, try to re-apply it after options load.
+    if (currentRecord?.dpDefinition) {
+      setSelectValueOrFallback(selectEl, currentRecord.dpDefinition);
+    }
+  } catch (e) {
+    console.error('[ApplicationClientLimit] Failed to load DP Definition via LookupService (DPDefinitionID):', e);
+    // Keep placeholder only.
+    buildSelectOptions(selectEl, [], '--Select--');
+  }
+}
+
 // ========== INITIALIZATION ==========
 document.addEventListener('DOMContentLoaded', function() {
+  // Start loading the service in the background; page can still work with mock data if this fails.
+  ensureApplicationClientLimitsServiceLoaded().catch(() => void 0);
+  ensureSearchServiceLoaded().catch(() => void 0);
+  loadLimitTypeDropdown().catch(() => void 0);
+  loadDpDefinitionDropdown().catch(() => void 0);
+  // Always start with a clean form so the page is ready for new entry/update.
+  clearForm();
   initializeForm();
   setupEventListeners();
   enableClientLimitFields();
+  setActionButtonsMode('initial');
 });
 
 function initializeForm() {
-  // Auto-populate branch from session/user context
-  const sessionBranchId = '0101'; // Replace with actual session data
-  const sessionBranchName = 'Head Office'; // Replace with actual session data
-  document.getElementById('branchId').value = sessionBranchId;
-  document.getElementById('branchName').value = sessionBranchName;
-  branchMap.set(sessionBranchId, sessionBranchName);
+  // Auto-populate branch from session/environment context
+  const { branchId, branchName } = getDefaultBranchContext();
+  const branchIdEl = document.getElementById('branchId');
+  const branchNameEl = document.getElementById('branchName');
+
+  if (branchIdEl) branchIdEl.value = branchId;
+  if (branchNameEl) branchNameEl.value = branchName;
+
+  // Only cache when we actually have a name.
+  if (branchId && branchName) {
+    branchMap.set(branchId, branchName);
+  }
 }
 
 function setupEventListeners() {
@@ -57,6 +996,9 @@ function setupEventListeners() {
       }
     }
   });
+
+  // Auto-fetch client details when LimitID/ClientID is keyed in
+  wireClientDetailsAutoLookup();
 }
 
 // ========== SIDEBAR TOGGLE ==========
@@ -76,11 +1018,7 @@ function searchClient() {
 }
 
 function searchCurrency() {
-  showStatus('Searching for currency...', 'info');
-  // Implement search functionality
-  setTimeout(() => {
-    showStatus('Currency search completed', 'success');
-  }, 500);
+  openCurrencySearch();
 }
 
 // ========== NAVIGATION FUNCTIONS ==========
@@ -99,23 +1037,56 @@ function handleView() {
   showStatus('View mode activated', 'info');
   enableClientLimitFields();
   isEditMode = false;
+  pendingNewRecordFlag = null;
+  setActionButtonsMode(currentRecord ? 'viewLoaded' : 'initial');
+  setLimitIdEnabled(true);
+
+  const limitId = (document.getElementById('limitId')?.value || '').trim();
+  if (!limitId) {
+    // Nice behavior: if no LimitID keyed, open search modal.
+    openLimitSearch();
+    return;
+  }
+
+  // Always fetch/wire on View click, even if the same LimitID was loaded before.
+  lastClientDetailsLookup = { by: null, value: null };
+  fetchAndLoadClientDetails('limit', 'view.click');
 }
 
 function handleAdd() {
   showStatus('Add mode activated', 'success');
+
+  // Preserve current/viewed data for Cancel.
+  restoreSnapshotOnCancel = currentRecord ? captureFormSnapshot() : null;
+
   clearForm();
   enableFields();
   isEditMode = true;
+  pendingNewRecordFlag = 1;
+
+  // LimitID is DB-generated in Add mode.
+  setLimitIdEnabled(false);
+  setActionButtonsMode('add');
 }
 
 function handleEdit() {
-  if (!validateFormHasData()) {
-    showStatus('No record to edit', 'error');
+  // Edit should be allowed only after a successful View.
+  if (!currentRecord) {
+    showStatus('Please View a record before Edit', 'error');
     return;
   }
   showStatus('Edit mode activated', 'success');
+
+  // Preserve current/viewed data for Cancel.
+  restoreSnapshotOnCancel = captureFormSnapshot();
+
   enableFields();
   isEditMode = true;
+  pendingNewRecordFlag = 0;
+
+  // Editing requires an existing LimitID.
+  setLimitIdEnabled(true);
+  setActionButtonsMode('edit');
 }
 
 function handleSave() {
@@ -141,54 +1112,114 @@ function handleSave() {
     referenceNo: document.getElementById('referenceNo').value
   };
   
-  // Simulate API call
-  setTimeout(() => {
-    // Update audit fields
-    const now = new Date().toLocaleString();
-    const user = 'Admin';
-    
-    if (!currentRecord) {
-      document.getElementById('createdBy').value = user;
-      document.getElementById('createdOn').value = now;
-      const modifiedOnCheckbox = document.getElementById('chkModifiedOn');
-      const supervisedByCheckbox = document.getElementById('chkSupervisedBy');
-      const supervisedOnCheckbox = document.getElementById('chkSupervisedOn');
-      const withdrawnDateCheckbox = document.getElementById('chkWithdrawnDate');
-      if (modifiedOnCheckbox) modifiedOnCheckbox.checked = false;
-      if (supervisedByCheckbox) supervisedByCheckbox.checked = false;
-      if (supervisedOnCheckbox) supervisedOnCheckbox.checked = false;
-      if (withdrawnDateCheckbox) withdrawnDateCheckbox.checked = false;
-    }
+  (async () => {
+    try {
+      const svc = await ensureApplicationClientLimitsServiceLoaded();
 
-    // Mark as modified when saving an existing record
-    if (currentRecord) {
-      const modifiedOnCheckbox = document.getElementById('chkModifiedOn');
-      if (modifiedOnCheckbox) modifiedOnCheckbox.checked = true;
+      const newRecordFlag =
+        pendingNewRecordFlag !== null && pendingNewRecordFlag !== undefined
+          ? pendingNewRecordFlag
+          : (currentRecord ? 0 : 1);
+
+      const requestData = buildAddEditRequestData(newRecordFlag);
+      const resp = await svc.saveLimitClient(requestData);
+
+      if (!resp?.success) {
+        showStatus(resp?.message || 'Failed to save client limit', 'error');
+        return;
+      }
+
+      // Update audit fields (best-effort; backend response shapes vary)
+      const operatorId = getOperatorId();
+      if (!document.getElementById('createdBy')?.value) {
+        document.getElementById('createdBy').value = operatorId;
+      }
+      if (!document.getElementById('createdOn')?.value) {
+        document.getElementById('createdOn').value = getNowIsoNoMs();
+      }
+
+      document.getElementById('status').value = 'Active';
+      showStatus('Client limit saved successfully', 'success');
+
+      // Exit Add/Edit mode.
+      isEditMode = false;
+      pendingNewRecordFlag = null;
+      restoreSnapshotOnCancel = null;
+      setLimitIdEnabled(true);
+
+      // Keep the current data on screen and treat it as the viewed record.
+      currentRecord = {
+        branchId: (document.getElementById('branchId')?.value || '').trim(),
+        limitId: (document.getElementById('limitId')?.value || '').trim(),
+        clientId: (document.getElementById('clientId')?.value || '').trim(),
+        currencyId: (document.getElementById('currencyId')?.value || '').trim(),
+        currencyName: (document.getElementById('currencyName')?.value || '').trim(),
+        limitType: (document.getElementById('limitType')?.value || '').trim(),
+        effectiveDate: (document.getElementById('effectiveDate')?.value || '').trim(),
+        expiryDate: (document.getElementById('expiryDate')?.value || '').trim(),
+        dpDefinition: (document.getElementById('dpDefinition')?.value || '').trim(),
+        appliedLimit: (document.getElementById('appliedLimit')?.value || '').trim(),
+        remarks: (document.getElementById('remarks')?.value || '').trim(),
+        referenceNo: (document.getElementById('referenceNo')?.value || '').trim()
+      };
+
+      enableClientLimitFields();
+      setActionButtonsMode('viewLoaded');
+    } catch (error) {
+      console.error('[ApplicationClientLimit] Save failed:', error);
+      showStatus('Error saving client limit', 'error');
     }
-    document.getElementById('status').value = 'Active';
-    
-    currentRecord = formData;
-    showStatus('Client limit saved successfully', 'success');
-    enableClientLimitFields();
-    isEditMode = false;
-  }, 1000);
+  })();
 }
 
 function handleCancel() {
   if (isEditMode) {
-    if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
-      if (currentRecord) {
-        loadRecord(currentRecord);
-      } else {
-        clearForm();
-      }
-      enableClientLimitFields();
-      isEditMode = false;
-      showStatus('Changes cancelled', 'info');
-    }
-  } else {
-    showStatus('No active changes to cancel', 'info');
+    const ok = confirm('Are you sure you want to cancel? All unsaved changes will be lost.');
+    if (!ok) return;
   }
+
+  // In View mode (not adding/editing), Cancel clears the screen and returns to initial state.
+  if (!isEditMode) {
+    clearForm();
+    enableClientLimitFields();
+    setLimitIdEnabled(true);
+    restoreSnapshotOnCancel = null;
+    setActionButtonsMode('initial');
+    showStatus('Form cleared', 'info');
+    return;
+  }
+
+  // In Add/Edit, restore previously viewed data if available.
+  if (isEditMode && restoreSnapshotOnCancel) {
+    restoreFormSnapshot(restoreSnapshotOnCancel);
+    currentRecord = {
+      branchId: (document.getElementById('branchId')?.value || '').trim(),
+      limitId: (document.getElementById('limitId')?.value || '').trim(),
+      clientId: (document.getElementById('clientId')?.value || '').trim(),
+      currencyId: (document.getElementById('currencyId')?.value || '').trim(),
+      currencyName: (document.getElementById('currencyName')?.value || '').trim(),
+      limitType: (document.getElementById('limitType')?.value || '').trim(),
+      effectiveDate: (document.getElementById('effectiveDate')?.value || '').trim(),
+      expiryDate: (document.getElementById('expiryDate')?.value || '').trim(),
+      dpDefinition: (document.getElementById('dpDefinition')?.value || '').trim(),
+      appliedLimit: (document.getElementById('appliedLimit')?.value || '').trim(),
+      remarks: (document.getElementById('remarks')?.value || '').trim(),
+      referenceNo: (document.getElementById('referenceNo')?.value || '').trim()
+    };
+    showStatus('Changes cancelled. Previous data restored.', 'info');
+  } else {
+    // If there is no previous data to restore, just clear.
+    clearForm();
+    currentRecord = null;
+    showStatus('Form cleared', 'info');
+  }
+
+  isEditMode = false;
+  pendingNewRecordFlag = null;
+  restoreSnapshotOnCancel = null;
+  enableClientLimitFields();
+  setLimitIdEnabled(true);
+  setActionButtonsMode(currentRecord ? 'viewLoaded' : 'initial');
 }
 
 // ========== FORM MANAGEMENT ==========
@@ -240,8 +1271,16 @@ function disableFields() {
 }
 
 function clearForm() {
-  document.getElementById('clientLimitForm').reset();
-  document.getElementById('branchId').value = '0101';
+  const { branchId, branchName } = getDefaultBranchContext();
+
+  const formEl = document.getElementById('clientLimitForm');
+  if (formEl) formEl.reset();
+
+  const branchIdEl = document.getElementById('branchId');
+  const branchNameEl = document.getElementById('branchName');
+  if (branchIdEl) branchIdEl.value = branchId;
+  if (branchNameEl) branchNameEl.value = branchName;
+  if (branchId && branchName) branchMap.set(branchId, branchName);
   
   // Clear audit fields
   document.getElementById('status').value = '';
@@ -258,18 +1297,38 @@ function clearForm() {
   if (supervisedByCheckbox) supervisedByCheckbox.checked = false;
   if (supervisedOnCheckbox) supervisedOnCheckbox.checked = false;
   if (withdrawnDateCheckbox) withdrawnDateCheckbox.checked = false;
+
+  const effectiveDateEl = document.getElementById('effectiveDate');
+  const expiryDateEl = document.getElementById('expiryDate');
+  if (effectiveDateEl) effectiveDateEl.value = '';
+  if (expiryDateEl) expiryDateEl.value = '';
+
+  const clientNameEl = document.getElementById('clientName');
+  if (clientNameEl) clientNameEl.value = '';
   
   currentRecord = null;
+  isEditMode = false;
+  pendingNewRecordFlag = null;
+  lastClientDetailsLookup = { by: null, value: null };
 }
 
 function loadRecord(data) {
+  if (data.branchId) {
+    const branchIdEl = document.getElementById('branchId');
+    if (branchIdEl) branchIdEl.value = data.branchId;
+  }
   document.getElementById('limitId').value = data.limitId || '';
   document.getElementById('clientId').value = data.clientId || '';
-  document.getElementById('currencyId').value = data.currencyId || '';
-  document.getElementById('limitType').value = data.limitType || '';
-  document.getElementById('effectiveDate').value = data.effectiveDate || '';
-  document.getElementById('expiryDate').value = data.expiryDate || '';
-  document.getElementById('dpDefinition').value = data.dpDefinition || '';
+  const clientNameEl = document.getElementById('clientName');
+  if (clientNameEl) clientNameEl.value = String(data.clientName || '').trim();
+  const currencyIdEl = document.getElementById('currencyId');
+  if (currencyIdEl) currencyIdEl.value = String(data.currencyId || '').trim();
+  const currencyNameEl = document.getElementById('currencyName');
+  if (currencyNameEl) currencyNameEl.value = String(data.currencyName || '').trim();
+  setSelectValueOrFallback(document.getElementById('limitType'), data.limitType || '');
+  document.getElementById('effectiveDate').value = parseLegacyDisplayToIso(data.effectiveDate || '');
+  document.getElementById('expiryDate').value = parseLegacyDisplayToIso(data.expiryDate || '');
+  setSelectValueOrFallback(document.getElementById('dpDefinition'), data.dpDefinition || '');
   document.getElementById('appliedLimit').value = data.appliedLimit || '';
   document.getElementById('remarks').value = data.remarks || '';
   document.getElementById('referenceNo').value = data.referenceNo || '';
@@ -282,8 +1341,186 @@ function validateForm() {
   const limitType = document.getElementById('limitType').value.trim();
   const effectiveDate = document.getElementById('effectiveDate').value.trim();
   const dpDefinition = document.getElementById('dpDefinition').value.trim();
-  
-  return limitId && clientId && currencyId && limitType && effectiveDate && dpDefinition;
+
+  // LimitID is NOT required for Add (DB-generated). It IS required for Edit.
+  const isAdd = pendingNewRecordFlag === 1;
+  const limitOk = isAdd ? true : !!limitId;
+
+  return limitOk && clientId && currencyId && limitType && effectiveDate && dpDefinition;
+}
+
+// ========== CURRENCY SEARCH MODAL FUNCTIONS (CurrencyID / Description) ==========
+let currencySearchResults = [];
+let selectedCurrencyIndex = -1;
+let selectedCurrencyRecord = null;
+
+function openCurrencySearch() {
+  const modal = document.getElementById('currencySearchModal');
+  if (!modal) return;
+  modal.style.display = 'flex';
+
+  // Show all currencies immediately.
+  clearCurrencySearch();
+  searchCurrencies();
+}
+
+function closeCurrencySearch() {
+  const modal = document.getElementById('currencySearchModal');
+  if (!modal) return;
+  modal.style.display = 'none';
+}
+
+function clearCurrencySearch() {
+  const idInput = document.getElementById('searchCurrencyId');
+  const nameInput = document.getElementById('searchCurrencyName');
+  if (idInput) idInput.value = '';
+  if (nameInput) nameInput.value = '';
+
+  const body = document.getElementById('currencyResultsBody');
+  if (body) {
+    body.innerHTML = '<tr><td colspan="3" class="no-results">Enter criteria and click Search</td></tr>';
+  }
+
+  currencySearchResults = [];
+  selectedCurrencyIndex = -1;
+  selectedCurrencyRecord = null;
+  const okBtn = document.getElementById('currencyOk');
+  if (okBtn) okBtn.disabled = true;
+
+  const loading = document.getElementById('currencyLoading');
+  const empty = document.getElementById('currencyEmpty');
+  const results = document.getElementById('currencyResults');
+  if (loading) loading.style.display = 'none';
+  if (empty) empty.style.display = 'none';
+  if (results) results.style.display = 'none';
+}
+
+function normalizeCurrencyRow(row) {
+  return {
+    CurrencyID: String(pickFirstValue(row, ['CurrencyID', 'CurrencyId', 'currencyId', 'CurrID']) || '').trim(),
+    CurrencyName: String(pickFirstValue(row, ['CurrencyName', 'Currency', 'Description', 'CurrencyDesc', 'CurrencyDescription', 'Desc']) || '').trim()
+  };
+}
+
+function matchesText(operator, candidate, query) {
+  const c = String(candidate || '').trim();
+  const q = String(query || '').trim();
+  if (!q) return true;
+
+  const cc = c.toLowerCase();
+  const qq = q.toLowerCase();
+
+  switch (operator) {
+    case 'equals':
+      return cc === qq;
+    case 'startsWith':
+      return cc.startsWith(qq);
+    case 'contains':
+      return cc.includes(qq);
+    case 'like':
+    default:
+      return cc.includes(qq);
+  }
+}
+
+async function searchCurrencies() {
+  const loading = document.getElementById('currencyLoading');
+  const empty = document.getElementById('currencyEmpty');
+  const results = document.getElementById('currencyResults');
+  if (loading) loading.style.display = 'block';
+  if (empty) empty.style.display = 'none';
+  if (results) results.style.display = 'none';
+
+  try {
+    if (!window.tradeFinanceService?.searchCurrencies) {
+      throw new Error('tradeFinanceService.searchCurrencies is not available');
+    }
+
+    const resp = await window.tradeFinanceService.searchCurrencies({});
+    const rows = extractRowsFromSearchResponse(resp);
+    const normalized = rows.map(normalizeCurrencyRow).filter(r => r.CurrencyID);
+
+    const opId = document.getElementById('searchCurrencyIdOperator')?.value || 'like';
+    const qId = document.getElementById('searchCurrencyId')?.value || '';
+    const opName = document.getElementById('searchCurrencyNameOperator')?.value || 'like';
+    const qName = document.getElementById('searchCurrencyName')?.value || '';
+
+    currencySearchResults = normalized.filter(r => matchesText(opId, r.CurrencyID, qId) && matchesText(opName, r.CurrencyName, qName));
+
+    displayCurrencyResults(currencySearchResults);
+  } catch (e) {
+    console.error('[ApplicationClientLimit] Currency search failed:', e);
+    currencySearchResults = [];
+    displayCurrencyResults([]);
+    showStatus('Currency search failed', 'error');
+  } finally {
+    if (loading) loading.style.display = 'none';
+  }
+}
+
+function displayCurrencyResults(currencies) {
+  const empty = document.getElementById('currencyEmpty');
+  const results = document.getElementById('currencyResults');
+  const body = document.getElementById('currencyResultsBody');
+  if (!body) return;
+
+  if (!currencies || currencies.length === 0) {
+    if (results) results.style.display = 'none';
+    if (empty) empty.style.display = 'block';
+    body.innerHTML = '<tr><td colspan="3" class="no-results">No results found</td></tr>';
+    return;
+  }
+
+  if (empty) empty.style.display = 'none';
+  if (results) results.style.display = 'block';
+
+  body.innerHTML = currencies
+    .map((c, idx) => {
+      const id = escapeHtml(c.CurrencyID);
+      const name = escapeHtml(c.CurrencyName);
+      return `
+        <tr onclick="selectCurrencyRow(${idx})" role="button" tabindex="0">
+          <td>${idx + 1}</td>
+          <td>${id}</td>
+          <td>${name}</td>
+        </tr>`;
+    })
+    .join('');
+}
+
+function selectCurrencyRow(index) {
+  selectedCurrencyIndex = index;
+  selectedCurrencyRecord = currencySearchResults[index] || null;
+
+  const rows = document.querySelectorAll('#currencyResultsBody tr');
+  rows.forEach(r => r.classList.remove('selected'));
+  if (rows[index]) rows[index].classList.add('selected');
+
+  const okBtn = document.getElementById('currencyOk');
+  if (okBtn) okBtn.disabled = !selectedCurrencyRecord;
+}
+
+function navigateCurrencyPrevious() {
+  if (!currencySearchResults.length) return;
+  const nextIndex = selectedCurrencyIndex > 0 ? selectedCurrencyIndex - 1 : 0;
+  selectCurrencyRow(nextIndex);
+}
+
+function navigateCurrencyNext() {
+  if (!currencySearchResults.length) return;
+  const nextIndex = selectedCurrencyIndex < currencySearchResults.length - 1 ? selectedCurrencyIndex + 1 : currencySearchResults.length - 1;
+  selectCurrencyRow(nextIndex);
+}
+
+function selectCurrency() {
+  if (!selectedCurrencyRecord) return;
+
+  const currencyIdEl = document.getElementById('currencyId');
+  const currencyNameEl = document.getElementById('currencyName');
+  if (currencyIdEl) currencyIdEl.value = selectedCurrencyRecord.CurrencyID;
+  if (currencyNameEl) currencyNameEl.value = selectedCurrencyRecord.CurrencyName;
+
+  closeCurrencySearch();
 }
 
 function validateFormHasData() {
@@ -345,44 +1582,51 @@ function handleLookup(type) {
 async function fetchBranchName() {
   const branchIdInput = document.getElementById('branchId');
   const branchNameInput = document.getElementById('branchName');
-  const branchId = branchIdInput.value.trim();
+  const branchId = (branchIdInput?.value || '').trim();
   
   if (!branchId) {
-    branchNameInput.value = '';
+    if (branchNameInput) branchNameInput.value = '';
     return;
   }
   
   // Check cache first
-  if (branchMap.has(branchId)) {
-    branchNameInput.value = branchMap.get(branchId);
+  const cached = branchMap.get(branchId);
+  if (cached) {
+    if (branchNameInput) branchNameInput.value = cached;
     return;
   }
   
   try {
-    // Use tradeFinanceService or LookupService to fetch branch
+    // Use tradeFinanceService.searchBranches({BankID}) and filter client-side.
     let branches = [];
-    
-    if (typeof tradeFinanceService !== 'undefined') {
-      const response = await tradeFinanceService.searchBranches(branchId, '');
-      branches = response?.data || response?.Details || response || [];
-    } else if (typeof LookupService !== 'undefined') {
-      const response = await LookupService.getBranches();
+
+    if (window.tradeFinanceService?.searchBranches) {
+      const bankId = String(window.Environment?.BankID || window.Environment?.bankId || '00').trim() || '00';
+      const response = await window.tradeFinanceService.searchBranches({ BankID: bankId });
+      const rows = extractRowsFromSearchResponse(response);
+      branches = rows;
+    } else if (window.LookupService?.getBranches) {
+      const response = await window.LookupService.getBranches();
       branches = response?.data || response || [];
-      branches = branches.filter(b => b.BranchID === branchId || b.BRANCH_ID === branchId);
     }
-    
-    if (branches.length > 0) {
-      const branch = branches[0];
-      const branchName = branch.BranchName || branch.BRANCH_NAME || '';
-      branchNameInput.value = branchName;
+
+    const match = (branches || []).find((b) => {
+      const id = String(b?.OurBranchID || b?.BranchID || b?.BRANCH_ID || b?.branchId || '').trim();
+      return id === branchId;
+    });
+
+    const branchName = match ? String(match.BranchName || match.BRANCH_NAME || match.branchName || '').trim() : '';
+
+    if (branchName) {
+      if (branchNameInput) branchNameInput.value = branchName;
       branchMap.set(branchId, branchName);
     } else {
-      branchNameInput.value = '';
+      if (branchNameInput) branchNameInput.value = '';
       showStatus('Branch not found', 'error');
     }
   } catch (error) {
     console.error('Error fetching branch:', error);
-    branchNameInput.value = '';
+    if (branchNameInput) branchNameInput.value = '';
     showStatus('Error fetching branch details', 'error');
   }
 }
@@ -467,25 +1711,8 @@ async function searchBranches() {
     console.log('[ApplicationClientLimit] Response type:', typeof response);
     console.log('[ApplicationClientLimit] Response keys:', response ? Object.keys(response) : 'null');
 
-    // Extract branches array - try all possible locations
-    let branches = [];
-    
-    if (Array.isArray(response)) {
-      console.log('[ApplicationClientLimit] Response is direct array');
-      branches = response;
-    } else if (response?.Details && Array.isArray(response.Details)) {
-      console.log('[ApplicationClientLimit] Using response.Details');
-      branches = response.Details;
-    } else if (response?.data && Array.isArray(response.data)) {
-      console.log('[ApplicationClientLimit] Using response.data');
-      branches = response.data;
-    } else if (response?.Details01 && Array.isArray(response.Details01)) {
-      console.log('[ApplicationClientLimit] Using response.Details01');
-      branches = response.Details01;
-    } else if (response?.data?.Details && Array.isArray(response.data.Details)) {
-      console.log('[ApplicationClientLimit] Using response.data.Details');
-      branches = response.data.Details;
-    }
+    // Extract branches array (supports wrapped OldAPI response shapes)
+    let branches = extractRowsFromSearchResponse(response);
 
     console.log('[ApplicationClientLimit] Extracted branches:', branches);
     console.log('[ApplicationClientLimit] Branches is array:', Array.isArray(branches));
@@ -506,15 +1733,16 @@ async function searchBranches() {
     if (branchId) {
       const lowerSearchId = branchId.toLowerCase();
       branches = branches.filter(b => 
-        (b.OurBranchID || '').toLowerCase().includes(lowerSearchId) ||
-        (b.BranchID || '').toLowerCase().includes(lowerSearchId)
+        (String(b.OurBranchID || '')).toLowerCase().includes(lowerSearchId) ||
+        (String(b.BranchID || '')).toLowerCase().includes(lowerSearchId) ||
+        (String(b.BRANCH_ID || '')).toLowerCase().includes(lowerSearchId)
       );
     }
 
     if (branchName) {
       const lowerSearchName = branchName.toLowerCase();
       branches = branches.filter(b => 
-        (b.BranchName || '').toLowerCase().includes(lowerSearchName)
+        (String(b.BranchName || b.BRANCH_NAME || '')).toLowerCase().includes(lowerSearchName)
       );
     }
     
@@ -525,8 +1753,8 @@ async function searchBranches() {
     
     // Populate results table
     resultsBody.innerHTML = branches.map(branch => {
-      const id = escapeHtml(branch.OurBranchID || branch.BranchID || '');
-      const name = escapeHtml(branch.BranchName || '');
+      const id = escapeHtml(branch.OurBranchID || branch.BranchID || branch.BRANCH_ID || '');
+      const name = escapeHtml(branch.BranchName || branch.BRANCH_NAME || '');
       const regionId = escapeHtml(branch.RegionID || '');
       
       return `
@@ -595,17 +1823,36 @@ function closeLimitSearch() {
   document.getElementById('searchLimitId').value = '';
   document.getElementById('searchLimitClientId').value = '';
   document.getElementById('searchLimitName').value = '';
+  if (document.getElementById('searchLimitIdOperator')) document.getElementById('searchLimitIdOperator').value = 'like';
+  if (document.getElementById('searchLimitClientIdOperator')) document.getElementById('searchLimitClientIdOperator').value = 'like';
+  if (document.getElementById('searchLimitNameOperator')) document.getElementById('searchLimitNameOperator').value = 'like';
   // Reset state
   limitSearchResults = [];
   selectedLimitIndex = -1;
   selectedLimitRecord = null;
   document.getElementById('limitOk').disabled = true;
+  document.getElementById('limitLoading').style.display = 'none';
+  document.getElementById('limitEmpty').style.display = 'none';
+  document.getElementById('limitResults').style.display = 'none';
+  document.getElementById('limitResultsCount').textContent = '';
+
+  const tbody = document.getElementById('limitResultsBody');
+  if (tbody) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="no-results">Enter criteria and click Search</td>
+      </tr>
+    `;
+  }
 }
 
 function clearLimitSearch() {
   document.getElementById('searchLimitId').value = '';
   document.getElementById('searchLimitClientId').value = '';
   document.getElementById('searchLimitName').value = '';
+  if (document.getElementById('searchLimitIdOperator')) document.getElementById('searchLimitIdOperator').value = 'like';
+  if (document.getElementById('searchLimitClientIdOperator')) document.getElementById('searchLimitClientIdOperator').value = 'like';
+  if (document.getElementById('searchLimitNameOperator')) document.getElementById('searchLimitNameOperator').value = 'like';
   limitSearchResults = [];
   selectedLimitIndex = -1;
   selectedLimitRecord = null;
@@ -613,12 +1860,46 @@ function clearLimitSearch() {
   document.getElementById('limitResults').style.display = 'none';
   document.getElementById('limitEmpty').style.display = 'none';
   document.getElementById('limitResultsCount').textContent = '';
+
+  const tbody = document.getElementById('limitResultsBody');
+  if (tbody) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="no-results">Enter criteria and click Search</td>
+      </tr>
+    `;
+  }
 }
 
-function searchLimits() {
+function normalizeSearchValue(value) {
+  return String(value || '').trim().toLowerCase();
+}
+
+function matchesOperator(operator, candidate, query) {
+  const q = normalizeSearchValue(query);
+  if (!q) return true;
+
+  const c = normalizeSearchValue(candidate);
+  switch (operator) {
+    case 'equals':
+      return c === q;
+    case 'startsWith':
+      return c.startsWith(q);
+    case 'contains':
+    case 'like':
+    default:
+      return c.includes(q);
+  }
+}
+
+async function searchLimits() {
   const limitId = document.getElementById('searchLimitId').value.trim();
   const clientId = document.getElementById('searchLimitClientId').value.trim();
   const name = document.getElementById('searchLimitName').value.trim();
+
+  const limitIdOp = document.getElementById('searchLimitIdOperator')?.value || 'like';
+  const clientIdOp = document.getElementById('searchLimitClientIdOperator')?.value || 'like';
+  const nameOp = document.getElementById('searchLimitNameOperator')?.value || 'like';
   
   const loadingDiv = document.getElementById('limitLoading');
   const emptyDiv = document.getElementById('limitEmpty');
@@ -628,90 +1909,120 @@ function searchLimits() {
   loadingDiv.style.display = 'block';
   emptyDiv.style.display = 'none';
   resultsDiv.style.display = 'none';
+  document.getElementById('limitOk').disabled = true;
+  selectedLimitIndex = -1;
+  selectedLimitRecord = null;
   
-  // Mock data for demonstration
-  setTimeout(() => {
-    const mockLimits = [
-      { limitId: 'LMT001', clientId: 'CLI001', clientName: 'ABC Corporation', limitType: 'OVERDRAFT', amount: '50000.00' },
-      { limitId: 'LMT002', clientId: 'CLI002', clientName: 'XYZ Limited', limitType: 'LOAN', amount: '100000.00' },
-      { limitId: 'LMT003', clientId: 'CLI003', clientName: 'DEF Industries', limitType: 'GUARANTEE', amount: '75000.00' }
-    ];
-    
-    // Filter results based on search criteria
-    let filteredLimits = mockLimits;
-    if (limitId) {
-      filteredLimits = filteredLimits.filter(limit => 
-        limit.limitId.toLowerCase().includes(limitId.toLowerCase())
-      );
-    }
-    if (clientId) {
-      filteredLimits = filteredLimits.filter(limit => 
-        limit.clientId.toLowerCase().includes(clientId.toLowerCase())
-      );
-    }
-    if (name) {
-      filteredLimits = filteredLimits.filter(limit => 
-        limit.clientName.toLowerCase().includes(name.toLowerCase())
-      );
-    }
-    
+  try {
+    const ourBranchId = (document.getElementById('branchId')?.value || window.Environment?.OurBranchID || window.Environment?.defaultOurBranchId || '0101').trim();
+    const operatorId = getOperatorId();
+
+    // Prefer SearchKey-based filtering (per backend sample) to avoid relying on column names.
+    // Priority: LimitID -> ClientID -> Name.
+    const searchKey = limitId || clientId || name || null;
+
+    const tableCandidates = ['LimitClientID', 't_Limit', 'Limits'];
+
+    const resp = await searchWithTableCandidates(tableCandidates, (tableID) => ({
+      TableID: tableID,
+      AdvFilterString: '',
+      WhereStmt: '',
+      PrevOrNext: 0,
+      RefID: null,
+      OperatorID: operatorId,
+      // Per provided sample: ModuleID=5552 for LimitClientID.
+      // Fall back to 1000 for other table IDs.
+      ModuleID: tableID === 'LimitClientID' ? 5552 : 1000,
+      OurBranchID: ourBranchId,
+      SearchKey: searchKey,
+      LanguageID: 'en'
+    }));
+
+    const rows = extractRowsFromSearchResponse(resp);
+
     loadingDiv.style.display = 'none';
-    
-    if (filteredLimits.length === 0) {
+
+    if (!rows.length) {
       emptyDiv.style.display = 'block';
       countEl.textContent = '';
       return;
     }
-    
-    limitSearchResults = filteredLimits;
-    countEl.textContent = `${filteredLimits.length} record${filteredLimits.length !== 1 ? 's' : ''}`;
-    
-    displayLimitResults(filteredLimits);
+
+    const mapped = rows.map((row) => ({
+      limitId: String(row.LimitID || row.LimitId || row.limitId || ''),
+      clientId: String(row.ClientID || row.ClientId || row.clientId || ''),
+      clientName: String(row.Name || row.ClientName || row.Names || row.clientName || ''),
+      effectiveDate: String(
+        row.EffectiveDate ||
+        row.Effective_Date ||
+        row.EffectiveDt ||
+        row.EffectiveOn ||
+        row.EffectiveFrom ||
+        row.effectiveDate ||
+        ''
+      )
+    })).filter((r) => r.limitId);
+
+    // Operator-driven filtering (legacy parity): apply AND across all filled fields.
+    const filtered = mapped.filter((r) =>
+      matchesOperator(limitIdOp, r.limitId, limitId) &&
+      matchesOperator(clientIdOp, r.clientId, clientId) &&
+      matchesOperator(nameOp, r.clientName, name)
+    );
+
+    if (!filtered.length) {
+      limitSearchResults = [];
+      countEl.textContent = '';
+      resultsDiv.style.display = 'none';
+      emptyDiv.style.display = 'block';
+      displayLimitResults([]);
+      return;
+    }
+
+    limitSearchResults = filtered;
+    countEl.textContent = `${filtered.length} record${filtered.length !== 1 ? 's' : ''}`;
+    displayLimitResults(filtered);
     resultsDiv.style.display = 'block';
-  }, 500);
+  } catch (error) {
+    console.error('Error searching limits:', error);
+    loadingDiv.style.display = 'none';
+    emptyDiv.style.display = 'block';
+    countEl.textContent = '';
+    showStatus('Error searching limits', 'error');
+  }
 }
 
 function displayLimitResults(limits) {
-  const resultsDiv = document.getElementById('limitResults');
-  
-  let tableHtml = `
-    <div class="results-table-container">
-      <div class="results-table-scroll">
-        <table class="results-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Limit ID</th>
-              <th>Client ID</th>
-              <th>Client Name</th>
-              <th>Type</th>
-              <th>Amount</th>
-            </tr>
-          </thead>
-          <tbody>
-  `;
-  
-  limits.forEach((limit, index) => {
-    tableHtml += `
-      <tr onclick="selectLimitRow(${index})" class="${index === selectedLimitIndex ? 'selected' : ''}">
+  const tbody = document.getElementById('limitResultsBody');
+  if (!tbody) return;
+
+  if (!limits || !limits.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5" class="no-results">No results found</td>
+      </tr>
+    `;
+    document.getElementById('limitOk').disabled = true;
+    selectedLimitIndex = -1;
+    selectedLimitRecord = null;
+    updateLimitNavigation();
+    return;
+  }
+
+  tbody.innerHTML = limits.map((limit, index) => {
+    const selectedClass = index === selectedLimitIndex ? 'selected' : '';
+    return `
+      <tr onclick="selectLimitRow(${index})" ondblclick="applyLimitFromRow(${index})" class="${selectedClass}" title="Double-click to select">
         <td style="text-align: center; font-weight: 600;">${index + 1}</td>
         <td>${escapeHtml(limit.limitId)}</td>
         <td>${escapeHtml(limit.clientId)}</td>
         <td>${escapeHtml(limit.clientName)}</td>
-        <td>${escapeHtml(limit.limitType)}</td>
-        <td style="text-align: right;">${escapeHtml(limit.amount)}</td>
+        <td>${escapeHtml(limit.effectiveDate)}</td>
       </tr>
     `;
-  });
-  
-  tableHtml += `
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-  
-  resultsDiv.innerHTML = tableHtml;
+  }).join('');
+
+  updateLimitNavigation();
 }
 
 function selectLimitRow(index) {
@@ -719,7 +2030,7 @@ function selectLimitRow(index) {
   selectedLimitRecord = limitSearchResults[index];
   
   // Update UI to highlight selected row
-  const rows = document.querySelectorAll('#limitResults tbody tr');
+  const rows = document.querySelectorAll('#limitResultsBody tr');
   rows.forEach((row, i) => {
     if (i === index) {
       row.classList.add('selected');
@@ -753,6 +2064,11 @@ function navigateLimitNext() {
   }
 }
 
+function applyLimitFromRow(index) {
+  selectLimitRow(index);
+  selectLimit();
+}
+
 function selectLimit() {
   if (selectedLimitRecord) {
     // Populate form fields
@@ -761,6 +2077,12 @@ function selectLimit() {
     
     closeLimitSearch();
     showStatus(`Selected limit: ${selectedLimitRecord.limitId}`, 'success');
+
+    // Ensure selection always triggers a fetch even if the same key was previously loaded.
+    lastClientDetailsLookup = { by: null, value: null };
+
+    // Requirement: when LimitID is used, send ClientID as null.
+    fetchAndLoadClientDetails('limit', 'limitSearch.select');
   }
 }
 
@@ -784,16 +2106,33 @@ function closeClientSearch() {
   // Clear search fields
   document.getElementById('searchClientId').value = '';
   document.getElementById('searchClientName').value = '';
+  if (document.getElementById('searchClientIdOperator')) document.getElementById('searchClientIdOperator').value = 'like';
+  if (document.getElementById('searchClientNameOperator')) document.getElementById('searchClientNameOperator').value = 'like';
   // Reset state
   clientSearchResults = [];
   selectedClientIndex = -1;
   selectedClientRecord = null;
   document.getElementById('clientOk').disabled = true;
+  document.getElementById('clientLoading').style.display = 'none';
+  document.getElementById('clientEmpty').style.display = 'none';
+  document.getElementById('clientResults').style.display = 'none';
+  document.getElementById('clientResultsCount').textContent = '';
+
+  const tbody = document.getElementById('clientResultsBody');
+  if (tbody) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="3" class="no-results">Enter criteria and click Search</td>
+      </tr>
+    `;
+  }
 }
 
 function clearClientSearch() {
   document.getElementById('searchClientId').value = '';
   document.getElementById('searchClientName').value = '';
+  if (document.getElementById('searchClientIdOperator')) document.getElementById('searchClientIdOperator').value = 'like';
+  if (document.getElementById('searchClientNameOperator')) document.getElementById('searchClientNameOperator').value = 'like';
   clientSearchResults = [];
   selectedClientIndex = -1;
   selectedClientRecord = null;
@@ -801,11 +2140,40 @@ function clearClientSearch() {
   document.getElementById('clientResults').style.display = 'none';
   document.getElementById('clientEmpty').style.display = 'none';
   document.getElementById('clientResultsCount').textContent = '';
+
+  const tbody = document.getElementById('clientResultsBody');
+  if (tbody) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="3" class="no-results">Enter criteria and click Search</td>
+      </tr>
+    `;
+  }
 }
 
-function searchClients() {
+function buildWhereCondition(fieldName, operator, rawValue) {
+  const value = String(rawValue || '').trim();
+  if (!value) return null;
+  const safe = sanitizeSqlLiteral(value);
+
+  switch (operator) {
+    case 'equals':
+      return `${fieldName} = '${safe}'`;
+    case 'startsWith':
+      return `${fieldName} like '${safe}%'`;
+    case 'contains':
+    case 'like':
+    default:
+      return `${fieldName} like '%${safe}%'`;
+  }
+}
+
+async function searchClients() {
   const clientId = document.getElementById('searchClientId').value.trim();
   const clientName = document.getElementById('searchClientName').value.trim();
+
+  const clientIdOp = document.getElementById('searchClientIdOperator')?.value || 'like';
+  const clientNameOp = document.getElementById('searchClientNameOperator')?.value || 'like';
   
   const loadingDiv = document.getElementById('clientLoading');
   const emptyDiv = document.getElementById('clientEmpty');
@@ -815,84 +2183,105 @@ function searchClients() {
   loadingDiv.style.display = 'block';
   emptyDiv.style.display = 'none';
   resultsDiv.style.display = 'none';
+  document.getElementById('clientOk').disabled = true;
+  selectedClientIndex = -1;
+  selectedClientRecord = null;
   
-  // Mock data for demonstration
-  setTimeout(() => {
-    const mockClients = [
-      { clientId: 'CLI001', clientName: 'ABC Corporation', clientType: 'Corporate', status: 'Active' },
-      { clientId: 'CLI002', clientName: 'XYZ Limited', clientType: 'SME', status: 'Active' },
-      { clientId: 'CLI003', clientName: 'DEF Industries', clientType: 'Corporate', status: 'Active' },
-      { clientId: 'CLI004', clientName: 'Individual Client', clientType: 'Individual', status: 'Active' }
-    ];
-    
-    // Filter results based on search criteria
-    let filteredClients = mockClients;
-    if (clientId) {
-      filteredClients = filteredClients.filter(client => 
-        client.clientId.toLowerCase().includes(clientId.toLowerCase())
-      );
-    }
-    if (clientName) {
-      filteredClients = filteredClients.filter(client => 
-        client.clientName.toLowerCase().includes(clientName.toLowerCase())
-      );
-    }
-    
+  try {
+    const ourBranchId = (document.getElementById('branchId')?.value || window.Environment?.OurBranchID || window.Environment?.defaultOurBranchId || '0101').trim();
+    const operatorId = getOperatorId();
+
+    const whereConditions = [];
+    const cIdCond = buildWhereCondition('ClientID', clientIdOp, clientId);
+    const nameCond = buildWhereCondition('Name', clientNameOp, clientName);
+    if (cIdCond) whereConditions.push(cIdCond);
+    if (nameCond) whereConditions.push(nameCond);
+
+    const tableCandidates = ['t_Client', 'clientId', 'Clients'];
+
+    const resp = await searchWithTableCandidates(tableCandidates, (tableID) => ({
+      TableID: tableID,
+      AdvFilterString: '',
+      WhereStmt: whereConditions.join(' AND '),
+      PrevOrNext: '1',
+      RefID: '',
+      OperatorID: operatorId,
+      ModuleID: 1000,
+      OurBranchID: ourBranchId
+    }));
+
+    const rows = extractRowsFromSearchResponse(resp);
+
     loadingDiv.style.display = 'none';
-    
-    if (filteredClients.length === 0) {
+
+    if (!rows.length) {
       emptyDiv.style.display = 'block';
       countEl.textContent = '';
       return;
     }
-    
-    clientSearchResults = filteredClients;
-    countEl.textContent = `${filteredClients.length} record${filteredClients.length !== 1 ? 's' : ''}`;
-    
-    displayClientResults(filteredClients);
+
+    const mapped = rows.map((row) => ({
+      clientId: String(row.ClientID || row.clientId || row.ClientId || ''),
+      clientName: String(row.Name || row.Names || row.clientName || row.ClientName || ''),
+    })).filter((r) => r.clientId);
+
+    // Operator-driven filtering (legacy parity): apply AND across all filled fields.
+    const filtered = mapped.filter((r) =>
+      matchesOperator(clientIdOp, r.clientId, clientId) &&
+      matchesOperator(clientNameOp, r.clientName, clientName)
+    );
+
+    if (!filtered.length) {
+      clientSearchResults = [];
+      countEl.textContent = '';
+      resultsDiv.style.display = 'none';
+      emptyDiv.style.display = 'block';
+      displayClientResults([]);
+      return;
+    }
+
+    clientSearchResults = filtered;
+    countEl.textContent = `${filtered.length} record${filtered.length !== 1 ? 's' : ''}`;
+    displayClientResults(filtered);
     resultsDiv.style.display = 'block';
-  }, 500);
+  } catch (error) {
+    console.error('Error searching clients:', error);
+    loadingDiv.style.display = 'none';
+    emptyDiv.style.display = 'block';
+    countEl.textContent = '';
+    showStatus('Error searching clients', 'error');
+  }
 }
 
 function displayClientResults(clients) {
-  const resultsDiv = document.getElementById('clientResults');
-  
-  let tableHtml = `
-    <div class="results-table-container">
-      <div class="results-table-scroll">
-        <table class="results-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Client ID</th>
-              <th>Client Name</th>
-              <th>Type</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-  `;
-  
-  clients.forEach((client, index) => {
-    tableHtml += `
-      <tr onclick="selectClientRow(${index})" class="${index === selectedClientIndex ? 'selected' : ''}">
+  const tbody = document.getElementById('clientResultsBody');
+  if (!tbody) return;
+
+  if (!clients || !clients.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="3" class="no-results">No results found</td>
+      </tr>
+    `;
+    document.getElementById('clientOk').disabled = true;
+    selectedClientIndex = -1;
+    selectedClientRecord = null;
+    updateClientNavigation();
+    return;
+  }
+
+  tbody.innerHTML = clients.map((client, index) => {
+    const selectedClass = index === selectedClientIndex ? 'selected' : '';
+    return `
+      <tr onclick="selectClientRow(${index})" ondblclick="applyClientFromRow(${index})" class="${selectedClass}" title="Double-click to select">
         <td style="text-align: center; font-weight: 600;">${index + 1}</td>
         <td>${escapeHtml(client.clientId)}</td>
         <td>${escapeHtml(client.clientName)}</td>
-        <td>${escapeHtml(client.clientType)}</td>
-        <td>${escapeHtml(client.status)}</td>
       </tr>
     `;
-  });
-  
-  tableHtml += `
-          </tbody>
-        </table>
-      </div>
-    </div>
-  `;
-  
-  resultsDiv.innerHTML = tableHtml;
+  }).join('');
+
+  updateClientNavigation();
 }
 
 function selectClientRow(index) {
@@ -900,7 +2289,7 @@ function selectClientRow(index) {
   selectedClientRecord = clientSearchResults[index];
   
   // Update UI to highlight selected row
-  const rows = document.querySelectorAll('#clientResults tbody tr');
+  const rows = document.querySelectorAll('#clientResultsBody tr');
   rows.forEach((row, i) => {
     if (i === index) {
       row.classList.add('selected');
@@ -934,13 +2323,26 @@ function navigateClientNext() {
   }
 }
 
+function applyClientFromRow(index) {
+  selectClientRow(index);
+  selectClient();
+}
+
 function selectClient() {
   if (selectedClientRecord) {
     // Populate form fields
     document.getElementById('clientId').value = selectedClientRecord.clientId;
+    const clientNameEl = document.getElementById('clientName');
+    if (clientNameEl) clientNameEl.value = String(selectedClientRecord.clientName || '').trim();
     
     closeClientSearch();
     showStatus(`Selected client: ${selectedClientRecord.clientName}`, 'success');
+
+    // Ensure selection always triggers a fetch even if the same key was previously loaded.
+    lastClientDetailsLookup = { by: null, value: null };
+
+    // Requirement: when ClientID is used, send LimitID as null.
+    fetchAndLoadClientDetails('client', 'clientSearch.select');
   }
 }
 
@@ -954,20 +2356,203 @@ function openLimitClientDetailsModal() {
 // ========== COLLATERAL DETAILS MODAL FUNCTIONS ==========
 let collateralItems = [];
 let selectedCollateralIndex = -1;
+let collateralMode = 'view'; // view | add | edit
+let collateralRestoreSnapshot = null;
+let collateralModalWired = false;
+let collateralLookupWired = false;
+let collateralLookupInFlight = false;
+let lastCollateralLookupSignature = '';
+let lastCollateralLookupAt = 0;
+
+function getCollateralContext() {
+  const ourBranchId = (document.getElementById('branchId')?.value || window.Environment?.OurBranchID || window.Environment?.defaultOurBranchId || '').trim();
+  const limitId = (document.getElementById('limitId')?.value || '').trim();
+  const operatorId = getOperatorId();
+  return { ourBranchId, limitId, operatorId };
+}
+
+function getCollateralRequestArgs() {
+  const collateralIdRaw = (document.getElementById('col_collateralId')?.value || '').trim();
+  const refNoRaw = (document.getElementById('col_collateralReferenceNo')?.value || '').trim();
+
+  // Requirement: default open should fetch the grid using main-form OurBranchID/LimitID/RefNo.
+  // CollateralID is NOT mandatory; when empty (or explicitly "NULL"), send null.
+  const collateralId = (() => {
+    if (!collateralIdRaw) return null;
+    const upper = collateralIdRaw.toUpperCase();
+    if (upper === 'NULL' || upper === 'N') return null;
+    return collateralIdRaw;
+  })();
+
+  const refNo = refNoRaw ? parseSmallIntOrDefault(refNoRaw, 0) : parseSmallIntOrDefault(parseRefNoOrDefault(), 0);
+
+  return { collateralId, refNo };
+}
+
+function seedCollateralKeysFromMainForm() {
+  // Requirement: LimitID, OurBranchID, RefNo and CollateralID on sub form are populated automatically from the main form.
+  // - OurBranchID/LimitID are read directly from main form when building the request.
+  // - RefNo comes from main form's Reference No.
+  // - CollateralID: if main form ever provides it (future), we can wire it here.
+  const mainRefNo = parseRefNoOrDefault();
+
+  const refNoEl = document.getElementById('col_collateralReferenceNo');
+  if (refNoEl && !String(refNoEl.value || '').trim()) {
+    refNoEl.value = mainRefNo ? String(mainRefNo) : '';
+  }
+
+  // CollateralID has no main-form field in the current screen, so we keep the modal's value.
+  // If you add a main-form CollateralID later, wire it here.
+}
+
+async function triggerCollateralLookup(source = 'manual') {
+  // Requirement: allow user to enter Collateral ID then press Tab to load dbo.p_GetLimitCollaterals.
+  // Do not override while in add/edit entry mode.
+  if (collateralMode !== 'view') return;
+
+  const { ourBranchId: contextOurBranchId, limitId: contextLimitId } = getCollateralContext();
+  if (!contextLimitId) {
+    showStatus('Enter/View a Limit ID first', 'warning');
+    return;
+  }
+
+  seedCollateralKeysFromMainForm();
+
+  const rawCollateralId = (document.getElementById('col_collateralId')?.value || '').trim();
+  if (!rawCollateralId) return;
+
+  // Guard against duplicate triggers (Tab causes both keydown+blur).
+  const refNo = parseSmallIntOrDefault(document.getElementById('col_collateralReferenceNo')?.value, 0);
+  const signature = `${String(contextOurBranchId).trim()}|${String(contextLimitId).trim()}|${String(rawCollateralId).trim().toUpperCase()}|${String(refNo).trim()}`;
+  const now = Date.now();
+  if (collateralLookupInFlight) return;
+  if (signature && signature === lastCollateralLookupSignature && now - lastCollateralLookupAt < 600) return;
+
+  collateralLookupInFlight = true;
+  lastCollateralLookupSignature = signature;
+  lastCollateralLookupAt = now;
+
+  try {
+    await refreshCollateralItemsFromService();
+  } finally {
+    collateralLookupInFlight = false;
+  }
+}
+
+function wireCollateralIdAutoLookup() {
+  if (collateralLookupWired) return;
+  const collateralIdEl = document.getElementById('col_collateralId');
+  if (!collateralIdEl) return;
+
+  collateralIdEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      // Allow Tab to move focus first, then run lookup.
+      setTimeout(() => void triggerCollateralLookup('collateralId.tab'), 0);
+    }
+  });
+
+  collateralIdEl.addEventListener('blur', () => {
+    void triggerCollateralLookup('collateralId.blur');
+  });
+
+  collateralLookupWired = true;
+}
+
+function getCollateralSidebarButtons() {
+  const modal = document.getElementById('collateralDetailsModal');
+  if (!modal) return {};
+
+  const sidebar = modal.querySelector('.collateral-modal-sidebar');
+  return {
+    add: sidebar?.querySelector('.btn-action.btn-add') || null,
+    edit: sidebar?.querySelector('.btn-action.btn-edit') || null,
+    save: sidebar?.querySelector('.btn-action.btn-save') || null,
+    cancel: sidebar?.querySelector('.btn-action.btn-cancel') || null,
+    back: sidebar?.querySelector('.btn-action.btn-back') || null
+  };
+}
+
+function setCollateralMode(mode) {
+  collateralMode = String(mode || 'view').toLowerCase();
+
+  const buttons = getCollateralSidebarButtons();
+  const canEdit = collateralMode === 'add' || collateralMode === 'edit';
+
+  // Buttons
+  if (buttons.add) buttons.add.disabled = canEdit;
+  if (buttons.save) buttons.save.disabled = !canEdit;
+  if (buttons.cancel) buttons.cancel.disabled = !canEdit;
+
+  // Edit allowed only when a row is selected and not in entry mode.
+  if (buttons.edit) {
+    buttons.edit.disabled = canEdit || selectedCollateralIndex < 0;
+  }
+
+  // Fields
+  const isAdd = collateralMode === 'add';
+  const isEdit = collateralMode === 'edit';
+  setCollateralFormFieldsEditable(isAdd, isEdit);
+}
+
+function setCollateralFormFieldsEditable(isAdd, isEdit) {
+  const setFieldState = (id, { disabled, readOnly }) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+
+    if (disabled === true) el.setAttribute('disabled', 'true');
+    else if (disabled === false) el.removeAttribute('disabled');
+
+    if (readOnly === true) el.setAttribute('readonly', 'true');
+    else if (readOnly === false) el.removeAttribute('readonly');
+  };
+
+  const canEdit = isAdd || isEdit;
+
+  // Editable in Add/Edit
+  setFieldState('col_collateralReferenceNo', { disabled: false, readOnly: !canEdit });
+  setFieldState('col_apportionedRatio', { disabled: false, readOnly: !canEdit });
+  setFieldState('col_margin', { disabled: false, readOnly: !canEdit });
+  setFieldState('col_apportionedValue', { disabled: false, readOnly: !canEdit });
+  setFieldState('col_assignedDate', { disabled: false, readOnly: !canEdit });
+
+  // CollateralId should be active on form load/view so user can key it in and Tab to load.
+  // Keep it locked only while editing an existing record.
+  setFieldState('col_collateralId', { disabled: false, readOnly: isEdit });
+
+  // Always readonly/computed
+  setFieldState('col_apportionedCollateralValue', { disabled: false, readOnly: true });
+  setFieldState('col_netCollateralValue', { disabled: false, readOnly: true });
+
+  // Owner + BTS are always readonly
+  const alwaysReadOnly = [
+    'col_collateralOwner', 'col_collateralOwnerName', 'col_limitCollateralValue', 'col_usedCollateralValue',
+    'col_collateralType', 'col_collateralValue', 'col_collateralStatus', 'col_collateralWithdrawnReason',
+    'col_collateralWithdrawnDate', 'col_collateralCreatedBy', 'col_collateralModifiedBy',
+    'col_collateralSupervisedBy', 'col_collateralCreatedOn', 'col_collateralModifiedOn', 'col_collateralSupervisedOn'
+  ];
+  alwaysReadOnly.forEach((id) => setFieldState(id, { disabled: false, readOnly: true }));
+}
 
 function openCollateralDetails() {
   const modal = document.getElementById('collateralDetailsModal');
   if (modal) {
     modal.style.display = 'flex';
     document.body.style.overflow = 'hidden'; // Prevent background scrolling
-    loadCollateralData();
-    
-    // Add event listeners for closing modal
-    modal.addEventListener('click', function(e) {
-      if (e.target === modal) {
-        closeCollateralDetails();
-      }
-    });
+
+    // Wire collateral-id auto lookup once per page.
+    wireCollateralIdAutoLookup();
+
+    void loadCollateralData();
+
+    // Wire overlay click only once
+    if (!collateralModalWired) {
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) {
+          closeCollateralDetails();
+        }
+      });
+      collateralModalWired = true;
+    }
     
     // Add escape key listener
     document.addEventListener('keydown', handleCollateralEscapeKey);
@@ -992,33 +2577,145 @@ function handleCollateralEscapeKey(e) {
   }
 }
 
-function loadCollateralData() {
-  // Pre-populate with existing data if available
-  // This would typically come from an API call
-  const mockData = {
-    collateralId: '',
-    collateralReferenceNo: '',
-    apportionedRatio: '',
-    margin: '',
-    apportionedValue: '',
-    apportionedCollateralValue: '',
-    assignedDate: ''
-  };
-  
-  // Populate form fields
-  Object.keys(mockData).forEach(key => {
-    const field = document.getElementById(key);
-    if (field) {
-      field.value = mockData[key];
-    }
-  });
-  
-  // Load collateral items table
+async function loadCollateralData() {
+  clearCollateralFormFields();
+  collateralItems = [];
+  selectedCollateralIndex = -1;
+  collateralRestoreSnapshot = null;
   refreshCollateralTable();
+  setCollateralMode('view');
+
+  // Populate subform keys from main form before the initial load.
+  seedCollateralKeysFromMainForm();
+
+  const { limitId } = getCollateralContext();
+  if (!limitId) {
+    showStatus('Enter/View a Limit ID first to load collaterals', 'info');
+    return;
+  }
+
+  await refreshCollateralItemsFromService();
+}
+
+function captureCollateralFormSnapshot() {
+  const ids = [
+    'col_collateralId', 'col_collateralReferenceNo', 'col_apportionedRatio', 'col_margin', 'col_apportionedValue',
+    'col_apportionedCollateralValue', 'col_netCollateralValue', 'col_assignedDate',
+    'col_collateralOwner', 'col_collateralOwnerName', 'col_limitCollateralValue', 'col_usedCollateralValue',
+    'col_collateralType', 'col_collateralValue', 'col_collateralStatus', 'col_collateralWithdrawnReason',
+    'col_collateralWithdrawnDate', 'col_collateralCreatedBy', 'col_collateralModifiedBy',
+    'col_collateralSupervisedBy', 'col_collateralCreatedOn', 'col_collateralModifiedOn', 'col_collateralSupervisedOn'
+  ];
+
+  const snap = {};
+  ids.forEach((id) => {
+    snap[id] = document.getElementById(id)?.value ?? '';
+  });
+  return snap;
+}
+
+function restoreCollateralFormSnapshot(snapshot) {
+  if (!snapshot) return;
+  Object.keys(snapshot).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.value = snapshot[id] ?? '';
+  });
+}
+
+async function refreshCollateralItemsFromService() {
+  try {
+    const { ourBranchId, limitId, operatorId } = getCollateralContext();
+    if (!ourBranchId || !limitId) return;
+
+    const { collateralId, refNo } = getCollateralRequestArgs();
+
+    showStatus('Loading collaterals...', 'info');
+    const svc = await ensureLimitsCollateralServiceLoaded();
+
+    const requestData = {
+      OurBranchID: ourBranchId,
+      LimitID: limitId,
+      // Requirement: on default load, CollateralID can be null (non-mandatory)
+      CollateralID: collateralId ?? null,
+      // Requirement: default open uses main-form RefNo (seeded into the modal)
+      RefNo: parseSmallIntOrDefault(refNo, 0),
+      OperatorID: operatorId,
+      // Default on load: 0 (as per requirement)
+      Direction: 0
+    };
+
+    const resp = await svc.getLimitCollaterals(requestData);
+    if (!resp?.success) {
+      showStatus(resp?.message || 'Failed to load limit collaterals', 'error');
+      return;
+    }
+
+    const details01Row = Array.isArray(resp?.data?.Details01) ? resp.data.Details01[0] : null;
+    const details02 = resp?.data?.Details02;
+    const rows = Array.isArray(details02) ? details02 : [];
+
+    collateralItems = rows.map((r) => {
+      const apportionedValue = Number(r.ApportionedValue ?? 0) || 0;
+      const netCollateralValue = Number(r.NetCollateralValue ?? 0) || 0;
+      const ratio = Number(r.ApportionedRatio ?? 0) || 0;
+      const margin = Number(r.Margin ?? 0);
+
+      return {
+        // Key fields
+        limitId: String(r.LimitID ?? '').trim(),
+        ourBranchId: String(r.OurBranchID ?? '').trim(),
+        collateralId: String(r.CollateralID ?? '').trim(),
+        referenceNo: String(r.RefNo ?? '').trim(),
+
+        // Collateral Details
+        assignedDate: normalizeOldApiDate(r.AssignedDate),
+        apportionedRatio: ratio,
+        margin: Number.isFinite(margin) ? margin : 0,
+        apportionedValue: apportionedValue,
+        apportionedCollateralValue: netCollateralValue,
+        netCollateralValue: netCollateralValue,
+        collateralName: String(r.CollateralName ?? '').trim(),
+        status: String(r.LimitCollateralStatus ?? r.LimitCollateralStatusID ?? '').trim(),
+        withdrawnReason: r.WithdrawnReason ?? '',
+        withdrawnDate: normalizeOldApiDate(r.WithdrawnDate),
+
+        // Owner Details (Details01)
+        owner: String(details01Row?.OwnerClientID ?? '').trim(),
+        ownerName: String(details01Row?.OwnerName ?? '').trim(),
+        collateralType: String(details01Row?.CollateralTypeName ?? '').trim(),
+        collateralValue: String(details01Row?.CollateralValue ?? '').trim(),
+        usedCollateralValue: String(details01Row?.UsedCollateralValue ?? '').trim(),
+        typeMargin: String(details01Row?.TypeMargin ?? '').trim(),
+
+        // Behind the scene (Details02)
+        createdBy: String(r.CreatedBy ?? '').trim(),
+        createdOn: String(r.CreatedOn ?? '').trim(),
+        modifiedBy: String(r.ModifiedBy ?? '').trim(),
+        modifiedOn: String(r.ModifiedOn ?? '').trim(),
+        supervisedBy: String(r.SupervisedBy ?? '').trim(),
+        supervisedOn: String(r.SupervisedOn ?? '').trim(),
+        updateCount: String(r.UpdateCount ?? '').trim()
+      };
+    }).filter((x) => x.collateralId);
+
+    selectedCollateralIndex = collateralItems.length ? 0 : -1;
+    refreshCollateralTable();
+
+    if (selectedCollateralIndex >= 0) {
+      selectCollateralRow(selectedCollateralIndex);
+      populateCollateralForm(collateralItems[selectedCollateralIndex]);
+    }
+
+    setCollateralMode('view');
+    showStatus('Collaterals loaded', 'success');
+  } catch (e) {
+    console.error('Error loading limit collaterals:', e);
+    showStatus('Error loading limit collaterals', 'error');
+  }
 }
 
 function clearCollateralForm() {
-  const form = document.getElementById('collateralDetailsForm');
+  const form = document.getElementById('col_collateralDetailsForm');
   if (form) {
     form.reset();
   }
@@ -1027,17 +2724,90 @@ function clearCollateralForm() {
   refreshCollateralTable();
 }
 
-function searchCollateral() {
-  // Implement collateral search functionality
-  showStatus('Collateral search not implemented yet', 'info');
+async function searchCollateral() {
+  const collateralIdEl = document.getElementById('col_collateralId');
+  const collateralId = String(collateralIdEl?.value || '').trim();
+  if (!collateralId) {
+    showStatus('Please enter a Collateral ID to search', 'warning');
+    return;
+  }
+
+  try {
+    showStatus('Searching collateral...', 'info');
+    const svc = await ensureCollateralServiceLoaded();
+    const ourBranchId = (document.getElementById('branchId')?.value || window.Environment?.OurBranchID || window.Environment?.defaultOurBranchId || '').trim();
+    const operatorId = getOperatorId();
+
+    const resp = await svc.getCollaterals({
+      OurBranchID: ourBranchId,
+      CollateralID: collateralId,
+      OperatorID: operatorId,
+      Direction: 0
+    });
+
+    if (!resp?.success) {
+      showStatus(resp?.message || 'Collateral search failed', 'error');
+      return;
+    }
+
+    const rows = extractRowsFromSearchResponse(resp?.data || resp);
+    const row = rows && rows.length ? rows[0] : null;
+    if (!row) {
+      showStatus('No collateral found', 'info');
+      return;
+    }
+
+    const ownerClientId = String(row.OwnerClientID || row.OwnerID || row.ClientID || row.ownerClientID || '').trim();
+    const collateralTypeId = String(row.CollateralTypeID || row.CollateralType || row.collateralTypeID || '').trim();
+    const collateralValue = String(row.CollateralValue || row.Value || row.collateralValue || '').trim();
+    const status = String(row.Status || row.CollateralStatus || row.collateralStatus || '').trim();
+    const withdrawnReason = String(row.WithdrawnReason || row.WithdrawReason || row.collateralWithdrawnReason || '').trim();
+    const withdrawnDate = String(row.WithdrawnDate || row.WithdrawDate || row.collateralWithdrawnDate || '').trim();
+    const createdBy = String(row.CreatedBy || row.createdBy || '').trim();
+    const createdOn = String(row.CreatedOn || row.createdOn || '').trim();
+    const modifiedBy = String(row.ModifiedBy || row.modifiedBy || '').trim();
+    const modifiedOn = String(row.ModifiedOn || row.modifiedOn || '').trim();
+    const supervisedBy = String(row.SupervisedBy || row.supervisedBy || '').trim();
+    const supervisedOn = String(row.SupervisedOn || row.supervisedOn || '').trim();
+
+    const ownerEl = document.getElementById('col_collateralOwner');
+    const collateralTypeEl = document.getElementById('col_collateralType');
+    const collateralValueEl = document.getElementById('col_collateralValue');
+    const collateralStatusEl = document.getElementById('col_collateralStatus');
+    const collateralWithdrawnReasonEl = document.getElementById('col_collateralWithdrawnReason');
+    const collateralWithdrawnDateEl = document.getElementById('col_collateralWithdrawnDate');
+    const createdByEl = document.getElementById('col_collateralCreatedBy');
+    const createdOnEl = document.getElementById('col_collateralCreatedOn');
+    const modifiedByEl = document.getElementById('col_collateralModifiedBy');
+    const modifiedOnEl = document.getElementById('col_collateralModifiedOn');
+    const supervisedByEl = document.getElementById('col_collateralSupervisedBy');
+    const supervisedOnEl = document.getElementById('col_collateralSupervisedOn');
+    if (ownerEl) ownerEl.value = ownerClientId;
+    if (collateralTypeEl) collateralTypeEl.value = collateralTypeId;
+    if (collateralValueEl) collateralValueEl.value = collateralValue;
+    if (collateralStatusEl) collateralStatusEl.value = status;
+    if (collateralWithdrawnReasonEl) collateralWithdrawnReasonEl.value = withdrawnReason;
+    if (collateralWithdrawnDateEl) collateralWithdrawnDateEl.value = withdrawnDate;
+    if (createdByEl) createdByEl.value = createdBy;
+    if (createdOnEl) createdOnEl.value = createdOn;
+    if (modifiedByEl) modifiedByEl.value = modifiedBy;
+    if (modifiedOnEl) modifiedOnEl.value = modifiedOn;
+    if (supervisedByEl) supervisedByEl.value = supervisedBy;
+    if (supervisedOnEl) supervisedOnEl.value = supervisedOn;
+
+    showStatus('Collateral loaded', 'success');
+  } catch (error) {
+    console.error('Error searching collateral:', error);
+    showStatus('Error searching collateral', 'error');
+  }
 }
 
 function addCollateralItem() {
-  const collateralId = document.getElementById('collateralId').value.trim();
-  const referenceNo = document.getElementById('collateralReferenceNo').value.trim();
-  const apportionedRatio = document.getElementById('apportionedRatio').value.trim();
-  const margin = document.getElementById('margin').value.trim();
-  const apportionedValue = document.getElementById('apportionedValue').value.trim();
+  const collateralId = document.getElementById('col_collateralId').value.trim();
+  const referenceNo = document.getElementById('col_collateralReferenceNo').value.trim();
+  const apportionedRatio = document.getElementById('col_apportionedRatio').value.trim();
+  const margin = document.getElementById('col_margin').value.trim();
+  const apportionedValue = document.getElementById('col_apportionedValue').value.trim();
   
   if (!collateralId || !apportionedRatio || !margin) {
     showStatus('Please fill required fields: Collateral ID, Apportioned Ratio, Margin', 'error');
@@ -1067,11 +2837,11 @@ function alterCollateralItem() {
     const item = collateralItems[selectedCollateralIndex];
     
     // Populate form with selected item data
-    document.getElementById('collateralId').value = item.collateralId;
-    document.getElementById('collateralReferenceNo').value = item.referenceNo;
-    document.getElementById('apportionedRatio').value = item.apportionedRatio;
-    document.getElementById('margin').value = item.margin;
-    document.getElementById('apportionedValue').value = item.apportionedValue;
+    document.getElementById('col_collateralId').value = item.collateralId;
+    document.getElementById('col_collateralReferenceNo').value = item.referenceNo;
+    document.getElementById('col_apportionedRatio').value = item.apportionedRatio;
+    document.getElementById('col_margin').value = item.margin;
+    document.getElementById('col_apportionedValue').value = item.apportionedValue;
     
     showStatus('Item loaded for editing', 'info');
   } else {
@@ -1081,11 +2851,11 @@ function alterCollateralItem() {
 
 function updateCollateralItem() {
   if (selectedCollateralIndex >= 0 && collateralItems[selectedCollateralIndex]) {
-    const collateralId = document.getElementById('collateralId').value.trim();
-    const referenceNo = document.getElementById('collateralReferenceNo').value.trim();
-    const apportionedRatio = document.getElementById('apportionedRatio').value.trim();
-    const margin = document.getElementById('margin').value.trim();
-    const apportionedValue = document.getElementById('apportionedValue').value.trim();
+    const collateralId = document.getElementById('col_collateralId').value.trim();
+    const referenceNo = document.getElementById('col_collateralReferenceNo').value.trim();
+    const apportionedRatio = document.getElementById('col_apportionedRatio').value.trim();
+    const margin = document.getElementById('col_margin').value.trim();
+    const apportionedValue = document.getElementById('col_apportionedValue').value.trim();
     
     if (!collateralId || !apportionedRatio || !margin) {
       showStatus('Please fill required fields: Collateral ID, Apportioned Ratio, Margin', 'error');
@@ -1111,20 +2881,6 @@ function updateCollateralItem() {
     showStatus('Collateral item updated successfully', 'success');
   } else {
     showStatus('Please select an item to update', 'error');
-  }
-}
-
-function removeCollateralItem() {
-  if (selectedCollateralIndex >= 0 && collateralItems[selectedCollateralIndex]) {
-    if (confirm('Are you sure you want to remove this collateral item?')) {
-      collateralItems.splice(selectedCollateralIndex, 1);
-      refreshCollateralTable();
-      clearCollateralFormFields();
-      selectedCollateralIndex = -1;
-      showStatus('Collateral item removed successfully', 'success');
-    }
-  } else {
-    showStatus('Please select an item to remove', 'error');
   }
 }
 
@@ -1156,7 +2912,7 @@ function selectCollateralRow(index) {
   selectedCollateralIndex = index;
   
   // Update UI to highlight selected row
-  const rows = document.querySelectorAll('#collateralTableBody tr');
+  const rows = document.querySelectorAll('#col_collateralTableBody tr');
   rows.forEach((row, i) => {
     if (i === index) {
       row.classList.add('selected');
@@ -1164,10 +2920,33 @@ function selectCollateralRow(index) {
       row.classList.remove('selected');
     }
   });
+
+  if (collateralMode === 'view' && collateralItems[index]) {
+    populateCollateralForm(collateralItems[index]);
+    collateralRestoreSnapshot = null;
+
+    // Keep request args in sync with selection
+    const collateralIdEl = document.getElementById('col_collateralId');
+    const refNoEl = document.getElementById('col_collateralReferenceNo');
+    if (collateralIdEl) collateralIdEl.value = collateralItems[index].collateralId || '';
+    if (refNoEl) refNoEl.value = collateralItems[index].referenceNo || '';
+  }
+
+  // Keep Edit button state in sync
+  setCollateralMode(collateralMode);
+}
+
+function clearCollateralSelection() {
+  selectedCollateralIndex = -1;
+  collateralRestoreSnapshot = null;
+  clearCollateralFormFields();
+  refreshCollateralTable();
+  setCollateralMode('view');
+  showStatus('Selection cleared', 'info');
 }
 
 function refreshCollateralTable() {
-  const tbody = document.getElementById('collateralTableBody');
+  const tbody = document.getElementById('col_collateralTableBody');
   if (!tbody) return;
   
   if (collateralItems.length === 0) {
@@ -1204,16 +2983,16 @@ function formatCurrency(value) {
 function clearCollateralFormFields() {
   // Clear all collateral form fields
   const fieldsToClear = [
-    'collateralId', 'collateralReferenceNo', 'apportionedRatio', 
-    'margin', 'apportionedValue', 'apportionedCollateralValue',
-    'netCollateralValue', 'assignedDate',
+    'col_collateralId', 'col_collateralReferenceNo', 'col_apportionedRatio', 
+    'col_margin', 'col_apportionedValue', 'col_apportionedCollateralValue',
+    'col_netCollateralValue', 'col_assignedDate',
     // Owner Details
-    'collateralOwner', 'collateralOwnerName', 'limitCollateralValue',
-    'usedCollateralValue', 'collateralType', 'collateralValue',
-    'collateralStatus', 'collateralWithdrawnReason', 'collateralWithdrawnDate',
+    'col_collateralOwner', 'col_collateralOwnerName', 'col_limitCollateralValue',
+    'col_usedCollateralValue', 'col_collateralType', 'col_collateralValue',
+    'col_collateralStatus', 'col_collateralWithdrawnReason', 'col_collateralWithdrawnDate',
     // Behind The Scene
-    'collateralCreatedBy', 'collateralModifiedBy', 'collateralSupervisedBy',
-    'collateralCreatedOn', 'collateralModifiedOn', 'collateralSupervisedOn'
+    'col_collateralCreatedBy', 'col_collateralModifiedBy', 'col_collateralSupervisedBy',
+    'col_collateralCreatedOn', 'col_collateralModifiedOn', 'col_collateralSupervisedOn'
   ];
   
   fieldsToClear.forEach(fieldId => {
@@ -1225,47 +3004,79 @@ function clearCollateralFormFields() {
 }
 
 function saveCollateralDetails() {
-  // Validate and save collateral details
-  const formData = {
-    collateralId: document.getElementById('collateralId').value,
-    collateralReferenceNo: document.getElementById('collateralReferenceNo').value,
-    apportionedRatio: document.getElementById('apportionedRatio').value,
-    margin: document.getElementById('margin').value,
-    apportionedValue: document.getElementById('apportionedValue').value,
-    apportionedCollateralValue: document.getElementById('apportionedCollateralValue').value,
-    assignedDate: document.getElementById('assignedDate').value,
-    netCollateralValue: document.getElementById('netCollateralValue')?.value || '',
-    // Owner Details
-    collateralOwner: document.getElementById('collateralOwner')?.value || '',
-    limitCollateralValue: document.getElementById('limitCollateralValue')?.value || '',
-    usedCollateralValue: document.getElementById('usedCollateralValue')?.value || '',
-    collateralType: document.getElementById('collateralType')?.value || '',
-    collateralValue: document.getElementById('collateralValue')?.value || '',
-    collateralStatus: document.getElementById('collateralStatus')?.value || '',
-    withdrawnReason: document.getElementById('collateralWithdrawnReason')?.value || '',
-    withdrawnDate: document.getElementById('collateralWithdrawnDate')?.value || '',
-    collateralItems: collateralItems
-  };
-  
-  // Simulate API call
-  showStatus('Saving collateral details...', 'info');
-  setTimeout(() => {
-    showStatus('Collateral details saved successfully', 'success');
-    closeCollateralDetails();
-  }, 1000);
+  void (async () => {
+    const { ourBranchId, limitId, operatorId } = getCollateralContext();
+    if (!ourBranchId) {
+      showStatus('Branch ID is required', 'error');
+      return;
+    }
+    if (!limitId) {
+      showStatus('Limit ID is required', 'error');
+      return;
+    }
+
+    const collateralId = (document.getElementById('col_collateralId')?.value || '').trim();
+    if (!collateralId) {
+      showStatus('Collateral ID is required', 'error');
+      return;
+    }
+
+    if (collateralMode !== 'add' && collateralMode !== 'edit') {
+      showStatus('Click Add or Edit before saving', 'warning');
+      return;
+    }
+
+    try {
+      const svc = await ensureLimitsCollateralServiceLoaded();
+
+      const data = {
+        OurBranchID: ourBranchId,
+        LimitID: limitId,
+        CollateralID: collateralId,
+        RefNo: parseSmallIntOrDefault(document.getElementById('col_collateralReferenceNo')?.value, 0),
+        CollateralType: (document.getElementById('col_collateralType')?.value || '').trim(),
+        CollateralValue: (document.getElementById('col_collateralValue')?.value || '').trim(),
+        ApportionedValue: (document.getElementById('col_apportionedValue')?.value || '').trim(),
+        ApportionmentRate: (document.getElementById('col_apportionedRatio')?.value || '').trim(),
+        Remarks: '',
+        OperatorID: operatorId
+      };
+
+      showStatus('Saving collateral...', 'info');
+      const resp = collateralMode === 'add'
+        ? await svc.createLimitCollateral(data)
+        : await svc.updateLimitCollateral(data);
+
+      if (!resp?.success) {
+        showStatus(resp?.message || 'Failed to save collateral', 'error');
+        return;
+      }
+
+      showStatus('Collateral saved', 'success');
+      await refreshCollateralItemsFromService();
+      collateralRestoreSnapshot = null;
+      setCollateralMode('view');
+    } catch (e) {
+      console.error('Error saving collateral:', e);
+      showStatus('Error saving collateral', 'error');
+    }
+  })();
 }
 
 /**
  * Add a new collateral record - enables form fields for entry
  */
 function addCollateralRecord() {
-  // Enable editable fields for new entry
-  enableCollateralFormFields();
-  clearCollateralFormFields();
-  
-  // Reset selection
+  const { limitId } = getCollateralContext();
+  if (!limitId) {
+    showStatus('Enter/View a Limit ID first', 'warning');
+    return;
+  }
+
+  collateralRestoreSnapshot = captureCollateralFormSnapshot();
   selectedCollateralIndex = -1;
-  
+  clearCollateralFormFields();
+  setCollateralMode('add');
   showStatus('Enter new collateral details', 'info');
 }
 
@@ -1277,8 +3088,10 @@ function editCollateralRecord() {
     showStatus('Please select a collateral item to edit', 'warning');
     return;
   }
-  
-  enableCollateralFormFields();
+
+  collateralRestoreSnapshot = captureCollateralFormSnapshot();
+  populateCollateralForm(collateralItems[selectedCollateralIndex]);
+  setCollateralMode('edit');
   showStatus('Editing collateral record', 'info');
 }
 
@@ -1286,50 +3099,55 @@ function editCollateralRecord() {
  * Cancel any unsaved changes
  */
 function cancelCollateralChanges() {
-  // Restore previous values if editing
-  if (selectedCollateralIndex >= 0 && collateralItems[selectedCollateralIndex]) {
-    const item = collateralItems[selectedCollateralIndex];
-    populateCollateralForm(item);
+  if (collateralRestoreSnapshot) {
+    restoreCollateralFormSnapshot(collateralRestoreSnapshot);
+  } else if (selectedCollateralIndex >= 0 && collateralItems[selectedCollateralIndex]) {
+    populateCollateralForm(collateralItems[selectedCollateralIndex]);
   } else {
     clearCollateralFormFields();
   }
-  
-  disableCollateralFormFields();
+
+  collateralRestoreSnapshot = null;
+  setCollateralMode('view');
   showStatus('Changes cancelled', 'info');
 }
 
-/**
- * Enable form fields for editing
- */
-function enableCollateralFormFields() {
-  const editableFields = [
-    'collateralId', 'collateralReferenceNo', 'apportionedRatio', 
-    'margin', 'apportionedValue', 'assignedDate'
-  ];
-  
-  editableFields.forEach(fieldId => {
-    const field = document.getElementById(fieldId);
-    if (field) {
-      field.removeAttribute('readonly');
-      field.removeAttribute('disabled');
-    }
-  });
-}
+async function removeCollateralItem() {
+  if (selectedCollateralIndex < 0 || !collateralItems[selectedCollateralIndex]) {
+    showStatus('Please select an item to remove', 'warning');
+    return;
+  }
 
-/**
- * Disable form fields after save/cancel
- */
-function disableCollateralFormFields() {
-  const editableFields = [
-    'apportionedRatio', 'margin', 'apportionedValue', 'assignedDate'
-  ];
-  
-  editableFields.forEach(fieldId => {
-    const field = document.getElementById(fieldId);
-    if (field) {
-      field.setAttribute('readonly', true);
+  const item = collateralItems[selectedCollateralIndex];
+  if (!confirm(`Are you sure you want to remove collateral ${item.collateralId}?`)) return;
+
+  try {
+    const { ourBranchId, limitId, operatorId } = getCollateralContext();
+    if (!ourBranchId || !limitId) {
+      showStatus('Branch ID and Limit ID are required', 'error');
+      return;
     }
-  });
+
+    showStatus('Removing collateral...', 'info');
+    const svc = await ensureLimitsCollateralServiceLoaded();
+    const resp = await svc.deleteLimitCollateral({
+      OurBranchID: ourBranchId,
+      LimitID: limitId,
+      CollateralID: item.collateralId,
+      OperatorID: operatorId
+    });
+
+    if (!resp?.success) {
+      showStatus(resp?.message || 'Failed to remove collateral', 'error');
+      return;
+    }
+
+    showStatus('Collateral removed', 'success');
+    await refreshCollateralItemsFromService();
+  } catch (e) {
+    console.error('Error removing collateral:', e);
+    showStatus('Error removing collateral', 'error');
+  }
 }
 
 /**
@@ -1339,29 +3157,29 @@ function populateCollateralForm(item) {
   if (!item) return;
   
   const fieldMap = {
-    'collateralId': item.collateralId,
-    'collateralReferenceNo': item.referenceNo,
-    'apportionedRatio': item.apportionedRatio,
-    'margin': item.margin,
-    'apportionedValue': item.apportionedValue,
-    'apportionedCollateralValue': item.apportionedCollateralValue,
-    'netCollateralValue': item.netCollateralValue,
-    'assignedDate': item.assignedDate,
-    'collateralOwner': item.owner,
-    'collateralOwnerName': item.ownerName,
-    'limitCollateralValue': item.limitCollateralValue,
-    'usedCollateralValue': item.usedCollateralValue,
-    'collateralType': item.collateralType,
-    'collateralValue': item.collateralValue,
-    'collateralStatus': item.status,
-    'collateralWithdrawnReason': item.withdrawnReason,
-    'collateralWithdrawnDate': item.withdrawnDate,
-    'collateralCreatedBy': item.createdBy,
-    'collateralModifiedBy': item.modifiedBy,
-    'collateralSupervisedBy': item.supervisedBy,
-    'collateralCreatedOn': item.createdOn,
-    'collateralModifiedOn': item.modifiedOn,
-    'collateralSupervisedOn': item.supervisedOn
+    'col_collateralId': item.collateralId,
+    'col_collateralReferenceNo': item.referenceNo,
+    'col_apportionedRatio': item.apportionedRatio,
+    'col_margin': item.margin,
+    'col_apportionedValue': item.apportionedValue,
+    'col_apportionedCollateralValue': item.apportionedCollateralValue ?? item.netCollateralValue,
+    'col_netCollateralValue': item.netCollateralValue,
+    'col_assignedDate': item.assignedDate,
+    'col_collateralOwner': item.owner,
+    'col_collateralOwnerName': item.ownerName,
+    'col_limitCollateralValue': item.apportionedValue,
+    'col_usedCollateralValue': item.usedCollateralValue,
+    'col_collateralType': item.collateralType,
+    'col_collateralValue': item.collateralValue,
+    'col_collateralStatus': item.status,
+    'col_collateralWithdrawnReason': item.withdrawnReason,
+    'col_collateralWithdrawnDate': item.withdrawnDate,
+    'col_collateralCreatedBy': item.createdBy,
+    'col_collateralModifiedBy': item.modifiedBy,
+    'col_collateralSupervisedBy': item.supervisedBy,
+    'col_collateralCreatedOn': item.createdOn,
+    'col_collateralModifiedOn': item.modifiedOn,
+    'col_collateralSupervisedOn': item.supervisedOn
   };
   
   Object.keys(fieldMap).forEach(fieldId => {
@@ -1376,18 +3194,18 @@ function populateCollateralForm(item) {
  * Calculate net collateral value based on apportioned value and margin
  */
 function calculateNetCollateralValue() {
-  const apportionedValue = parseFloat(document.getElementById('apportionedValue')?.value) || 0;
-  const margin = parseFloat(document.getElementById('margin')?.value) || 0;
+  const apportionedValue = parseFloat(document.getElementById('col_apportionedValue')?.value) || 0;
+  const margin = parseFloat(document.getElementById('col_margin')?.value) || 0;
   
   const netValue = apportionedValue - (apportionedValue * margin / 100);
   
-  const netField = document.getElementById('netCollateralValue');
+  const netField = document.getElementById('col_netCollateralValue');
   if (netField) {
     netField.value = netValue.toFixed(2);
   }
   
   // Also update apportioned collateral value
-  const apportionedCollateralField = document.getElementById('apportionedCollateralValue');
+  const apportionedCollateralField = document.getElementById('col_apportionedCollateralValue');
   if (apportionedCollateralField) {
     apportionedCollateralField.value = netValue.toFixed(2);
   }
@@ -1397,8 +3215,8 @@ function calculateNetCollateralValue() {
 
 // Add event listeners for automatic calculations
 document.addEventListener('DOMContentLoaded', function() {
-  const apportionedValueField = document.getElementById('apportionedValue');
-  const marginField = document.getElementById('margin');
+  const apportionedValueField = document.getElementById('col_apportionedValue');
+  const marginField = document.getElementById('col_margin');
   
   if (apportionedValueField) {
     apportionedValueField.addEventListener('input', calculateNetCollateralValue);

@@ -632,45 +632,62 @@ function caEnsureCenterLookupModal() {
     modalEl.setAttribute('aria-hidden', 'true');
 
     modalEl.innerHTML = `
-      <div class="modal-dialog modal-dialog-centered modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="${CA_CENTER_LOOKUP_MODAL_LABEL_ID}">Center Lookup</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content cm-lookup">
+          <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="modal-title mb-0" id="${CA_CENTER_LOOKUP_MODAL_LABEL_ID}">Find Center</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body">
-            <form id="${CA_CENTER_LOOKUP_FORM_ID}" class="row g-2 align-items-end">
-              <div class="col-12 col-lg-4">
-                <label class="form-label mb-1">Center ID</label>
-                <input class="form-control" data-ca-center-field="GroupID" placeholder="Center ID" />
-                <select class="form-select form-select-sm mt-1" data-ca-center-mode="GroupID">
-                  <option value="Like" selected>Like</option>
-                  <option value="Exact">Exact</option>
-                </select>
-              </div>
-              <div class="col-12 col-lg-5">
-                <label class="form-label mb-1">Center Name</label>
-                <input class="form-control" data-ca-center-field="GroupName" placeholder="Center Name" />
-                <select class="form-select form-select-sm mt-1" data-ca-center-mode="GroupName">
-                  <option value="Like" selected>Like</option>
-                  <option value="Exact">Exact</option>
-                </select>
-              </div>
-              <div class="col-12 col-lg-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-fill" data-ca-center-action="search">Search</button>
-                <button type="button" class="btn btn-outline-secondary" data-ca-center-action="clear">Clear</button>
+
+          <div class="modal-body cm-lookup__body">
+            <form class="cm-lookup__filters" id="${CA_CENTER_LOOKUP_FORM_ID}">
+              <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Center ID</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-ca-center-mode="GroupID">
+                      <option value="Like" selected>Like</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-ca-center-field="GroupID" placeholder="Enter Center ID" />
+                  </div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Center Name</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-ca-center-mode="GroupName">
+                      <option value="Like" selected>Like</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-ca-center-field="GroupName" placeholder="Enter Center Name" />
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="cm-lookup__actions justify-content-center">
+                    <button type="submit" class="btn btn-primary" data-ca-center-action="search">
+                      <i class="bi bi-search"></i> Search
+                    </button>
+                  </div>
+                </div>
               </div>
             </form>
 
-            <hr class="my-3" />
-
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle">
-                <thead><tr id="${CA_CENTER_LOOKUP_RESULTS_HEADER_ID}"></tr></thead>
+            <div class="cm-lookup__results table-responsive">
+              <table class="cm-lookup__table table table-sm table-hover table-striped table-bordered align-middle mb-0">
+                <thead>
+                  <tr id="${CA_CENTER_LOOKUP_RESULTS_HEADER_ID}" class="bg-primary text-white"></tr>
+                </thead>
                 <tbody id="${CA_CENTER_LOOKUP_RESULTS_BODY_ID}"></tbody>
               </table>
             </div>
-            <div class="text-muted small" id="${CA_CENTER_LOOKUP_RESULTS_META_ID}"></div>
+            <div class="text-muted small mt-2" id="${CA_CENTER_LOOKUP_RESULTS_META_ID}"></div>
+          </div>
+
+          <div class="modal-footer bg-primary justify-content-center">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">OK</button>
           </div>
         </div>
       </div>
@@ -707,7 +724,7 @@ function caCenterRenderResults(rows, columns, onSelectRow) {
   headerEl.innerHTML = '';
   bodyEl.innerHTML = '';
 
-  const headerCells = ['Select', ...columns];
+  const headerCells = ['#', ...columns];
   headerCells.forEach((col) => {
     const th = document.createElement('th');
     th.scope = 'col';
@@ -715,23 +732,35 @@ function caCenterRenderResults(rows, columns, onSelectRow) {
     headerEl.appendChild(th);
   });
 
-  rows.forEach((row) => {
+  rows.forEach((row, idx) => {
     const tr = document.createElement('tr');
 
-    const selectTd = document.createElement('td');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn-sm btn-success';
-    btn.textContent = 'Select';
-    btn.addEventListener('click', () => {
+    const confirm = () => {
       try {
         onSelectRow?.(row);
       } finally {
         caCenterLookupModalInstance?.hide?.();
       }
+    };
+
+    tr.addEventListener('click', () => {
+      bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
+      tr.classList.add('table-active');
+      confirm();
     });
-    selectTd.appendChild(btn);
-    tr.appendChild(selectTd);
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
+        tr.classList.add('table-active');
+        confirm();
+      }
+    });
+    tr.tabIndex = 0;
+
+    const numTd = document.createElement('td');
+    numTd.textContent = String(idx + 1);
+    tr.appendChild(numTd);
 
     columns.forEach((col) => {
       const td = document.createElement('td');
@@ -986,33 +1015,45 @@ function caEnsureMeetingDateLookupModal() {
     modalEl.setAttribute('aria-hidden', 'true');
 
     modalEl.innerHTML = `
-      <div class="modal-dialog modal-dialog-centered modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="${CA_MEETINGDATE_LOOKUP_MODAL_LABEL_ID}">Meeting Date Lookup</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content cm-lookup">
+          <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="modal-title mb-0" id="${CA_MEETINGDATE_LOOKUP_MODAL_LABEL_ID}">Find Meeting Date</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body">
-            <form id="${CA_MEETINGDATE_LOOKUP_FORM_ID}" class="row g-2 align-items-end">
-              <div class="col-12 col-lg-6">
-                <label class="form-label mb-1">Next Meeting Date</label>
-                <input type="date" class="form-control" data-ca-meetingdate-field="NextMeetingDate" />
-              </div>
-              <div class="col-12 col-lg-6 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-fill" data-ca-meetingdate-action="search">Search</button>
-                <button type="button" class="btn btn-outline-secondary" data-ca-meetingdate-action="clear">Clear</button>
+
+          <div class="modal-body cm-lookup__body">
+            <form class="cm-lookup__filters" id="${CA_MEETINGDATE_LOOKUP_FORM_ID}">
+              <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Next Meeting Date</label>
+                  <input type="date" class="form-control form-control-sm" data-ca-meetingdate-field="NextMeetingDate" />
+                </div>
+                <div class="col-12">
+                  <div class="cm-lookup__actions justify-content-center">
+                    <button type="submit" class="btn btn-primary" data-ca-meetingdate-action="search">
+                      <i class="bi bi-search"></i> Search
+                    </button>
+                  </div>
+                </div>
               </div>
             </form>
 
-            <hr class="my-3" />
-
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle">
-                <thead><tr id="${CA_MEETINGDATE_LOOKUP_RESULTS_HEADER_ID}"></tr></thead>
+            <div class="cm-lookup__results table-responsive">
+              <table class="cm-lookup__table table table-sm table-hover table-striped table-bordered align-middle mb-0">
+                <thead>
+                  <tr id="${CA_MEETINGDATE_LOOKUP_RESULTS_HEADER_ID}" class="bg-primary text-white"></tr>
+                </thead>
                 <tbody id="${CA_MEETINGDATE_LOOKUP_RESULTS_BODY_ID}"></tbody>
               </table>
             </div>
-            <div class="text-muted small" id="${CA_MEETINGDATE_LOOKUP_RESULTS_META_ID}"></div>
+            <div class="text-muted small mt-2" id="${CA_MEETINGDATE_LOOKUP_RESULTS_META_ID}"></div>
+          </div>
+
+          <div class="modal-footer bg-primary justify-content-center">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">OK</button>
           </div>
         </div>
       </div>
@@ -1049,7 +1090,7 @@ function caMeetingDateRenderResults(rows, columns, onSelectRow) {
   headerEl.innerHTML = '';
   bodyEl.innerHTML = '';
 
-  const headerCells = ['Select', ...columns];
+  const headerCells = ['#', ...columns];
   headerCells.forEach((col) => {
     const th = document.createElement('th');
     th.scope = 'col';
@@ -1057,23 +1098,35 @@ function caMeetingDateRenderResults(rows, columns, onSelectRow) {
     headerEl.appendChild(th);
   });
 
-  rows.forEach((row) => {
+  rows.forEach((row, idx) => {
     const tr = document.createElement('tr');
 
-    const selectTd = document.createElement('td');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn-sm btn-success';
-    btn.textContent = 'Select';
-    btn.addEventListener('click', () => {
+    const confirm = () => {
       try {
         onSelectRow?.(row);
       } finally {
         caMeetingDateLookupModalInstance?.hide?.();
       }
+    };
+
+    tr.addEventListener('click', () => {
+      bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
+      tr.classList.add('table-active');
+      confirm();
     });
-    selectTd.appendChild(btn);
-    tr.appendChild(selectTd);
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
+        tr.classList.add('table-active');
+        confirm();
+      }
+    });
+    tr.tabIndex = 0;
+
+    const numTd = document.createElement('td');
+    numTd.textContent = String(idx + 1);
+    tr.appendChild(numTd);
 
     columns.forEach((col) => {
       const td = document.createElement('td');
@@ -1216,45 +1269,62 @@ function caEnsureOfficerLookupModal() {
     modalEl.setAttribute('aria-hidden', 'true');
 
     modalEl.innerHTML = `
-      <div class="modal-dialog modal-dialog-centered modal-xl">
-        <div class="modal-content">
-          <div class="modal-header">
-            <h5 class="modal-title" id="${CA_OFFICER_LOOKUP_MODAL_LABEL_ID}">Officer Lookup</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content cm-lookup">
+          <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="modal-title mb-0" id="${CA_OFFICER_LOOKUP_MODAL_LABEL_ID}">Find Officer</h5>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-          <div class="modal-body">
-            <form id="${CA_OFFICER_LOOKUP_FORM_ID}" class="row g-2 align-items-end">
-              <div class="col-12 col-lg-4">
-                <label class="form-label mb-1">Officer ID</label>
-                <input class="form-control" data-ca-officer-field="OfficerID" placeholder="Officer ID" />
-                <select class="form-select form-select-sm mt-1" data-ca-officer-mode="OfficerID">
-                  <option value="Like" selected>Like</option>
-                  <option value="Exact">Exact</option>
-                </select>
-              </div>
-              <div class="col-12 col-lg-5">
-                <label class="form-label mb-1">Officer Name</label>
-                <input class="form-control" data-ca-officer-field="OfficerName" placeholder="Officer Name" />
-                <select class="form-select form-select-sm mt-1" data-ca-officer-mode="OfficerName">
-                  <option value="Like" selected>Like</option>
-                  <option value="Exact">Exact</option>
-                </select>
-              </div>
-              <div class="col-12 col-lg-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary flex-fill" data-ca-officer-action="search">Search</button>
-                <button type="button" class="btn btn-outline-secondary" data-ca-officer-action="clear">Clear</button>
+
+          <div class="modal-body cm-lookup__body">
+            <form class="cm-lookup__filters" id="${CA_OFFICER_LOOKUP_FORM_ID}">
+              <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Officer ID</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-ca-officer-mode="OfficerID">
+                      <option value="Like" selected>Like</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-ca-officer-field="OfficerID" placeholder="Enter Officer ID" />
+                  </div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label">Officer Name</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" data-ca-officer-mode="OfficerName">
+                      <option value="Like" selected>Like</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" data-ca-officer-field="OfficerName" placeholder="Enter Officer Name" />
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="cm-lookup__actions justify-content-center">
+                    <button type="submit" class="btn btn-primary" data-ca-officer-action="search">
+                      <i class="bi bi-search"></i> Search
+                    </button>
+                  </div>
+                </div>
               </div>
             </form>
 
-            <hr class="my-3" />
-
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle">
-                <thead><tr id="${CA_OFFICER_LOOKUP_RESULTS_HEADER_ID}"></tr></thead>
+            <div class="cm-lookup__results table-responsive">
+              <table class="cm-lookup__table table table-sm table-hover table-striped table-bordered align-middle mb-0">
+                <thead>
+                  <tr id="${CA_OFFICER_LOOKUP_RESULTS_HEADER_ID}" class="bg-primary text-white"></tr>
+                </thead>
                 <tbody id="${CA_OFFICER_LOOKUP_RESULTS_BODY_ID}"></tbody>
               </table>
             </div>
-            <div class="text-muted small" id="${CA_OFFICER_LOOKUP_RESULTS_META_ID}"></div>
+            <div class="text-muted small mt-2" id="${CA_OFFICER_LOOKUP_RESULTS_META_ID}"></div>
+          </div>
+
+          <div class="modal-footer bg-primary justify-content-center">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">OK</button>
           </div>
         </div>
       </div>
@@ -1291,7 +1361,7 @@ function caOfficerRenderResults(rows, columns, onSelectRow) {
   headerEl.innerHTML = '';
   bodyEl.innerHTML = '';
 
-  const headerCells = ['Select', ...columns];
+  const headerCells = ['#', ...columns];
   headerCells.forEach((col) => {
     const th = document.createElement('th');
     th.scope = 'col';
@@ -1299,23 +1369,35 @@ function caOfficerRenderResults(rows, columns, onSelectRow) {
     headerEl.appendChild(th);
   });
 
-  rows.forEach((row) => {
+  rows.forEach((row, idx) => {
     const tr = document.createElement('tr');
 
-    const selectTd = document.createElement('td');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn btn-sm btn-success';
-    btn.textContent = 'Select';
-    btn.addEventListener('click', () => {
+    const confirm = () => {
       try {
         onSelectRow?.(row);
       } finally {
         caOfficerLookupModalInstance?.hide?.();
       }
+    };
+
+    tr.addEventListener('click', () => {
+      bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
+      tr.classList.add('table-active');
+      confirm();
     });
-    selectTd.appendChild(btn);
-    tr.appendChild(selectTd);
+    tr.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
+        tr.classList.add('table-active');
+        confirm();
+      }
+    });
+    tr.tabIndex = 0;
+
+    const numTd = document.createElement('td');
+    numTd.textContent = String(idx + 1);
+    tr.appendChild(numTd);
 
     columns.forEach((col) => {
       const td = document.createElement('td');
@@ -2467,24 +2549,22 @@ function showStatus(msg, type = 'info') {
   if (statusText) {
     statusText.textContent = msg;
   }
-  
-  // Remove previous type classes
-  statusEl.classList.remove('status--success', 'status--error', 'status--warning', 'status--info', 'hidden');
-  
-  // Add new type class
+
+  // Use Bootstrap alert classes (global styling; no per-page CSS)
+  statusEl.classList.remove('d-none', 'alert-info', 'alert-success', 'alert-warning', 'alert-danger');
   if (type === 'success') {
-    statusEl.classList.add('status--success');
+    statusEl.classList.add('alert-success');
   } else if (type === 'error') {
-    statusEl.classList.add('status--error');
+    statusEl.classList.add('alert-danger');
   } else if (type === 'warning') {
-    statusEl.classList.add('status--warning');
+    statusEl.classList.add('alert-warning');
   } else {
-    statusEl.classList.add('status--info');
+    statusEl.classList.add('alert-info');
   }
   
   // Auto-hide after 5 seconds
   setTimeout(() => {
-    statusEl.classList.add('hidden');
+    statusEl.classList.add('d-none');
   }, 5000);
 }
 document.addEventListener('DOMContentLoaded', function() {
@@ -2509,9 +2589,6 @@ document.addEventListener('DOMContentLoaded', function() {
   
   initializeAttendance();
 });
-const style = document.createElement('style');
-style.textContent = `.input-group-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: -35px; color: var(--text-gray); cursor: pointer; }`;
-document.head.appendChild(style);
 
 // Menu toggle functionality
 document.addEventListener('DOMContentLoaded', function() {
