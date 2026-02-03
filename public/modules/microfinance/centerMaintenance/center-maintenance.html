@@ -1,233 +1,267 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Center Maintenance</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../../common/toast-messages/toast-messages.css">
-    <link rel="stylesheet" href="center-maintenance-new.css">
-    <style>
-        .snackbar {
-            visibility: hidden;
-            min-width: 250px;
-            margin-left: -125px;
-            background-color: #333;
-            color: #fff;
-            text-align: center;
-            border-radius: 2px;
-            padding: 16px;
-            position: fixed;
-            z-index: 1;
-            left: 50%;
-            bottom: 30px;
-            font-size: 17px;
-        }
-        .snackbar.show {
-            visibility: visible;
-            -webkit-animation: fadein 0.5s, fadeout 0.5s 2.5s;
-            animation: fadein 0.5s, fadeout 0.5s 2.5s;
-        }
-        @-webkit-keyframes fadein {
-            from {bottom: 0; opacity: 0;}
-            to {bottom: 30px; opacity: 1;}
-        }
-        @keyframes fadein {
-            from {bottom: 0; opacity: 0;}
-            to {bottom: 30px; opacity: 1;}
-        }
-        @-webkit-keyframes fadeout {
-            from {bottom: 30px; opacity: 1;}
-            to {bottom: 0; opacity: 0;}
-        }
-        @keyframes fadeout {
-            from {bottom: 30px; opacity: 1;}
-            to {bottom: 0; opacity: 0;}
-        }
-    </style>
-    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201">
 </head>
 <body>
-    <div class="module-shell">
-        <div class="module-layout">
-            <!-- Sidebar Navigation -->
-            <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-                <div class="menu-section">
-                    <div class="menu-toggle">
-                        <span class="menu-label"><i class="bi bi-pencil-square me-2"></i> DataEntry</span>
-                        <button type="button" class="menu-arrow" aria-label="Toggle DataEntry" aria-expanded="true" aria-controls="menu-dataentry"><i class="bi bi-chevron-up"></i></button>
-                    </div>
-                    <div class="menu-items" id="menu-dataentry">
-                        <div class="menu-item" data-child-form="center-bank-details"><i class="bi bi-bank me-2"></i>Center Bank Details</div>
-                        <div class="menu-item" data-child-form="user-defined-fields"><i class="bi bi-input-cursor-text me-2"></i>User Defined Fields</div>
-                        <div class="menu-item" data-child-form="group-details"><i class="bi bi-people me-2"></i>Group Details</div>
-                        <div class="menu-item" data-child-form="grt-details"><i class="bi bi-file-text me-2"></i>GRT Details</div>
-                    </div>
+    <!-- Toast Container -->
+    <div class="kairo-toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="window">
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar" id="main-sidebar">
+                <!-- SUBMODULES Header -->
+                <div class="sidebar-header">
+                    <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i>SUBMODULES</span>
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+                        <i class="bi bi-list"></i>
+                    </button>
                 </div>
 
-                <div class="menu-section">
-                    <div class="menu-toggle">
-                        <span class="menu-label"><i class="bi bi-eye me-2"></i> View</span>
-                        <button type="button" class="menu-arrow" aria-label="Toggle View" aria-expanded="false" aria-controls="menu-view"><i class="bi bi-chevron-down"></i></button>
-                    </div>
-                    <div class="menu-items" id="menu-view" hidden>
-                        <div class="menu-item" data-child-form="center-members"><i class="bi bi-person-lines-fill me-2"></i>Group Members</div>
-                        <div class="menu-item" data-child-form="groups"><i class="bi bi-diagram-3 me-2"></i>Groups</div>
-                    </div>
-                </div>
-            </aside>
-
-            <!-- Main Content Area -->
-            <div class="content">
-
-                <!-- Data Entry Container -->
-                <div id="dataEntryContainer" class="data-entry-container" style="display: none;">
-                    <iframe id="dataEntryFrame" title="Data Entry" src="about:blank" style="width: 100%; height: 600px; border: none;"></iframe>
+                <!-- Search Bar -->
+                <div class="sidebar-search">
+                    <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..." aria-label="Search submodules">
+                    <i class="bi bi-search sidebar-search__icon"></i>
                 </div>
 
-                <!-- Center Details Card -->
-                <div class="card">
-                    <div class="card-header">Center Maintenance</div>
-                    <div class="card-body">
-                        <div class="form-grid">
-                            <div class="field-row">
-                                <label class="field-label required label-blue" for="branchId">Branch ID</label>
-                                <div class="field-control">
-                                    <div class="input-segmented">
-                                        <input type="text" id="branchId" name="branchId" class="form-control segment-id" value="0101">
-                                        <div class="segment-divider"></div>
-                                        <input type="text" id="branchName" name="branchName" class="form-control segment-desc" readonly value="Head Office">
-                                        <button type="button" class="btn-inline-search" onclick="handleBranchSearch()" aria-label="Search branch">
-                                            <i class="bi bi-search"></i>
-                                        </button>
+                <!-- Scrollable Content -->
+                <div class="sidebar-content">
+                    <!-- Data Entry Section -->
+                    <div class="nav-section nav-section--card" data-nav-section data-section-name="Data Entry">
+                        <div class="nav-header nav-header--card" data-tooltip="Data Entry">
+                            <div class="nav-header__content">
+                                <i class="bi bi-pencil-square nav-header__icon"></i>
+                                <span class="nav-label nav-label--card">Data Entry</span>
+                            </div>
+                            <div class="nav-header__badge">
+                                <span class="nav-badge">4</span>
+                                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="false" aria-controls="nav-dataentry">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="nav-items nav-items--card" id="nav-dataentry" hidden>
+                            <div class="sidebar-item sidebar-item--enhanced" data-child-form="center-bank-details" data-tooltip="Center Bank Details">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-bank sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Center Bank Details</div>
+                                        <div class="sidebar-item__description">Manage center banking information</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label required label-blue" for="centerId">Center ID</label>
-                                <div class="field-control">
-                                    <div class="input-segmented">
-                                        <input type="text" id="centerId" name="centerId" class="form-control segment-id">
-                                        <div class="segment-divider"></div>
-                                        <input type="text" id="centerName" name="centerName" class="form-control segment-desc" readonly>
-                                        <button type="button" class="btn-inline-search" onclick="handleCenterSearch()" aria-label="Search center">
-                                            <i class="bi bi-search"></i>
-                                        </button>
+                            <div class="sidebar-item sidebar-item--enhanced" data-child-form="user-defined-fields" data-tooltip="User Defined Fields">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-input-cursor-text sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">User Defined Fields</div>
+                                        <div class="sidebar-item__description">Customize center fields</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label required label-blue" for="centerProductId">Center Product ID</label>
-                                <div class="field-control">
-                                    <div class="input-segmented">
-                                        <input type="text" id="centerProductId" name="centerProductId" class="form-control segment-id">
-                                        <div class="segment-divider"></div>
-                                        <input type="text" id="centerProductName" name="centerProductName" class="form-control segment-desc" readonly>
-                                        <button type="button" class="btn-inline-search" onclick="handleCenterProductSearch()" aria-label="Search center product">
-                                            <i class="bi bi-search"></i>
-                                        </button>
+                            <div class="sidebar-item sidebar-item--enhanced" data-child-form="group-details" data-tooltip="Group Details">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-people sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Group Details</div>
+                                        <div class="sidebar-item__description">View and manage groups</div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label required label-blue" for="primarySchemeId">Primary Scheme ID</label>
-                                <div class="field-control">
-                                    <div class="input-segmented">
-                                        <input type="text" id="primarySchemeId" name="primarySchemeId" class="form-control segment-id">
-                                        <div class="segment-divider"></div>
-                                        <input type="text" id="primarySchemeName" name="primarySchemeName" class="form-control segment-desc" readonly>
-                                        <button type="button" class="btn-inline-search" onclick="handlePrimarySchemeSearch()" aria-label="Search primary scheme">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label label-blue" for="creditOfficer">Credit Officer</label>
-                                <div class="field-control">
-                                    <div class="input-segmented">
-                                        <input type="text" id="creditOfficer" name="creditOfficer" class="form-control segment-id">
-                                        <div class="segment-divider"></div>
-                                        <input type="text" id="creditOfficerName" name="creditOfficerName" class="form-control segment-desc" readonly>
-                                        <button type="button" class="btn-inline-search" onclick="handleCreditOfficerSearch()" aria-label="Search credit officer">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="registrationNo">Registration No.</label>
-                                <div class="field-control">
-                                    <input type="text" id="registrationNo" name="registrationNo" class="form-control">
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label required label-blue" for="groupFormedBy">Group Formed By</label>
-                                <div class="field-control">
-                                    <div class="input-segmented">
-                                        <input type="text" id="groupFormedBy" name="groupFormedBy" class="segment-id">
-                                        <div class="segment-divider"></div>
-                                        <input type="text" id="groupFormedByName" name="groupFormedByName" class="segment-desc" readonly>
-                                        <button type="button" class="btn-inline-search" onclick="handleGroupFormedBySearch()" aria-label="Search group formed by">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="ngoId">NGO ID</label>
-                                <div class="field-control">
-                                    <div class="input-segmented">
-                                        <input type="text" id="ngoId" name="ngoId" class="segment-id">
-                                        <div class="segment-divider"></div>
-                                        <input type="text" id="ngoName" name="ngoName" class="segment-desc" readonly>
-                                        <button type="button" class="btn-inline-search" onclick="handleNgoSearch()" aria-label="Search NGO">
-                                            <i class="bi bi-search"></i>
-                                        </button>
+                            <div class="sidebar-item sidebar-item--enhanced" data-child-form="grt-details" data-tooltip="GRT Details">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-file-text sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">GRT Details</div>
+                                        <div class="sidebar-item__description">Group recognition test details</div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="form-grid form-grid-2col" style="margin-top: 20px;">
-                            <div class="field-row">
-                                <label class="field-label label-blue" for="formationDate">Formation Date</label>
-                                <div class="field-control">
-                                    <input type="date" id="formationDate" name="formationDate" class="form-control">
+                    </div>
+
+                    <!-- View Section -->
+                    <div class="nav-section nav-section--card" data-nav-section data-section-name="View">
+                        <div class="nav-header nav-header--card" data-tooltip="View">
+                            <div class="nav-header__content">
+                                <i class="bi bi-eye-fill nav-header__icon"></i>
+                                <span class="nav-label nav-label--card">View</span>
+                            </div>
+                            <div class="nav-header__badge">
+                                <span class="nav-badge">2</span>
+                                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle View" aria-expanded="false" aria-controls="nav-view">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="nav-items nav-items--card" id="nav-view" hidden>
+                            <div class="sidebar-item sidebar-item--enhanced" data-child-form="center-members" data-tooltip="Group Members">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-person-lines-fill sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Group Members</div>
+                                        <div class="sidebar-item__description">View all group members</div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label" for="village">Village</label>
-                                <div class="field-control">
-                                    <input type="text" id="village" name="village" class="form-control">
+                            <div class="sidebar-item sidebar-item--enhanced" data-child-form="groups" data-tooltip="Groups">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-diagram-3 sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Groups</div>
+                                        <div class="sidebar-item__description">View center groups</div>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label" for="location">Location</label>
-                                <div class="field-control">
-                                    <select id="location" name="location" class="form-control">
+                        </div>
+                    </div>
+                </div><!-- End sidebar-content -->
+            </div>
+
+            <!-- Form Content -->
+            <div class="form-content">
+                <!-- Inline Child Form (hidden by default) -->
+                <div class="child-inline" data-child-inline hidden>
+                    <button type="button" class="btn-maximize-child" id="maximizeChildBtn" aria-label="Maximize" title="Maximize">
+                        <i class="bi bi-square"></i>
+                    </button>
+                    <iframe class="child-iframe-inline" data-child-iframe title="DataEntry Submodule"></iframe>
+                </div>
+
+                <div class="form-card" data-main-form>
+                    <!-- Center Search Section - Collapsible -->
+                    <div class="form-section" data-section="center-search">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-search"></i>Center Search</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Center Search" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Branch ID</label>
+                                    <div class="kairo-branch-control" data-kairo-branch-control>
+                                        <input type="text" id="branchId" value="0101" class="kairo-branch-control__id" aria-label="Branch ID">
+                                        <input type="text" id="branchName" value="Head Office" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-branch-control__lookup" onclick="handleBranchSearch()" aria-label="Search Branch"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Center ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="centerId" class="kairo-control__id" aria-label="Center ID">
+                                        <input type="text" id="centerName" class="kairo-control__name" aria-label="Center Name" placeholder="Center Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-control__lookup" onclick="handleCenterSearch()" aria-label="Search Center"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Center Product ID</label>
+                                    <div class="kairo-product-control" data-kairo-product-control>
+                                        <input type="text" id="centerProductId" class="kairo-product-control__id" aria-label="Center Product ID">
+                                        <input type="text" id="centerProductName" class="kairo-product-control__name" aria-label="Center Product Name" placeholder="Product Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-product-control__lookup" onclick="handleCenterProductSearch()" aria-label="Search Center Product"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Primary Scheme ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="primarySchemeId" class="kairo-control__id" aria-label="Primary Scheme ID">
+                                        <input type="text" id="primarySchemeName" class="kairo-control__name" aria-label="Primary Scheme Name" placeholder="Scheme Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-control__lookup" onclick="handlePrimarySchemeSearch()" aria-label="Search Primary Scheme"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Credit Officer</label>
+                                    <div class="kairo-user-control" data-kairo-user-control>
+                                        <input type="text" id="creditOfficer" class="kairo-user-control__id" aria-label="Credit Officer ID">
+                                        <input type="text" id="creditOfficerName" class="kairo-user-control__name" aria-label="Credit Officer Name" placeholder="Officer Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-user-control__lookup" onclick="handleCreditOfficerSearch()" aria-label="Search Credit Officer"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label>Registration No.</label>
+                                    <input type="text" id="registrationNo" class="bs-input-text" aria-label="Registration Number">
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Group Formed By</label>
+                                    <div class="kairo-user-control" data-kairo-user-control>
+                                        <input type="text" id="groupFormedBy" class="kairo-user-control__id" aria-label="Group Formed By ID">
+                                        <input type="text" id="groupFormedByName" class="kairo-user-control__name" aria-label="Group Formed By Name" placeholder="User Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-user-control__lookup" onclick="handleGroupFormedBySearch()" aria-label="Search Group Formed By"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label>NGO ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="ngoId" class="kairo-control__id" aria-label="NGO ID">
+                                        <input type="text" id="ngoName" class="kairo-control__name" aria-label="NGO Name" placeholder="NGO Name" readonly>
+                                        <button type="button" class="btn-lookup kairo-control__lookup" onclick="handleNgoSearch()" aria-label="Search NGO"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Center Details Section - Collapsible -->
+                    <div class="form-section" data-section="center-details">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-building"></i>Center Details</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Center Details" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content">
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Formation Date</label>
+                                    <input type="date" id="formationDate" class="bs-input-date" aria-label="Formation Date">
+                                </div>
+                                <div class="col">
+                                    <label>Village</label>
+                                    <input type="text" id="village" class="bs-input-text" aria-label="Village">
+                                </div>
+                            </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>Location</label>
+                                    <select id="location" class="bs-select" aria-label="Location">
+                                        <option value="">--Select--</option>
+                                    </select>
+                                </div>
+                                <div class="col">
+                                    <label>Centre</label>
+                                    <select id="centre" class="bs-select" aria-label="Centre">
                                         <option value="">--Select--</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label" for="centre">Centre</label>
-                                <div class="field-control">
-                                    <select id="centre" name="centre" class="form-control">
-                                        <option value="">--Select--</option>
-                                    </select>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">First Meeting Date</label>
+                                    <input type="date" id="firstMeetingDate" class="bs-input-date" aria-label="First Meeting Date">
                                 </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label label-blue" for="firstMeetingDate">First Meeting Date</label>
-                                <div class="field-control">
-                                    <input type="date" id="firstMeetingDate" name="firstMeetingDate" class="form-control">
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="meetingDay">Meeting Day</label>
-                                <div class="field-control">
-                                    <select id="meetingDay" name="meetingDay" class="form-control">
+                                <div class="col">
+                                    <label>Meeting Day</label>
+                                    <select id="meetingDay" class="bs-select" aria-label="Meeting Day">
                                         <option value="">--Select--</option>
                                         <option value="Monday">Monday</option>
                                         <option value="Tuesday">Tuesday</option>
@@ -239,164 +273,157 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label" for="firstDay">First Day</label>
-                                <div class="field-control">
-                                    <input type="text" id="firstDay" name="firstDay" class="form-control">
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label>First Day</label>
+                                    <input type="text" id="firstDay" class="bs-input-text" aria-label="First Day">
+                                </div>
+                                <div class="col">
+                                    <label>Next Day</label>
+                                    <input type="text" id="nextDay" class="bs-input-text" aria-label="Next Day">
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label" for="nextDay">Next Day</label>
-                                <div class="field-control">
-                                    <input type="text" id="nextDay" name="nextDay" class="form-control">
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Meeting Time</label>
+                                    <input type="text" id="meetingTime" class="bs-input-text" aria-label="Meeting Time">
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Next Meeting Date</label>
+                                    <input type="date" id="nextMeetingDate" class="bs-input-date" aria-label="Next Meeting Date">
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label label-blue" for="meetingTime">Meeting Time</label>
-                                <div class="field-control">
-                                    <input type="text" id="meetingTime" name="meetingTime" class="form-control">
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Meeting Place</label>
+                                    <input type="text" id="meetingPlace" class="bs-input-text" aria-label="Meeting Place">
                                 </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label label-blue" for="nextMeetingDate">Next Meeting Date</label>
-                                <div class="field-control">
-                                    <input type="date" id="nextMeetingDate" name="nextMeetingDate" class="form-control">
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label label-blue" for="meetingPlace">Meeting Place</label>
-                                <div class="field-control">
-                                    <input type="text" id="meetingPlace" name="meetingPlace" class="form-control">
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label label-blue" for="groupClass">Group Class</label>
-                                <div class="field-control">
-                                    <select id="groupClass" name="groupClass" class="form-control">
+                                <div class="col">
+                                    <label class="label-blue">Group Class</label>
+                                    <select id="groupClass" class="bs-select" aria-label="Group Class">
                                         <option value="">--Select--</option>
                                         <option value="DEFAULT GROUP CLASS">DEFAULT GROUP CLASS</option>
                                         <option value="MICROFINANCE GROUP">MICROFINANCE GROUP</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label label-blue" for="status">Status</label>
-                                <div class="field-control">
-                                    <select id="status" name="status" class="form-control">
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Status</label>
+                                    <select id="status" class="bs-select" aria-label="Status">
                                         <option value="Active" selected>Active</option>
                                         <option value="Inactive">Inactive</option>
                                     </select>
                                 </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="statusReason">Status Reason</label>
-                                <div class="field-control">
-                                    <input type="text" id="statusReason" name="statusReason" class="form-control">
+                                <div class="col">
+                                    <label>Status Reason</label>
+                                    <input type="text" id="statusReason" class="bs-input-text" aria-label="Status Reason">
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Behind The Scene Card -->
-                <div class="card">
-                    <div class="card-header">Behind The Scene</div>
-                    <div class="card-body">
-                        <div class="form-grid form-grid-2col">
-                            <div class="field-row">
-                                <label class="field-label" for="totalMembers">Total Members</label>
-                                <div class="field-control">
-                                    <input type="text" id="totalMembers" name="totalMembers" class="form-control" readonly>
+                    <!-- Behind the Scene Section - Collapsible -->
+                    <div class="form-section" data-section="behind-scene">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-gear"></i>Behind the Scene</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Behind the Scene" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content">
+                            <div class="behind-scene">
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label>Total Members</label>
+                                        <input type="text" id="totalMembers" class="bs-input-text" readonly aria-label="Total Members">
+                                    </div>
+                                    <div class="col">
+                                        <label>Zero Balance</label>
+                                        <input type="text" id="zeroBalance" class="bs-input-text" readonly aria-label="Zero Balance">
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label>Meeting Frequency</label>
+                                        <input type="text" id="meetingFrequency" class="bs-input-text" readonly aria-label="Meeting Frequency">
+                                    </div>
+                                    <div class="col">
+                                        <label>Total Savings A/Cs</label>
+                                        <input type="text" id="totalSavingsAcs" class="bs-input-text" readonly aria-label="Total Savings Accounts">
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label>Total Savings Balance</label>
+                                        <input type="text" id="totalSavingsBalance" class="bs-input-text" readonly aria-label="Total Savings Balance">
+                                    </div>
+                                    <div class="col">
+                                        <label>Total Loan A/Cs</label>
+                                        <input type="text" id="totalLoanAcs" class="bs-input-text" readonly aria-label="Total Loan Accounts">
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label>Total Loan Balance</label>
+                                        <input type="text" id="totalLoanBalance" class="bs-input-text" readonly aria-label="Total Loan Balance">
+                                    </div>
+                                    <div class="col">
+                                        <label>Loan Cycle Type</label>
+                                        <input type="text" id="loanCycleType" class="bs-input-text" readonly aria-label="Loan Cycle Type">
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label>Loan Cycle No.</label>
+                                        <input type="text" id="loanCycleNo" class="bs-input-text" readonly aria-label="Loan Cycle Number">
+                                    </div>
+                                    <div class="col">
+                                        <label>Saving / OS Loan</label>
+                                        <input type="text" id="savingOsLoan" class="bs-input-text" readonly aria-label="Saving OS Loan">
+                                    </div>
                                 </div>
                             </div>
-                            <div class="field-row">
-                                <label class="field-label" for="zeroBalance">Zero Balance</label>
-                                <div class="field-control">
-                                    <input type="text" id="zeroBalance" name="zeroBalance" class="form-control" readonly>
+
+                            <!-- Audit Trail -->
+                            <div class="audit-section">
+                                <div class="audit-row">
+                                    <div class="audit-item">
+                                        <label>Created By</label>
+                                        <input type="text" id="createdBy" class="bs-input-text" readonly aria-label="Created By">
+                                    </div>
+                                    <div class="audit-item">
+                                        <label>Created On</label>
+                                        <input type="text" id="createdOn" class="bs-input-text" readonly aria-label="Created On">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="meetingFrequency">Meeting Frequency</label>
-                                <div class="field-control">
-                                    <input type="text" id="meetingFrequency" name="meetingFrequency" class="form-control" readonly>
+                                <div class="audit-row">
+                                    <div class="audit-item">
+                                        <label>Modified By</label>
+                                        <input type="text" id="modifiedBy" class="bs-input-text" readonly aria-label="Modified By">
+                                    </div>
+                                    <div class="audit-item">
+                                        <label>Modified On</label>
+                                        <input type="text" id="modifiedOn" class="bs-input-text" readonly aria-label="Modified On">
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="totalSavingsAcs">Total Savings A/Cs</label>
-                                <div class="field-control">
-                                    <input type="text" id="totalSavingsAcs" name="totalSavingsAcs" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="totalSavingsBalance">Total Savings Balance</label>
-                                <div class="field-control">
-                                    <input type="text" id="totalSavingsBalance" name="totalSavingsBalance" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="totalLoanAcs">Total Loan A/Cs</label>
-                                <div class="field-control">
-                                    <input type="text" id="totalLoanAcs" name="totalLoanAcs" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="totalLoanBalance">Total Loan Balance</label>
-                                <div class="field-control">
-                                    <input type="text" id="totalLoanBalance" name="totalLoanBalance" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="loanCycleType">Loan Cycle Type</label>
-                                <div class="field-control">
-                                    <input type="text" id="loanCycleType" name="loanCycleType" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="loanCycleNo">Loan Cycle No.</label>
-                                <div class="field-control">
-                                    <input type="text" id="loanCycleNo" name="loanCycleNo" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="savingOsLoan">Saving / OS Loan</label>
-                                <div class="field-control">
-                                    <input type="text" id="savingOsLoan" name="savingOsLoan" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="createdBy">Created By</label>
-                                <div class="field-control">
-                                    <input type="text" id="createdBy" name="createdBy" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="modifiedBy">Modified By</label>
-                                <div class="field-control">
-                                    <input type="text" id="modifiedBy" name="modifiedBy" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="supervisedBy">Supervised By</label>
-                                <div class="field-control">
-                                    <input type="text" id="supervisedBy" name="supervisedBy" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="createdOn">Created On</label>
-                                <div class="field-control">
-                                    <input type="text" id="createdOn" name="createdOn" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="modifiedOn">Modified On</label>
-                                <div class="field-control">
-                                    <input type="text" id="modifiedOn" name="modifiedOn" class="form-control" readonly>
-                                </div>
-                            </div>
-                            <div class="field-row">
-                                <label class="field-label" for="supervisedOn">Supervised On</label>
-                                <div class="field-control">
-                                    <input type="text" id="supervisedOn" name="supervisedOn" class="form-control" readonly>
+                                <div class="audit-row">
+                                    <div class="audit-item">
+                                        <label>Supervised By</label>
+                                        <input type="text" id="supervisedBy" class="bs-input-text" readonly aria-label="Supervised By">
+                                    </div>
+                                    <div class="audit-item">
+                                        <label>Supervised On</label>
+                                        <input type="text" id="supervisedOn" class="bs-input-text" readonly aria-label="Supervised On">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -404,54 +431,269 @@
                 </div>
             </div>
 
-            <!-- Action Bar -->
-            <div class="action-bar">
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <div class="nav-group">
+                    <button class="btn-nav green" aria-label="Previous Center"><i class="bi bi-chevron-left"></i></button>
+                    <span>Center</span>
+                    <button class="btn-nav green" aria-label="Next Center"><i class="bi bi-chevron-right"></i></button>
+                </div>
+
                 <div class="action-buttons">
-                    <button class="btn-action underline" onclick="handleView()" title="View"><i class="bi bi-eye me-2"></i>View</button>
-                    <button class="btn-action underline" onclick="handleAdd()" title="Add"><i class="bi bi-plus-circle me-2"></i>Add</button>
-                    <button class="btn-action" onclick="handleEdit()" title="Edit" disabled><i class="bi bi-pencil me-2"></i>Edit</button>
-                    <button class="btn-action" onclick="handleDelete()" title="Delete" disabled><i class="bi bi-trash me-2"></i>Delete</button>
-                    <button class="btn-action" onclick="handleSave()" title="Save" disabled><i class="bi bi-check-circle me-2"></i>Save</button>
-                    <button class="btn-action" onclick="handleCancel()" title="Cancel"><i class="bi bi-x-circle me-2"></i>Cancel</button>
+                    <button class="btn-action btn-view" type="button" onclick="handleView()" title="View"><i class="bi bi-eye me-1"></i>View</button>
+                    <button class="btn-action" type="button" onclick="handleAdd()" title="Add"><i class="bi bi-plus-circle me-1"></i>Add</button>
+                    <button class="btn-action" type="button" onclick="handleEdit()" title="Edit" disabled><i class="bi bi-pencil-square me-1"></i>Edit</button>
+                    <button class="btn-action" type="button" onclick="handleDelete()" title="Delete" disabled><i class="bi bi-trash me-1"></i>Delete</button>
+                    <button class="btn-action" type="button" onclick="handleSave()" title="Save" disabled data-action="save"><i class="bi bi-check-lg me-1"></i>Save</button>
+                    <button class="btn-action btn-cancel" type="button" onclick="handleCancel()" title="Cancel" data-action="cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Nested popup (DataEntry + View) -->
-    <div class="modal fade" id="centerMaintenanceDataEntryModal" tabindex="-1" aria-hidden="true"
-        data-bs-backdrop="static" data-bs-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mcs-dataentry-dialog">
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="centerMaintenanceDataEntryTitle">Data Entry</h5>
-                    <div class="window-controls">
-                        <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize">
-                            <i class="bi bi-dash-lg"></i>
-                        </button>
-                        <button type="button" class="window-control" data-window-action="maximize" aria-label="Maximize">
-                            <i class="bi bi-app"></i>
-                        </button>
-                        <button type="button" class="window-control window-control-close" data-bs-dismiss="modal" aria-label="Close">
-                            <i class="bi bi-x-lg"></i>
-                        </button>
-                    </div>
+                    <h5 class="modal-title" id="searchModalTitle">Search</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <iframe id="centerMaintenanceDataEntryFrame" title="Center Maintenance popup" src="about:blank"></iframe>
+                    <iframe id="searchModalFrame" title="Search" src="about:blank" style="width: 100%; height: 500px; border: none;"></iframe>
                 </div>
             </div>
         </div>
     </div>
-
-    <!-- Snackbar for messages -->
-    <div id="snackbar" class="snackbar"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="../../common/toast-messages/toast-messages.js"></script>
     <script src="../../common/confirmationDialog/confirmation-dialog.js"></script>
     <script src="center-maintenance-new.js"></script>
+    <script>
+        // Initialize sidebar toggle and section interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar toggle
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('main-sidebar');
+            
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+                    const isExpanded = !sidebar.classList.contains('collapsed');
+                    sidebarToggle.setAttribute('aria-expanded', isExpanded);
+                });
+            }
+
+            // Nav section toggles
+            document.querySelectorAll('.nav-arrow--card').forEach(arrow => {
+                arrow.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const section = this.closest('.nav-section');
+                    const items = section.querySelector('.nav-items--card');
+                    const isOpen = section.classList.toggle('is-open');
+                    
+                    this.setAttribute('aria-expanded', isOpen);
+                    items.hidden = !isOpen;
+                    
+                    const icon = this.querySelector('i');
+                    icon.className = isOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+                });
+            });
+
+            // Section toggles for form sections
+            document.querySelectorAll('[data-section-toggle]').forEach(header => {
+                header.addEventListener('click', function() {
+                    const section = this.closest('.form-section');
+                    const content = section.querySelector('[data-section-content]');
+                    const btn = this.querySelector('.section-toggle-btn');
+                    const icon = btn.querySelector('i');
+                    const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+                    
+                    btn.setAttribute('aria-expanded', !isExpanded);
+                    content.hidden = isExpanded;
+                    icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+                });
+            });
+
+            // Sidebar item click handlers
+            document.querySelectorAll('.sidebar-item[data-child-form]').forEach(item => {
+                item.addEventListener('click', function() {
+                    const formName = this.dataset.childForm;
+                    openChildForm(formName);
+                });
+            });
+
+            // Sidebar search functionality
+            const submoduleSearch = document.getElementById('submoduleSearch');
+            const navSections = document.querySelectorAll('.nav-section[data-nav-section]');
+
+            if (submoduleSearch && navSections.length > 0) {
+                submoduleSearch.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase().trim();
+
+                    navSections.forEach(section => {
+                        const items = section.querySelectorAll('.sidebar-item');
+                        let sectionHasVisibleItems = false;
+
+                        items.forEach(item => {
+                            const title = item.querySelector('.sidebar-item__title')?.textContent.toLowerCase() || '';
+                            const description = item.querySelector('.sidebar-item__description')?.textContent.toLowerCase() || '';
+                            const isMatch = title.includes(searchTerm) || description.includes(searchTerm);
+                            
+                            item.hidden = !isMatch;
+                            if (isMatch) {
+                                sectionHasVisibleItems = true;
+                            }
+                        });
+
+                        // Toggle section visibility based on search results
+                        const navHeader = section.querySelector('.nav-header--card');
+                        const navItems = section.querySelector('.nav-items--card');
+                        const navArrow = section.querySelector('.nav-arrow--card');
+                        const arrowIcon = navArrow?.querySelector('i');
+
+                        if (searchTerm.length > 0) {
+                            if (sectionHasVisibleItems) {
+                                // Expand section if it has matches
+                                if (!section.classList.contains('is-open')) {
+                                    section.classList.add('is-open');
+                                    navItems.hidden = false;
+                                    if (navArrow) navArrow.setAttribute('aria-expanded', 'true');
+                                    if (arrowIcon) arrowIcon.className = 'bi bi-chevron-up';
+                                }
+                            } else {
+                                // Collapse section if it has no matches
+                                if (section.classList.contains('is-open')) {
+                                    section.classList.remove('is-open');
+                                    navItems.hidden = true;
+                                    if (navArrow) navArrow.setAttribute('aria-expanded', 'false');
+                                    if (arrowIcon) arrowIcon.className = 'bi bi-chevron-down';
+                                }
+                            }
+                        } else {
+                            // Restore original state if search is cleared
+                            items.forEach(item => item.hidden = false);
+                            const isInitiallyOpen = navHeader.parentElement.getAttribute('data-initial-state') === 'open';
+                            
+                            if (isInitiallyOpen && !section.classList.contains('is-open')) {
+                                section.classList.add('is-open');
+                                navItems.hidden = false;
+                                if (navArrow) navArrow.setAttribute('aria-expanded', 'true');
+                                if (arrowIcon) arrowIcon.className = 'bi bi-chevron-up';
+                            } else if (!isInitiallyOpen && section.classList.contains('is-open')) {
+                                section.classList.remove('is-open');
+                                navItems.hidden = true;
+                                if (navArrow) navArrow.setAttribute('aria-expanded', 'false');
+                                if (arrowIcon) arrowIcon.className = 'bi bi-chevron-down';
+                            }
+                        }
+                    });
+                });
+
+                // Store initial state
+                navSections.forEach(section => {
+                    if (section.classList.contains('is-open')) {
+                        section.setAttribute('data-initial-state', 'open');
+                    } else {
+                        section.setAttribute('data-initial-state', 'closed');
+                    }
+                });
+            }
+        });
+
+        // Function to open child form
+        function openChildForm(formName) {
+            const childInline = document.querySelector('[data-child-inline]');
+            const childIframe = document.querySelector('[data-child-iframe]');
+            const mainForm = document.querySelector('[data-main-form]');
+            const mainContainer = document.querySelector('.main-container');
+
+            if (!childInline || !childIframe || !mainForm || !mainContainer) {
+                console.error('Required elements for child form not found.');
+                return;
+            }
+
+            const formConfig = {
+                'center-bank-details': { url: 'dataEntry/center-bank-details.html' },
+                'user-defined-fields': { url: 'dataEntry/user-defined-fields.html' },
+                'group-details': { url: 'dataEntry/group-details.html' },
+                'grt-details': { url: 'dataEntry/grt-details.html' },
+                'center-members': { url: 'view/center-members.html' },
+                'groups': { url: 'view/groups.html' }
+            };
+
+            const config = formConfig[formName];
+            if (config) {
+                console.log('Opening child form:', formName, 'URL:', config.url);
+                
+                // Animate: Hide main form, show child form
+                mainContainer.classList.add('child-opening');
+                childInline.hidden = false;
+                
+                // Load iframe
+                childIframe.onload = function() {
+                    console.log('Iframe loaded successfully:', config.url);
+                };
+                childIframe.onerror = function() {
+                    console.error('Iframe failed to load:', config.url);
+                };
+                childIframe.src = config.url;
+                
+                // Small delay to ensure CSS transitions work
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        mainContainer.classList.add('child-open');
+                        childInline.classList.add('is-visible');
+                        childInline.classList.remove('is-closing');
+                        
+                        // Clean up opening state after animation
+                        setTimeout(() => {
+                            mainContainer.classList.remove('child-opening');
+                            mainForm.hidden = true;
+                        }, 350);
+                    });
+                });
+            } else {
+                console.error('No config found for form:', formName);
+            }
+        }
+
+        function closeChildForm() {
+            const childInline = document.querySelector('[data-child-inline]');
+            const childIframe = document.querySelector('[data-child-iframe]');
+            const mainForm = document.querySelector('[data-main-form]');
+            const mainContainer = document.querySelector('.main-container');
+
+            if (!childInline || !mainContainer) return;
+            
+            // Animate: Hide child form, show main form
+            mainContainer.classList.add('child-closing');
+            childInline.classList.add('is-closing');
+            childInline.classList.remove('is-visible');
+            
+            // Show main form immediately for the animation
+            if (mainForm) mainForm.hidden = false;
+            
+            // Wait for animation to complete
+            setTimeout(() => {
+                childInline.hidden = true;
+                mainContainer.classList.remove('child-open', 'child-closing');
+                if (childIframe) childIframe.src = 'about:blank';
+            }, 350);
+        }
+
+        // Listen for messages from child iframes to close
+        window.addEventListener('message', function(event) {
+            if (event.data === 'closeChildForm') {
+                closeChildForm();
+            }
+        });
+
+        // Also wire up the maximize button to act as a close button
+        document.getElementById('maximizeChildBtn').addEventListener('click', closeChildForm);
+    </script>
 </body>
 </html>
 
