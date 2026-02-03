@@ -8,11 +8,47 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
     <link rel="stylesheet" href="../../assets/css/maincss.css">
     <link rel="stylesheet" href="../../assets/css/styles.css">
-    <link rel="stylesheet" href="../../assets/css/treasury.css" />
-    <link rel="stylesheet" href="./accounting-rule.css" />
+    <style>
+        /* Add inline styles for scrollbar control */
+        .window {
+            overflow: hidden !important;
+            height: 100vh;
+        }
+        
+        .main-container {
+            display: flex;
+            height: calc(100vh - 40px); /* Adjust based on header height */
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .form-content {
+            flex: 1;
+            height: 100%;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .action-panel {
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        /* Remove scroll from body and html */
+        body, html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100%;
+        }
+    </style>
 </head>
 <body data-page="accounting-rule">
-    <!-- React Orbs (from first HTML) -->
+    <!-- React Orbs -->
     <div class="cm-react-orbs" aria-hidden="true">
         <span class="cm-react-orb cm-react-orb--primary"></span>
         <span class="cm-react-orb cm-react-orb--secondary"></span>
@@ -20,29 +56,14 @@
     </div>
 
     <div class="window">
-        <!-- Header with window controls (from first HTML) -->
+        <!-- Header -->
         <div class="am-header" role="banner" aria-label="Window title bar">
-            <!-- <div class="am-header__left">
-                <i class="bi bi-calculator am-header__icon" aria-hidden="true"></i>
-                <span class="am-header__title">Accounting Rule</span>
-                <span class="badge bg-success-subtle text-success ms-2">Active</span>
-            </div>
-            <div class="am-header__right" role="toolbar" aria-label="Window controls">
-                <button class="am-btn" type="button" data-window-action="minimize" title="Minimize" aria-label="Minimize window">
-                    <i class="bi bi-dash-lg"></i>
-                </button>
-                <button class="am-btn" type="button" data-window-action="restore" title="Restore" aria-label="Restore window">
-                    <i class="bi bi-square"></i>
-                </button>
-                <button class="am-btn am-btn--close" type="button" data-window-action="close" title="Close" aria-label="Close window">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div> -->
+            <!-- Header content removed as per original -->
         </div>
 
-        <!-- Main Container (from second HTML) -->
+        <!-- Main Container -->
         <div class="main-container">
-            <!-- Sidebar Navigation (enhanced from second HTML) -->
+            <!-- Sidebar Navigation -->
             <div class="sidebar">
                 <div class="sidebar-header">
                     <span class="sidebar-header__title">
@@ -60,7 +81,7 @@
                 </div>
 
                 <div class="sidebar-content">
-                    <!-- Data Entry Section with Rule Details -->
+                    <!-- Data Entry Section -->
                     <div class="nav-section--card expanded" data-nav-section>
                         <div class="nav-header--card" data-tooltip="Data Entry">
                             <div class="nav-header__content">
@@ -88,21 +109,21 @@
                 </div>
             </div>
 
-            <!-- Form Content (main sections from first HTML) -->
+            <!-- Form Content -->
             <div class="form-content">
                 <div class="form-card" data-main-form>
                     <!-- Accounting Rule Search -->
                     <div class="form-section" data-section="accounting-rule-search">
-                        <div class="section-header" data-bs-toggle="collapse" data-bs-target="#accountingRuleSearch">
+                        <div class="section-header" data-section-toggle>
                             <span class="section-header__title">
                                 <i class="bi bi-search me-2"></i>
                                 Accounting Rule Search
                             </span>
-                            <button type="button" class="section-toggle-btn" aria-label="Toggle Accounting Rule Search">
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Accounting Rule Search" aria-expanded="true">
                                 <i class="bi bi-chevron-up"></i>
                             </button>
                         </div>
-                        <div class="section-content show" id="accountingRuleSearch">
+                        <div class="section-content" data-section-content>
                             <div class="form-row two-col">
                                 <div class="col">
                                     <label class="label-blue" for="AccountingRuleId">Accounting Rule ID</label>
@@ -126,16 +147,16 @@
 
                     <!-- Accounting Rule Details -->
                     <div class="form-section" data-section="accounting-rule-details">
-                        <div class="section-header" data-bs-toggle="collapse" data-bs-target="#accountingRuleDetails">
+                        <div class="section-header" data-section-toggle>
                             <span class="section-header__title">
                                 <i class="bi bi-gear me-2"></i>
                                 Accounting Rule Details
                             </span>
-                            <button type="button" class="section-toggle-btn" aria-label="Toggle Accounting Rule Details">
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Accounting Rule Details" aria-expanded="true">
                                 <i class="bi bi-chevron-up"></i>
                             </button>
                         </div>
-                        <div class="section-content show" id="accountingRuleDetails">
+                        <div class="section-content" data-section-content>
                             <div class="form-row">
                                 <div class="col">
                                     <label class="label-blue" for="Description">Description</label>
@@ -148,16 +169,16 @@
 
                     <!-- Applicable Events -->
                     <div class="form-section" data-section="applicable-events">
-                        <div class="section-header" data-bs-toggle="collapse" data-bs-target="#applicableEvents">
+                        <div class="section-header" data-section-toggle>
                             <span class="section-header__title">
                                 <i class="bi bi-calendar-event me-2"></i>
                                 Applicable Events
                             </span>
-                            <button type="button" class="section-toggle-btn" aria-label="Toggle Applicable Events">
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Applicable Events" aria-expanded="true">
                                 <i class="bi bi-chevron-up"></i>
                             </button>
                         </div>
-                        <div class="section-content show" id="applicableEvents">
+                        <div class="section-content" data-section-content>
                             <div class="table-responsive">
                                 <table class="table table-sm table-hover mb-0" id="applicableEventsTable">
                                     <thead>
@@ -182,40 +203,40 @@
 
                     <!-- Behind The Scene -->
                     <div class="form-section" data-section="behind-scene">
-                        <div class="section-header" data-bs-toggle="collapse" data-bs-target="#behindTheScene">
+                        <div class="section-header" data-section-toggle>
                             <span class="section-header__title">
                                 <i class="bi bi-info-circle me-2"></i>
                                 Behind The Scene
                             </span>
-                            <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene">
-                                <i class="bi bi-chevron-down"></i>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
                             </button>
                         </div>
-                        <div class="section-content" id="behindTheScene">
+                        <div class="section-content" data-section-content>
                             <div class="audit-section audit-section--summary">
                                 <div class="audit-cell">
                                     <span class="audit-label">Created By</span>
-                                    <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly />
+                                    <span class="audit-value" id="CreatedBy" data-field="createdBy"></span>
                                 </div>
                                 <div class="audit-cell">
                                     <span class="audit-label">Modified By</span>
-                                    <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly />
+                                    <span class="audit-value" id="ModifiedBy" data-field="modifiedBy"></span>
                                 </div>
                                 <div class="audit-cell">
                                     <span class="audit-label">Supervised By</span>
-                                    <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly />
+                                    <span class="audit-value" id="SupervisedBy" data-field="supervisedBy"></span>
                                 </div>
                                 <div class="audit-cell">
                                     <span class="audit-label">Created On</span>
-                                    <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly />
+                                    <span class="audit-value" id="CreatedOn" data-field="createdOn"></span>
                                 </div>
                                 <div class="audit-cell">
                                     <span class="audit-label">Modified On</span>
-                                    <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly />
+                                    <span class="audit-value" id="ModifiedOn" data-field="modifiedOn"></span>
                                 </div>
                                 <div class="audit-cell">
                                     <span class="audit-label">Supervised On</span>
-                                    <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly />
+                                    <span class="audit-value" id="SupervisedOn" data-field="supervisedOn"></span>
                                 </div>
                             </div>
                         </div>
@@ -223,8 +244,20 @@
                 </div>
             </div>
 
-            <!-- Action Panel (from first HTML's right sidebar) -->
+            <!-- Action Panel -->
             <div class="action-panel" aria-label="Form actions">
+                <!-- Navigation Groups -->
+                <div class="nav-group">
+                    <button type="button" class="btn-nav" aria-label="Previous Rule">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <span>Accounting Rule</span>
+                    <button type="button" class="btn-nav" aria-label="Next Rule">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
                 <div class="action-buttons">
                     <button type="button" class="btn-action btn-view" data-shell-mode="View" data-ar-action="view">
                         <i class="bi bi-eye"></i>View
@@ -248,16 +281,18 @@
                 </div>
             </div>
 
-            <!-- Child Form Overlay (from second HTML) -->
+            <!-- Child Form Overlay -->
             <div class="child-overlay" data-child-overlay aria-hidden="true">
                 <div class="child-frame" role="dialog" aria-modal="true" aria-label="Rule Details">
-                    <iframe id="ruleDetailsFrame" class="child-iframe" data-child-iframe 
-                            src="../data-entry/rule-details.html" title="Rule Details"></iframe>
+                    <iframe id="ruleDetailsFrame" class="child-iframe" data-child-iframe title="Rule Details"></iframe>
                 </div>
             </div>
         </div>
 
-        <!-- Toast notifications (from first HTML) -->
+        <!-- Message Panel -->
+        <div class="am-message-panel" id="messagePanel" hidden></div>
+
+        <!-- Toast notifications -->
         <div id="formToast" class="toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-4 d-none"
              role="alert" aria-live="assertive" aria-atomic="true" style="z-index: 9999; min-width: 260px;">
             <div class="d-flex">
@@ -278,35 +313,35 @@
     <script src="../../assets/js/app.js"></script>
     <script src="../../assets/js/pages/product/accounting-rule.js"></script>
     <script>
-        // Combine logic from both files
         console.warn('=== Accounting Rule Script Starting ===');
         
-        // Handle collapse icon rotation (from first HTML)
-        document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(button => {
-            button.addEventListener('click', function () {
-                const icon = this.querySelector('.section-toggle-btn i');
-                if (icon) {
-                    icon.classList.toggle('bi-chevron-up');
-                    icon.classList.toggle('bi-chevron-down');
+        // Section toggle functionality
+        document.querySelectorAll('[data-section-toggle]').forEach(header => {
+            header.addEventListener('click', (e) => {
+                if (e.target.type === 'checkbox') return;
+                
+                const section = header.closest('.form-section');
+                const toggleBtn = header.querySelector('.section-toggle-btn');
+                const content = section.querySelector('[data-section-content]');
+                const isCollapsed = section.classList.toggle('collapsed');
+                
+                if (toggleBtn) {
+                    toggleBtn.setAttribute('aria-expanded', !isCollapsed);
+                    const icon = toggleBtn.querySelector('i');
+                    icon.className = isCollapsed ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+                }
+                
+                if (content) {
+                    if (isCollapsed) {
+                        content.style.display = 'none';
+                    } else {
+                        content.style.display = 'block';
+                    }
                 }
             });
         });
 
-        // Handle collapse content visibility (from first HTML)
-        const collapseElements = document.querySelectorAll('[id^="accountingRuleSearch"], [id^="accountingRuleDetails"], [id^="applicableEvents"], [id^="behindTheScene"]');
-        collapseElements.forEach(element => {
-            const bsCollapse = new bootstrap.Collapse(element, { toggle: false });
-
-            element.addEventListener('show.bs.collapse', function () {
-                this.classList.add('show');
-            });
-
-            element.addEventListener('hide.bs.collapse', function () {
-                this.classList.remove('show');
-            });
-        });
-
-        // Sidebar nav section toggle (from second HTML)
+        // Sidebar nav section toggle
         document.querySelectorAll('.nav-header--card').forEach(header => {
             header.addEventListener('click', () => {
                 const section = header.closest('.nav-section--card');
@@ -332,32 +367,12 @@
             });
         });
 
-        // Window control actions (from second HTML, enhanced with first HTML's data attributes)
-        document.querySelectorAll('[data-window-action]').forEach(btn => {
-            const action = btn.getAttribute('data-window-action');
-            btn.addEventListener('click', () => {
-                if (action === 'minimize') {
-                    // Minimize logic
-                    console.log('Minimize window');
-                } else if (action === 'restore') {
-                    const windowEl = document.querySelector('.window');
-                    const isMaximized = windowEl.classList.toggle('maximized');
-                    const icon = btn.querySelector('i');
-                    icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
-                    btn.title = isMaximized ? 'Restore' : 'Maximize';
-                } else if (action === 'close') {
-                    window.close();
-                }
-            });
-        });
-
-        // Rule Details click handler (combined logic)
+        // Rule Details click handler
         document.querySelectorAll('[data-open-rule-details]').forEach(item => {
             item.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
                 
-                // Remove active from all items, add to clicked
                 document.querySelectorAll('.sidebar-item--enhanced').forEach(i => i.classList.remove('active'));
                 this.classList.add('active');
                 
@@ -414,6 +429,9 @@
             overlay.classList.add('is-open');
             overlay.setAttribute('aria-hidden', 'false');
             
+            // Prevent body scroll when child form is open
+            document.body.style.overflow = 'hidden';
+            
             setTimeout(() => {
                 try {
                     iframe.contentWindow.postMessage({
@@ -440,6 +458,9 @@
                     iframe.src = '';
                 }
                 
+                // Restore body scroll
+                document.body.style.overflow = '';
+                
                 document.querySelectorAll('.sidebar-item--enhanced').forEach(i => i.classList.remove('active'));
             }
         });
@@ -458,7 +479,7 @@
             });
         }
 
-        // Action button handlers (from first HTML)
+        // Action button handlers
         document.querySelectorAll('[data-ar-action]').forEach(btn => {
             const action = btn.getAttribute('data-ar-action');
             btn.addEventListener('click', () => {
@@ -466,6 +487,42 @@
                 // Implement action logic here
             });
         });
+
+        // Initialize form sections on load
+        function initializeFormSections() {
+            document.querySelectorAll('.form-section').forEach(section => {
+                const toggleBtn = section.querySelector('.section-toggle-btn');
+                const content = section.querySelector('[data-section-content]');
+                
+                if (toggleBtn && content) {
+                    const isCollapsed = section.classList.contains('collapsed');
+                    toggleBtn.setAttribute('aria-expanded', !isCollapsed);
+                    
+                    if (isCollapsed) {
+                        content.style.display = 'none';
+                    }
+                }
+            });
+            
+            // Set initial heights for scroll areas
+            const header = document.querySelector('.am-header');
+            const headerHeight = header ? header.offsetHeight : 40;
+            const mainContainer = document.querySelector('.main-container');
+            
+            if (mainContainer) {
+                mainContainer.style.height = `calc(100vh - ${headerHeight}px)`;
+            }
+        }
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeFormSections);
+        } else {
+            initializeFormSections();
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', initializeFormSections);
 
         console.warn('=== Accounting Rule Script Loaded ===');
     </script>
