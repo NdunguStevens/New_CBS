@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clearing Bank Signatories</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="../../../assets/css/styles.css">
+    <link rel="stylesheet" href="../maintain-banks.css">
+</head>
+<body>
+    <form id="clearingBankSignatoriesForm" class="form">
+        <div class="form-section">
+            <!-- Signatory Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-person-vcard"></i>
+                    <span>Signatory Information</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="signatoryId" class="form-label">Signatory ID</label>
+                            <div class="input-with-button">
+                                <input type="text" id="signatoryId" class="form-control" placeholder="">
+                                <button type="button" class="btn-search" aria-label="Search Signatory">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="signatoryName" class="form-label">Signatory Name</label>
+                            <input type="text" id="signatoryName" class="form-control" placeholder="">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group form-group-full">
+                            <label for="signaturePath" class="form-label">Signature Path</label>
+                            <div class="input-with-button">
+                                <input type="text" id="signaturePath" class="form-control" placeholder="" readonly>
+                                <button type="button" class="btn-browse" id="btnBrowseSignature">Browse</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Grid Section -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-table"></i>
+                    <span>Signatories List</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover" id="signatoriesTable">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Signatory ID</th>
+                                    <th>Signatory Name</th>
+                                    <th>Signature Path</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Behind The Scene Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Behind The Scene</span>
+                </div>
+                <div class="card-body">
+                    <div class="bts-grid">
+                        <div class="bts-item">
+                            <label class="bts-label">Created By</label>
+                            <input type="text" class="bts-input signatory-bts" readonly>
+                        </div>
+                        <div class="bts-item">
+                            <label class="bts-label">Created On</label>
+                            <input type="text" class="bts-input signatory-bts" readonly>
+                        </div>
+                        <div class="bts-item">
+                            <label class="bts-label">Modified By</label>
+                            <input type="text" class="bts-input signatory-bts" readonly>
+                        </div>
+                        <div class="bts-item">
+                            <label class="bts-label">Modified On</label>
+                            <input type="text" class="bts-input signatory-bts" readonly>
+                        </div>
+                        <div class="bts-item">
+                            <label class="bts-label">Supervised By</label>
+                            <input type="text" class="bts-input signatory-bts" readonly>
+                        </div>
+                        <div class="bts-item">
+                            <label class="bts-label">Supervised On</label>
+                            <input type="text" class="bts-input signatory-bts" readonly>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</body>
+</html>

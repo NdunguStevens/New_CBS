@@ -41,48 +41,53 @@
     return Array.from(root.querySelectorAll(sel));
   }
 
+  /* ─────────────────────────────────────────────────────────────
+     Toast notification helpers (maintain-banks pattern)
+  ───────────────────────────────────────────────────────────── */
+  function ensureToastContainer() {
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function showToast(message, { title = 'Notification', variant = 'info', timeoutMs = 5000 } = {}) {
+    const container = ensureToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast kairo-toast--${variant}`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `
+      <span class="kairo-toast__title">${title}</span>
+      <span class="kairo-toast__body">${message}</span>
+      <button type="button" class="kairo-toast__close" aria-label="Close">&times;</button>
+    `;
+    container.appendChild(toast);
+
+    const closeBtn = toast.querySelector('.kairo-toast__close');
+    const dismiss = () => {
+      toast.classList.add('removing');
+      toast.addEventListener('animationend', () => toast.remove(), { once: true });
+      setTimeout(() => toast.remove(), 350);
+    };
+    closeBtn?.addEventListener('click', dismiss);
+    setTimeout(dismiss, timeoutMs);
+  }
+
   function setToast(message, variant = "info") {
     const text = String(message ?? "").trim();
     if (!text) return;
-
-    if (window.Swal) {
-      const icon = variant === "success" ? "success" : variant === "danger" ? "error" : variant === "warning" ? "warning" : "info";
-      window.Swal.fire({
-        icon,
-        title: text,
-        timer: 2500,
-        showConfirmButton: false,
-        position: "top-end",
-        toast: true,
-        timerProgressBar: true,
-      });
-      return;
-    }
-
-    // Fallback: lightweight toast element (styled by styles.css)
-    const toast = qs("#formToast");
-    if (!toast) return;
-
-    toast.classList.remove(
-      "d-none",
-      "is-show",
-      "kairo-toast--success",
-      "kairo-toast--danger",
-      "kairo-toast--warning",
-      "kairo-toast--info"
-    );
-
-    const variantClass =
-      variant === "danger" ? "kairo-toast--danger" : variant === "warning" ? "kairo-toast--warning" : variant === "info" ? "kairo-toast--info" : "kairo-toast--success";
-    toast.classList.add(variantClass);
-    toast.textContent = text;
-
-    window.requestAnimationFrame(() => toast.classList.add("is-show"));
-    window.clearTimeout(toast.__kairoTimer);
-    toast.__kairoTimer = window.setTimeout(() => {
-      toast.classList.remove("is-show");
-      window.setTimeout(() => toast.classList.add("d-none"), 180);
-    }, 2500);
+    const titleMap = {
+      success: 'Success',
+      danger: 'Error',
+      warning: 'Warning',
+      info: 'Info'
+    };
+    showToast(text, { title: titleMap[variant] || 'Notification', variant });
   }
 
   async function confirmDialog({ title, text, confirmText = "OK", cancelText = "Cancel", icon = "warning" }) {
@@ -567,7 +572,7 @@
 
   function bindActions() {
     qs('[data-contact-action="search"]')?.addEventListener("click", () => void handleSearchOrView());
-    qs('[data-shell-mode="View"]')?.addEventListener("click", () => void handleSearchOrView());
+    // Note: View button is handled by qsa("[data-shell-mode]") below - don't add duplicate listener
 
     qsa("[data-shell-mode]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -599,10 +604,8 @@
         }
 
         if (nextMode === MODES.VIEW) {
-          if (!state.hasLoaded) {
-            setToast("Load a record before deleting.", "warning");
-            return;
-          }
+          await handleSearchOrView();
+          return;
         }
       });
     });

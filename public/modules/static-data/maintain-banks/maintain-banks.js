@@ -205,15 +205,66 @@ console.log('⏰ Script load time:', new Date().toISOString());
 
     // Attach Event Listeners
     function attachEventListeners() {
-        // Navigation toggle
         console.log('🔗 Attaching event listeners...');
-        document.querySelectorAll('.nav-toggle').forEach(toggle => {
-            toggle.addEventListener('click', handleToggle);
+
+        // Submodule search functionality
+        const submoduleSearch = document.getElementById('submoduleSearch');
+        const submoduleSearchClear = document.getElementById('submoduleSearchClear');
+        
+        if (submoduleSearch) {
+            submoduleSearch.addEventListener('input', handleSubmoduleSearch);
+            submoduleSearch.addEventListener('keyup', function(e) {
+                if (e.key === 'Escape') {
+                    clearSubmoduleSearch();
+                }
+            });
+        }
+        
+        if (submoduleSearchClear) {
+            submoduleSearchClear.addEventListener('click', clearSubmoduleSearch);
+        }
+
+        // Sidebar toggle (collapse/expand)
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener('click', handleSidebarToggle);
+        }
+
+        // Nav section toggle (expand/collapse Data Entry)
+        document.querySelectorAll('.nav-arrow--card').forEach(arrow => {
+            arrow.addEventListener('click', handleNavSectionToggle);
         });
 
-        // Navigation items
+        // Also allow clicking on nav-header to toggle
+        document.querySelectorAll('.nav-header--card').forEach(header => {
+            header.addEventListener('click', function(e) {
+                // Don't toggle if clicking the arrow button itself
+                if (!e.target.closest('.nav-arrow--card')) {
+                    const arrow = header.querySelector('.nav-arrow--card');
+                    if (arrow) arrow.click();
+                }
+            });
+        });
+
+        // Sidebar items navigation (enhanced pattern)
+        document.querySelectorAll('.sidebar-item--enhanced').forEach(item => {
+            item.addEventListener('click', handleSidebarNavigation);
+        });
+
+        // Legacy navigation items
         document.querySelectorAll('.nav-item').forEach(item => {
             item.addEventListener('click', handleNavigation);
+        });
+
+        // Title bar buttons (minimize, maximize, close)
+        document.querySelectorAll('.title-btn[data-action="close"]').forEach(btn => {
+            btn.addEventListener('click', handleTitleBarClose);
+        });
+        document.querySelectorAll('.title-btn[data-action="minimize"]').forEach(btn => {
+            btn.addEventListener('click', handleTitleBarMinimize);
+        });
+        document.querySelectorAll('.title-btn[data-action="maximize"]').forEach(btn => {
+            btn.addEventListener('click', handleTitleBarMaximize);
         });
 
         // Action buttons
@@ -226,9 +277,9 @@ console.log('⏰ Script load time:', new Date().toISOString());
         document.getElementById('btnBack')?.addEventListener('click', handleBack);
 
         // Search buttons
-        const bankSearchBtn = document.querySelector('#bankId + .btn-search');
+        const bankSearchBtn = document.querySelector('.kairo-control__lookup[data-target-input="bankId"]');
         const clientSearchBtn = document.querySelector('#clientId + .btn-search');
-        const branchSearchBtn = document.querySelector('#branchId + .btn-search');
+        const branchSearchBtn = document.querySelector('#branchId + .btn-search, .input-with-button .btn-search');
         
         if (bankSearchBtn) {
             bankSearchBtn.addEventListener('click', handleBankSearch);
@@ -323,7 +374,7 @@ console.log('⏰ Script load time:', new Date().toISOString());
         console.log('✅ Event listeners attached');
     }
 
-    // Handle Toggle
+    // Handle Toggle (legacy)
     function handleToggle(event) {
         const toggle = event.currentTarget;
         const navSection = toggle.closest('.nav-section');
@@ -341,6 +392,243 @@ console.log('⏰ Script load time:', new Date().toISOString());
             if (chevron) {
                 chevron.style.transform = 'rotate(180deg)';
             }
+        }
+    }
+
+    // Handle Sidebar Toggle (collapse/expand entire sidebar)
+    function handleSidebarToggle() {
+        const sidebar = document.getElementById('main-sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        
+        if (sidebar) {
+            sidebar.classList.toggle('collapsed');
+            const isCollapsed = sidebar.classList.contains('collapsed');
+            
+            // Update toggle button aria-expanded
+            if (toggleBtn) {
+                toggleBtn.setAttribute('aria-expanded', !isCollapsed);
+            }
+            
+            console.log(`📌 Sidebar ${isCollapsed ? 'collapsed' : 'expanded'}`);
+        }
+    }
+
+    // Handle Submodule Search
+    function handleSubmoduleSearch(event) {
+        const searchTerm = event.target.value.toLowerCase().trim();
+        const sidebarItems = document.querySelectorAll('.sidebar-item--enhanced');
+        const navSections = document.querySelectorAll('.nav-section--card');
+        const clearBtn = document.getElementById('submoduleSearchClear');
+        
+        // Show/hide clear button based on input
+        if (clearBtn) {
+            clearBtn.style.display = searchTerm ? 'flex' : 'none';
+        }
+        
+        if (!searchTerm) {
+            // Show all items when search is empty
+            sidebarItems.forEach(item => {
+                item.style.display = '';
+            });
+            return;
+        }
+        
+        // Expand all nav sections when searching
+        navSections.forEach(section => {
+            const navItems = section.querySelector('.nav-items--card');
+            const arrow = section.querySelector('.nav-arrow--card');
+            const icon = arrow?.querySelector('i');
+            
+            if (navItems && !section.classList.contains('is-open')) {
+                section.classList.add('is-open');
+                navItems.removeAttribute('hidden');
+                if (arrow) arrow.setAttribute('aria-expanded', 'true');
+                if (icon) icon.classList.replace('bi-chevron-down', 'bi-chevron-up');
+            }
+        });
+        
+        // Filter sidebar items
+        let matchCount = 0;
+        sidebarItems.forEach(item => {
+            const title = item.querySelector('.sidebar-item__title')?.textContent?.toLowerCase() || '';
+            const description = item.querySelector('.sidebar-item__description')?.textContent?.toLowerCase() || '';
+            const tooltip = item.dataset.tooltip?.toLowerCase() || '';
+            
+            const matches = title.includes(searchTerm) || 
+                           description.includes(searchTerm) || 
+                           tooltip.includes(searchTerm);
+            
+            if (matches) {
+                item.style.display = '';
+                matchCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        console.log(`🔍 Search: "${searchTerm}" - ${matchCount} matches found`);
+    }
+
+    // Clear Submodule Search
+    function clearSubmoduleSearch() {
+        const searchInput = document.getElementById('submoduleSearch');
+        const clearBtn = document.getElementById('submoduleSearchClear');
+        const sidebarItems = document.querySelectorAll('.sidebar-item--enhanced');
+        
+        if (searchInput) {
+            searchInput.value = '';
+            searchInput.focus();
+        }
+        
+        if (clearBtn) {
+            clearBtn.style.display = 'none';
+        }
+        
+        // Show all items
+        sidebarItems.forEach(item => {
+            item.style.display = '';
+        });
+        
+        console.log('🔍 Search cleared');
+    }
+
+    // Handle Nav Section Toggle (expand/collapse Data Entry section)
+    function handleNavSectionToggle(event) {
+        event.stopPropagation();
+        const arrow = event.currentTarget;
+        const navSection = arrow.closest('.nav-section--card');
+        const navItems = navSection?.querySelector('.nav-items--card');
+        const icon = arrow.querySelector('i');
+        
+        if (navSection && navItems) {
+            const isOpen = navSection.classList.contains('is-open');
+            
+            if (isOpen) {
+                // Collapse
+                navSection.classList.remove('is-open');
+                navItems.setAttribute('hidden', '');
+                arrow.setAttribute('aria-expanded', 'false');
+                if (icon) icon.classList.replace('bi-chevron-up', 'bi-chevron-down');
+            } else {
+                // Expand
+                navSection.classList.add('is-open');
+                navItems.removeAttribute('hidden');
+                arrow.setAttribute('aria-expanded', 'true');
+                if (icon) icon.classList.replace('bi-chevron-down', 'bi-chevron-up');
+            }
+            
+            console.log(`📂 Nav section ${isOpen ? 'collapsed' : 'expanded'}`);
+        }
+    }
+
+    // Handle Sidebar Navigation (for enhanced sidebar items)
+    function handleSidebarNavigation(event) {
+        const item = event.currentTarget;
+        const section = item.dataset.section;
+        
+        // Update active state
+        document.querySelectorAll('.sidebar-item--enhanced').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        
+        console.log(`🔀 Navigating to section: ${section}`);
+        
+        // Handle section navigation
+        if (section === 'bank-limit') {
+            showBankLimitSection();
+        } else if (section === 'clearing-bank') {
+            showClearingBankSignatoriesSection();
+        } else if (section === 'clearing-branches') {
+            showClearingBranchesSection();
+        }
+    }
+
+    // Handle Title Bar Close - Navigate back to main Bank Details or close window
+    function handleTitleBarClose(event) {
+        const currentSection = getCurrentActiveSection();
+        
+        if (currentSection !== 'bankDetails') {
+            // If on a sub-section, go back to main Bank Details
+            console.log('❌ Closing sub-section - returning to Bank Details');
+            showBankDetailsSection();
+            
+            // Remove active state from sidebar items
+            document.querySelectorAll('.sidebar-item--enhanced').forEach(i => i.classList.remove('active'));
+        } else {
+            // If on main screen, close the window (go back)
+            console.log('❌ Closing Maintain Banks');
+            window.history.back();
+        }
+    }
+
+    // Handle Title Bar Minimize - Navigate back to main Bank Details
+    function handleTitleBarMinimize(event) {
+        const currentSection = getCurrentActiveSection();
+        
+        if (currentSection !== 'bankDetails') {
+            console.log('➖ Minimizing - returning to main screen');
+            showBankDetailsSection();
+            
+            // Remove active state from sidebar items
+            document.querySelectorAll('.sidebar-item--enhanced').forEach(i => i.classList.remove('active'));
+        } else {
+            console.log('➖ Already on main screen');
+        }
+    }
+
+    // Handle Title Bar Maximize - Toggle fullscreen for the form content
+    function handleTitleBarMaximize(event) {
+        const btn = event.currentTarget;
+        const formContent = document.querySelector('.form-content');
+        const icon = btn.querySelector('i');
+        
+        if (formContent) {
+            formContent.classList.toggle('maximized');
+            const isMaximized = formContent.classList.contains('maximized');
+            
+            // Toggle icon between square (maximize) and fullscreen-exit (restore)
+            if (icon) {
+                if (isMaximized) {
+                    icon.classList.replace('bi-square', 'bi-fullscreen-exit');
+                    btn.title = 'Restore';
+                } else {
+                    icon.classList.replace('bi-fullscreen-exit', 'bi-square');
+                    btn.title = 'Maximize';
+                }
+            }
+            
+            console.log(`🔲 Form content ${isMaximized ? 'maximized' : 'restored'}`);
+        }
+    }
+
+    // Get current active section name
+    function getCurrentActiveSection() {
+        const bankDetailsSection = document.getElementById('bankDetailsSection');
+        const bankLimitSection = document.getElementById('bankLimitSection');
+        const clearingBankSection = document.getElementById('clearingBankSignatoriesSection');
+        const clearingBranchesSection = document.getElementById('clearingBranchesSection');
+        
+        if (bankLimitSection?.style.display !== 'none' && bankLimitSection?.style.display) {
+            return 'bankLimit';
+        }
+        if (clearingBankSection?.style.display !== 'none' && clearingBankSection?.style.display) {
+            return 'clearingBank';
+        }
+        if (clearingBranchesSection?.style.display !== 'none' && clearingBranchesSection?.style.display) {
+            return 'clearingBranches';
+        }
+        return 'bankDetails';
+    }
+
+    // Update title bar based on active section
+    function updateTitleBar(sectionName, iconClass) {
+        const titleIcon = document.getElementById('titleBarIcon');
+        const titleText = document.getElementById('titleBarText');
+        
+        if (titleText) {
+            titleText.textContent = sectionName;
+        }
+        if (titleIcon && iconClass) {
+            titleIcon.className = `${iconClass} title-icon`;
         }
     }
 
@@ -404,6 +692,9 @@ console.log('⏰ Script load time:', new Date().toISOString());
             clearingBranchesSection.style.display = 'none';
         }
         
+        // Update title bar
+        updateTitleBar('Maintain Banks', 'bi bi-building');
+        
         console.log('📋 Bank Details section displayed');
     }
 
@@ -426,6 +717,11 @@ console.log('⏰ Script load time:', new Date().toISOString());
         if (clearingBranchesSection) {
             clearingBranchesSection.style.display = 'none';
         }
+        
+        // Update title bar
+        updateTitleBar('Bank Limit Maintenance', 'bi bi-cash-stack');
+        
+        console.log('📋 Bank Limit section displayed');
     }
 
     // Show Clearing Bank Signatories Section
@@ -447,6 +743,9 @@ console.log('⏰ Script load time:', new Date().toISOString());
         if (clearingBranchesSection) {
             clearingBranchesSection.style.display = 'none';
         }
+        
+        // Update title bar
+        updateTitleBar('Clearing Bank Signatories', 'bi bi-pen-fill');
         
         console.log('📋 Clearing Bank Signatories section displayed');
     }
@@ -470,6 +769,11 @@ console.log('⏰ Script load time:', new Date().toISOString());
         if (clearingBranchesSection) {
             clearingBranchesSection.style.display = 'block';
         }
+        
+        // Update title bar
+        updateTitleBar('Clearing Branches', 'bi bi-building');
+        
+        console.log('📋 Clearing Branches section displayed');
         
         currentSection = 'clearing-branches';
         
