@@ -1,81 +1,114 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Center Members · View</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Center Members</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
-  <link rel="stylesheet" href="center-members.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../../../../assets/css/styles.css?v=20260201" />
 </head>
-
-<body class="center-maintenance copilot-theme" data-page="center-maintenance">
-  <div class="cu-window" aria-label="Center Members">
-    <div class="cu-title-bar">
-      <div class="cu-title-bar__left">
-        <i class="bi bi-people-fill cu-title-bar__icon"></i>
-        <span class="cu-title-bar__text">Group Members</span>
+<body>
+  <div class="window">
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <div class="am-header__left">
+        <i class="bi bi-people-fill am-header__icon" aria-hidden="true"></i>
+        <span class="am-header__title">Center Members</span>
       </div>
-      <div class="cu-title-bar__right">
-        <button type="button" class="cu-title-btn close" data-view-close aria-label="Close">
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data" id="btnRefresh">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window" id="btnMaximize">
+          <i class="bi bi-square"></i>
+        </button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window" id="btnClose">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
     </div>
 
-    <div class="cu-main">
-      <div class="cu-content-shell">
-        <div class="cu-scroll">
-          <div class="cu-top-box">
-            
-            <!-- Scheme Selection Dropdown -->
-            <div class="field-row mb-3">
-              <label for="schemeSelect" class="field-label required label-blue" style="min-width: 120px;">Scheme</label>
-              <div class="field-control">
-                <select id="schemeSelect" class="form-select segment-id">
-                  <option value="">Select a scheme...</option>
-                </select>
-              </div>
+    <main class="main-container" aria-label="Center Members view">
+      <div class="form-content" role="region" aria-label="Center Members view">
+        <div class="form-card" data-main-form>
+          <!-- Scheme Selection Section -->
+          <div class="form-section" data-section="scheme-selection">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-funnel"></i>Filter Options</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Filter Options" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
             </div>
-            
-            <div class="p-2">
-              <div class="table-responsive border rounded" style="height: 320px; overflow: auto;">
-                <table class="table table-sm table-bordered align-middle mb-0">
-                  <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+            <div class="section-content" data-section-content>
+              <form autocomplete="off">
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="schemeSelect">Scheme</label>
+                    <select id="schemeSelect" class="bs-select segment-id">
+                      <option value="">Select a scheme...</option>
+                    </select>
+                  </div>
+                  <div class="col-6"></div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Members List Section -->
+          <div class="form-section" data-section="members-list">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-people"></i>Members List</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Members List" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="table-responsive" style="max-height: 400px; overflow: auto;">
+                <table class="table table-sm table-hover table-striped table-bordered align-middle mb-0">
+                  <thead style="position: sticky; top: 0; z-index: 1; background: #f8f9fa;">
                     <tr>
-                      <th scope="col">Client<br />ID</th>
-                      <th scope="col">Client<br />Name</th>
-                      <th scope="col">Group<br />ID</th>
-                      <th scope="col">Group<br />Name</th>
-                      <th scope="col">Join<br />Date</th>
-                      <th scope="col">Loan<br />Account ID</th>
-                      <th scope="col">Loan<br />Balance</th>
-                      <th scope="col">Savings<br />AccountID</th>
-                      <th scope="col">Total Savings<br />Balance</th>
-                      <th scope="col">Center<br />Leader</th>
+                      <th>Client ID</th>
+                      <th>Client Name</th>
+                      <th>Group ID</th>
+                      <th>Group Name</th>
+                      <th>Join Date</th>
+                      <th>Loan Account ID</th>
+                      <th>Loan Balance</th>
+                      <th>Savings Account ID</th>
+                      <th>Total Savings Balance</th>
+                      <th>Center Leader</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody id="membersTableBody">
                     <tr>
-                      <td colspan="10" class="text-start">No records to display.</td>
+                      <td colspan="10" class="text-center text-muted">No records to display.</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
 
-              <div class="table-responsive border rounded mt-3" style="height: 180px; overflow: auto;">
-                <table class="table table-sm table-bordered align-middle mb-0">
-                  <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
+          <!-- Center Details Section -->
+          <div class="form-section" data-section="center-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-building"></i>Center Details</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Center Details" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="table-responsive" style="max-height: 250px; overflow: auto;">
+                <table class="table table-sm table-hover table-striped table-bordered align-middle mb-0">
+                  <thead style="position: sticky; top: 0; z-index: 1; background: #f8f9fa;">
                     <tr>
-                      <th scope="col" style="width: 45%;">Center ID</th>
-                      <th scope="col">Center Name</th>
+                      <th style="width: 45%;">Center ID</th>
+                      <th>Center Name</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody id="centerDetailsTableBody">
                     <tr>
-                      <td colspan="2" class="text-start">No records to display.</td>
+                      <td colspan="2" class="text-center text-muted">No records to display.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -85,30 +118,161 @@
         </div>
       </div>
 
-      <div class="cu-action-panel">
-        <div class="cu-preview">
-          <!-- Preview content can go here if needed -->
-        </div>
-        <div class="cu-actions">
-          <button type="button" class="cu-action-btn" data-cu-view>
-            <i class="bi bi-eye"></i>
-            View
+      <!-- Action Panel -->
+      <div class="action-panel" aria-label="Form actions">
+        <div class="action-buttons">
+          <button class="btn-action btn-view" type="button" data-action="view" title="View">
+            <i class="bi bi-eye"></i>View
           </button>
-          <button type="button" class="cu-action-btn" data-cu-cancel>
-            <i class="bi bi-x-circle"></i>
-            Cancel
+          <button class="btn-action" type="button" data-action="export" title="Export">
+            <i class="bi bi-download"></i>Export
           </button>
-          <button type="button" class="cu-action-btn" data-cu-back data-view-close>
-            <i class="bi bi-arrow-left"></i>
-            Back
+          <button class="btn-action btn-cancel" type="button" data-action="cancel" title="Cancel">
+            <i class="bi bi-x-lg"></i>Cancel
           </button>
         </div>
+      </div>
+    </main>
+
+    <div class="am-message-panel" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span></span>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay" hidden>
+      <div class="loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading members...</span>
       </div>
     </div>
   </div>
 
   <script src="../../../../assets/js/pages/microfinance/centerMaintenance/view/center-members.embedded.js"></script>
+  <script src="../../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="center-members.js"></script>
-</body>
 
+  <!-- Window Controls & Blur Behavior -->
+  <script>
+    (function() {
+      /**
+       * Send message to parent when form opens
+       */
+      function notifyParentFormOpened() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleOpened',
+              source: 'Center Members'
+            }, '*');
+          }
+        } catch (error) {
+          console.error('Error notifying parent of form open:', error);
+        }
+      }
+
+      /**
+       * Close the child form by notifying parent
+       */
+      function closeChildForm() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleClosed',
+              source: 'Center Members'
+            }, '*');
+          } else {
+            window.close();
+          }
+        } catch (error) {
+          console.error('Error closing form:', error);
+        }
+      }
+
+      /**
+       * Handle window control actions
+       */
+      function handleWindowAction(action, btn) {
+        const windowEl = document.querySelector('.window');
+        
+        switch (action) {
+          case 'refresh':
+            document.querySelectorAll('[class*="invalid"]').forEach(el => {
+              el.classList.remove(...Array.from(el.classList).filter(c => c.includes('invalid')));
+            });
+            window.location.reload();
+            break;
+
+          case 'maximize':
+            if (windowEl) {
+              const isMaximized = windowEl.classList.toggle('maximized');
+              const icon = btn.querySelector('i');
+              if (icon) {
+                icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+              }
+              btn.title = isMaximized ? 'Restore' : 'Maximize';
+              btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+              
+              if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ 
+                  action: 'toggleSidebarForMaximize',
+                  maximize: isMaximized
+                }, '*');
+              }
+            }
+            break;
+
+          case 'close':
+          case 'cancel':
+            closeChildForm();
+            break;
+        }
+      }
+
+      /**
+       * Initialize window control buttons
+       */
+      function initWindowControls() {
+        document.querySelectorAll('.am-btn[data-action], .btn-action[data-action]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const action = btn.getAttribute('data-action');
+            handleWindowAction(action, btn);
+          });
+        });
+      }
+
+      /**
+       * Initialize section toggle functionality
+       */
+      function initSectionToggles() {
+        document.querySelectorAll('[data-section-toggle]').forEach(header => {
+          header.addEventListener('click', function() {
+            const section = this.closest('.form-section');
+            const content = section.querySelector('[data-section-content]');
+            const btn = this.querySelector('.section-toggle-btn');
+            const icon = btn.querySelector('i');
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            
+            btn.setAttribute('aria-expanded', !isExpanded);
+            section.classList.toggle('collapsed');
+            icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+          });
+        });
+      }
+
+      // Initialize on DOM ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initWindowControls();
+          initSectionToggles();
+          notifyParentFormOpened();
+        });
+      } else {
+        initWindowControls();
+        initSectionToggles();
+        notifyParentFormOpened();
+      }
+    })();
+  </script>
+</body>
 </html>
