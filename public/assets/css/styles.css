@@ -78,6 +78,51 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
+/* Message panel (shared across standardized forms) */
+.am-message-panel {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  background: #fef3c7;
+  border-top: 1px solid #f59e0b;
+  color: #92400e;
+  flex-shrink: 0;
+}
+
+.am-message-panel.show {
+  display: flex;
+}
+
+.am-message-panel.error {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.am-message-panel.success {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.am-message-panel.info {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1e40af;
+}
+
+.am-message-panel.warning {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.am-message-panel i {
+  font-size: 14px;
+}
+
 .am-header__right .am-btn:active {
   background: #eeeeee;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
@@ -1233,8 +1278,9 @@ textarea.form-control {
 
 .nav-header__content {
   display: flex;
+  justify-content: flex-start;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex: 1;
   padding: 10px 14px;
 }
@@ -1243,8 +1289,6 @@ textarea.form-control {
   font-size: 16px;
   color: #3b82f6;
 }
-  justify-content: flex-start;
-  gap: 12px;
 .nav-label--card {
   font-size: 12px;
   font-weight: 600;
@@ -6827,6 +6871,11 @@ body[data-page="module-dashboard"] .desktop-window {
 
 #productDataEntryModal .modal-body--iframe {
   height: min(72vh, 760px);
+}
+
+/* Collateral > More Details: give the iframe a bit more vertical room within the modal frame */
+#moreDetailsModal .modal-body--iframe {
+  height: min(88vh, 860px);
 }
 
 .modal-body--iframe {
