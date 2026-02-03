@@ -1,4 +1,4 @@
-@import "../../assets/css/maincss.css";
+@import "./maincss.css";
 /* Sanction Details modal: enforce compact width */
 #billSanctionDetailsModal .modal-dialog {
   max-width: 35vw !important;
@@ -1485,6 +1485,57 @@ textarea.form-control {
   flex: 1;
   min-width: 0;
   max-width: 100%;
+}
+
+/* Explicit row splits (used by standardized maintenance screens) */
+
+/*
+  IMPORTANT:
+  These split helpers are used where we need precise column proportions.
+  Using flex-basis percentages + gaps can force wrapping (because gaps add
+  extra width). CSS Grid gives stable 25/25/50 and 50/50 layouts.
+*/
+.form-row.two-col.split-25-25-50,
+.form-row.two-col.split-50-50 {
+  display: grid;
+  align-items: start;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row.two-col.split-25-25-50 {
+  grid-template-columns: 1fr 1fr 2fr;
+  column-gap: 16px;
+}
+
+.form-row.two-col.split-50-50 {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+/* Stack label above control inside each column (matches maintenance screens) */
+.form-row.two-col.split-25-25-50 > .col,
+.form-row.two-col.split-50-50 > .col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-row.two-col.split-25-25-50 > .col label,
+.form-row.two-col.split-50-50 > .col label {
+  min-width: 0;
+  text-align: left;
+  padding-right: 0;
+}
+
+@media (max-width: 768px) {
+  .form-row.two-col.split-25-25-50,
+  .form-row.two-col.split-50-50 {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
 }
 
 /* Three Column Layout */
@@ -19103,14 +19154,23 @@ body[data-page="forfeit-recovery"] .fr-divider {
 
 /* Center Member Maintenance DataEntry Modal Sizing */
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal {
-  --de-modal-max-width: 1200px;
-  --de-frame-height: 86vh;
+  /* Docked modal (right of sidebar) */
+  --de-left: 240px;
+  --de-top: 0px;
+  --de-width: calc(100vw - var(--de-left));
+  --de-height: 100vh;
 }
 
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .modal-dialog,
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .mcs-dataentry-dialog {
-  max-width: var(--de-modal-max-width);
-  width: min(98vw, var(--de-modal-max-width));
+  position: fixed;
+  left: var(--de-left);
+  top: var(--de-top);
+  width: var(--de-width);
+  height: var(--de-height);
+  max-width: none;
+  margin: 0;
+  transform: none;
 }
 
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .modal-content {
@@ -19123,15 +19183,20 @@ body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryMod
 
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .modal-body {
   padding: 0;
+  height: 100%;
 }
 
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryFrame {
   display: block;
   width: 100%;
-  height: var(--de-frame-height);
-  max-height: 920px;
+  height: 100%;
+  max-height: none;
   border: 0;
   background: transparent;
+}
+
+body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .modal-content {
+  height: 100%;
 }
 
 /* DataEntry pages for center-member-maintenance */

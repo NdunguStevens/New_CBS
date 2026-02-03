@@ -14,7 +14,7 @@
     baseUrlProduct: "http://172.16.2.31:3306",
     baseUrlOtherModules: "http://172.16.2.31:3306", // Bank Account Maintenance, etc.
     baseUrlCharges: "http://172.16.2.31:3306",
-    workingDate: "2025-05-03",
+    workingDate: "2025-05-08",
     // Temporary default until authentication/session wiring is complete
     defaultBankId: "00",
     OurBranchID: "0603",
