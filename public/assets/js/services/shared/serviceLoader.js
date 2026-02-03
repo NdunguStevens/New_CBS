@@ -327,6 +327,15 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load exit process service
+   * @returns {Promise} Resolves when exit process service is loaded
+   */
+  async function loadExitProcessService() {
+    await loadCore();
+    await loadScript(assetUrl('services/microfinance/exitProcessService.js'));
+  }
+
+  /**
    * Load unlock system record locks service
    * @returns {Promise} Resolves when unlock service is loaded
    */
@@ -360,6 +369,42 @@ async function loadBaseRatesService() {
   async function loadApplicationStatusIndividualService() {
     await loadCore();
     await loadScript('/assets/js/services/workflow/applicationStatusIndividualService.js');
+  }
+
+  /**
+   * Load loan utilization service (workflow)
+   * @returns {Promise} Resolves when loan utilization service is loaded
+   */
+  async function loadLoanUtilizationService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/loanUtilizationService.js');
+  }
+
+  /**
+   * Load manual schedule service (workflow)
+   * @returns {Promise} Resolves when manual schedule service is loaded
+   */
+  async function loadManualScheduleService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/manualScheduleService.js');
+  }
+
+  /**
+   * Load repayment accounts service (workflow)
+   * @returns {Promise} Resolves when repayment accounts service is loaded
+   */
+  async function loadRepaymentAccountsService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/repaymentAccountsService.js');
+  }
+
+  /**
+   * Load bank syndicate service (workflow)
+   * @returns {Promise} Resolves when bank syndicate service is loaded
+   */
+  async function loadBankSyndicateService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/bankSyndicateService.js');
   }
 
   /**
@@ -417,6 +462,7 @@ async function loadBaseRatesService() {
   }
 
   /**
+<<<<<<< Updated upstream
    * Load Product Bill Contract service
    * @returns {Promise} Resolves when Product Bill Contract service is loaded
    */
@@ -508,6 +554,15 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load SPM loan application service (workflow/loans)
+   * @returns {Promise} Resolves when SPM loan application service is loaded
+   */
+  async function loadSPMLoanApplicationService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/spmLoanApplicationService.js');
+  }
+
+  /**
    * Load system audit service
    * @returns {Promise} Resolves when system audit service is loaded
    */
@@ -545,6 +600,24 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load Other Static Data service
+   * @returns {Promise} Resolves when other static data service is loaded
+   */
+  async function loadOtherStaticDataService() {
+    await loadCore();
+    await loadScript(assetUrl('services/static-data/otherStaticDataService.js'));
+  }
+
+  /**
+   * Load Bank Search service
+   * @returns {Promise} Resolves when bank search service is loaded
+   */
+  async function loadBankSearchService() {
+    await loadCore();
+    await loadScript(assetUrl('services/bankSearchService.js'));
+  }
+
+  /**
    * Load System Utilities service
    * @returns {Promise} Resolves when system utilities service is loaded
    */
@@ -561,6 +634,15 @@ async function loadBaseRatesService() {
   async function loadLimitsCollateralService() {
     await loadCore();
     await loadScript('/assets/js/services/limits-collateral/limitsCollateralService.js');
+  }
+
+  /**
+   * Load Application Client Limits service
+   * @returns {Promise} Resolves when ApplicationClientLimitsService is loaded
+   */
+  async function loadApplicationClientLimitsService() {
+    await loadCore();
+    await loadScript('/assets/js/services/limits-collateral/applicationClientLimitsService.js');
   }
 
   /**
@@ -694,10 +776,15 @@ async function loadBaseRatesService() {
     loadSystemBranchesService,
     loadBranchesService,
     loadLimitsCollateralService,
+    loadApplicationClientLimitsService,
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
     loadLoanApplicationService,
     loadApplicationStatusIndividualService,
+    loadLoanUtilizationService,
+    loadManualScheduleService,
+    loadRepaymentAccountsService,
+    loadBankSyndicateService,
     loadPrematureClearEffectService,
     loadLoanAppraisalService,
     loadLoanApprovalsService,
@@ -708,6 +795,7 @@ async function loadBaseRatesService() {
     loadProductLoanService,
     loadProductBillContractService,
     loadProductSBCACSService,
+    loadSPMLoanApplicationService,
     loadSystemAuditService,
     loadUserService,
     loadBaseRatesService,
@@ -720,6 +808,8 @@ async function loadBaseRatesService() {
     loadChargeService,
     loadOverdraftService,
     loadStaticDataService,
+    loadOtherStaticDataService,
+    loadBankSearchService,
     loadSystemUtilitiesService,
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
@@ -731,6 +821,8 @@ async function loadBaseRatesService() {
     loadTreasuryService,
     loadProductLgLcService,
     loadExitTypeService,
+    loadExitProcessService,
+    
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

@@ -325,7 +325,7 @@
         return;
       }
 
-      if (el.closest(".cm-legacy-nav") || el.closest(".cm-legacy-actions")) {
+      if (el.closest(".cm-legacy-nav") || el.closest(".cm-legacy-actions") || el.closest(".action-panel")) {
         el.disabled = false;
         return;
       }

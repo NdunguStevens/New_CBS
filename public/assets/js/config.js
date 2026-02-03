@@ -19,6 +19,7 @@
     apiHostUrl: env.baseUrlSystemCodes || "http://localhost:5059",
     apiBaseUrl: env.baseUrlAuth ? `${env.baseUrlAuth}/api` : "http://localhost:5177/api",
     clientUrl: env.baseUrlClient || "http://localhost:6902",
+    oldApiUrl: env.baseUrlOldApi || "http://localhost:3306",
 
     // Authentication
     auth: {
