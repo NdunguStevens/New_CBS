@@ -7,8 +7,18 @@
 
     // Base URLs for different services
     baseUrlAuth: "http://172.17.50.10:6802",
+<<<<<<< Updated upstream
     baseUrlClient: "http://172.16.2.31:3306",
+<<<<<<< Updated upstream
     baseUrlClientDocuments: "http://172.16.2.31:5102",
+=======
+    baseUrlClientSpm: "http://172.16.2.31:3306",
+>>>>>>> Stashed changes
+=======
+    baseUrlClient: "http://172.17.50.10:6902",
+  baseUrlClientDocuments: "http://172.16.2.31:5102",
+  baseUrlClientSpm: "http://172.16.2.31:3306",
+>>>>>>> Stashed changes
     baseUrlSystemCodes: "http://172.16.2.31:3306",
     baseUrlCommon: "http://172.16.2.31:3306",
     baseUrlProduct: "http://172.16.2.31:3306",
