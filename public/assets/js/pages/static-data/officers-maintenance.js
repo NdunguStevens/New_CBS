@@ -22,6 +22,7 @@
     hasLoaded: false,
     recordNotFound: false,
     currentUpdateCount: 0,
+    lastLoadedOfficerRow: null, // Store last loaded officer data for modal refresh
   };
 
   function qs(sel, root = document) {
@@ -1114,6 +1115,9 @@
   }
 
   function renderBranchAssignmentsGrid(rows) {
+    const countEl = qs('#baRecordCount');
+    if (countEl) countEl.textContent = `${(rows && rows.length) || 0} records`;
+
     const table = qs('.om-ba-grid table tbody');
     if (!table) return;
 
@@ -1188,6 +1192,9 @@
 
       applyOfficerToForm(row);
       
+      // Store the loaded officer row for modal refresh
+      state.lastLoadedOfficerRow = row;
+      
       // Fetch client name if not present in the officer data
       await ensureClientNameLoaded();
       
@@ -1243,6 +1250,7 @@
     state.hasLoaded = false;
     state.recordNotFound = false;
     state.currentUpdateCount = 0;
+    state.lastLoadedOfficerRow = null;
     updateBranchAssignedButtonState();
   }
 
@@ -1751,6 +1759,15 @@
 
   function updateBranchAssignedButtonState() {
     // Enable/disable branch-assigned button based on whether a record is loaded
+    const officerId = qs("#OfficerId")?.value || "";
+    const officerName = qs("#OfficerName")?.value || "";
+    
+    // Call the window function from HTML to update modal header and button state
+    if (typeof window.updateBranchAssignedAccess === 'function') {
+      window.updateBranchAssignedAccess(state.hasLoaded, officerId, officerName);
+    }
+    
+    // Fallback for direct button update
     const branchBtn = qs('[data-om-view-trigger="branch-assigned"]');
     if (branchBtn) {
       branchBtn.disabled = !state.hasLoaded;
@@ -2544,5 +2561,19 @@
         void fetchOfficer(qs("#OfficerId")?.value || "", 0);
       }
     });
+    
+    // Expose refresh function for modal to call
+    window.refreshBranchAssignments = function() {
+      const officerId = qs("#OfficerId")?.value || "";
+      if (officerId && state.hasLoaded) {
+        console.log('[refreshBranchAssignments] Refreshing data for officer:', officerId);
+        // Get the last loaded officer row if available
+        const officerRow = state.lastLoadedOfficerRow || null;
+        void loadBranchAssignments(officerId, officerRow);
+      } else {
+        console.log('[refreshBranchAssignments] No officer loaded, clearing grid');
+        renderBranchAssignmentsGrid([]);
+      }
+    };
   });
 })();

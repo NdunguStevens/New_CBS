@@ -11,32 +11,36 @@
   <!-- <link rel="stylesheet" href="./static-data.css" /> -->
 </head>
 
-<body class="insurance-company copilot-theme">
+<body class="insurance-company copilot-theme" data-page="static-data-insurance-company">
   <div class="window">
     <div class="main-container">
+      <!-- Sidebar purposefully omitted -->
+
       <section class="form-content" aria-label="Insurance Company Maintenance Content">
         <form id="insurance-company-form" autocomplete="off" novalidate>
+          <div class="form-card">
+            <!-- Maintain Insurance Companies Section -->
+            <div class="form-section" data-section="insurance-company">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-building"></i> Maintain Insurance Companies</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Insurance Company" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
 
-          <div class="section-header"
-            onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
-            <span><i class="bi bi-building"></i> Maintain Insurance Companies</span>
-            <i class="bi bi-chevron-down toggle-icon"></i>
-          </div>
-
-          <div class="collapsible-section">
+              <div class="section-content" data-section-content>
 
             <div class="form-row two-col">
               <div class="col">
-                <label class="bs-label bs-label-mand" for="InsuranceID">Insurance ID</label>
-                <div class="kairo-lookup-grid">
-                  <input type="text" class="bs-input-text" id="InsuranceID" name="InsuranceID" required
-                    data-always-enabled />
-                  <button class="btn-lookup" type="button" aria-label="Search insurance company" data-always-enabled
-                    data-insurance-company-action="search">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
+  <label class="bs-label bs-label-mand" for="InsuranceID">Insurance ID</label>
+  <div class="kairo-user-control" data-kairo-user-control>
+    <input type="text" class="kairo-user-control__id" id="InsuranceID" name="InsuranceID" required data-always-enabled />
+    <input type="text" class="kairo-user-control__name" id="InsuranceName" name="InsuranceName" aria-label="Insurance Name" placeholder="Insurance Name" readonly style="background-color: #f8f9fa;" />
+    <button type="button" class="btn-lookup kairo-user-control__lookup" aria-label="Search insurance company" data-always-enabled data-insurance-company-action="search">
+      <i class="bi bi-search"></i>
+    </button>
+  </div>
+</div>
               <div class="col">
                 <label class="bs-label bs-label-mand" for="Company">Company</label>
                 <input type="text" class="bs-input-text" id="Company" name="Company" required />
@@ -111,47 +115,50 @@
 
           </div>
 
-          <div class="section-header"
-            onclick="this.nextElementSibling.classList.toggle('collapsed'); this.querySelector('.toggle-icon') && (this.querySelector('.toggle-icon').classList.toggle('bi-chevron-down'), this.querySelector('.toggle-icon').classList.toggle('bi-chevron-right'));">
-            <span><i class="bi bi-clock-history"></i> Behind The Scene</span>
-            <i class="bi bi-chevron-down toggle-icon"></i>
-          </div>
-
-          <div class="collapsible-section audit-section">
-
-            <div class="form-row two-col">
-              <div class="col">
-                <label class="bs-label" for="CreatedBy">Created By</label>
-                <input type="text" class="bs-input-text audit-input" id="CreatedBy" name="CreatedBy" disabled />
+            <!-- Behind The Scene Section -->
+            <div class="form-section" data-section="behind-scene">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-clock-history"></i> Behind The Scene</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
               </div>
-              <div class="col">
-                <label class="bs-label" for="ModifiedBy">Modified By</label>
-                <input type="text" class="bs-input-text audit-input" id="ModifiedBy" name="ModifiedBy" disabled />
+
+              <div class="section-content" data-section-content>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="CreatedBy">Created By</label>
+                    <input type="text" class="bs-input-text" id="CreatedBy" name="CreatedBy" readonly />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="CreatedOn">Created On</label>
+                    <input type="text" class="bs-input-text" id="CreatedOn" name="CreatedOn" readonly />
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="ModifiedBy">Modified By</label>
+                    <input type="text" class="bs-input-text" id="ModifiedBy" name="ModifiedBy" readonly />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="ModifiedOn">Modified On</label>
+                    <input type="text" class="bs-input-text" id="ModifiedOn" name="ModifiedOn" readonly />
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="SupervisedBy">Supervised By</label>
+                    <input type="text" class="bs-input-text" id="SupervisedBy" name="SupervisedBy" readonly />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="SupervisedOn">Supervised On</label>
+                    <input type="text" class="bs-input-text" id="SupervisedOn" name="SupervisedOn" readonly />
+                  </div>
+                </div>
               </div>
             </div>
-
-            <div class="form-row two-col">
-              <div class="col">
-                <label class="bs-label" for="CreatedOn">Created On</label>
-                <input type="text" class="bs-input-text audit-input" id="CreatedOn" name="CreatedOn" disabled />
-              </div>
-              <div class="col">
-                <label class="bs-label" for="ModifiedOn">Modified On</label>
-                <input type="text" class="bs-input-text audit-input" id="ModifiedOn" name="ModifiedOn" disabled />
-              </div>
-            </div>
-
-            <div class="form-row two-col">
-              <div class="col">
-                <label class="bs-label" for="SupervisedBy">Supervised By</label>
-                <input type="text" class="bs-input-text audit-input" id="SupervisedBy" name="SupervisedBy" disabled />
-              </div>
-              <div class="col">
-                <label class="bs-label" for="SupervisedOn">Supervised On</label>
-                <input type="text" class="bs-input-text audit-input" id="SupervisedOn" name="SupervisedOn" disabled />
-              </div>
-            </div>
-
           </div>
 
           <div id="formToast"
@@ -203,6 +210,28 @@
 
   <!-- Page script last -->
   <script src="../../assets/js/pages/static-data/insurance-company.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Section toggle functionality for collapsible sections
+      document.querySelectorAll('[data-section-toggle]').forEach(header => {
+        header.addEventListener('click', function(e) {
+          e.preventDefault();
+          const btn = header.querySelector('.section-toggle-btn');
+          const section = header.closest('[data-section]');
+          const content = section ? section.querySelector('[data-section-content]') : null;
+          
+          if (btn && content) {
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', !isExpanded);
+            content.hidden = isExpanded;
+            btn.querySelector('i').classList.toggle('bi-chevron-up');
+            btn.querySelector('i').classList.toggle('bi-chevron-down');
+          }
+        });
+      });
+    });
+  </script>
 </body>
 
 </html>
