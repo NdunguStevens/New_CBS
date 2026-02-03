@@ -156,39 +156,19 @@
     }
   };
 
+  // Format date for display using GlobalUtils if available, otherwise ISO format
   const toDateInputValue = (value) => {
     if (!value) return "";
     // Skip "null" dates like 1900-01-01
     if (typeof value === "string" && value.startsWith("1900-01-01")) return "";
+    // Use GlobalUtils.formatDate if available (returns "D MMM YYYY" format)
+    if (window.GlobalUtils?.formatDate) {
+      return window.GlobalUtils.formatDate(value);
+    }
+    // Fallback to ISO format for native date inputs
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
     return date.toISOString().slice(0, 10);
-  };
-
-  // Format date as dd-MMM-yyyy (e.g., "01-MAR-2001")
-  const toDisplayDateFormat = (value) => {
-    if (!value) return "";
-    // Skip "null" dates like 1900-01-01
-    if (typeof value === "string" && value.startsWith("1900-01-01")) return "";
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-    const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = months[date.getMonth()];
-    const year = date.getFullYear();
-    return `${day}-${month}-${year}`;
-  };
-
-  // Parse dd-MMM-yyyy format back to Date
-  const parseDisplayDateFormat = (value) => {
-    if (!value) return null;
-    const months = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
-    const match = value.match(/^(\d{2})-([A-Z]{3})-(\d{4})$/i);
-    if (!match) return null;
-    const [, day, monthStr, year] = match;
-    const month = months[monthStr.toUpperCase()];
-    if (month === undefined) return null;
-    return new Date(parseInt(year), month, parseInt(day));
   };
 
   const setRadioGroupValue = (form, name, targetValue) => {
@@ -200,21 +180,72 @@
     });
   };
 
+  // Helper to set a date field value (handles flatpickr hidden inputs)
+  const setDateFieldValue = (el, value) => {
+    if (!el) return;
+    const formatted = toDateInputValue(value);
+    
+    // Check if flatpickr is attached
+    const fpInstance = el._flatpickr;
+    
+    if (fpInstance) {
+      // Use flatpickr API - this handles display formatting via altInput
+      fpInstance.setDate(value, true);
+    } else if (el.type === "hidden" && el.classList?.contains("flatpickr-input")) {
+      // Flatpickr made this hidden and created an altInput sibling
+      el.value = value; // Hidden stores original format
+      const altInput = el.nextElementSibling;
+      if (altInput && altInput.classList.contains('flatpickr-input')) {
+        altInput.value = formatted;
+      }
+    } else {
+      // Regular text input or flatpickr not yet initialized
+      el.value = formatted;
+    }
+  };
+
   const setFormFieldValue = (form, name, value) => {
     if (!form || !name) return;
-    const field = form.elements?.[name];
-    if (!field) return;
+    let field = form.elements?.[name];
+    
+    // If field is hidden (e.g., flatpickr converts input to hidden with altInput)
+    if (field?.type === "hidden" && field.classList?.contains("flatpickr-input")) {
+      const formatted = toDateInputValue(value);
+      if (field._flatpickr) {
+        // Use flatpickr API - this updates both hidden and altInput
+        field._flatpickr.setDate(value, true);
+      } else {
+        // Flatpickr not initialized yet - set hidden and find altInput (next sibling)
+        field.value = value; // Hidden stores original/ISO format
+        const altInput = field.nextElementSibling;
+        if (altInput && altInput.classList.contains('flatpickr-input')) {
+          altInput.value = formatted;
+        }
+      }
+      return;
+    }
+    
+    // Handle non-flatpickr hidden fields
+    if (field?.type === "hidden") {
+      // Try to find visible input with same name
+      const visibleField = form.querySelector(`input[name="${name}"]:not([type="hidden"])`);
+      if (visibleField) {
+        field = visibleField;
+      }
+    }
+    
+    if (!field) {
+      return;
+    }
+    
     if (field.type === "checkbox") {
       field.checked = coerceBool(value);
       return;
     }
-    if (field.type === "date") {
-      field.value = toDateInputValue(value);
-      return;
-    }
-    // Check if it's a date-text field (text input with date class)
-    if (field.classList?.contains("bs-input-date") || field.dataset?.dateFormat) {
-      field.value = toDisplayDateFormat(value);
+    // For date fields (text or date type), use formatted date
+    if (field.type === "date" || field.classList?.contains("bs-input-date")) {
+      const formatted = toDateInputValue(value);
+      field.value = formatted;
       return;
     }
     field.value = value ?? "";
@@ -3812,7 +3843,7 @@
       root.querySelector('[data-document-field="LocationID"]').value = entry.LocationID || "";
       root.querySelector('[data-document-field="Remarks"]').value = entry.Remarks || "";
       root.querySelector('[data-document-field="ReceivedBy"]').value = entry.ReceivedBy || "";
-      root.querySelector('[data-document-field="ReceivedDate"]').value = toDateInputValue(entry.ReceivedDate) || "";
+      setDateFieldValue(root.querySelector('[data-document-field="ReceivedDate"]'), entry.ReceivedDate);
 
       this.state.editing.documents = index;
       this.state.currentDocumentData = { ...entry };
@@ -5864,65 +5895,50 @@
       const setById = (id, value) => {
         const el = document.getElementById(id);
         if (!el) {
-          console.warn(`[applyCorporateStepper] Element not found: ${id}`);
           return;
         }
         if (value === undefined || value === null || value === '') {
-          console.log(`[applyCorporateStepper] Skipping ${id} - value is empty:`, value);
           return;
         }
         
         const valueStr = String(value);
         
-        // Detect if this is a date value (ISO datetime format like "2026-01-30T00:00:00")
-        // Check both el.type === 'date' AND if value looks like ISO datetime
+        // Detect if this is a date field
         const isDateInput = el.type === 'date' || el.classList.contains('bs-input-date');
         const looksLikeDateTime = valueStr.includes('T') && valueStr.includes(':');
         
         if (isDateInput || looksLikeDateTime) {
-          // Convert ISO datetime to YYYY-MM-DD for date inputs
-          let dateValue = valueStr;
-          if (valueStr.includes('T')) {
-            dateValue = valueStr.split('T')[0];
-          } else if (valueStr.includes(' ')) {
-            dateValue = valueStr.split(' ')[0];
-          }
-          console.log(`[applyCorporateStepper] Setting date ${id}: "${value}" -> "${dateValue}"`);
+          // Use toDateInputValue for consistent "D MMM YYYY" formatting
+          const formatted = toDateInputValue(value);
           
-          // For date inputs: use valueAsDate for more reliable browser rendering
-          try {
-            const dateObj = new Date(dateValue + 'T00:00:00');
-            if (!isNaN(dateObj.getTime())) {
-              el.valueAsDate = dateObj;
-              console.log(`[applyCorporateStepper] Set ${id} via valueAsDate`);
-            } else {
-              el.value = dateValue;
+          // Check if flatpickr is attached - could be on el directly or el might be the hidden input
+          const fpInstance = el._flatpickr;
+          
+          if (fpInstance) {
+            // Use flatpickr API - this handles display formatting via altInput
+            fpInstance.setDate(value, true);
+          } else if (el.type === 'hidden' && el.classList.contains('flatpickr-input')) {
+            // Flatpickr made this hidden and created an altInput sibling
+            el.value = value; // Hidden stores original format
+            // The altInput (visible) is the next sibling
+            const altInput = el.nextElementSibling;
+            if (altInput && altInput.classList.contains('flatpickr-input')) {
+              altInput.value = formatted;
             }
-          } catch (e) {
-            el.value = dateValue;
+          } else {
+            // Regular text input or flatpickr not yet initialized
+            // Set formatted value - flatpickr will pick it up when it initializes
+            el.value = formatted;
           }
-          
-          // Also set via attribute in case the input uses that
-          el.setAttribute('value', dateValue);
-          // Trigger change event for date pickers
-          el.dispatchEvent(new Event('change', { bubbles: true }));
-          el.dispatchEvent(new Event('input', { bubbles: true }));
-          // Verify it was set
-          console.log(`[applyCorporateStepper] After set, ${id}.value = "${el.value}"`);
         } else if (el.tagName === 'SELECT') {
-          console.log(`[applyCorporateStepper] Setting select ${id}: "${value}"`);
           el.value = valueStr;
           el.dispatchEvent(new Event('change', { bubbles: true }));
         } else {
-          console.log(`[applyCorporateStepper] Setting ${id}: "${value}"`);
           el.value = value;
           el.dispatchEvent(new Event('change', { bubbles: true }));
         }
       };
 
-      console.log("[applyCorporateStepper] Patching row:", JSON.stringify(row, null, 2));
-      console.log("[applyCorporateStepper] Basic details:", JSON.stringify(basic, null, 2));
-      
       // Row 1: Company Name, Constitution, Line Of Business, Description
       setById("corpCompanyName", row.CompanyName);
       setById("corpConstitution", row.BusinessOwnershipID);
