@@ -141,6 +141,17 @@ document.addEventListener('DOMContentLoaded', function () {
         buttons.save.addEventListener('click', async function() {
           console.log('[GL Interface] Save button clicked');
           
+          // Validate Account ID field
+          const accountIDInput = document.getElementById('accountID');
+          const accountIDValue = accountIDInput?.value?.trim();
+          
+          if (!accountIDValue) {
+            showToast('Please add Account ID before saving', 'error');
+            console.warn('[GL Interface] Save cancelled - Account ID is missing');
+            accountIDInput?.focus();
+            return;
+          }
+          
           try {
             // Collect data from grid
             const gridRows = document.querySelectorAll('.data-grid-table tbody tr');

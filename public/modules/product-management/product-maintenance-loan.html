@@ -140,49 +140,260 @@
       min-width: 115px;
     }
 
-    /* Collapsible Navigation */
-    .cm-nav-items {
-      max-height: 500px;
-      overflow: hidden;
-      transition: max-height 0.3s ease, opacity 0.3s ease;
-      opacity: 1;
-    }
-
-    .cm-nav-items.is-collapsed {
-      max-height: 0;
-      opacity: 0;
-    }
-
-    .cm-nav-toggle {
-      background: linear-gradient(135deg, #5b8a9f 0%, #4a7a8f 100%);
-      color: #ffffff;
-      border: none;
-      border-radius: 0;
-      padding: 0.75rem 1rem;
-      margin: 0;
-      font-weight: 600;
-      font-size: 0.9rem;
-      width: 100%;
+    /* Submodules Header */
+    .sidebar-submodules-header {
+      display: flex;
       justify-content: space-between;
-      text-align: left;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(10, 107, 165, 0.15);
+      margin-bottom: 12px;
+    }
+
+    .submodules-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      letter-spacing: 0.5px;
       display: flex;
       align-items: center;
+      gap: 6px;
+    }
+
+    .submodules-label i {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .submodules-menu-btn {
+      background: transparent;
+      border: 1px solid rgba(10, 107, 165, 0.2);
+      border-radius: 4px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      color: #475569;
       transition: all 0.2s ease;
     }
 
-    .cm-nav-toggle:hover {
-      background: linear-gradient(135deg, #4a7a8f 0%, #3a6a7f 100%);
+    .submodules-menu-btn:hover {
+      background: rgba(10, 107, 165, 0.08);
+      border-color: rgba(10, 107, 165, 0.3);
+      color: #357abd;
     }
 
-    .cm-nav-toggle__label {
-      margin: 0;
+    .submodules-menu-btn i {
+      font-size: 16px;
+    }
+
+    /* Submodules Search */
+    .submodules-search-wrapper {
+      padding: 0 12px 12px;
+    }
+
+    .submodules-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .submodules-search i {
+      position: absolute;
+      left: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .submodules-search-input {
+      width: 100%;
+      padding: 6px 10px 6px 32px;
+      font-size: 11px;
+      border: 1px solid rgba(10, 107, 165, 0.2);
+      border-radius: 4px;
+      background: #ffffff;
+      color: #1e293b;
+      transition: all 0.2s ease;
+      pointer-events: auto;
+    }
+
+    .submodules-search-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .submodules-search-input:focus {
+      outline: none;
+      border-color: #357abd;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(53, 122, 189, 0.1);
+    }
+
+    /* Nav Section */
+    .nav-section {
+      margin-bottom: 10px;
+    }
+
+    .nav-header {
+      background: #ffffff;
+      color: #475569;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      user-select: none;
+      position: relative;
+    }
+
+    .nav-header:hover {
+      background: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.3);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+      letter-spacing: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .nav-label i {
+      font-size: 16px;
+      color: #64748b;
+    }
+
+    /* Badge count */
+    .nav-header .nav-badge {
+      background: #e0e7ff;
+      color: #4f46e5;
+      font-size: 11px;
       font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-left: auto;
+      margin-right: 8px;
     }
 
-    .cm-nav-toggle .bi {
-      color: #ffffff;
-      font-size: 1.1rem;
+    /* Dropdown arrow */
+    .nav-header::after {
+      content: '\F282';
+      font-family: 'bootstrap-icons';
+      font-size: 14px;
+      color: #94a3b8;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-section.is-open .nav-header::after {
+      transform: rotate(180deg);
+    }
+
+    .nav-items {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-left: 2px solid rgba(10, 107, 165, 0.15);
+      border-right: 2px solid rgba(10, 107, 165, 0.15);
+      border-bottom: 2px solid rgba(10, 107, 165, 0.15);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+
+    .nav-section.is-open .nav-items {
+      max-height: 600px;
+      padding: 4px 0;
+    }
+
+    .nav-items.collapsed {
+      max-height: 0;
+      padding: 0;
+    }
+
+    .sidebar-item {
+      width: 100%;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 11px;
+      color: #475569;
+      white-space: nowrap;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(10, 107, 165, 0.10);
+      border-radius: 0;
+      transition: all 0.2s ease;
+    }
+
+    .nav-items .sidebar-item:last-child {
+      border-bottom: none;
+    }
+
+    .sidebar-item:hover {
+      color: #357abd;
+      background: rgba(10, 107, 165, 0.06);
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(90deg, #357abd 0%, #2b6199 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .sidebar-item i {
+      font-size: 12px;
+    }
+
+    /* Sidebar collapse state */
+    .sidebar.sidebar-collapsed {
+      width: 50px !important;
+      padding: 12px 0 !important;
+      border: none !important;
+      overflow: visible;
+      transition: width 0.3s ease, padding 0.3s ease;
+    }
+
+    .sidebar.sidebar-collapsed > div:not(.sidebar-submodules-header) {
+      display: none !important;
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-submodules-header {
+      display: flex !important;
+      padding: 0 8px !important;
+      margin-bottom: 0 !important;
+      border-bottom: none !important;
+      justify-content: center !important;
+    }
+
+    .sidebar.sidebar-collapsed .submodules-label {
+      display: none !important;
+    }
+
+    .sidebar.sidebar-collapsed .submodules-menu-btn {
+      margin: 0 auto !important;
+      display: flex !important;
+    }
+
+    .main-container.sidebar-collapsed {
+      gap: 0 !important;
+      padding: 0 !important;
+    }
+
+    .main-container.sidebar-collapsed .form-content {
+      width: 100%;
+      flex: 1;
     }
 
     /* Label color matching Account Maintenance */
@@ -198,53 +409,66 @@
     <div class="main-container">
       <!-- Left Sidebar -->
       <aside class="sidebar card-surface" aria-label="Options menu">
-        <div class="sidebar-header">
-          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
-            <i class="bi bi-chevron-left"></i>
+        <!-- Submodules Header -->
+        <div class="sidebar-submodules-header">
+          <div class="submodules-label">
+            <i class="bi bi-columns-gap"></i> SUBMODULES
+          </div>
+          <button type="button" class="submodules-menu-btn" title="Menu">
+            <i class="bi bi-list"></i>
           </button>
         </div>
 
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">Data Entry</span>
-            <i class="bi bi-chevron-down"></i>
-          </button>
-          <div class="cm-nav-items">
-            <button type="button" class="cm-legacy-nav__item" data-child-form="product-gl-interface">
-              <i class="bi bi-file-text me-2"></i><span>Product GL Interface</span>
+        <!-- Submodules Search -->
+        <div class="submodules-search-wrapper">
+          <div class="submodules-search">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="Search submodules..." class="submodules-search-input">
+          </div>
+        </div>
+
+        <div class="nav-section is-open">
+          <div class="nav-header">
+            <span class="nav-label">
+              <i class="bi bi-folder"></i>Data Entry
+            </span>
+            <span class="nav-badge">8</span>
+          </div>
+          <div class="nav-items">
+            <button type="button" class="sidebar-item" data-child-form="product-gl-interface">
+              <i class="bi bi-file-text"></i><span>Product GL Interface</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-child-form="installment-allocations">
-              <i class="bi bi-calendar-check me-2"></i><span>Installment Allocations</span>
+            <button type="button" class="sidebar-item" data-child-form="installment-allocations">
+              <i class="bi bi-calendar-check"></i><span>Installment Allocations</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-child-form="product-parameters">
-              <i class="bi bi-sliders me-2"></i><span>Product Parameters</span>
+            <button type="button" class="sidebar-item" data-child-form="product-parameters">
+              <i class="bi bi-sliders"></i><span>Product Parameters</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-child-form="user-defined-fields">
-              <i class="bi bi-list-ul me-2"></i><span>User Defined Fields</span>
+            <button type="button" class="sidebar-item" data-child-form="user-defined-fields">
+              <i class="bi bi-list-ul"></i><span>User Defined Fields</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-child-form="product-loan-cycle">
-              <i class="bi bi-arrow-repeat me-2"></i><span>Product Loan Cycle</span>
+            <button type="button" class="sidebar-item" data-child-form="product-loan-cycle">
+              <i class="bi bi-arrow-repeat"></i><span>Product Loan Cycle</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-child-form="product-charges">
-              <i class="bi bi-currency-dollar me-2"></i><span>Product Charges</span>
+            <button type="button" class="sidebar-item" data-child-form="product-charges">
+              <i class="bi bi-currency-dollar"></i><span>Product Charges</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-child-form="product-notification">
-              <i class="bi bi-bell me-2"></i><span>Product Notification</span>
+            <button type="button" class="sidebar-item" data-child-form="product-notification">
+              <i class="bi bi-bell"></i><span>Product Notification</span>
             </button>
-            <button type="button" class="cm-legacy-nav__item" data-child-form="loan-appraisal-limit">
-              <i class="bi bi-bar-chart me-2"></i><span>Loan Appraisal Limit</span>
+            <button type="button" class="sidebar-item" data-child-form="loan-appraisal-limit">
+              <i class="bi bi-bar-chart"></i><span>Loan Appraisal Limit</span>
             </button>
           </div>
         </div>
 
-        <div class="cm-nav-section">
-          <button type="button" class="cm-nav-toggle"
-            onclick="this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-right');">
-            <span class="cm-nav-toggle__label">Recent Activities</span>
-            <i class="bi bi-chevron-down"></i>
-          </button>
-          <div class="cm-nav-items is-collapsed">
+        <div class="nav-section">
+          <div class="nav-header">
+            <span class="nav-label">
+              <i class="bi bi-clock-history"></i>Recent Activities
+            </span>
+          </div>
+          <div class="nav-items collapsed">
           </div>
         </div>
       </aside>
