@@ -430,7 +430,11 @@
         const set = (id, val) => {
             const el = document.getElementById(id);
             if (!el) return;
-            el.value = val ?? '';
+            if ('value' in el) {
+                el.value = val ?? '';
+            } else {
+                el.textContent = val ?? '';
+            }
         };
 
         set('modifiedBy', firstTruthy(meta.ModifiedBy, meta.modifiedBy));

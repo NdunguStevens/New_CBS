@@ -31,6 +31,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  padding-left:8px
 }
 
 .am-header__icon {
@@ -1814,6 +1815,57 @@ textarea.form-control {
   flex: 1;
   min-width: 0;
   max-width: 100%;
+}
+
+/* Explicit row splits (used by standardized maintenance screens) */
+
+/*
+  IMPORTANT:
+  These split helpers are used where we need precise column proportions.
+  Using flex-basis percentages + gaps can force wrapping (because gaps add
+  extra width). CSS Grid gives stable 25/25/50 and 50/50 layouts.
+*/
+.form-row.two-col.split-25-25-50,
+.form-row.two-col.split-50-50 {
+  display: grid;
+  align-items: start;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row.two-col.split-25-25-50 {
+  grid-template-columns: 1fr 1fr 2fr;
+  column-gap: 16px;
+}
+
+.form-row.two-col.split-50-50 {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+}
+
+/* Stack label above control inside each column (matches maintenance screens) */
+.form-row.two-col.split-25-25-50 > .col,
+.form-row.two-col.split-50-50 > .col {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-row.two-col.split-25-25-50 > .col label,
+.form-row.two-col.split-50-50 > .col label {
+  min-width: 0;
+  text-align: left;
+  padding-right: 0;
+}
+
+@media (max-width: 768px) {
+  .form-row.two-col.split-25-25-50,
+  .form-row.two-col.split-50-50 {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
 }
 
 /* Three Column Layout */
@@ -8913,7 +8965,8 @@ body[data-page="forex-permit-request"],
 body[data-page="advance-payment-maintenance"],
 body[data-page="sales-contract-registration"],
 body[data-page="purchase-order-application"],
-body[data-page="bank-parameters"] {
+body[data-page="bank-parameters"],
+body[data-page="group-loan-projection"] {
   --cm-primary-900: #0f172a;
   --cm-primary-800: #1e3a8a;
   --cm-primary-700: #1d4ed8;
@@ -9067,7 +9120,8 @@ body[data-page="export-letter-of-credit"] .cm-react-orbs,
 body[data-page="forex-permit-request"] .cm-react-orbs,
 body[data-page="advance-payment-maintenance"] .cm-react-orbs,
 body[data-page="sales-contract-registration"] .cm-react-orbs,
-body[data-page="purchase-order-application"] .cm-react-orbs {
+body[data-page="purchase-order-application"] .cm-react-orbs,
+body[data-page="group-loan-projection"] .cm-react-orbs {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -9143,7 +9197,8 @@ body[data-page="bill-contract-messages"] .cm-workspace,
 body[data-page="bill-portfolio"] .cm-workspace,
 body[data-page="bill-advance-liquidation"] .cm-workspace,
 body[data-page="bill-discrepancies"] .cm-workspace,
-body[data-page="bill-messages-advises"] .cm-workspace {
+body[data-page="bill-messages-advises"] .cm-workspace,
+body[data-page="group-loan-projection"] .cm-workspace {
   max-width: min(1880px, 100%);
   width: 100%;
   margin: 0 auto;
@@ -9328,7 +9383,8 @@ body[data-page="advance-payment-maintenance"] .cm-shell-form,
 body[data-page="sales-contract-registration"] .cm-shell-form,
 body[data-page="purchase-order-application"] .cm-shell-form,
 body[data-page="lg-facility-application"] .cm-shell-form,
-body[data-page="bank-parameters"] .cm-shell-form {
+body[data-page="bank-parameters"] .cm-shell-form,
+body[data-page="group-loan-projection"] .cm-shell-form {
   background: var(--cm-surface);
   border-radius: 1.5rem;
   border: 1px solid var(--cm-border);
@@ -9348,12 +9404,155 @@ body[data-page="advance-payment-maintenance"] .card-surface,
 body[data-page="sales-contract-registration"] .card-surface,
 body[data-page="purchase-order-application"] .card-surface,
 body[data-page="lg-facility-application"] .card-surface,
-body[data-page="bank-parameters"] .card-surface {
+body[data-page="bank-parameters"] .card-surface,
+body[data-page="group-loan-projection"] .card-surface {
   background: rgba(255, 255, 255, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 22px 60px rgba(15, 23, 42, 0.08);
 }
 
+/* Two-Panel Layout for Group Loan Projection (No Left Nav) */
+body[data-page="group-loan-projection"] .cm-shell-form--two-panel {
+  grid-template-columns: minmax(0, 1fr) clamp(110px, 9vw, 150px);
+}
+
+body[data-page="group-loan-projection"] .cm-legacy-content--full {
+  grid-column: 1;
+}
+
+/* ============================================================================
+   GROUP LOAN PROJECTION - Match Account Maintenance Teal Theme
+   ============================================================================ */
+body[data-page="group-loan-projection"] {
+  --glp-primary: #4a7c95;
+  --glp-primary-dark: #3d6a7f;
+  --glp-primary-darker: #345a6b;
+}
+
+/* Section headers - Teal gradient matching Account Maintenance */
+body[data-page="group-loan-projection"] .cm-step__header {
+  margin: -1rem -1rem 1rem -1rem; /* Counteract card padding to span full width */
+  padding: 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+body[data-page="group-loan-projection"] .section-title,
+body[data-page="group-loan-projection"] .cm-step__header h3 {
+  background: linear-gradient(135deg, var(--glp-primary) 0%, var(--glp-primary-dark) 100%);
+  border-color: var(--glp-primary-dark);
+  box-shadow: 0 4px 10px rgba(74, 124, 149, 0.18);
+  width: 100%;
+  margin: 0;
+  border-radius: 9px 9px 0 0;
+  display: flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Required labels - Teal theme */
+body[data-page="group-loan-projection"] .cbs-label.required,
+body[data-page="group-loan-projection"] .cbs-label.required::after {
+  color: var(--glp-primary);
+}
+
+/* Search buttons - Teal theme */
+body[data-page="group-loan-projection"] .input-group .btn,
+body[data-page="group-loan-projection"] .input-group button,
+body[data-page="group-loan-projection"] .btn-outline-primary {
+  background: var(--glp-primary) !important;
+  border-color: var(--glp-primary-dark) !important;
+  color: #fff !important;
+}
+
+body[data-page="group-loan-projection"] .input-group .btn:hover,
+body[data-page="group-loan-projection"] .input-group button:hover,
+body[data-page="group-loan-projection"] .btn-outline-primary:hover {
+  background: var(--glp-primary-dark) !important;
+  border-color: var(--glp-primary-darker) !important;
+}
+
+/* Focus states - Teal */
+body[data-page="group-loan-projection"] .form-control:focus,
+body[data-page="group-loan-projection"] .form-select:focus {
+  border-color: var(--glp-primary);
+  box-shadow: 0 0 0 2px rgba(74, 124, 149, 0.2);
+}
+
+/* Right sidebar actions panel */
+body[data-page="group-loan-projection"] .cm-legacy-actions {
+  background: linear-gradient(180deg, #f0f5f7 0%, #e8eef2 100%);
+  border: 1px solid #d1dde5;
+}
+
+body[data-page="group-loan-projection"] .cm-legacy-actions__title {
+  color: var(--glp-primary-dark);
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+}
+
+/* Action buttons in sidebar */
+body[data-page="group-loan-projection"] .cm-shell__action {
+  background: #fff;
+  border: 1px solid #d1dde5;
+  color: #4b5563;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+body[data-page="group-loan-projection"] .cm-shell__action:hover:not(:disabled) {
+  background: #f8fafc;
+  border-color: var(--glp-primary);
+  color: var(--glp-primary);
+}
+
+body[data-page="group-loan-projection"] .cm-shell__action--primary {
+  background: var(--glp-primary) !important;
+  border-color: var(--glp-primary-dark) !important;
+  color: #fff !important;
+}
+
+body[data-page="group-loan-projection"] .cm-shell__action--primary:hover {
+  background: var(--glp-primary-dark) !important;
+}
+
+body[data-page="group-loan-projection"] .cm-shell__action--success {
+  background: #10b981 !important;
+  border-color: #059669 !important;
+  color: #fff !important;
+}
+
+body[data-page="group-loan-projection"] .cm-shell__action--danger {
+  background: #ef4444 !important;
+  border-color: #dc2626 !important;
+  color: #fff !important;
+}
+
+body[data-page="group-loan-projection"] .cm-shell__action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Table header styling */
+body[data-page="group-loan-projection"] .table thead th {
+  background: linear-gradient(135deg, var(--glp-primary) 0%, var(--glp-primary-dark) 100%);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Card surface enhancements */
+body[data-page="group-loan-projection"] .card-surface {
+  border: 1px solid #e3e9ed;
+  border-radius: 10px;
+}
 
 body[data-page="client-maintenance"] .cm-legacy-nav,
 body[data-page="client-maintenance"] .cm-legacy-actions {
@@ -19450,14 +19649,23 @@ body[data-page="forfeit-recovery"] .fr-divider {
 
 /* Center Member Maintenance DataEntry Modal Sizing */
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal {
-  --de-modal-max-width: 1200px;
-  --de-frame-height: 86vh;
+  /* Docked modal (right of sidebar) */
+  --de-left: 240px;
+  --de-top: 0px;
+  --de-width: calc(100vw - var(--de-left));
+  --de-height: 100vh;
 }
 
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .modal-dialog,
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .mcs-dataentry-dialog {
-  max-width: var(--de-modal-max-width);
-  width: min(98vw, var(--de-modal-max-width));
+  position: fixed;
+  left: var(--de-left);
+  top: var(--de-top);
+  width: var(--de-width);
+  height: var(--de-height);
+  max-width: none;
+  margin: 0;
+  transform: none;
 }
 
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .modal-content {
@@ -19470,15 +19678,20 @@ body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryMod
 
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .modal-body {
   padding: 0;
+  height: 100%;
 }
 
 body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryFrame {
   display: block;
   width: 100%;
-  height: var(--de-frame-height);
-  max-height: 920px;
+  height: 100%;
+  max-height: none;
   border: 0;
   background: transparent;
+}
+
+body[data-page="center-member-maintenance"] #centerMemberMaintenanceDataEntryModal .modal-content {
+  height: 100%;
 }
 
 /* DataEntry pages for center-member-maintenance */
@@ -28461,6 +28674,7 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 }
 
 /* ============================================================================
+<<<<<<< Updated upstream
    PAGE LOADING OVERLAY
    ============================================================================ */
 
@@ -28498,3 +28712,624 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
     color: #2c3e50;
     text-align: center;
 }
+=======
+   GROUP LOAN PROJECTION - ACTION PANEL OVERRIDES
+   Ported from Modern Account Maintenance
+   ============================================================================ */
+
+body[data-page="group-loan-projection"] {
+  --am-primary: #4a7c95;
+  --am-primary-dark: #3d6a7f;
+  --am-border-light: #e2e8f0;
+  --am-border-medium: #cbd5e1;
+  --am-bg-card: #ffffff;
+  --am-bg-section: #f8fafc;
+  --am-text-secondary: #475569;
+  --am-text-muted: #64748b;
+  --am-success: #10b981;
+  --am-success-dark: #059669;
+  --am-success-light: #d1fae5;
+  --am-danger: #ef4444;
+  --am-danger-dark: #dc2626;
+  --am-danger-light: #fee2e2;
+  --am-radius-sm: 4px;
+}
+
+body[data-page="group-loan-projection"] .action-panel {
+  width: 170px;
+  flex: 0 0 170px;
+  padding: 12px 10px;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  min-height: 0;
+  height: auto !important;
+  overflow-y: auto;
+  background: var(--am-bg-card);
+  justify-content: flex-start !important;
+  border-left: 1px solid var(--am-border-light);
+  box-shadow: -2px 0 10px rgba(0,0,0,0.03);
+}
+
+body[data-page="group-loan-projection"] .nav-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 8px 4px;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 8px;
+}
+
+body[data-page="group-loan-projection"] .nav-group span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  width: 100%;
+  text-align: left;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-nav {
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  border: 1px solid var(--am-border-light) !important;
+  background: var(--am-bg-card) !important;
+  color: var(--am-text-muted) !important;
+  cursor: pointer;
+  border-radius: 50% !important;
+  font-size: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.15s ease;
+  padding: 0 !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-nav:hover {
+  background: rgba(74, 124, 149, 0.06) !important;
+  border-color: var(--am-primary) !important;
+  color: var(--am-primary) !important;
+}
+
+body[data-page="group-loan-projection"] .action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+  margin-top: auto;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action {
+  padding: 6px 6px !important;
+  font-size: 10px !important;
+  border: 1px solid var(--am-border-light) !important;
+  background: var(--am-bg-card) !important;
+  color: var(--am-text-secondary) !important;
+  border-radius: 4px !important;
+  cursor: pointer;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  transition: all 0.15s ease !important;
+  width: 100%;
+  font-weight: 500 !important;
+  box-shadow: none !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  line-height: 1.1 !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action i {
+  font-size: 16px !important;
+  line-height: 1 !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action:hover {
+  background: rgba(74, 124, 149, 0.06) !important;
+  border-color: var(--am-primary) !important;
+  color: var(--am-primary) !important;
+  box-shadow: none !important;
+  transform: none;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action:disabled,
+body[data-page="group-loan-projection"] .action-panel .btn-action:disabled:hover {
+  background: var(--am-bg-card) !important;
+  border-color: var(--am-border-light) !important;
+  color: var(--am-text-muted) !important;
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action.btn-view,
+body[data-page="group-loan-projection"] .action-panel .btn-action[data-shell-mode="View"] {
+  background: linear-gradient(180deg, var(--am-primary) 0%, #3d6a7f 100%) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action.btn-view:hover,
+body[data-page="group-loan-projection"] .action-panel .btn-action[data-shell-mode="View"]:hover {
+  background: linear-gradient(180deg, #3d6a7f 0%, #2d5566 100%) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action.btn-save,
+body[data-page="group-loan-projection"] .action-panel .btn-action[data-submit-action="save"] {
+  background: var(--am-success-light) !important;
+  border-color: var(--am-success) !important;
+  color: var(--am-success-dark) !important;
+  font-weight: 600 !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action.btn-save:hover,
+body[data-page="group-loan-projection"] .action-panel .btn-action[data-submit-action="save"]:hover {
+  background: var(--am-success) !important;
+  border-color: var(--am-success) !important;
+  color: #fff !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action.btn-cancel,
+body[data-page="group-loan-projection"] .action-panel .btn-action[data-submit-action="cancel"] {
+  background: var(--am-bg-card) !important;
+  border-color: var(--am-border-medium) !important;
+  color: var(--am-text-muted) !important;
+  font-weight: 500 !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action.btn-cancel:hover,
+body[data-page="group-loan-projection"] .action-panel .btn-action[data-submit-action="cancel"]:hover {
+  background: var(--am-bg-section) !important;
+  border-color: var(--am-border-medium) !important;
+  color: var(--am-text-secondary) !important;
+}
+
+/* Layout Fix for Action Panel Alignment - Converting Grid to Flex to match Account Maintenance */
+body[data-page="group-loan-projection"] .cm-shell-form {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  height: calc(100vh - 60px) !important; /* Ensure full height */
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+body[data-page="group-loan-projection"] .cm-legacy-content {
+  flex: 1 !important;
+  overflow-y: auto !important;
+  padding: 16px !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel {
+  height: 100% !important;
+  border-left: 1px solid #e2e8f0;
+}
+
+/* Update 2026-02-02: Refinements for Group Loan Projection */
+
+/* 1. Action Buttons - List Style (Icon Left) */
+body[data-page="group-loan-projection"] .action-panel .btn-action {
+  flex-direction: row !important;
+  justify-content: flex-start !important;
+  padding: 0 14px !important;
+  gap: 12px !important;
+  text-align: left !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
+}
+
+body[data-page="group-loan-projection"] .action-panel .btn-action i {
+  font-size: 18px !important;
+  margin-bottom: 0 !important;
+  width: 22px;
+  text-align: center;
+  opacity: 0.9;
+}
+
+/* 2. Collapsible Sections */
+body[data-page="group-loan-projection"] .form-section {
+  background: #fff;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border: 1px solid #e2e8f0;
+}
+
+/* Override card-surface if present on the same element */
+body[data-page="group-loan-projection"] .form-section.card-surface {
+  padding: 0 !important;
+}
+
+body[data-page="group-loan-projection"] .section-header {
+  background: linear-gradient(135deg, #4a7c95 0%, #3d6a7f 100%) !important;
+  color: #fff !important;
+  padding: 8px 14px !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  letter-spacing: 0.5px !important;
+  min-height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 0 !important;
+  border: none !important;
+  cursor: pointer;
+  user-select: none;
+  font-family: inherit;
+}
+
+body[data-page="group-loan-projection"] .section-header:hover {
+  background: linear-gradient(135deg, #3d6a7f 0%, #345a6b 100%) !important;
+}
+
+body[data-page="group-loan-projection"] .section-header__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+body[data-page="group-loan-projection"] .section-toggle-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+body[data-page="group-loan-projection"] .section-toggle-btn:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Collapsed Icon State */
+body[data-page="group-loan-projection"] .form-section.collapsed .section-toggle-btn i {
+  transform: rotate(180deg);
+}
+
+/* Content Toggling */
+body[data-page="group-loan-projection"] .section-content {
+  padding: 16px;
+  transition: all 0.3s ease;
+  opacity: 1;
+  background: #fff;
+}
+
+body[data-page="group-loan-projection"] .form-section.collapsed .section-content {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  overflow: hidden;
+  border-top: none;
+}
+
+/* ============================================================================
+   GROUP LOAN PROJECTION - FULL VIEWPORT LAYOUT (Match Account Maintenance)
+   ============================================================================ */
+
+/* Base Layout */
+body[data-page="group-loan-projection"] {
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #f4f8f9;
+}
+
+body[data-page="group-loan-projection"] .window {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f4f8f9;
+  overflow: hidden;
+}
+
+body[data-page="group-loan-projection"] .main-container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #f4f8f9;
+}
+
+body[data-page="group-loan-projection"] .form-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+body[data-page="group-loan-projection"] .form-main-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 14px 18px;
+  background: #f4f8f9;
+  max-height: 100%;
+}
+
+/* Action panel - NO internal scroll, all buttons visible */
+body[data-page="group-loan-projection"] .action-panel {
+  width: 170px;
+  flex: 0 0 170px;
+  padding: 14px 12px;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  overflow: visible !important;
+  background: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  box-shadow: -2px 0 10px rgba(0,0,0,0.03);
+  height: 100%;
+}
+
+/* ============================================================================
+   COMPACT FORM INPUTS (Match Account Maintenance sizing)
+   ============================================================================ */
+
+body[data-page="group-loan-projection"] .form-control,
+body[data-page="group-loan-projection"] .form-select {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  padding: 3px 8px !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+  border: 1px solid #d8dde3 !important;
+  border-radius: 4px !important;
+  background: #fefefe !important;
+  color: #334155 !important;
+}
+
+body[data-page="group-loan-projection"] .form-control:hover,
+body[data-page="group-loan-projection"] .form-select:hover {
+  border-color: #b8c0ca !important;
+}
+
+body[data-page="group-loan-projection"] .form-control:focus,
+body[data-page="group-loan-projection"] .form-select:focus {
+  border-color: #7ba3b8 !important;
+  box-shadow: 0 0 0 2px rgba(123, 163, 184, 0.15) !important;
+  outline: none !important;
+}
+
+body[data-page="group-loan-projection"] .form-control[readonly] {
+  background: #f5f6f7 !important;
+  color: #6b7280 !important;
+  cursor: default;
+  border-color: #e5e7eb !important;
+}
+
+/* Compact buttons in input groups */
+body[data-page="group-loan-projection"] .btn-outline-primary {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 2px 10px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-color: #4a7c95 !important;
+  color: #4a7c95 !important;
+}
+
+body[data-page="group-loan-projection"] .btn-outline-primary:hover {
+  background: #4a7c95 !important;
+  color: #fff !important;
+}
+
+body[data-page="group-loan-projection"] .input-group {
+  height: 28px !important;
+}
+
+/* Compact labels */
+body[data-page="group-loan-projection"] .cbs-label {
+  font-size: 10px !important;
+  margin-bottom: 2px !important;
+  font-weight: 600 !important;
+  color: #5c6c7e !important;
+  letter-spacing: 0.2px !important;
+}
+
+/* Reduce field spacing */
+body[data-page="group-loan-projection"] .cbs-field {
+  margin-bottom: 10px !important;
+}
+
+body[data-page="group-loan-projection"] .cbs-grid {
+  gap: 10px 14px !important;
+}
+
+/* Section content padding */
+body[data-page="group-loan-projection"] .section-content {
+  padding: 14px !important;
+}
+
+/* Inline action buttons compact */
+body[data-page="group-loan-projection"] .btn-sm {
+  height: 26px !important;
+  font-size: 10px !important;
+  padding: 2px 10px !important;
+}
+
+/* Table compact */
+body[data-page="group-loan-projection"] .table {
+  font-size: 10px !important;
+}
+
+body[data-page="group-loan-projection"] .table th,
+body[data-page="group-loan-projection"] .table td {
+  padding: 6px 8px !important;
+  vertical-align: middle !important;
+}
+
+/* ============================================================================
+   STANDARD FORM SECTION TOGGLE STYLES (Global)
+   Used by all standardized forms for collapsible sections
+   ============================================================================ */
+
+/* Form Section Base */
+.form-section {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* Section Header - Clickable Toggle */
+.form-section .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  margin: 0;
+  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+  border: none;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+.form-section .section-header:hover {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.form-section .section-header__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.form-section .section-header__title i {
+  color: #2563eb;
+  font-size: 14px;
+}
+
+/* Section Toggle Button */
+.section-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: rgba(37, 99, 235, 0.1);
+  border-radius: 6px;
+  color: #2563eb;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.section-toggle-btn:hover {
+  background: rgba(37, 99, 235, 0.2);
+  transform: scale(1.05);
+}
+
+.section-toggle-btn i {
+  font-size: 14px;
+  transition: transform 0.3s ease;
+}
+
+/* Section Content */
+.form-section .section-content {
+  padding: 16px;
+  background: #fff;
+  transition: all 0.3s ease;
+  opacity: 1;
+  max-height: 2000px;
+  overflow: visible;
+}
+
+/* Collapsed State */
+.form-section.collapsed .section-header {
+  border-bottom: none;
+  border-radius: 8px;
+}
+
+.form-section.collapsed .section-toggle-btn i {
+  transform: rotate(180deg);
+}
+
+.form-section.collapsed .section-content {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  overflow: hidden;
+  border-top: none;
+}
+
+/* ============================================================================
+   SIDEBAR NAV TOGGLE STYLES (Global)
+   For left sidebar navigation collapse/expand
+   ============================================================================ */
+
+/* Nav Section Card - Default collapsed state */
+.nav-section--card .nav-items--card {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* Nav Section Card - Expanded state */
+.nav-section--card.expanded .nav-items--card,
+.nav-section--card .nav-items--card.is-visible {
+  max-height: 500px;
+  opacity: 1;
+  overflow: visible;
+}
+
+/* Nav Arrow Animation */
+.nav-header--card .nav-arrow {
+  transition: transform 0.3s ease;
+}
+
+.nav-section--card.expanded .nav-header--card .nav-arrow {
+  transform: rotate(180deg);
+}
+
+/* Nav Item Hover */
+.nav-item {
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-item:hover {
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563eb;
+}
+
+>>>>>>> Stashed changes
