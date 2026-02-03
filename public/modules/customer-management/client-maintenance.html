@@ -232,16 +232,22 @@
       background: #f0f5f7;
     }
 
+    .client-maintenance[data-page="client-maintenance"] .sidebar-search__wrapper {
+      position: relative;
+      width: 100%;
+    }
+
     .client-maintenance[data-page="client-maintenance"] .sidebar-search__input {
       width: 100% !important;
-      height: 30px !important;
-      padding: 6px 12px 6px 40px !important;
-      border: 1px solid #dce1e8 !important;
+      height: 32px !important;
+      padding: 6px 12px 6px 36px !important;
+      border: 1px solid #c9d5e0 !important;
       border-radius: 6px !important;
       font-size: 11px !important;
       background: #ffffff !important;
-      color: #475569 !important;
-      transition: all 0.15s ease;
+      color: #334155 !important;
+      transition: all 0.2s ease;
+      display: block !important;
     }
 
     .client-maintenance[data-page="client-maintenance"] .sidebar-search__input::placeholder {
@@ -251,20 +257,21 @@
 
     .client-maintenance[data-page="client-maintenance"] .sidebar-search__input:focus {
       outline: none;
-      border-color: #94a3b8 !important;
+      border-color: #4a7c95 !important;
       background: #fff !important;
-      box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.15) !important;
+      box-shadow: 0 0 0 2px rgba(74, 124, 149, 0.1) !important;
     }
 
     .client-maintenance[data-page="client-maintenance"] .sidebar-search__icon {
       position: absolute !important;
-      left: 24px !important;
+      left: 12px !important;
       top: 50% !important;
       transform: translateY(-50%) !important;
-      color: #94a3b8 !important;
+      color: #64748b !important;
       font-size: 13px !important;
       pointer-events: none !important;
-      z-index: 1 !important;
+      z-index: 5 !important;
+      opacity: 0.7;
     }
 
     /* Sidebar Content Scrolling */
@@ -971,9 +978,11 @@
 
         <!-- Search Bar -->
         <div class="sidebar-search">
-          <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..."
-            aria-label="Search submodules">
-          <i class="bi bi-search sidebar-search__icon"></i>
+          <div class="sidebar-search__wrapper">
+            <i class="bi bi-search sidebar-search__icon"></i>
+            <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..."
+              aria-label="Search submodules">
+          </div>
         </div>
 
         <!-- Scrollable Content -->
@@ -3033,43 +3042,50 @@
       if (searchInput) {
         searchInput.addEventListener('input', function () {
           const searchTerm = this.value.toLowerCase().trim();
-          const navItems = document.querySelectorAll('.cm-legacy-nav__item');
-          const navSections = document.querySelectorAll('.cm-nav-section');
+          const navItems = document.querySelectorAll('.sidebar-item--enhanced');
+          const navSections = document.querySelectorAll('.nav-section--card');
 
           if (!searchTerm) {
-            // Show all items and sections
-            navItems.forEach(item => item.classList.remove('hidden'));
-            navSections.forEach(section => section.classList.remove('hidden'));
+            navItems.forEach(item => item.classList.remove('d-none'));
+            navSections.forEach(section => {
+              section.classList.remove('d-none');
+              const innerItems = section.querySelector('.cm-nav-items');
+              if (innerItems) innerItems.classList.add('is-collapsed');
+              section.classList.remove('is-open');
+            });
             return;
           }
 
-          // Track which sections have visible items
-          const sectionVisibility = new Map();
-          navSections.forEach(section => sectionVisibility.set(section, false));
+          navSections.forEach(section => {
+            const itemsInSection = section.querySelectorAll('.sidebar-item--enhanced');
+            let hasMatchInSection = false;
 
-          // Filter items
-          navItems.forEach(item => {
-            const itemText = item.textContent.toLowerCase();
-            const searchText = (item.dataset.searchText || '').toLowerCase();
-            const matches = itemText.includes(searchTerm) || searchText.includes(searchTerm);
+            itemsInSection.forEach(item => {
+              const title = item.querySelector('.sidebar-item__title')?.textContent.toLowerCase() || '';
+              const desc = item.querySelector('.sidebar-item__description')?.textContent.toLowerCase() || '';
+              const searchMeta = (item.dataset.searchText || '').toLowerCase();
 
-            item.classList.toggle('hidden', !matches);
+              const matches = title.includes(searchTerm) ||
+                desc.includes(searchTerm) ||
+                searchMeta.includes(searchTerm);
 
-            if (matches) {
-              const parentSection = item.closest('.cm-nav-section');
-              if (parentSection) {
-                sectionVisibility.set(parentSection, true);
-                // Expand section if search matches
-                parentSection.classList.add('is-open');
-                const navItems = parentSection.querySelector('.cm-nav-items');
-                if (navItems) navItems.classList.remove('is-collapsed');
+              if (matches) {
+                item.classList.remove('d-none');
+                hasMatchInSection = true;
+              } else {
+                item.classList.add('d-none');
               }
-            }
-          });
+            });
 
-          // Hide sections with no visible items
-          sectionVisibility.forEach((hasVisible, section) => {
-            section.classList.toggle('hidden', !hasVisible);
+            if (hasMatchInSection) {
+              section.classList.remove('d-none');
+              // Automatically expand sections that have matches
+              const innerItems = section.querySelector('.cm-nav-items');
+              if (innerItems) innerItems.classList.remove('is-collapsed');
+              section.classList.add('is-open');
+            } else {
+              section.classList.add('d-none');
+            }
           });
         });
       }
