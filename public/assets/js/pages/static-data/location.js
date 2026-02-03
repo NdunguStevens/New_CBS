@@ -77,53 +77,53 @@
     return Array.from(root.querySelectorAll(sel));
   }
 
+  /* ─────────────────────────────────────────────────────────────
+     Toast notification helpers (maintain-banks pattern)
+  ───────────────────────────────────────────────────────────── */
+  function ensureToastContainer() {
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function showToast(message, { title = 'Notification', variant = 'info', timeoutMs = 5000 } = {}) {
+    const container = ensureToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast kairo-toast--${variant}`;
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `
+      <span class="kairo-toast__title">${title}</span>
+      <span class="kairo-toast__body">${message}</span>
+      <button type="button" class="kairo-toast__close" aria-label="Close">&times;</button>
+    `;
+    container.appendChild(toast);
+
+    const closeBtn = toast.querySelector('.kairo-toast__close');
+    const dismiss = () => {
+      toast.classList.add('removing');
+      toast.addEventListener('animationend', () => toast.remove(), { once: true });
+      setTimeout(() => toast.remove(), 350);
+    };
+    closeBtn?.addEventListener('click', dismiss);
+    setTimeout(dismiss, timeoutMs);
+  }
+
   function setToast(message, variant = "success") {
-    // Prefer SweetAlert2 (matches Insurance Code/Policy)
-    if (window.Swal) {
-      const icon =
-        variant === "success"
-          ? "success"
-          : variant === "danger"
-            ? "error"
-            : variant === "warning"
-              ? "warning"
-              : "info";
-
-      window.Swal.fire({
-        icon,
-        title: message,
-        timer: 2500,
-        showConfirmButton: false,
-        position: "top-end",
-        toast: true,
-        timerProgressBar: true,
-      });
-      return;
-    }
-
-    // Fallback (Bootstrap toast markup copied into the page)
-    const toast = qs("#formToast");
-    if (!toast) return;
-
-    toast.classList.remove("d-none", "text-bg-success", "text-bg-danger", "text-bg-warning", "text-bg-info");
-    const bg =
-      variant === "success"
-        ? "text-bg-success"
-        : variant === "danger"
-          ? "text-bg-danger"
-          : variant === "warning"
-            ? "text-bg-warning"
-            : "text-bg-info";
-    toast.classList.add(bg);
-
-    const body = qs("#formToastBody", toast) || toast.querySelector(".toast-body") || toast;
-    body.textContent = message;
-
-    toast.classList.add("show");
-    window.setTimeout(() => {
-      toast.classList.remove("show");
-      toast.classList.add("d-none");
-    }, 2500);
+    const text = String(message ?? "").trim();
+    if (!text) return;
+    const titleMap = {
+      success: 'Success',
+      danger: 'Error',
+      warning: 'Warning',
+      info: 'Info'
+    };
+    showToast(text, { title: titleMap[variant] || 'Notification', variant });
   }
 
   function setButtonDisabled(buttonEl, disabled) {
@@ -564,7 +564,7 @@
 
   function bindActions() {
     qs('[data-location-action="search"]')?.addEventListener("click", () => void handleSearchOrView());
-    qs('[data-shell-mode="View"]')?.addEventListener("click", () => void handleSearchOrView());
+    // Note: View button is handled by bindModeButtons() - don't add duplicate listener
 
     qs('[data-location-action="cancel"]')?.addEventListener("click", () => {
       clearFormAll();
@@ -576,9 +576,28 @@
     qs('[data-location-action="delete"]')?.addEventListener("click", () => void handleDelete());
   }
 
+  function bindSectionToggles() {
+    // Make section headers collapsible
+    qsa('.section-header').forEach((header) => {
+      header.addEventListener('click', (e) => {
+        // Don't toggle if clicking on the button itself (it will bubble up anyway)
+        const section = header.closest('.form-section');
+        if (section) {
+          section.classList.toggle('collapsed');
+          const btn = header.querySelector('.section-toggle-btn');
+          if (btn) {
+            const isExpanded = !section.classList.contains('collapsed');
+            btn.setAttribute('aria-expanded', isExpanded);
+          }
+        }
+      });
+    });
+  }
+
   window.addEventListener("load", async () => {
     bindModeButtons();
     bindActions();
+    bindSectionToggles();
     state.hasLoaded = false;
     state.canAddFromId = false;
     setMode(MODES.VIEW, { initial: true });

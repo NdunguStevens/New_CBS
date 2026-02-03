@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintain Banks</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <!-- Global Kairo Styles -->
+    <link rel="stylesheet" href="../../../assets/css/styles.css">
+    <style>
+        /* Maximized form content state */
+        .form-content.maximized {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 9999 !important;
+            background: #fff;
+        }
+        .form-content.maximized iframe {
+            height: calc(100vh - 40px) !important;
+        }
+        .form-content.maximized .form-card {
+            height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+        /* Title bar fix - ensure it's above blur layer */
+        .title-bar {
+            position: relative;
+            z-index: 10;
+            background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%) !important;
+        }
+        .main-container {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="window">
+        <div class="main-container">
+            <!-- Left Sidebar -->
+            <div class="sidebar" id="main-sidebar">
+                <!-- SUBMODULES Header -->
+                <div class="sidebar-header">
+                    <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i>SUBMODULES</span>
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="sidebar-search">
+                    <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..." aria-label="Search submodules" aria-describedby="submoduleSearchClear">
+                    <i class="bi bi-search sidebar-search__icon"></i>
+                    <button type="button" class="sidebar-search__clear" id="submoduleSearchClear" aria-label="Clear search">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </div>
+
+                <!-- Scrollable Content -->
+                <div class="sidebar-content">
+                <!-- DataEntry Dropdown -->
+                <div class="nav-section nav-section--card is-open" data-nav-section data-section-name="Data Entry">
+                    <div class="nav-header nav-header--card" data-tooltip="Data Entry">
+                        <div class="nav-header__content">
+                            <i class="bi bi-folder-fill nav-header__icon"></i>
+                            <span class="nav-label nav-label--card">Data Entry</span>
+                        </div>
+                        <div class="nav-header__badge">
+                            <span class="nav-badge">3</span>
+                            <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="true" aria-controls="nav-dataentry">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="nav-items nav-items--card" id="nav-dataentry">
+                        <div class="sidebar-item sidebar-item--enhanced" data-section="bank-limit" data-tooltip="Bank Limit Maintenance">
+                            <div class="sidebar-item__content">
+                                <i class="bi bi-cash-stack sidebar-item__icon"></i>
+                                <div class="sidebar-item__text">
+                                    <div class="sidebar-item__title">Bank Limit Maintenance</div>
+                                    <div class="sidebar-item__description">Manage bank limits</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sidebar-item sidebar-item--enhanced" data-section="clearing-bank" data-tooltip="Clearing Bank Signatories">
+                            <div class="sidebar-item__content">
+                                <i class="bi bi-pen-fill sidebar-item__icon"></i>
+                                <div class="sidebar-item__text">
+                                    <div class="sidebar-item__title">Clearing Bank Signatories</div>
+                                    <div class="sidebar-item__description">Manage signatories</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sidebar-item sidebar-item--enhanced" data-section="clearing-branches" data-tooltip="Clearing Branches">
+                            <div class="sidebar-item__content">
+                                <i class="bi bi-building sidebar-item__icon"></i>
+                                <div class="sidebar-item__text">
+                                    <div class="sidebar-item__title">Clearing Branches</div>
+                                    <div class="sidebar-item__description">Manage branches</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div><!-- End sidebar-content -->
+            </div>
+
+            <div class="form-content">
+                <!-- Bank Details Form (Main DataEntry Section) -->
+                <div id="bankDetailsSection" class="section-content">
+                    <form class="form" id="bankDetailsForm">
+                        <div class="form-card">
+                            <!-- Bank Details Section -->
+                            <div class="form-section" data-section="bank-details">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-building"></i>Bank Details</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <!-- Row 1: Bank ID and Short Name -->
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label class="label-blue">Bank ID</label>
+                                            <div class="kairo-control" data-kairo-control>
+                                                <input type="text" id="bankId" class="kairo-control__id" aria-label="Bank ID">
+                                                <input type="text" id="bankName" class="kairo-control__name" aria-label="Bank Name" placeholder="Bank Name" readonly>
+                                                <button type="button" class="btn-lookup kairo-control__lookup" data-target-input="bankId" aria-label="Search Bank"><i class="bi bi-search"></i></button>
+                                            </div>
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="shortName" class="label-blue">Short Name</label>
+                                            <input type="text" id="shortName" class="form-control">
+                                        </div>
+                                    </div>
+
+                                    <!-- Row 2: Type and Client ID -->
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label for="type" class="label-blue">Type</label>
+                                            <select id="type" class="form-control">
+                                                <option value="">Select Type</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="clientId" class="label-blue">Client ID</label>
+                                            <input type="text" id="clientId" class="form-control">
+                                        </div>
+                                    </div>
+
+                                    <!-- Row 3: Credit Rating -->
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="creditRating" class="label-blue">Credit Rating</label>
+                                            <input type="text" id="creditRating" class="form-control">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Is Clearing Bank Section -->
+                            <div class="form-section" data-section="clearing-bank-options">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-check-square"></i>Is Clearing Bank</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label class="label-blue">Clearing Options</label>
+                                            <div style="display: flex; gap: 24px;">
+                                                <div class="checkbox-group">
+                                                    <input type="checkbox" id="isLocalClearing" class="form-checkbox">
+                                                    <label for="isLocalClearing" class="checkbox-label">Is Local Clearing</label>
+                                                </div>
+                                                <div class="checkbox-group">
+                                                    <input type="checkbox" id="isForeignClearing" class="form-checkbox">
+                                                    <label for="isForeignClearing" class="checkbox-label">Is Foreign Clearing</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="clearingThrough" class="label-blue">Clearing Through</label>
+                                            <input type="text" id="clearingThrough" class="form-control">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Behind The Scene Section -->
+                            <div class="form-section" data-section="behind-scene">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-info-circle"></i>Behind The Scene</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <div class="audit-section">
+                                        <div class="audit-item">
+                                            <label class="audit-label">Created By</label>
+                                            <input type="text" class="audit-value" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Created On</label>
+                                            <input type="text" class="audit-value" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Modified By</label>
+                                            <input type="text" class="audit-value" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Modified On</label>
+                                            <input type="text" class="audit-value" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Supervised By</label>
+                                            <input type="text" class="audit-value" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Supervised On</label>
+                                            <input type="text" class="audit-value" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Bank Limit Maintenance Section -->
+                <div id="bankLimitSection" class="section-content" style="display: none;">
+                    <iframe src="../../bank-limit-maintenance/bank-limit-maintenance.html" 
+                            style="width: 100%; height: calc(100vh - 30px); border: none;" 
+                            title="Bank Limit Maintenance"
+                            frameborder="0"></iframe>
+                </div>
+
+                <!-- Clearing Bank Signatories Section -->
+                <div id="clearingBankSignatoriesSection" class="section-content" style="display: none;">
+                    <form id="clearingBankSignatoriesForm" class="form">
+                        <div class="form-card">
+                            <!-- Signatory Information Section -->
+                            <div class="form-section" data-section="signatory-info">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-person-vcard"></i>Signatory Information</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label class="label-blue">Signatory ID</label>
+                                            <div class="kairo-control" data-kairo-control>
+                                                <input type="text" id="signatoryId" class="kairo-control__id" aria-label="Signatory ID">
+                                                <input type="text" id="signatoryName" class="kairo-control__name" aria-label="Signatory Name" placeholder="Signatory Name" readonly>
+                                                <button type="button" class="btn-lookup kairo-control__lookup" data-target-input="signatoryId" aria-label="Search Signatory"><i class="bi bi-search"></i></button>
+                                            </div>
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="signaturePath" class="label-blue">Signature Path</label>
+                                            <div class="kairo-control" data-kairo-control>
+                                                <input type="text" id="signaturePath" class="kairo-control__id" style="flex: 1;" aria-label="Signature Path" readonly>
+                                                <button type="button" class="btn-lookup kairo-control__lookup" id="btnBrowseSignature" aria-label="Browse Signature"><i class="bi bi-folder2-open"></i></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Signatories List Section -->
+                            <div class="form-section" data-section="signatories-list">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-table"></i>Signatories List</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-hover" id="signatoriesTable">
+                                            <thead>
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Signatory ID</th>
+                                                    <th>Signatory Name</th>
+                                                    <th>Signature Path</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <!-- Data will be populated here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Behind The Scene Section -->
+                            <div class="form-section" data-section="signatory-behind-scene">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-info-circle"></i>Behind The Scene</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <div class="audit-section">
+                                        <div class="audit-item">
+                                            <label class="audit-label">Created By</label>
+                                            <input type="text" class="audit-value signatory-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Created On</label>
+                                            <input type="text" class="audit-value signatory-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Modified By</label>
+                                            <input type="text" class="audit-value signatory-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Modified On</label>
+                                            <input type="text" class="audit-value signatory-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Supervised By</label>
+                                            <input type="text" class="audit-value signatory-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Supervised On</label>
+                                            <input type="text" class="audit-value signatory-bts" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Clearing Branches Section -->
+                <div id="clearingBranchesSection" class="section-content" style="display: none;">
+                    <form id="clearingBranchesForm" class="form">
+                        <div class="form-card">
+                            <!-- Bank Context Section (Hidden) -->
+                            <div class="form-section" data-section="bank-context" style="display: none;">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-bank2"></i>Bank Context</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="contextBankId" class="label-blue">Bank ID</label>
+                                            <input type="text" id="contextBankId" class="form-control" readonly>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="contextBankName" class="label-blue">Bank Name</label>
+                                            <input type="text" id="contextBankName" class="form-control" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Branch Details Section -->
+                            <div class="form-section" data-section="branch-details">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-building"></i>Branch Details</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label class="label-blue">Branch ID</label>
+                                            <div class="kairo-branch-control" data-kairo-branch-control>
+                                                <input type="text" id="branchId" class="kairo-branch-control__id" aria-label="Branch ID">
+                                                <input type="text" id="branchName" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly>
+                                                <button type="button" class="btn-lookup kairo-branch-control__lookup" data-target-input="branchId" aria-label="Search Branch"><i class="bi bi-search"></i></button>
+                                            </div>
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="address1" class="label-blue">Address 1</label>
+                                            <input type="text" id="address1" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label for="address2" class="label-blue">Address 2</label>
+                                            <input type="text" id="address2" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="city" class="label-blue">City</label>
+                                            <select id="city" class="form-control">
+                                                <option value="">--Select--</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label for="country" class="label-blue">Country</label>
+                                            <select id="country" class="form-control">
+                                                <option value="">--Select--</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="zipCode" class="label-blue">Zip Code</label>
+                                            <input type="text" id="zipCode" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label for="emailId" class="label-blue">Email ID</label>
+                                            <input type="email" id="emailId" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="phone1" class="label-blue">Phone 1</label>
+                                            <input type="text" id="phone1" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label for="phone2" class="label-blue">Phone 2</label>
+                                            <input type="text" id="phone2" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="phone2" class="label-blue">Phone 2</label>
+                                            <input type="text" id="phone2" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label for="mobile" class="label-blue">Mobile</label>
+                                            <input type="text" id="mobile" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="faxNo" class="label-blue">Fax No</label>
+                                            <input type="text" id="faxNo" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label for="branchType" class="label-blue">Branch Type</label>
+                                            <select id="branchType" class="form-control">
+                                                <option value="">--Select--</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="clearingDays" class="label-blue">Clearing Days</label>
+                                            <input type="text" id="clearingDays" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label for="swiftCode" class="label-blue">SWIFT Code</label>
+                                            <input type="text" id="swiftCode" class="form-control" placeholder="">
+                                        </div>
+
+                                        <div class="col">
+                                            <label for="isUpcountryBranch" class="label-blue">Is Upcountry Branch</label>
+                                            <div class="checkbox-group">
+                                                <input type="checkbox" id="isUpcountryBranch" class="form-checkbox">
+                                                <label for="isUpcountryBranch" class="checkbox-label"></label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="col" style="flex: 1;">
+                                            <label for="branchRemarks" class="label-blue">Remarks</label>
+                                            <input type="text" id="branchRemarks" class="form-control" placeholder="">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Behind The Scene Section -->
+                            <div class="form-section" data-section="branch-behind-scene">
+                                <div class="section-header">
+                                    <h2 class="section-header__title"><i class="bi bi-info-circle"></i>Behind The Scene</h2>
+                                    <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <div class="section-content">
+                                    <div class="audit-section">
+                                        <div class="audit-item">
+                                            <label class="audit-label">Created By</label>
+                                            <input type="text" class="audit-value branch-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Created On</label>
+                                            <input type="text" class="audit-value branch-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Modified By</label>
+                                            <input type="text" class="audit-value branch-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Modified On</label>
+                                            <input type="text" class="audit-value branch-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Supervised By</label>
+                                            <input type="text" class="audit-value branch-bts" readonly>
+                                        </div>
+                                        <div class="audit-item">
+                                            <label class="audit-label">Supervised On</label>
+                                            <input type="text" class="audit-value branch-bts" readonly>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="action-panel">
+                <div class="action-buttons">
+                    <button type="button" class="btn-action btn-view" id="btnView" title="View">
+                        <i class="bi bi-eye me-1"></i>View
+                    </button>
+                    <button type="button" class="btn-action" id="btnAdd" title="Add">
+                        <i class="bi bi-plus-circle me-1"></i>Add
+                    </button>
+                    <button type="button" class="btn-action" id="btnEdit" title="Edit">
+                        <i class="bi bi-pencil-square me-1"></i>Edit
+                    </button>
+                    <button type="button" class="btn-action" id="btnDelete" title="Delete">
+                        <i class="bi bi-trash me-1"></i>Delete
+                    </button>
+                    <button type="button" class="btn-action" id="btnSave" title="Save" data-action="save">
+                        <i class="bi bi-check-lg me-1"></i>Save
+                    </button>
+                    <button type="button" class="btn-action btn-cancel" id="btnCancel" title="Cancel" data-action="cancel">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prevent flatpickr errors from parent scripts -->
+    <!-- <script>
+        console.log('🧪 HTML inline script executing...');
+        
+        // This page doesn't use date pickers, so prevent initialization errors
+        (function() {
+            const originalError = console.error;
+            console.error = function(...args) {
+                const message = args.join(' ');
+                if (message.includes('formatDate') || message.includes('flatpickr')) {
+                    console.warn('⚠️ Date picker error suppressed (not used on this page)');
+                    return;
+                }
+                originalError.apply(console, args);
+            };
+            
+            window.addEventListener('error', function(e) {
+                if (e.message && (e.message.includes('formatDate') || e.message.includes('flatpickr'))) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.warn('⚠️ Date picker initialization skipped (not needed on this page)');
+                    return true;
+                }
+            }, true);
+            
+            console.log('✅ Error handlers installed');
+        })();
+    </script> -->
+
+    <!-- Load Environment Configuration -->
+    <script src="../../../assets/js/environment.js"></script>
+    <script src="../../../assets/js/services/shared/coreApi.js"></script>
+    <!-- Load Service Loader (which loads CoreApi and other services) -->
+    <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+    
+    <!-- Load Page Script -->
+    <script src="maintain-banks.js"></script>
+</body>
+</html>

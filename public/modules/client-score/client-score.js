@@ -4,8 +4,31 @@
  * Following Kairo Banking Application Standards
  */
 
-(function() {
+(async function() {
     'use strict';
+
+    // Load services
+    const { ServiceLoader } = window;
+    
+    try {
+        console.log('Loading Client Score services...');
+        await ServiceLoader.loadCore();
+        await ServiceLoader.loadSPMLoanApplicationService();
+        console.log('Client Score services loaded successfully');
+    } catch (error) {
+        console.error('Error loading services:', error);
+        alert('Failed to load required services. Please refresh the page.');
+        return;
+    }
+
+    // Get services
+    const SPMLoanApplicationService = window.SPMLoanApplicationService;
+
+    if (!SPMLoanApplicationService) {
+        console.error('SPMLoanApplicationService not found');
+        alert('SPM Loan Application Service not available. Please refresh the page.');
+        return;
+    }
 
     // State Management Variables
     let isEditMode = false;
@@ -33,13 +56,13 @@
         supervisedOn: document.getElementById('supervisedOn'),
         
         // Buttons
-        viewBtn: document.getElementById('viewBtn'),
-        addBtn: document.getElementById('addBtn'),
-        editBtn: document.getElementById('editBtn'),
-        deleteBtn: document.getElementById('deleteBtn'),
-        saveBtn: document.getElementById('saveBtn'),
-        cancelBtn: document.getElementById('cancelBtn'),
-        backBtn: document.getElementById('backBtn'),
+        viewBtn: document.querySelector('[data-action="view"]'),
+        addBtn: document.querySelector('[data-action="add"]'),
+        editBtn: document.querySelector('[data-action="edit"]'),
+        deleteBtn: document.querySelector('[data-action="delete"]'),
+        saveBtn: document.querySelector('[data-action="save"]'),
+        cancelBtn: document.querySelector('[data-action="cancel"]'),
+        moveNextBtn: document.querySelector('[data-action="move-next"]'),
         
         // Search Buttons
         searchApplicationBtn: document.getElementById('searchApplicationBtn'),
@@ -64,13 +87,13 @@
     // Attach Event Listeners
     function attachEventListeners() {
         // Action Buttons
-        elements.viewBtn.addEventListener('click', handleView);
-        elements.addBtn.addEventListener('click', handleAdd);
-        elements.editBtn.addEventListener('click', handleEdit);
-        elements.deleteBtn.addEventListener('click', handleDelete);
-        elements.saveBtn.addEventListener('click', handleSave);
-        elements.cancelBtn.addEventListener('click', handleCancel);
-        elements.backBtn.addEventListener('click', handleBack);
+        if (elements.viewBtn) elements.viewBtn.addEventListener('click', handleView);
+        if (elements.addBtn) elements.addBtn.addEventListener('click', handleAdd);
+        if (elements.editBtn) elements.editBtn.addEventListener('click', handleEdit);
+        if (elements.deleteBtn) elements.deleteBtn.addEventListener('click', handleDelete);
+        if (elements.saveBtn) elements.saveBtn.addEventListener('click', handleSave);
+        if (elements.cancelBtn) elements.cancelBtn.addEventListener('click', handleCancel);
+        if (elements.moveNextBtn) elements.moveNextBtn.addEventListener('click', handleMoveNext);
         
         // Search Buttons
         elements.searchApplicationBtn.addEventListener('click', () => searchRecord('application'));
@@ -89,20 +112,50 @@
     // CRUD Operations
 
     // View Function
-    function handleView() {
+    async function handleView() {
         if (!elements.applicationId.value) {
             showStatusMessage('Please enter an Application ID to view.', 'warning');
             elements.applicationId.focus();
             return;
         }
         
-        // TODO: Fetch record from backend
-        showStatusMessage('Backend connection required to fetch record data.', 'info');
-        
-        // Simulate loading data
-        loadRecordData();
-        disableFormFields();
-        updateButtonStates(true, false, false);
+        try {
+            const requestData = {
+                OurBranchID: Environment.OurBranchID || '0603',
+                ApplicationID: elements.applicationId.value.trim()
+            };
+
+            console.log('Fetching SPM application data with request:', requestData);
+            showStatusMessage('Loading application data...', 'info');
+
+            const response = await SPMLoanApplicationService.getSPMWFLoanApplications(requestData);
+            console.log('SPM Application response:', response);
+
+            // Extract the actual data from CoreApi normalized response
+            const apiData = response.data || response;
+            console.log('Extracted API data:', apiData);
+
+            // Check if we have valid data - apiData can be an array directly or have Details property
+            let appData = null;
+            
+            if (Array.isArray(apiData) && apiData.length > 0) {
+                appData = apiData[0];
+            } else if (apiData && apiData.Details && apiData.Details.length > 0) {
+                appData = apiData.Details[0];
+            }
+
+            if (appData) {
+                loadRecordData(appData);
+                disableFormFields();
+                updateButtonStates(true, false, false);
+                showStatusMessage('Application data loaded successfully', 'success');
+            } else {
+                showStatusMessage('No application data found', 'info');
+            }
+        } catch (error) {
+            console.error('Error fetching application data:', error);
+            showStatusMessage('Error loading application: ' + (error.message || 'Unknown error'), 'error');
+        }
     }
 
     // Add Function
@@ -195,16 +248,15 @@
         showStatusMessage('Changes cancelled.', 'info');
     }
 
-    // Back Function
-    function handleBack() {
-        if (isEditMode) {
-            if (!confirm('You have unsaved changes. Are you sure you want to go back?')) {
-                return;
-            }
+    // Move to Next Stage Function
+    function handleMoveNext() {
+        if (!currentRecord) {
+            showStatusMessage('Please view a record first before moving to next stage.', 'warning');
+            return;
         }
         
-        // Navigate back to previous page or dashboard
-        window.history.back();
+        showStatusMessage('Backend connection required to move to next stage.', 'info');
+        // TODO: Implement move to next stage logic
     }
 
     // Form Management Functions
@@ -232,7 +284,6 @@
     // Disable Form Fields
     function disableFormFields() {
         const fields = [
-            elements.applicationId,
             elements.clientId,
             elements.productId,
             elements.workflowId,
@@ -247,6 +298,12 @@
                 field.readOnly = true;
             }
         });
+        
+        // Always keep Application ID enabled for searching
+        if (elements.applicationId) {
+            elements.applicationId.disabled = false;
+            elements.applicationId.readOnly = false;
+        }
     }
 
     // Clear Form
@@ -272,40 +329,35 @@
     }
 
     // Load Record Data
-    function loadRecordData() {
-        // Simulate loading data (replace with actual backend call)
-        currentRecord = {
-            applicationId: 'APP001',
-            clientId: 'CLI001',
-            productId: 'PRD001',
-            workflowId: 'WF001',
-            wfStageId: 'STG001',
-            questionnaireId: 'QST001',
-            remarks: 'Sample client score record',
-            createdBy: 'Admin',
-            createdOn: new Date().toLocaleDateString(),
-            modifiedBy: '',
-            modifiedOn: '',
-            supervisedBy: '',
-            supervisedOn: ''
-        };
+    function loadRecordData(data) {
+        console.log('Populating form with data:', data);
         
-        // Populate form
-        elements.applicationId.value = currentRecord.applicationId || '';
-        elements.clientId.value = currentRecord.clientId || '';
-        elements.productId.value = currentRecord.productId || '';
-        elements.workflowId.value = currentRecord.workflowId || '';
-        elements.wfStageId.value = currentRecord.wfStageId || '';
-        elements.questionnaireId.value = currentRecord.questionnaireId || '';
-        elements.remarks.value = currentRecord.remarks || '';
+        // Store current record
+        currentRecord = data;
+        
+        // Populate form fields from API response
+        elements.applicationId.value = data.ApplicationID || '';
+        elements.clientId.value = data.ClientID || '';
+        elements.productId.value = data.ProductID || '';
+        elements.workflowId.value = data.WFAdvTypeID || '';
+        elements.wfStageId.value = data.WFAdvStageID || '';
+        elements.questionnaireId.value = data.QuestionairreID || '';
+        elements.remarks.value = data.Description || '';
         
         // Populate audit trail
-        elements.createdBy.value = currentRecord.createdBy || '';
-        elements.createdOn.value = currentRecord.createdOn || '';
-        elements.modifiedBy.value = currentRecord.modifiedBy || '';
-        elements.modifiedOn.value = currentRecord.modifiedOn || '';
-        elements.supervisedBy.value = currentRecord.supervisedBy || '';
-        elements.supervisedOn.value = currentRecord.supervisedOn || '';
+        elements.createdBy.value = data.CreatedBy || '';
+        elements.createdOn.value = data.CreatedOn ? formatDate(data.CreatedOn) : '';
+        elements.modifiedBy.value = data.ModifiedBy || '';
+        elements.modifiedOn.value = data.ModifiedOn ? formatDate(data.ModifiedOn) : '';
+        elements.supervisedBy.value = '';
+        elements.supervisedOn.value = '';
+    }
+
+    // Format Date Helper
+    function formatDate(dateString) {
+        if (!dateString || dateString === '01/01/1900') return '';
+        const date = new Date(dateString);
+        return date.toLocaleDateString();
     }
 
     // Collect Form Data

@@ -1,29 +1,32 @@
 // Loan Utilization Modal - JavaScript
 
-// DOM Elements
-const branchId = document.getElementById('branchId');
-const branchName = document.getElementById('branchName');
-const clientId = document.getElementById('clientId');
-const applicationId = document.getElementById('applicationId');
-const groupId = document.getElementById('groupId');
-const slno = document.getElementById('slno');
-const utilizationDate = document.getElementById('utilizationDate');
-const utilizationType = document.getElementById('utilizationType');
-const utilizationAmount = document.getElementById('utilizationAmount');
-const description = document.getElementById('description');
-
-// Audit Fields
-const createdBy = document.getElementById('createdBy');
-const modifiedBy = document.getElementById('modifiedBy');
-const createdOn = document.getElementById('createdOn');
-const modifiedOn = document.getElementById('modifiedOn');
-
 // State
 let isEditMode = false;
 let currentUtilization = null;
 
+// DOM Elements - will be initialized after DOM loads
+let branchId, branchName, clientId, applicationId, groupId, slno;
+let utilizationDate, utilizationType, utilizationAmount, description;
+let createdBy, modifiedBy, createdOn, modifiedOn;
+
 // Initialize on page load
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', async function() {
+    // Initialize DOM elements
+    branchId = document.getElementById('branchId');
+    branchName = document.getElementById('branchName');
+    clientId = document.getElementById('clientId');
+    applicationId = document.getElementById('applicationId');
+    groupId = document.getElementById('groupId');
+    slno = document.getElementById('slno');
+    utilizationDate = document.getElementById('utilizationDate');
+    utilizationType = document.getElementById('utilizationType');
+    utilizationAmount = document.getElementById('utilizationAmount');
+    description = document.getElementById('description');
+    createdBy = document.getElementById('createdBy');
+    modifiedBy = document.getElementById('modifiedBy');
+    createdOn = document.getElementById('createdOn');
+    modifiedOn = document.getElementById('modifiedOn');
+
     // Top bar button handlers
     const btnClose = document.getElementById('btnClose');
     const btnResize = document.getElementById('btnResize');
@@ -36,35 +39,129 @@ document.addEventListener('DOMContentLoaded', function() {
         btnResize.addEventListener('click', toggleWidth);
     }
 
+    // Load services first
+    try {
+        if (window.ServiceLoader) {
+            await ServiceLoader.loadLoanUtilizationService();
+        }
+    } catch (error) {
+        console.error('Error loading services:', error);
+    }
+
     // Get data from parent window if available
     if (window.parent && window.parent.getLoanApplicationData) {
         const loanData = window.parent.getLoanApplicationData();
         if (loanData) {
             populateFromParent(loanData);
+            // Auto-fetch utilization data from backend on modal open
+            if (loanData.applicationId) {
+                fetchUtilizationData(loanData);
+            }
         }
     }
     
     disableEdit();
 });
 
-// Populate fields from parent window data
-function populateFromParent(data) {
-    if (data.branchId) branchId.value = data.branchId;
-    if (data.branchName) branchName.value = data.branchName;
-    if (data.clientId) clientId.value = data.clientId;
-    if (data.applicationId) applicationId.value = data.applicationId;
-    if (data.groupId) groupId.value = data.groupId;
-    
-    // Update modal title
-    const modalTitle = document.getElementById('modalTitle');
-    if (modalTitle) {
-        modalTitle.textContent = `${data.branchId || '0101'} : ${data.clientId || ''} : ${data.applicationId || ''}`;
+// Fetch utilization data from backend
+async function fetchUtilizationData(loanData) {
+    try {
+        console.log('Fetching utilization data for:', loanData);
+        
+        const requestData = {
+            OurBranchID: loanData.branchId || '',
+            ApplicationID: loanData.applicationId || '',
+            OperatorID: 'OperatorID', // Should come from session
+            ModuleID: 1
+        };
+
+        console.log('Request data:', requestData);
+        const response = await LoanUtilizationService.getWFLoanUtilization(requestData);
+        console.log('Utilization response:', response);
+        
+        if (response && response.Details && response.Details.length > 0) {
+            const data = response.Details[0];
+            populateUtilizationData(data);
+            showMessage('Loan utilization data loaded successfully', 'success');
+            return data;
+        } else {
+            // Even if no Details01 records, populate main data from parent
+            console.log('No utilization records found, keeping parent data');
+            showMessage('Ready to add utilization records', 'info');
+            return null;
+        }
+    } catch (error) {
+        console.error('Error fetching utilization data:', error);
+        showMessage('Error loading utilization data: ' + (error.message || 'Unknown error'), 'error');
+        return null;
     }
 }
 
+// Populate utilization data from backend response
+function populateUtilizationData(data) {
+    // Helper function to safely set value
+    const setValue = (element, value) => {
+        if (element) {
+            element.value = value || '';
+        }
+    };
+
+    // Populate basic fields
+    setValue(branchId, data.OurBranchID);
+    setValue(branchName, data.BranchName);
+    setValue(clientId, data.ClientID);
+    setValue(applicationId, data.ApplicationID);
+    setValue(groupId, data.GroupID);
+    
+    // Store loan amount for reference
+    if (data.LoanAmount) {
+        setValue(utilizationAmount, data.LoanAmount);
+    }
+    
+    // Update readonly status fields
+    if (data.WFAdvStageID) {
+        console.log('Workflow Stage:', data.WFAdvStageID);
+    }
+    if (data.WFAppStatusID) {
+        console.log('Application Status:', data.WFAppStatusID);
+    }
+}
+
+// Populate fields from parent window data
+function populateFromParent(data) {
+    // Helper function to safely set value
+    const setValue = (element, value) => {
+        if (element) {
+            element.value = value || '';
+        }
+    };
+    
+    // Populate all available fields from parent
+    setValue(branchId, data.branchId);
+    setValue(branchName, data.branchName);
+    setValue(clientId, data.clientId);
+    setValue(applicationId, data.applicationId);
+    setValue(groupId, data.groupId);
+    
+    // Set loan amount if available
+    setValue(utilizationAmount, data.loanAmount);
+    
+    console.log('Populated from parent:', data);
+}
+
 // Action Functions
-function view() {
-    showMessage('View utilization - connect to backend', 'info');
+async function view() {
+    // Get parent data to fetch utilization records
+    if (window.parent && window.parent.getLoanApplicationData) {
+        const loanData = window.parent.getLoanApplicationData();
+        if (loanData && loanData.applicationId) {
+            await fetchUtilizationData(loanData);
+        } else {
+            showMessage('No application data available', 'warning');
+        }
+    } else {
+        showMessage('Cannot access parent application data', 'error');
+    }
 }
 
 function add() {
