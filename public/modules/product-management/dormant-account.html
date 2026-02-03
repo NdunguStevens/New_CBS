@@ -8,98 +8,63 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../../assets/css/styles.css">
   <style>
-    .form-section {
-      margin-top: 6px;
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--white);
-    }
-
-    .form-field-group {
-      display: grid;
-      grid-template-columns: 150px 1fr auto;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-      min-height: 22px;
-    }
-
-    .form-field-group label {
-      text-align: right;
-      font-size: 11px;
-      color: var(--text-dark);
-      font-weight: 700;
-      white-space: nowrap;
-      padding-right: 8px;
-    }
-
-    .form-field-group input[type="text"],
-    .form-field-group input[type="number"],
-    .form-field-group input[type="checkbox"] {
-      height: 20px;
-      padding: 2px 6px;
-      font-size: 11px;
-    }
-
-    .form-field-group.with-lookup {
-      grid-template-columns: 150px 120px 1fr auto;
-    }
-
-    .form-field-group .btn-lookup {
-      width: 24px;
-      height: 20px;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12px;
-    }
-
-    .behind-scene-section {
-      margin-top: 6px;
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--white);
-    }
-
-    .behind-scene-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px 12px;
-    }
-
-    .behind-scene-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .behind-scene-item label {
-      text-align: center;
-      font-size: 10px;
-      color: var(--primary);
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .behind-scene-item input {
-      width: 100%;
-      height: 20px;
-      padding: 2px 4px;
-      font-size: 11px;
-      text-align: center;
-    }
-
     /* Hide sidebar for child form */
     .sidebar {
       display: none;
     }
 
-    /* Adjust main container to remove sidebar space */
+    /* Main container positioning */
     .main-container {
-      --sidebar-width: 0px;
+      --sidebar-width: 0px !important;
+      position: relative !important;
+      width: 100% !important;
+      display: block !important;
+    }
+    
+    /* Form content full width */
+    .form-content {
+      width: calc(100% - 130px) !important;
+      margin-right: 0 !important;
+      padding-right: 0 !important;
+    }
+    
+    /* Action panel fixed on the right */
+    .action-panel {
+      position: absolute !important;
+      top: 200px !important;
+      right: 10px !important;
+      width: 110px !important;
+      height: auto !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+      z-index: 100 !important;
+    }
+    
+    .action-buttons {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+    
+    .btn-action {
+      width: 110px !important;
+      padding: 8px 10px !important;
+      font-size: 11px !important;
+      height: 32px !important;
+      white-space: nowrap !important;
+      text-overflow: ellipsis !important;
+      overflow: hidden !important;
+    }
+    
+    /* Label color matching parent */
+    label {
+      color: #1e293b !important;
     }
   </style>
 </head>
@@ -114,89 +79,100 @@
 
       <!-- Form Content -->
       <div class="form-content">
-        <!-- First Section -->
-        <div class="form-section">
-          <div class="form-field-group">
+        <!-- First Section - 4 column grid -->
+        <div class="kairo-grid-4">
+          <div class="kairo-field">
             <label>Dormant Days</label>
             <input type="text" id="dormantDays" name="dormantDays" class="bs-input-text" />
           </div>
-          <div class="form-field-group">
+          <div class="kairo-field">
             <label>Balance From</label>
             <input type="text" id="balanceFrom" name="balanceFrom" class="bs-input-text" />
           </div>
-          <div class="form-field-group">
+          <div class="kairo-field">
             <label>Balance To</label>
             <input type="text" id="balanceTo" name="balanceTo" class="bs-input-text" />
           </div>
-          <div class="form-field-group">
+          <div class="kairo-field">
             <label>Allow Credit</label>
             <input type="checkbox" id="allowCredit" name="allowCredit" class="bs-checkbox" />
           </div>
         </div>
 
         <!-- Do Change Product Section -->
-        <div class="section-header">Do Change Product ?</div>
-        <div class="form-section">
-          <div class="form-field-group">
+        <div class="section-header">
+          <i class="bi bi-arrow-repeat"></i> Do Change Product ?
+        </div>
+        <div class="kairo-grid-4">
+          <div class="kairo-field">
             <label>Change Product ID On Dormancy</label>
             <input type="checkbox" id="changeProductID" name="changeProductID" class="bs-checkbox" />
           </div>
-          <div class="form-field-group with-lookup">
+          <div class="kairo-field" style="grid-column: span 3;">
             <label>Dormant Product ID</label>
-            <input type="text" id="dormantProductID" name="dormantProductID" class="bs-input-text" />
-            <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+            <div style="display: flex; gap: 4px;">
+              <input type="text" id="dormantProductID" name="dormantProductID" class="bs-input-text" style="flex: 1;" />
+              <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+            </div>
           </div>
         </div>
 
         <!-- Move Balance Section -->
-        <div class="section-header">Move Balance</div>
-        <div class="form-section">
-          <div class="form-field-group">
+        <div class="section-header">
+          <i class="bi bi-arrow-left-right"></i> Move Balance
+        </div>
+        <div class="kairo-grid-4">
+          <div class="kairo-field">
             <label>Close Account</label>
             <input type="checkbox" id="closeAccount" name="closeAccount" class="bs-checkbox" />
           </div>
-          <div class="form-field-group with-lookup">
+          <div class="kairo-field">
             <label>Credit Balance GL</label>
-            <input type="text" id="creditBalanceGL" name="creditBalanceGL" class="bs-input-text" />
-            <button class="btn-lookup" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
+            <div style="display: flex; gap: 4px;">
+              <input type="text" id="creditBalanceGL" name="creditBalanceGL" class="bs-input-text" style="flex: 1;" />
+              <button class="btn-lookup" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
+            </div>
           </div>
-          <div class="form-field-group with-lookup">
+          <div class="kairo-field">
             <label>Debit Balance GL</label>
-            <input type="text" id="debitBalanceGL" name="debitBalanceGL" class="bs-input-text" />
-            <button class="btn-lookup" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
+            <div style="display: flex; gap: 4px;">
+              <input type="text" id="debitBalanceGL" name="debitBalanceGL" class="bs-input-text" style="flex: 1;" />
+              <button class="btn-lookup" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
+            </div>
           </div>
-          <div class="form-field-group">
+          <div class="kairo-field">
             <label>Close Dormant Days</label>
             <input type="text" id="closeDormantDays" name="closeDormantDays" class="bs-input-text" />
           </div>
         </div>
 
         <!-- Behind The Scene Section -->
-        <div class="section-header">Behind The Scene</div>
-        <div class="behind-scene-section">
-          <div class="behind-scene-grid">
-            <div class="behind-scene-item">
-              <label>Created By</label>
-              <input type="text" class="bs-input-text" readonly />
-            </div>
-            <div class="behind-scene-item">
-              <label>Created On</label>
-              <input type="text" class="bs-input-text" readonly />
-            </div>
-            <div class="behind-scene-item">
-              <label>Modified By</label>
-              <input type="text" class="bs-input-text" readonly />
-            </div>
-            <div class="behind-scene-item">
-              <label>Modified On</label>
-              <input type="text" class="bs-input-text" readonly />
-            </div>
-            <div class="behind-scene-item">
-              <label>Supervised By</label>
-              <input type="text" class="bs-input-text" readonly />
-            </div>
-            <div class="behind-scene-item">
-              <label>Supervised On</label>
+        <div class="section-header">
+          <i class="bi bi-info-circle"></i> Behind The Scene
+        </div>
+        <div class="kairo-grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="kairo-field">
+            <label>Created By</label>
+            <input type="text" class="bs-input-text" readonly />
+          </div>
+          <div class="kairo-field">
+            <label>Created On</label>
+            <input type="text" class="bs-input-text" readonly />
+          </div>
+          <div class="kairo-field">
+            <label>Modified By</label>
+            <input type="text" class="bs-input-text" readonly />
+          </div>
+          <div class="kairo-field">
+            <label>Modified On</label>
+            <input type="text" class="bs-input-text" readonly />
+          </div>
+          <div class="kairo-field">
+            <label>Supervised By</label>
+            <input type="text" class="bs-input-text" readonly />
+          </div>
+          <div class="kairo-field">
+            <label>Supervised On</label>
               <input type="text" class="bs-input-text" readonly />
             </div>
           </div>
