@@ -58,8 +58,9 @@
     const variant = titleOrOptions?.variant || "info";
     
     // Try to use parent page modal if available
-    if (window.parent?.uiAlert && window.parent !== window) {
-      return window.parent.uiAlert(message, titleOrOptions);
+      const parentUi = window.parent?.ProductLgLcUi || window.parent;
+      if (parentUi && typeof parentUi.uiAlert === "function") {
+        return parentUi.uiAlert(message, titleOrOptions);
     }
     
     // Fallback to browser alert
@@ -71,8 +72,9 @@
     const title = typeof titleOrOptions === "string" ? titleOrOptions : titleOrOptions?.title || "Confirm";
     const variant = titleOrOptions?.variant || "warning";
 
-    if (window.parent?.uiConfirm && window.parent !== window) {
-      return window.parent.uiConfirm(message, titleOrOptions);
+      const parentUi = window.parent?.ProductLgLcUi || window.parent;
+      if (parentUi && typeof parentUi.uiConfirm === "function") {
+        return parentUi.uiConfirm(message, titleOrOptions);
     }
 
     const result = window.confirm(`${title}\n\n${message}`);

@@ -723,13 +723,12 @@
   }
 
   /**
-   * Show search modal
+   * Show search modal using Bootstrap Modal API
    */
   function showSearchModal(message = 'Loading...', searchType = 'branch') {
     const modal = document.getElementById('searchModal');
     const tbody = document.getElementById('searchResultsBody');
-    const modalTitle = document.querySelector('.search-modal-title');
-    const filterLabels = document.querySelectorAll('.filter-group label');
+    const modalTitle = document.getElementById('searchModalLabel');
     const headerIdTh = document.getElementById('searchHeaderId');
     const headerNameTh = document.getElementById('searchHeaderName');
     
@@ -738,12 +737,12 @@
     
     if (modal) {
       if (tbody && message) {
-        tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; padding: 20px;">${message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="text-center text-muted" style="padding: 20px;">${message}</td></tr>`;
       }
       
-      // Update modal title and labels based on search type
+      // Update modal title based on search type
       if (modalTitle) {
-        modalTitle.textContent = searchType === 'center' ? 'Search Centers' : searchType === 'contraAccount' ? 'Search Accounts' : 'Search Results';
+        modalTitle.textContent = searchType === 'center' ? 'Search Centers' : searchType === 'contraAccount' ? 'Search Accounts' : 'Search Branches';
       }
       
       // Update table headers
@@ -760,44 +759,43 @@
         }
       }
       
-      if (filterLabels.length >= 2) {
+      // Update filter placeholders
+      const filterIdInput = document.getElementById('filterBranchId');
+      const filterNameInput = document.getElementById('filterBranchName');
+      if (filterIdInput && filterNameInput) {
         if (searchType === 'center') {
-          filterLabels[0].textContent = 'Center ID';
-          filterLabels[1].textContent = 'Center Name';
-          document.getElementById('filterBranchId')?.setAttribute('placeholder', 'Enter Center ID');
-          document.getElementById('filterBranchName')?.setAttribute('placeholder', 'Enter Center Name');
+          filterIdInput.setAttribute('placeholder', 'Enter Center ID');
+          filterNameInput.setAttribute('placeholder', 'Enter Center Name');
         } else if (searchType === 'contraAccount') {
-          filterLabels[0].textContent = 'Account ID';
-          filterLabels[1].textContent = 'Description';
-          document.getElementById('filterBranchId')?.setAttribute('placeholder', 'Enter Account ID');
-          document.getElementById('filterBranchName')?.setAttribute('placeholder', 'Enter Description');
+          filterIdInput.setAttribute('placeholder', 'Enter Account ID');
+          filterNameInput.setAttribute('placeholder', 'Enter Description');
         } else {
-          filterLabels[0].textContent = 'Branch ID';
-          filterLabels[1].textContent = 'Branch Name';
-          document.getElementById('filterBranchId')?.setAttribute('placeholder', 'Enter Branch ID');
-          document.getElementById('filterBranchName')?.setAttribute('placeholder', 'Enter Branch Name');
+          filterIdInput.setAttribute('placeholder', 'Enter Branch ID');
+          filterNameInput.setAttribute('placeholder', 'Enter Branch Name');
         }
       }
       
-      modal.style.display = 'block';
+      // Show modal using Bootstrap API
+      const bsModal = new bootstrap.Modal(modal);
+      bsModal.show();
     }
   }
 
   /**
-   * Close search modal
+   * Close search modal using Bootstrap Modal API
    */
   function closeSearchModal() {
     const modal = document.getElementById('searchModal');
-    if (modal) modal.style.display = 'none';
+    if (modal) {
+      const bsModal = bootstrap.Modal.getInstance(modal);
+      if (bsModal) bsModal.hide();
+    }
   }
 
   /**
    * Initialize search modal handlers
    */
   function initSearchModal() {
-    const closeBtn = document.getElementById('closeSearchModal');
-    const modal = document.getElementById('searchModal');
-    const overlay = modal?.querySelector('.search-modal-overlay');
     const applyFilterBtn = document.getElementById('applyFilterBtn');
     const clearFilterBtn = document.getElementById('clearFilterBtn');
     const filterBranchId = document.getElementById('filterBranchId');
@@ -805,14 +803,6 @@
     
     // Store current search type
     let currentSearchType = 'branch';
-    
-    if (closeBtn) {
-      closeBtn.addEventListener('click', closeSearchModal);
-    }
-    
-    if (overlay) {
-      overlay.addEventListener('click', closeSearchModal);
-    }
     
     if (applyFilterBtn) {
       applyFilterBtn.addEventListener('click', async () => {
@@ -1091,46 +1081,55 @@
   function displayViewAllModal(data) {
     const transactions = data.Details || data || [];
     
-    // Create modal HTML
+    // Remove existing modal if any
+    const existingModal = document.getElementById('viewAllModal');
+    if (existingModal) {
+      existingModal.remove();
+    }
+    
+    // Create Bootstrap modal HTML
     const modalHtml = `
-      <div class="view-all-modal-overlay" id="viewAllModalOverlay">
-        <div class="view-all-modal">
-          <div class="view-all-modal-header">
-            <h3>Group Collection Transactions</h3>
-            <button class="view-all-modal-close" id="closeViewAllModal">×</button>
-          </div>
-          <div class="view-all-modal-body">
-            ${transactions.length > 0 ? `
-              <table class="view-all-table" id="viewAllTable">
-                <thead>
-                  <tr>
-                    <th>Batch ID</th>
-                    <th>Serial ID</th>
-                    <th>Group ID</th>
-                    <th>Group Name</th>
-                    <th>Is Posted</th>
-                    <th>Loan Scheme</th>
-                    <th>Loan Scheme ID</th>
-                    <th>Officer ID</th>
-                    <th>Officer Name</th>
-                    <th>Total Collection</th>
-                    <th>Value Date</th>
-                  </tr>
-                </thead>
-                <tbody id="viewAllTableBody">
-                </tbody>
-              </table>
-            ` : '<p style="text-align: center; padding: 20px; color: #64748b;">No transactions found.</p>'}
+      <div class="modal fade" id="viewAllModal" tabindex="-1" aria-labelledby="viewAllModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+              <div>
+                <p class="mb-0 small">Group Collection</p>
+                <h5 class="modal-title" id="viewAllModalLabel">All Transactions</h5>
+              </div>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              ${transactions.length > 0 ? `
+                <div class="table-responsive">
+                  <table class="table table-bordered table-hover table-sm">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Batch ID</th>
+                        <th>Serial ID</th>
+                        <th>Group ID</th>
+                        <th>Group Name</th>
+                        <th>Is Posted</th>
+                        <th>Loan Scheme</th>
+                        <th>Officer ID</th>
+                        <th>Officer Name</th>
+                        <th style="text-align: right;">Total Collection</th>
+                        <th>Value Date</th>
+                      </tr>
+                    </thead>
+                    <tbody id="viewAllTableBody">
+                    </tbody>
+                  </table>
+                </div>
+              ` : '<p class="text-center text-muted py-4">No transactions found.</p>'}
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
           </div>
         </div>
       </div>
     `;
-    
-    // Remove existing modal if any
-    const existingModal = document.getElementById('viewAllModalOverlay');
-    if (existingModal) {
-      existingModal.remove();
-    }
     
     // Add modal to body
     document.body.insertAdjacentHTML('beforeend', modalHtml);
@@ -1147,7 +1146,6 @@
           <td>${trx.GroupName || ''}</td>
           <td>${trx.IsPosted ? 'Yes' : 'No'}</td>
           <td>${trx.LoanScheme || ''}</td>
-          <td>${trx.LoanSchemeID || ''}</td>
           <td>${trx.OfficerID || ''}</td>
           <td>${trx.OfficerName || ''}</td>
           <td style="text-align: right;">${formatCurrency(trx.TotalCollection || 0)}</td>
@@ -1162,30 +1160,15 @@
       });
     }
     
-    // Add close event listeners
-    const closeBtn = document.getElementById('closeViewAllModal');
-    const overlay = document.getElementById('viewAllModalOverlay');
+    // Show the modal using Bootstrap
+    const modalElement = document.getElementById('viewAllModal');
+    const bsModal = new bootstrap.Modal(modalElement);
+    bsModal.show();
     
-    if (closeBtn) {
-      closeBtn.addEventListener('click', () => overlay.remove());
-    }
-    
-    if (overlay) {
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) {
-          overlay.remove();
-        }
-      });
-    }
-    
-    // Close on Escape key
-    const handleEscape = (e) => {
-      if (e.key === 'Escape') {
-        overlay.remove();
-        document.removeEventListener('keydown', handleEscape);
-      }
-    };
-    document.addEventListener('keydown', handleEscape);
+    // Clean up modal from DOM when hidden
+    modalElement.addEventListener('hidden.bs.modal', () => {
+      modalElement.remove();
+    });
   }
 
   /**
@@ -1204,10 +1187,13 @@
     }
     
     try {
-      // Close the modal
-      const modal = document.querySelector('.view-all-modal-overlay');
-      if (modal) {
-        modal.remove();
+      // Close the Bootstrap modal
+      const modalElement = document.getElementById('viewAllModal');
+      if (modalElement) {
+        const bsModal = bootstrap.Modal.getInstance(modalElement);
+        if (bsModal) {
+          bsModal.hide();
+        }
       }
       
       // Get branch ID from form or default
@@ -1314,31 +1300,31 @@
     
     // === Bind Behind The Scene Section ===
     if (summaryData) {
-      if (formElements.savingBalanceField) formElements.savingBalanceField.value = formatCurrency(summaryData.SavingBalance || 0);
-      if (formElements.osLoanBalanceField) formElements.osLoanBalanceField.value = formatCurrency(Math.abs(summaryData.LoanBalance || 0));
-      if (formElements.memberField) formElements.memberField.value = summaryData.NoOfMember || 0;
-      if (formElements.totalLoanAmountField) formElements.totalLoanAmountField.value = formatCurrency(summaryData.TotalLoanAmt || 0);
+      if (formElements.savingBalanceField) formElements.savingBalanceField.textContent = formatCurrency(summaryData.SavingBalance || 0);
+      if (formElements.osLoanBalanceField) formElements.osLoanBalanceField.textContent = formatCurrency(Math.abs(summaryData.LoanBalance || 0));
+      if (formElements.memberField) formElements.memberField.textContent = summaryData.NoOfMember || 0;
+      if (formElements.totalLoanAmountField) formElements.totalLoanAmountField.textContent = formatCurrency(summaryData.TotalLoanAmt || 0);
       
       // Calculate net balance (Saving - Loan)
       const netBalance = (summaryData.SavingBalance || 0) + (summaryData.LoanBalance || 0);
-      if (formElements.netBalanceField) formElements.netBalanceField.value = formatCurrency(netBalance);
+      if (formElements.netBalanceField) formElements.netBalanceField.textContent = formatCurrency(netBalance);
       
       // Saving/OS Loan Ratio
-      if (formElements.savingOsLoanPctField) formElements.savingOsLoanPctField.value = summaryData.SavingLoanRatio || 0;
+      if (formElements.savingOsLoanPctField) formElements.savingOsLoanPctField.textContent = summaryData.SavingLoanRatio || 0;
     }
     
     // Created/Supervised By/On
-    if (formElements.createdByField) formElements.createdByField.value = headerData.CreatedBy || '';
-    if (formElements.supervisedByField) formElements.supervisedByField.value = headerData.SupervisionID || '';
+    if (formElements.createdByField) formElements.createdByField.textContent = headerData.CreatedBy || '';
+    if (formElements.supervisedByField) formElements.supervisedByField.textContent = headerData.SupervisionID || '';
     
     if (formElements.createdOnField && headerData.CreatedOn) {
       const createdOn = new Date(headerData.CreatedOn);
-      formElements.createdOnField.value = createdOn.toLocaleString();
+      formElements.createdOnField.textContent = createdOn.toLocaleString();
     }
     
     if (formElements.supervisedOnField && headerData.SupervisionOn) {
       const supervisedOn = new Date(headerData.SupervisionOn);
-      formElements.supervisedOnField.value = supervisedOn.toLocaleString();
+      formElements.supervisedOnField.textContent = supervisedOn.toLocaleString();
     }
     
     // === Bind Grid Data (Details02) ===
@@ -1578,10 +1564,10 @@
     
     // Populate Behind The Scene fields
     if (groupDetails.SavingBalance !== undefined && formElements.savingBalanceField) {
-      formElements.savingBalanceField.value = formatCurrency(groupDetails.SavingBalance || 0);
+      formElements.savingBalanceField.textContent = formatCurrency(groupDetails.SavingBalance || 0);
     }
     if (groupDetails.LoanBalance !== undefined && formElements.osLoanBalanceField) {
-      formElements.osLoanBalanceField.value = formatCurrency(groupDetails.LoanBalance || 0);
+      formElements.osLoanBalanceField.textContent = formatCurrency(groupDetails.LoanBalance || 0);
     }
     
     // Calculate Net Balance (Saving Balance - Loan Balance)
@@ -1589,17 +1575,17 @@
       const savingBalance = parseFloat(groupDetails.SavingBalance || 0);
       const loanBalance = parseFloat(groupDetails.LoanBalance || 0);
       const netBalance = savingBalance - loanBalance;
-      formElements.netBalanceField.value = formatCurrency(netBalance);
+      formElements.netBalanceField.textContent = formatCurrency(netBalance);
     }
     
     if (groupDetails.NoOfMember !== undefined && formElements.memberField) {
-      formElements.memberField.value = groupDetails.NoOfMember || '';
+      formElements.memberField.textContent = groupDetails.NoOfMember || '';
     }
     if (groupDetails.SavingLoanRatio !== undefined && formElements.savingOsLoanPctField) {
-      formElements.savingOsLoanPctField.value = groupDetails.SavingLoanRatio || '';
+      formElements.savingOsLoanPctField.textContent = groupDetails.SavingLoanRatio || '';
     }
     if (groupDetails.TotalLoanAmt !== undefined && formElements.totalLoanAmountField) {
-      formElements.totalLoanAmountField.value = formatCurrency(groupDetails.TotalLoanAmt || 0);
+      formElements.totalLoanAmountField.textContent = formatCurrency(groupDetails.TotalLoanAmt || 0);
     }
     
     // Populate the Group Projection Details table
@@ -1667,6 +1653,39 @@
   function calculateTotals(gridData) {
     const totalExpected = gridData.reduce((sum, row) => sum + (parseFloat(row.ExpectedAmount || row.expectedAmount || 0)), 0);
     const totalReceived = gridData.reduce((sum, row) => sum + (parseFloat(row.ReceivedAmount || row.receivedAmount || 0)), 0);
+    
+    if (formElements.totalExpectedField) {
+      formElements.totalExpectedField.value = formatCurrency(totalExpected);
+    }
+    if (formElements.totalReceivedField) {
+      formElements.totalReceivedField.value = formatCurrency(totalReceived);
+    }
+  }
+
+  /**
+   * Update totals from DOM inputs (used by event listeners)
+   */
+  function updateTotals() {
+    if (!formElements.projectionDetailsBody) return;
+    
+    let totalExpected = 0;
+    let totalReceived = 0;
+    
+    const rows = formElements.projectionDetailsBody.querySelectorAll('tr');
+    rows.forEach(row => {
+      const cells = row.querySelectorAll('td');
+      if (cells.length >= 4) {
+        // Expected amount is in 3rd column (index 2)
+        const expectedText = cells[2]?.textContent || '0';
+        totalExpected += parseFloat(expectedText.replace(/,/g, '')) || 0;
+        
+        // Received amount input is in 4th column (index 3)
+        const receivedInput = cells[3]?.querySelector('input');
+        if (receivedInput) {
+          totalReceived += parseFloat(receivedInput.value) || 0;
+        }
+      }
+    });
     
     if (formElements.totalExpectedField) {
       formElements.totalExpectedField.value = formatCurrency(totalExpected);
@@ -2086,16 +2105,16 @@
     if (formElements.narrationField) formElements.narrationField.value = '';
     
     // Clear Behind The Scene section
-    if (formElements.savingBalanceField) formElements.savingBalanceField.value = '';
-    if (formElements.memberField) formElements.memberField.value = '';
-    if (formElements.osLoanBalanceField) formElements.osLoanBalanceField.value = '';
-    if (formElements.netBalanceField) formElements.netBalanceField.value = '';
-    if (formElements.savingOsLoanPctField) formElements.savingOsLoanPctField.value = '';
-    if (formElements.totalLoanAmountField) formElements.totalLoanAmountField.value = '';
-    if (formElements.createdByField) formElements.createdByField.value = '';
-    if (formElements.supervisedByField) formElements.supervisedByField.value = '';
-    if (formElements.createdOnField) formElements.createdOnField.value = '';
-    if (formElements.supervisedOnField) formElements.supervisedOnField.value = '';
+    if (formElements.savingBalanceField) formElements.savingBalanceField.textContent = '';
+    if (formElements.memberField) formElements.memberField.textContent = '';
+    if (formElements.osLoanBalanceField) formElements.osLoanBalanceField.textContent = '';
+    if (formElements.netBalanceField) formElements.netBalanceField.textContent = '';
+    if (formElements.savingOsLoanPctField) formElements.savingOsLoanPctField.textContent = '';
+    if (formElements.totalLoanAmountField) formElements.totalLoanAmountField.textContent = '';
+    if (formElements.createdByField) formElements.createdByField.textContent = '';
+    if (formElements.supervisedByField) formElements.supervisedByField.textContent = '';
+    if (formElements.createdOnField) formElements.createdOnField.textContent = '';
+    if (formElements.supervisedOnField) formElements.supervisedOnField.textContent = '';
     
     // Clear totals
     if (formElements.totalExpectedField) formElements.totalExpectedField.value = '';
@@ -2114,11 +2133,38 @@
     initializeElements();
     bindEvents();
     initSearchModal();
+    wireSectionToggles();
     ensureToastContainer();
     loadTransactionTypeDropdown();
     initializeDatePicker();
     disableCollectionSection(); // Disable collection section on page load
     console.log('Group Collection module initialized');
+  }
+
+  /**
+   * Wire section toggle functionality
+   */
+  function wireSectionToggles() {
+    document.querySelectorAll('[data-section-toggle]').forEach(header => {
+      header.addEventListener('click', function() {
+        const section = this.closest('[data-section]');
+        const content = section?.querySelector('[data-section-content]');
+        const toggleBtn = this.querySelector('.section-toggle-btn');
+        const icon = toggleBtn?.querySelector('i');
+        
+        if (content) {
+          const isHidden = content.hidden;
+          content.hidden = !isHidden;
+          
+          if (icon) {
+            icon.className = isHidden ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+          }
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          }
+        }
+      });
+    });
   }
 
   /**
@@ -2138,8 +2184,9 @@
         }
       });
       
-      // Make calendar icon clickable
-      const calendarIcon = formElements.valueDateField.parentElement.querySelector('.date-picker-icon');
+      // Make calendar icon clickable - search within the input-group container
+      const inputGroup = formElements.valueDateField.closest('.input-group');
+      const calendarIcon = inputGroup ? inputGroup.querySelector('.date-picker-icon') : null;
       if (calendarIcon) {
         calendarIcon.addEventListener('click', function(e) {
           e.preventDefault();
@@ -2179,12 +2226,11 @@
    * Ensure toast container exists
    */
   function ensureToastContainer() {
-    let container = document.querySelector('.kairo-toast-container');
+    let container = document.querySelector('.toast-container');
     if (!container) {
       container = document.createElement('div');
-      container.className = 'kairo-toast-container';
-      container.setAttribute('aria-live', 'polite');
-      container.setAttribute('aria-atomic', 'true');
+      container.className = 'toast-container position-fixed top-0 end-0 p-3';
+      container.style.zIndex = '1100';
       document.body.appendChild(container);
     }
   }
@@ -2193,43 +2239,40 @@
    * Show toast notification
    */
   function showToast(message, { title = 'Notification', variant = 'info', timeoutMs = 5000 } = {}) {
-    const container = document.querySelector('.kairo-toast-container');
+    const container = document.querySelector('.toast-container');
     if (!container) return;
 
-    const toast = document.createElement('div');
-    toast.className = `kairo-toast kairo-toast--${variant}`;
-    
-    const toastTitle = document.createElement('div');
-    toastTitle.className = 'kairo-toast__title';
-    toastTitle.innerHTML = `${title}<button class="kairo-toast__close" aria-label="Close">×</button>`;
-    
-    const toastBody = document.createElement('div');
-    toastBody.className = 'kairo-toast__body';
-    toastBody.textContent = message;
-    
-    toast.appendChild(toastTitle);
-    toast.appendChild(toastBody);
-    container.appendChild(toast);
+    // Map variant to Bootstrap color classes
+    const variantMap = {
+      success: 'text-bg-success',
+      error: 'text-bg-danger',
+      warning: 'text-bg-warning',
+      info: 'text-bg-info'
+    };
+    const colorClass = variantMap[variant] || 'text-bg-info';
 
-    // Close button handler
-    const closeBtn = toast.querySelector('.kairo-toast__close');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', () => {
-        toast.remove();
-      });
-    }
+    const toastId = 'toast-' + Date.now();
+    const toastHtml = `
+      <div id="${toastId}" class="toast ${colorClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="${timeoutMs}">
+        <div class="toast-header ${colorClass}">
+          <strong class="me-auto">${title}</strong>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+          ${message}
+        </div>
+      </div>
+    `;
+    
+    container.insertAdjacentHTML('beforeend', toastHtml);
+    const toastEl = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastEl);
+    toast.show();
 
-    // Show toast
-    setTimeout(() => toast.classList.add('is-show'), 10);
-
-    // Auto remove
-    if (timeoutMs > 0) {
-      setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(100%)';
-        setTimeout(() => toast.remove(), 300);
-      }, timeoutMs);
-    }
+    // Remove from DOM after hidden
+    toastEl.addEventListener('hidden.bs.toast', () => {
+      toastEl.remove();
+    });
   }
 
   /**

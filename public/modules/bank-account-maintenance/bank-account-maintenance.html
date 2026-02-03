@@ -9,135 +9,295 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="../../assets/css/styles.css">
-  <link rel="stylesheet" href="../account-maintenance/modern-account-maintenance.css">
-        <link rel="stylesheet" href="bank-account-maintenance.css?v=20260130_20">
+
+    <style>
+        /* Scoped to this module only; does not modify global styles.css */
+        [data-module="bank-account-maintenance"] .main-container {
+            min-height: 100vh;
+        }
+
+        /* Match Account Maintenance canvas */
+        [data-module="bank-account-maintenance"] .form-content {
+            background: #eef2f7;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            padding: 18px 22px;
+        }
+
+        /* Centered white card like Account Maintenance */
+        [data-module="bank-account-maintenance"] .bam-form-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            box-shadow: 0 6px 18px rgba(44, 62, 80, 0.08);
+            padding: 18px 18px 14px;
+            width: 100%;
+            max-width: none;
+            margin: 0;
+        }
+
+        /* Section title bar (teal) like the screenshot */
+        [data-module="bank-account-maintenance"] .bam-bar-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            margin: 0 0 14px;
+            background: #3f6f85;
+            color: #ffffff;
+            border-radius: 8px;
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+        [data-module="bank-account-maintenance"] .bam-bar-header i {
+            font-size: 14px;
+            color: #ffffff;
+            opacity: 0.95;
+        }
+
+        /* Form layout: labels on top (like screenshot) */
+        [data-module="bank-account-maintenance"] .form-row.two-col {
+            gap: 18px;
+        }
+        [data-module="bank-account-maintenance"] .form-row.two-col .col {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+        }
+        [data-module="bank-account-maintenance"] .form-row.two-col .col label,
+        [data-module="bank-account-maintenance"] .form-row > label {
+            min-width: auto;
+            text-align: left;
+            padding-right: 0;
+            font-weight: 700;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        /* Key fields keep the teal accent like Account Maintenance */
+        [data-module="bank-account-maintenance"] .bam-label--key {
+            color: #3f6f85;
+            font-weight: 800;
+        }
+
+        /* Non-editable / behind-the-scene labels stay muted */
+        [data-module="bank-account-maintenance"] .bam-label--muted {
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Input typography close to Account Maintenance */
+        [data-module="bank-account-maintenance"] .bam-form-card .form-control,
+        [data-module="bank-account-maintenance"] .bam-form-card .form-select {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        /* Shorter field lengths for specific inputs */
+        [data-module="bank-account-maintenance"] #startDate,
+        [data-module="bank-account-maintenance"] #bankOpeningBalanceDate {
+            flex: 0 1 160px;
+            width: 160px;
+            max-width: 100%;
+        }
+        [data-module="bank-account-maintenance"] #bankOpeningBalance {
+            width: min(100%, 220px);
+        }
+
+        /* ReconciliationKeys row: keep label on top + align items */
+        [data-module="bank-account-maintenance"] .bam-checklist {
+            margin-top: 2px;
+        }
+        [data-module="bank-account-maintenance"] .bam-checklist span {
+            font-size: 12px;
+            color: #0f172a;
+            font-weight: 500;
+        }
+
+        /* Lookup/date buttons: match dark-teal search button feel */
+        [data-module="bank-account-maintenance"] .btn-lookup {
+            border-color: #3f6f85;
+            background: #3f6f85;
+            color: #ffffff;
+        }
+        [data-module="bank-account-maintenance"] .btn-lookup:hover {
+            background: #355f73;
+            border-color: #355f73;
+            color: #ffffff;
+        }
+
+        /* Right action panel like screenshot */
+        [data-module="bank-account-maintenance"] .action-panel {
+            width: 150px;
+            background: #eef2f7;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border-left: 1px solid #e2e8f0;
+            box-shadow: none;
+        }
+        [data-module="bank-account-maintenance"] .action-buttons {
+            gap: 10px;
+            margin-top: auto;
+        }
+        [data-module="bank-account-maintenance"] .action-buttons .btn-action {
+            height: 76px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        [data-module="bank-account-maintenance"] .action-buttons .btn-action i {
+            font-size: 18px;
+            margin: 0 !important;
+            opacity: 0.9;
+        }
+        [data-module="bank-account-maintenance"] #viewBtn {
+            background: #3f6f85;
+            border-color: #3f6f85;
+            color: #ffffff;
+        }
+        [data-module="bank-account-maintenance"] #viewBtn:hover:not(:disabled) {
+            background: #355f73;
+            border-color: #355f73;
+            color: #ffffff;
+        }
+
+        /* Remove section-header accent bar for this module (we use bam-bar-header) */
+        [data-module="bank-account-maintenance"] .bam-section-header--no-accent::before {
+            display: none;
+        }
+    </style>
 </head>
 
 <body>
     <div class="window" data-module="bank-account-maintenance">
         <!-- Main Container -->
-        <div class="main-container">
+        <div class="main-container" style="position: relative; z-index: 1;">
             <!-- Form Content -->
             <div class="form-content">
-                <!-- Application Details Section -->
-                <div class="section-header">
-                    <i class="bi bi-ui-checks-grid"></i>
-                    <span>Application Details</span>
-                </div>
+                <div class="bam-form-card">
+                    <!-- Application Details Section -->
+                    <div class="bam-bar-header" aria-label="Application Details">
+                        <i class="bi bi-ui-checks-grid" aria-hidden="true"></i>
+                        <span>Application Details</span>
+                    </div>
 
-                <div class="form-grid two-col">
-                    <!-- GL Account ID -->
-                    <div class="cbs-field">
-                        <label class="cbs-label" for="glAccountId">GlAccountId</label>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <div class="split-input">
-                                <input id="glAccountId" type="text" class="form-control split-part" placeholder="Type GL Account ID">
-                                <span class="separator"></span>
-                                <input id="glAccountDescription" type="text" class="form-control split-part" readonly>
-                            </div>
-                            <button class="btn btn-lookup" type="button" aria-label="Lookup GL Account">🔍</button>
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label class="bam-label--key" for="glAccountId">GlAccountId</label>
+                        <div class="d-flex align-items-center gap-2 flex-grow-1">
+                            <input id="glAccountId" type="text" class="form-control" placeholder="Type GL Account ID">
+                            <input id="glAccountDescription" type="text" class="form-control" readonly aria-readonly="true">
+                            <button class="btn btn-lookup" type="button" aria-label="Lookup GL Account" title="Lookup GL Account">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Base Branch -->
-                    <div class="cbs-field">
-                        <label class="cbs-label" for="baseBranch">BaseBranch</label>
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <div class="split-input">
-                                <input id="baseBranch" type="text" class="form-control split-part" placeholder="Type Base Branch">
-                                <span class="separator"></span>
-                                <input id="baseBranchDescription" type="text" class="form-control split-part" readonly>
-                            </div>
-                            <button class="btn btn-lookup" type="button" aria-label="Lookup Base Branch">🔍</button>
+                    <div class="col">
+                        <label class="bam-label--key" for="baseBranch">BaseBranch</label>
+                        <div class="d-flex align-items-center gap-2 flex-grow-1">
+                            <input id="baseBranch" type="text" class="form-control" placeholder="Type Base Branch">
+                            <input id="baseBranchDescription" type="text" class="form-control" readonly aria-readonly="true">
+                            <button class="btn btn-lookup" type="button" aria-label="Lookup Base Branch" title="Lookup Base Branch">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="form-grid two-col">
-                    <!-- Bank Account Details -->
-                    <div class="cbs-field">
-                        <label class="cbs-label" for="bankAccountNo">BankAccountNo</label>
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label class="bam-label--key" for="bankAccountNo">BankAccountNo</label>
                         <input id="bankAccountNo" type="text" class="form-control">
                     </div>
-                    <div class="cbs-field">
-                        <label class="cbs-label" for="bankAccountName">BankAccountName</label>
+                    <div class="col">
+                        <label class="bam-label--key" for="bankAccountName">BankAccountName</label>
                         <input id="bankAccountName" type="text" class="form-control">
                     </div>
                 </div>
 
-                <!-- Reconciliation Keys -->
-                <div class="cbs-field">
-                    <label class="cbs-label">ReconciliationKeys</label>
-                    <div class="checkbox-group">
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="checkIdAmount">
-                            <label for="checkIdAmount">Cheque ID + Amount</label>
-                        </div>
-                        <div class="checkbox-item">
-                            <input type="checkbox" id="referenceNoAmount">
-                            <label for="referenceNoAmount">Reference No + Amount</label>
+                    <div class="form-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                        <label>ReconciliationKeys</label>
+                        <div class="d-flex flex-column gap-2 bam-checklist">
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="checkbox" class="checkbox" id="checkIdAmount" aria-label="Cheque ID + Amount">
+                                <span>Cheque ID + Amount</span>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="checkbox" class="checkbox" id="referenceNoAmount" aria-label="Reference No + Amount">
+                                <span>Reference No + Amount</span>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="form-grid two-col">
-                    <!-- Start Date and Bank Opening Balance Date -->
-                    <div class="cbs-field small-input">
-                        <label class="cbs-label" for="startDate">StartDate</label>
-                        <div class="bam-date-row">
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label class="bam-label--key" for="startDate">StartDate</label>
+                        <div class="d-flex align-items-center gap-2 flex-grow-1">
                             <input id="startDate" type="text" class="form-control" placeholder="DD/Mon/YYYY" readonly aria-readonly="true">
-                            <button class="btn btn-outline-secondary bam-date-btn" type="button" id="startDatePickBtn" aria-label="Pick Start Date">
-                                <i class="bi bi-calendar3"></i>
+                            <button class="btn btn-lookup" type="button" id="startDatePickBtn" aria-label="Pick Start Date" title="Pick Start Date">
+                                <i class="bi bi-calendar3" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
-                    <div class="cbs-field small-input">
-                        <label class="cbs-label" for="bankOpeningBalanceDate">BankOpeningBalanceDate</label>
-                        <div class="bam-date-row">
+                    <div class="col">
+                        <label class="bam-label--key" for="bankOpeningBalanceDate">BankOpeningBalanceDate</label>
+                        <div class="d-flex align-items-center gap-2 flex-grow-1">
                             <input id="bankOpeningBalanceDate" type="text" class="form-control" placeholder="DD/Mon/YYYY" readonly aria-readonly="true">
-                            <button class="btn btn-outline-secondary bam-date-btn" type="button" id="bankOpeningBalanceDatePickBtn" aria-label="Pick Bank Opening Balance Date">
-                                <i class="bi bi-calendar3"></i>
+                            <button class="btn btn-lookup" type="button" id="bankOpeningBalanceDatePickBtn" aria-label="Pick Bank Opening Balance Date" title="Pick Bank Opening Balance Date">
+                                <i class="bi bi-calendar3" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- Bank Opening Balance -->
-                <div class="cbs-field small-input">
-                    <label class="cbs-label" for="bankOpeningBalance">BankOpeningBalance</label>
+                <div class="form-row">
+                    <label class="bam-label--key" for="bankOpeningBalance">BankOpeningBalance</label>
                     <input id="bankOpeningBalance" type="text" class="form-control">
                 </div>
 
-                <!-- Behind The Scene Section -->
-                <div class="section-header">
-                    <i class="bi bi-info-circle"></i>
-                    <span>Behind The Scene</span>
+                    <!-- Behind The Scene Section -->
+                    <div class="bam-bar-header" aria-label="Behind The Scene" style="margin-top: 16px;">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <span>Behind The Scene</span>
+                    </div>
+
+                <div class="form-row two-col">
+                    <div class="col">
+                        <label class="bam-label--muted" for="glSyncDate">GlSyncDate</label>
+                        <input id="glSyncDate" type="text" class="form-control" readonly aria-readonly="true">
+                    </div>
+                    <div class="col">
+                        <label class="bam-label--muted" for="reconciliationDate">ReconciliationDate</label>
+                        <input id="reconciliationDate" type="text" class="form-control" readonly aria-readonly="true">
+                    </div>
                 </div>
 
-                <div class="form-grid two-col">
-                    <div class="cbs-field">
-                        <label class="cbs-label" for="glSyncDate">GlSyncDate</label>
-                        <input id="glSyncDate" type="text" class="form-control" readonly>
-                    </div>
-                    <div class="cbs-field">
-                        <label class="cbs-label" for="reconciliationDate">ReconciliationDate</label>
-                        <input id="reconciliationDate" type="text" class="form-control" readonly>
-                    </div>
+                    <!-- Web banking fields would go here -->
                 </div>
-
-                <!-- Web banking fields would go here -->
             </div>
 
             <!-- Right Action Panel -->
             <div class="action-panel">
                 <div class="action-buttons">
-                    <button class="btn-action underline" id="viewBtn">View</button>
-                    <button class="btn-action underline" id="addBtn">Add</button>
-                    <button class="btn-action underline" id="synchronizeBtn">Synchronize</button>
-                    <button class="btn-action" id="editBtn">Edit</button>
-                    <button class="btn-action" id="deleteBtn">Delete</button>
-                    <button class="btn-action" id="saveBtn">Save</button>
-                    <button class="btn-action" id="cancelBtn">Cancel</button>
+                    <button class="btn-action btn-view" type="button" id="viewBtn"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
+                    <button class="btn-action" type="button" id="addBtn"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add</button>
+                    <button class="btn-action" type="button" id="synchronizeBtn"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Synchronize</button>
+                    <button class="btn-action" type="button" id="editBtn"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
+                    <button class="btn-action" type="button" id="deleteBtn"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete</button>
+                    <button class="btn-action" type="button" id="saveBtn"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save</button>
+                    <button class="btn-action btn-cancel" type="button" id="cancelBtn"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button>
                 </div>
             </div>
         </div>
