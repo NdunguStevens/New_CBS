@@ -554,6 +554,24 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load Other Static Data service
+   * @returns {Promise} Resolves when other static data service is loaded
+   */
+  async function loadOtherStaticDataService() {
+    await loadCore();
+    await loadScript(assetUrl('services/static-data/otherStaticDataService.js'));
+  }
+
+  /**
+   * Load Bank Search service
+   * @returns {Promise} Resolves when bank search service is loaded
+   */
+  async function loadBankSearchService() {
+    await loadCore();
+    await loadScript(assetUrl('services/bankSearchService.js'));
+  }
+
+  /**
    * Load System Utilities service
    * @returns {Promise} Resolves when system utilities service is loaded
    */
@@ -729,6 +747,8 @@ async function loadBaseRatesService() {
     loadChargeService,
     loadOverdraftService,
     loadStaticDataService,
+    loadOtherStaticDataService,
+    loadBankSearchService,
     loadSystemUtilitiesService,
     loadFixedAssetsService,
     loadGroupInsuranceTypeService,
