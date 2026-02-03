@@ -2008,8 +2008,8 @@
   }
 
   function bindSideButtons() {
-    // Find the side panel buttons using the de-action-panel structure or direct data attributes
-    const sideButtonsContainer = qs('.de-action-panel');
+    // Find the side panel buttons using the action-panel structure or direct data attributes
+    const sideButtonsContainer = qs('.action-panel');
     const allActionBtns = qsa('[data-rd-action]');
 
     // Combine buttons from container and from direct selection for robustness
@@ -2432,23 +2432,23 @@
   // ========== Section Toggle Functionality ==========
   // Run immediately since script is at end of body (DOM is ready)
   (function initSectionToggles() {
-    document.querySelectorAll('.de-card [data-section-toggle]').forEach(header => {
+    document.querySelectorAll('.form-section [data-section-toggle]').forEach(header => {
       // Make header clickable with cursor pointer
       header.style.cursor = 'pointer';
 
       header.addEventListener('click', function (e) {
         // Don't toggle if clicking on record count or other interactive elements
-        if (e.target.closest('.de-record-count')) return;
+        if (e.target.closest('.record-count')) return;
 
         e.preventDefault();
         e.stopPropagation();
 
-        const section = this.closest('.de-card');
+        const section = this.closest('.form-section');
         if (!section) return;
 
         const content = section.querySelector('[data-section-content]');
-        const icon = this.querySelector('.de-btn-icon i') || this.querySelector('.de-card__toolbar .de-btn-icon i');
-        const toggleBtn = this.querySelector('.de-btn-icon') || this.querySelector('.de-card__toolbar .de-btn-icon');
+        const icon = this.querySelector('.section-toggle-btn i');
+        const toggleBtn = this.querySelector('.section-toggle-btn');
 
         if (content) {
           const isHidden = content.hidden;
@@ -2468,9 +2468,9 @@
     });
 
     // ========== Title Bar Controls ==========
-    document.querySelectorAll('.de-title-btn[data-action]').forEach(btn => {
+    document.querySelectorAll('.title-btn[data-window-action]').forEach(btn => {
       btn.addEventListener('click', function () {
-        const action = this.getAttribute('data-action');
+        const action = this.getAttribute('data-window-action');
         if (action === 'close') {
           if (window.parent && window.parent !== window) {
             window.parent.postMessage({ type: 'close-rule-details' }, '*');
@@ -2517,13 +2517,13 @@
     };
 
     // ========== Set Active State for Action Buttons ==========
-    document.querySelectorAll('.de-action-panel .de-action-btn[data-rd-action]').forEach(btn => {
+    document.querySelectorAll('.action-panel .btn-action[data-rd-action]').forEach(btn => {
       btn.addEventListener('click', function () {
         // Remove active from all buttons except save/cancel
         const action = this.getAttribute('data-rd-action');
         if (['view', 'add', 'edit'].includes(action)) {
-          document.querySelectorAll('.de-action-panel .de-action-btn').forEach(b => b.classList.remove('de-action-btn--default'));
-          this.classList.add('de-action-btn--default');
+          document.querySelectorAll('.action-panel .btn-action').forEach(b => b.classList.remove('underline'));
+          this.classList.add('underline');
         }
       });
     });

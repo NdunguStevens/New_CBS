@@ -2,6 +2,21 @@
   if (window.__kairoFixedAssetMaintenanceLoaded) return;
   window.__kairoFixedAssetMaintenanceLoaded = true;
 
+  // ========== Mode Constants ==========
+  const MODES = {
+    VIEW: 'View',
+    ADD: 'Add',
+    UPDATE: 'Update'
+  };
+
+  // ========== State Management ==========
+  const famState = {
+    mode: MODES.VIEW,
+    hasLoaded: false,
+    canAddFromId: false,
+    originalData: null
+  };
+
   function qs(sel, root = document) {
     return root.querySelector(sel);
   }
@@ -23,11 +38,168 @@
     return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
-  function getActionButton(label) {
-    const desired = String(label || '').trim().toLowerCase();
+  function getActionButton(action) {
+    const desired = String(action || '').trim().toLowerCase();
+    // Try new data-fam-action attribute first
+    const newBtn = qs(`[data-fam-action="${desired}"]`);
+    if (newBtn) return newBtn;
+    // Fallback to legacy selector
     return qsa('.cm-legacy-actions .cm-shell__action').find(
       (btn) => (btn.textContent || '').trim().toLowerCase() === desired
     );
+  }
+
+  function getFamActionButtons() {
+    return {
+      view: qs('[data-fam-action="view"]'),
+      add: qs('[data-fam-action="add"]'),
+      edit: qs('[data-fam-action="edit"]'),
+      del: qs('[data-fam-action="delete"]'),
+      save: qs('[data-fam-action="save"]'),
+      cancel: qs('[data-fam-action="cancel"]')
+    };
+  }
+
+  function setButtonDisabled(buttonEl, disabled) {
+    if (!buttonEl) return;
+    const isDisabled = !!disabled;
+    buttonEl.disabled = isDisabled;
+    if (isDisabled) {
+      buttonEl.setAttribute('disabled', '');
+      buttonEl.setAttribute('aria-disabled', 'true');
+    } else {
+      buttonEl.removeAttribute('disabled');
+      buttonEl.setAttribute('aria-disabled', 'false');
+    }
+  }
+
+  function setButtonActive(buttonEl, active) {
+    if (!buttonEl) return;
+    if (active) {
+      buttonEl.classList.add('active');
+    } else {
+      buttonEl.classList.remove('active');
+    }
+  }
+
+  function updateFamActionButtons() {
+    const { view, add, edit, del, save, cancel } = getFamActionButtons();
+
+    const isEditable = famState.mode === MODES.ADD || famState.mode === MODES.UPDATE;
+    const canCancelInView = famState.hasLoaded || famState.canAddFromId;
+
+    // View button: active in VIEW mode
+    setButtonActive(view, famState.mode === MODES.VIEW);
+    setButtonDisabled(view, false); // Always enabled
+
+    // Add button: active in ADD mode
+    setButtonActive(add, famState.mode === MODES.ADD);
+    setButtonDisabled(add, famState.mode === MODES.UPDATE); // Disabled only in UPDATE mode
+
+    // Edit button: enabled in VIEW mode when a record is loaded
+    setButtonActive(edit, famState.mode === MODES.UPDATE);
+    setButtonDisabled(edit, !(famState.mode === MODES.VIEW && famState.hasLoaded));
+
+    // Delete button: enabled in VIEW mode when a record is loaded
+    setButtonDisabled(del, !(famState.mode === MODES.VIEW && famState.hasLoaded));
+
+    // Save button: enabled in ADD/UPDATE mode
+    setButtonDisabled(save, !isEditable);
+
+    // Cancel button: enabled in ADD/UPDATE mode
+    setButtonDisabled(cancel, !isEditable);
+
+    console.log(`[FixedAssetMaintenance] Mode: ${famState.mode}, hasLoaded: ${famState.hasLoaded}`);
+  }
+
+  function setFamMode(nextMode) {
+    famState.mode = nextMode;
+
+    const root = qs('.main-content') || document;
+
+    // Define editable fields based on mode
+    qsa('input, select, textarea', root).forEach((field) => {
+      // Skip readonly/audit fields
+      if (field.hasAttribute('readonly')) {
+        field.disabled = true;
+        return;
+      }
+
+      // Behind the scene fields are always readonly
+      const isBehindScene = field.closest('[data-section="behind-the-scene"]');
+      if (isBehindScene) {
+        field.disabled = true;
+        return;
+      }
+
+      // In VIEW mode, disable all editable fields
+      if (nextMode === MODES.VIEW) {
+        field.disabled = true;
+        return;
+      }
+
+      // In UPDATE mode, enable most fields
+      if (nextMode === MODES.UPDATE) {
+        // Asset ID should not be editable in UPDATE mode
+        if (field.id === 'assetId' || field.id === 'branchId') {
+          field.disabled = true;
+        } else {
+          field.disabled = false;
+        }
+        return;
+      }
+
+      // In ADD mode, all fields are editable
+      if (nextMode === MODES.ADD) {
+        field.disabled = false;
+        return;
+      }
+    });
+
+    updateFamActionButtons();
+  }
+
+  function clearFamForm() {
+    const root = qs('.main-content') || document;
+    const fields = qsa('input, select, textarea', root);
+    
+    fields.forEach((field) => {
+      // Keep branch ID
+      if (field.id === 'branchId' || field.id === 'branchName') return;
+      
+      if (field.type === 'checkbox') {
+        field.checked = false;
+        return;
+      }
+      
+      if (field.tagName === 'SELECT') {
+        field.selectedIndex = 0;
+        return;
+      }
+      
+      field.value = '';
+    });
+
+    famState.hasLoaded = false;
+    famState.canAddFromId = false;
+    famState.originalData = null;
+  }
+
+  function showToast(message, variant = 'success') {
+    if (window.Swal) {
+      const icon = variant === 'success' ? 'success' : variant === 'danger' ? 'error' : variant === 'warning' ? 'warning' : 'info';
+      window.Swal.fire({
+        icon,
+        title: message,
+        timer: 2500,
+        showConfirmButton: false,
+        position: 'top-end',
+        toast: true,
+        timerProgressBar: true
+      });
+    } else {
+      alert(message);
+    }
   }
 
   function normalizeDateInput(value) {
@@ -95,6 +267,9 @@
       setInputValue('modifiedOn', assetRow.ModifiedOn);
       setInputValue('supervisedBy', assetRow.SupervisedBy);
       setInputValue('supervisedOn', assetRow.SupervisedOn);
+
+      // Store original data for potential reset
+      famState.originalData = { assetRow, metricsRow };
     }
 
     if (metricsRow) {
@@ -107,6 +282,11 @@
       setInputValue('status', metricsRow.Status || metricsRow.StatusID);
       setInputValue('itemsOnHand', metricsRow.NoOfItemsOnHand);
     }
+
+    // Update state to reflect a loaded record
+    famState.hasLoaded = true;
+    famState.canAddFromId = false;
+    updateFamActionButtons();
   }
 
   async function populateAssetTypeDropdown() {
@@ -535,24 +715,20 @@
       
       // Automatically trigger View to populate the entire form
       setTimeout(() => {
-        const viewBtn = getActionButton('View');
-        if (viewBtn) {
-          console.log('[FixedAssetMaintenance] Auto-triggering View button to load full details');
-          viewBtn.click();
-        }
+        handleViewClick(new Event('click'));
       }, 100);
     }
   }
 
   async function handleViewClick(e) {
-    e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
 
     const assetIdInput = qs('#assetId');
     const branchIdInput = qs('#branchId');
 
     const fixedAssetId = (assetIdInput?.value || '').trim();
     if (!fixedAssetId) {
-      alert('Please enter an Asset ID before viewing.');
+      showToast('Please enter an Asset ID before viewing.', 'warning');
       return;
     }
 
@@ -574,7 +750,7 @@
 
     if (!window.FixedAssetsService?.getFA) {
       console.error('[FixedAssetMaintenance] FixedAssetsService.getFA is not available');
-      alert('Fixed Asset service is not available.');
+      showToast('Fixed Asset service is not available.', 'danger');
       return;
     }
 
@@ -602,42 +778,286 @@
         }
 
         if (!assetRow && !metricsRow) {
-          alert('No asset record found for the given Asset ID.');
+          showToast('No asset record found for the given Asset ID.', 'warning');
+          // Enable Add button since record not found
+          famState.canAddFromId = true;
+          updateFamActionButtons();
           return;
         }
 
         console.log('[FixedAssetMaintenance] Asset row:', assetRow);
         console.log('[FixedAssetMaintenance] Metrics row:', metricsRow);
         bindAssetResponseToForm({ assetRow, metricsRow });
-        alert('Asset record loaded successfully.');
+        showToast('Asset record loaded successfully.', 'success');
       } else {
         const message = resp?.message || 'Failed to load asset record.';
-        alert(message);
+        showToast(message, 'danger');
       }
     } catch (err) {
       console.error('[FixedAssetMaintenance] View error:', err);
-      alert('Error loading asset record.');
+      showToast('Error loading asset record.', 'danger');
     }
   }
 
   window.addEventListener('load', () => {
-    const viewBtn = getActionButton('View');
-    if (viewBtn) {
-      viewBtn.addEventListener('click', handleViewClick);
+    console.log('[FixedAssetMaintenance] Initializing...');
+
+    // Check required services
+    if (!window.SearchService) {
+      console.error('[FixedAssetMaintenance] SearchService not available!');
+    }
+    if (!window.Swal) {
+      console.error('[FixedAssetMaintenance] Swal (SweetAlert2) not available!');
     }
 
-    // Bind search icon next to Asset ID field
-    const assetIdContainer = qs('#assetId')?.closest('.fam-field--lookup');
-    const assetSearchBtn = assetIdContainer?.querySelector('.fam-lookup[aria-label="Lookup asset"]');
+    // Get all action buttons
+    const { view, add, edit, del, save, cancel } = getFamActionButtons();
+
+    // ========== View Button Handler ==========
+    if (view) {
+      view.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log('[FixedAssetMaintenance] View button clicked');
+        
+        // If already in VIEW mode with loaded data, just refresh
+        if (famState.mode === MODES.VIEW && famState.hasLoaded) {
+          handleViewClick(e);
+          return;
+        }
+        
+        // Switch to VIEW mode
+        setFamMode(MODES.VIEW);
+        showToast('View mode activated', 'info');
+      });
+      console.log('[FixedAssetMaintenance] View button bound');
+    }
+
+    // ========== Add Button Handler ==========
+    if (add) {
+      add.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log('[FixedAssetMaintenance] Add button clicked');
+        
+        // Clear form and switch to ADD mode
+        clearFamForm();
+        setFamMode(MODES.ADD);
+        showToast('Add mode - Enter new asset details', 'info');
+      });
+      console.log('[FixedAssetMaintenance] Add button bound');
+    }
+
+    // ========== Edit Button Handler ==========
+    if (edit) {
+      edit.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log('[FixedAssetMaintenance] Edit button clicked');
+        
+        if (!famState.hasLoaded) {
+          showToast('Please load an asset record first', 'warning');
+          return;
+        }
+        
+        // Switch to UPDATE mode
+        setFamMode(MODES.UPDATE);
+        showToast('Edit mode - Modify asset details', 'info');
+      });
+      console.log('[FixedAssetMaintenance] Edit button bound');
+    }
+
+    // ========== Delete Button Handler ==========
+    if (del) {
+      del.addEventListener('click', async (e) => {
+        e.preventDefault();
+        console.log('[FixedAssetMaintenance] Delete button clicked');
+        
+        if (!famState.hasLoaded) {
+          showToast('Please load an asset record first', 'warning');
+          return;
+        }
+
+        const assetId = qs('#assetId')?.value || '';
+        
+        // Confirm deletion
+        if (window.Swal) {
+          const result = await window.Swal.fire({
+            title: 'Confirm Delete',
+            text: `Are you sure you want to delete asset "${assetId}"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!'
+          });
+          
+          if (!result.isConfirmed) {
+            return;
+          }
+        } else if (!confirm(`Are you sure you want to delete asset "${assetId}"?`)) {
+          return;
+        }
+        
+        // TODO: Implement actual delete API call
+        showToast('Delete functionality - API call to be implemented', 'info');
+      });
+      console.log('[FixedAssetMaintenance] Delete button bound');
+    }
+
+    // ========== Save Button Handler ==========
+    if (save) {
+      save.addEventListener('click', async (e) => {
+        e.preventDefault();
+        console.log('[FixedAssetMaintenance] Save button clicked');
+        
+        if (famState.mode === MODES.VIEW) {
+          showToast('Cannot save in View mode', 'warning');
+          return;
+        }
+
+        // Validate required fields
+        const assetId = qs('#assetId')?.value?.trim();
+        const description = qs('#description')?.value?.trim();
+        const assetType = qs('#assetType')?.value;
+        
+        if (!assetId) {
+          showToast('Asset ID is required', 'warning');
+          qs('#assetId')?.focus();
+          return;
+        }
+
+        if (!description) {
+          showToast('Description is required', 'warning');
+          qs('#description')?.focus();
+          return;
+        }
+
+        if (!assetType) {
+          showToast('Asset Type is required', 'warning');
+          qs('#assetType')?.focus();
+          return;
+        }
+
+        // Confirm save
+        if (window.Swal) {
+          const result = await window.Swal.fire({
+            title: famState.mode === MODES.ADD ? 'Create Asset' : 'Update Asset',
+            text: `Are you sure you want to ${famState.mode === MODES.ADD ? 'create' : 'update'} this asset?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#5CB85C',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, save it!'
+          });
+          
+          if (!result.isConfirmed) {
+            return;
+          }
+        }
+        
+        // TODO: Implement actual save/update API call
+        showToast(`${famState.mode === MODES.ADD ? 'Create' : 'Update'} functionality - API call to be implemented`, 'info');
+      });
+      console.log('[FixedAssetMaintenance] Save button bound');
+    }
+
+    // ========== Cancel Button Handler ==========
+    if (cancel) {
+      cancel.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log('[FixedAssetMaintenance] Cancel button clicked');
+        
+        if (famState.mode === MODES.ADD) {
+          // Clear form and return to VIEW mode
+          clearFamForm();
+          setFamMode(MODES.VIEW);
+          showToast('Add cancelled', 'info');
+        } else if (famState.mode === MODES.UPDATE) {
+          // Restore original data and return to VIEW mode
+          if (famState.originalData) {
+            bindAssetResponseToForm(famState.originalData);
+          }
+          setFamMode(MODES.VIEW);
+          showToast('Edit cancelled - Changes discarded', 'info');
+        }
+      });
+      console.log('[FixedAssetMaintenance] Cancel button bound');
+    }
+
+    // Bind search icon next to Asset ID field (new selectors)
+    const assetSearchBtn = qs('[data-fam-action="search-asset"]');
     if (assetSearchBtn) {
-      assetSearchBtn.addEventListener('click', handleAssetIdSearch);
+      assetSearchBtn.addEventListener('click', (e) => {
+        console.log('[FixedAssetMaintenance] Asset search button clicked');
+        handleAssetIdSearch(e);
+      });
       console.log('[FixedAssetMaintenance] Asset ID search button bound');
     } else {
-      console.warn('[FixedAssetMaintenance] Asset ID search button not found');
+      // Fallback to legacy selector
+      const assetIdContainer = qs('#assetId')?.closest('.fam-field--lookup');
+      const legacyAssetSearchBtn = assetIdContainer?.querySelector('.fam-lookup[aria-label="Lookup asset"]');
+      if (legacyAssetSearchBtn) {
+        legacyAssetSearchBtn.addEventListener('click', handleAssetIdSearch);
+        console.log('[FixedAssetMaintenance] Asset ID search button bound (legacy)');
+      } else {
+        console.warn('[FixedAssetMaintenance] Asset ID search button not found');
+      }
     }
+
+    // Bind all other search buttons
+    qsa('[data-fam-action^="search-"]').forEach(btn => {
+      const action = btn.getAttribute('data-fam-action');
+      if (action === 'search-asset') return; // Already bound above
+      
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        console.log(`[FixedAssetMaintenance] Search button clicked: ${action}`);
+        // Placeholder for other search actions - can be extended later
+        if (window.Swal) {
+          window.Swal.fire({
+            icon: 'info',
+            title: 'Search',
+            text: `${action.replace('search-', '').replace('-', ' ')} search functionality coming soon.`,
+            timer: 2000,
+            showConfirmButton: false
+          });
+        }
+      });
+      console.log(`[FixedAssetMaintenance] ${action} button bound`);
+    });
 
     populateAssetTypeDropdown();
     populateAssetSubTypeDropdown();
     populateAcquisitionByDropdown();
+
+    // ========== Section Toggle Functionality ==========
+    document.querySelectorAll('.form-section [data-section-toggle]').forEach(header => {
+      header.addEventListener('click', function (e) {
+        e.preventDefault();
+
+        const section = this.closest('.form-section');
+        if (!section) return;
+
+        const content = section.querySelector('[data-section-content]');
+        const icon = this.querySelector('.section-toggle-btn i');
+        const toggleBtn = this.querySelector('.section-toggle-btn');
+
+        if (content && icon) {
+          const isHidden = content.hidden;
+          content.hidden = !isHidden;
+
+          // Toggle icon
+          icon.classList.remove('bi-chevron-up', 'bi-chevron-down');
+          icon.classList.add(isHidden ? 'bi-chevron-up' : 'bi-chevron-down');
+
+          // Update aria-expanded
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          }
+        }
+      });
+    });
+
+    // Initialize in VIEW mode with proper button states
+    setFamMode(MODES.VIEW);
+    console.log('[FixedAssetMaintenance] Initialization complete');
   });
 })();
