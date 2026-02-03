@@ -1,294 +1,430 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
- 
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rule Details · Accounting Rule</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="../account-maintenance/View/view-base.css?v=20260202_1627" />
-  <style>
-    .de-action-panel {
-      overflow-y: auto;
-      max-height: 100%;
-    }
-    
-    .de-action-group {
-      margin-bottom: 1rem;
-    }
-  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="../../assets/css/maincss.css">
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+  <!-- <link rel="stylesheet" href="../../assets/css/treasury.css">
+  <link rel="stylesheet" href="../product/rule-details.css"> -->
 </head>
- 
-<body>
-  <div class="de-window">
+
+<body data-page="rule-details">
+  <!-- React Orbs from first HTML -->
+  <div class="cm-react-orbs" aria-hidden="true">
+    <span class="cm-react-orb cm-react-orb--primary"></span>
+    <span class="cm-react-orb cm-react-orb--secondary"></span>
+    <span class="cm-react-orb cm-react-orb--accent"></span>
+  </div>
+
+  <div class="window">
     <!-- Title Bar -->
-    <div class="de-title-bar" role="banner">
-      <div class="de-title-bar__left">
-        <i class="bi bi-receipt de-title-bar__icon"></i>
-        <span class="de-title-bar__text">Rule Details</span>
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <div class="am-header__left">
+        <i class="bi bi-calculator am-header__icon" aria-hidden="true"></i>
+        <span class="am-header__title">Rule Details</span>
       </div>
-      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
-        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data">
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data">
           <i class="bi bi-arrow-clockwise"></i>
         </button>
-        <button class="de-title-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window">
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window">
           <i class="bi bi-square"></i>
         </button>
-        <button class="de-title-btn" type="button" data-action="close" title="Close" aria-label="Close window">
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window">
           <i class="bi bi-x-lg"></i>
         </button>
       </div>
     </div>
- 
-    <!-- Main Content -->
-    <main class="de-main de-main--with-panel">
-      <div class="de-form-shell" role="region">
-        <!-- Filter & Search Section -->
-        <section class="de-card">
-          <header class="de-card__header" data-section-toggle>
-            <span class="de-card__title">
-              <i class="bi bi-search"></i> Filter & Search
-            </span>
-            <button type="button" class="de-btn-icon" aria-expanded="true" aria-label="Toggle Filter & Search section">
-              <i class="bi bi-chevron-up"></i>
-            </button>
-          </header>
-          <div class="de-card__body" data-section-content>
-            <div class="de-form-grid de-form-grid--2col">
-              <div class="de-field">
-                <label class="de-label" for="Event">Event</label>
-                <select class="de-select" id="Event" name="Event">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-              <div class="de-field">
-                <label class="de-label" for="ProductTypes">Product Types</label>
-                <input type="text" class="de-input" id="ProductTypes" name="ProductTypes" readonly>
-              </div>
-            </div>
-          </div>
-        </section>
- 
-        <!-- Rule Details Section -->
-        <section class="de-card">
-          <header class="de-card__header" data-section-toggle>
-            <span class="de-card__title">
-              <i class="bi bi-receipt"></i> Rule Details
-            </span>
-            <button type="button" class="de-btn-icon" aria-expanded="true" aria-label="Toggle Rule Details section">
-              <i class="bi bi-chevron-up"></i>
-            </button>
-          </header>
-          <div class="de-card__body" data-section-content>
-            <div class="de-form-grid de-form-grid--2col">
-              <div class="de-field">
-                <label class="de-label" for="Component">Component</label>
-                <select class="de-select" id="Component" name="Component">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-              <div class="de-field">
-                <label class="de-label">Component Details</label>
-                <div class="de-bts-value" id="ComponentDetails">Component details will appear here</div>
-              </div>
-              <div class="de-field">
-                <label class="de-label" for="DebitAccountTag">Debit Account Tag</label>
-                <select class="de-select" id="DebitAccountTag" name="DebitAccountTag">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-              <div class="de-field">
-                <label class="de-label" for="CreditAccountTag">Credit Account Tag</label>
-                <select class="de-select" id="CreditAccountTag" name="CreditAccountTag">
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-              <div class="de-field de-field--full">
-                <label class="de-label" for="Narration">Narration</label>
-                <input type="text" class="de-input" id="Narration" name="Narration" placeholder="Enter narration">
-              </div>
-            </div>
-            <div class="de-mt-md" data-inline-buttons>
-              <button class="de-btn de-btn--secondary" type="button" data-inline-action="new" disabled>
-                <i class="bi bi-file-earmark-plus"></i> New
-              </button>
-              <button class="de-btn de-btn--secondary" type="button" data-inline-action="alter" disabled>
-                <i class="bi bi-pencil"></i> Alter
-              </button>
-              <button class="de-btn de-btn--secondary" type="button" data-inline-action="remove" disabled>
-                <i class="bi bi-trash"></i> Remove
-              </button>
-              <button class="de-btn de-btn--secondary" type="button" data-inline-action="update" disabled>
-                <i class="bi bi-arrow-repeat"></i> Update
-              </button>
-              <button class="de-btn de-btn--secondary" type="button" data-inline-action="clear" disabled>
-                <i class="bi bi-arrow-clockwise"></i> Clear
-              </button>
-            </div>
-          </div>
-        </section>
- 
-        <!-- Rule Details List Section -->
-        <section class="de-card de-card--grid">
-          <header class="de-card__header" data-section-toggle>
-            <span class="de-card__title">
-              <i class="bi bi-table"></i> Rule Details List
-            </span>
-            <div class="de-card__toolbar">
-              <span class="de-record-count" id="recordCount">0 records</span>
-              <button type="button" class="de-btn-icon" aria-expanded="true" aria-label="Toggle Rule Details List section">
+
+    <!-- Main Container -->
+    <div class="main-container">
+      <!-- Form Content -->
+      <div class="form-content">
+        <div class="form-card" data-main-form>
+          <!-- Filter & Search Section -->
+          <div class="form-section" data-section="filter-search">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-search"></i>Filter & Search
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Filter & Search" aria-expanded="true">
                 <i class="bi bi-chevron-up"></i>
               </button>
             </div>
-          </header>
-          <div class="de-card__body de-card__body--table" data-section-content>
-            <div class="de-table-wrap">
-              <table class="de-table" id="RuleDetailsTable">
-                <thead class="de-table__head">
-                  <tr>
-                    <th>Component</th>
-                    <th>Debit Account Tag</th>
-                    <th>Credit Account Tag</th>
-                    <th>Debit Trx ID</th>
-                    <th>Credit Trx ID</th>
-                  </tr>
-                </thead>
-                <tbody class="de-table__body" id="RuleDetailsBody">
-                  <tr class="de-table__empty">
-                    <td colspan="5">
-                      <div class="de-empty-state">
-                        <i class="bi bi-inbox"></i>
-                        <span>No records to display</span>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="Event">Event</label>
+                  <select class="bs-select form-select" id="Event" name="Event" aria-label="Event">
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="ProductTypes">Product Types</label>
+                  <input class="bs-input form-control" id="ProductTypes" name="ProductTypes" aria-label="Product Types" />
+                </div>
+              </div>
             </div>
           </div>
-        </section>
+
+          <!-- Rule Details Section -->
+          <div class="form-section" data-section="rule-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-receipt"></i>Rule Details
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Rule Details" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="Component">Component</label>
+                  <select class="bs-select form-select" id="Component" name="Component" disabled>
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue">Component Details</label>
+                  <div class="text-muted pt-2 small" id="ComponentDetails">Component details will appear here</div>
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="DebitAccountTag">Debit Account Tag</label>
+                  <select class="bs-select form-select" id="DebitAccountTag" name="DebitAccountTag" disabled>
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+                <div class="col"></div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="CreditAccountTag">Credit Account Tag</label>
+                  <select class="bs-select form-select" id="CreditAccountTag" name="CreditAccountTag" disabled>
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+                <div class="col"></div>
+              </div>
+
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="Narration">Narration</label>
+                  <input class="bs-input form-control" id="Narration" name="Narration" aria-label="Narration"
+                    placeholder="Enter narration" disabled />
+                </div>
+              </div>
+
+              <!-- Inline Action Buttons (from first HTML) -->
+              <div class="d-flex justify-content-start gap-2 mt-4">
+                <button class="btn btn-sm btn-secondary" data-inline-action="new" disabled>
+                  <i class="bi bi-file-earmark-plus me-1"></i>New
+                </button>
+                <button class="btn btn-sm btn-secondary" data-inline-action="alter" disabled>
+                  <i class="bi bi-pencil me-1"></i>Alter
+                </button>
+                <button class="btn btn-sm btn-secondary" data-inline-action="remove" disabled>
+                  <i class="bi bi-trash me-1"></i>Remove
+                </button>
+                <button class="btn btn-sm btn-secondary" data-inline-action="update" disabled>
+                  <i class="bi bi-arrow-repeat me-1"></i>Update
+                </button>
+                <button class="btn btn-sm btn-secondary" data-inline-action="clear" disabled>
+                  <i class="bi bi-arrow-clockwise me-1"></i>Clear
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rule Details Grid Section -->
+          <div class="form-section" data-section="grid">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-table"></i>Rule Details List
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Grid" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content p-0" data-section-content>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0" id="RuleDetailsTable">
+                  <thead>
+                    <tr>
+                      <th>Component</th>
+                      <th>Debit Account Tag</th>
+                      <th>Credit Account Tag</th>
+                      <th>Debit Trx ID</th>
+                      <th>Credit Trx ID</th>
+                    </tr>
+                  </thead>
+                  <tbody id="RuleDetailsBody">
+                    <tr>
+                      <td colspan="5" class="py-4 text-center text-muted">
+                        <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                        <small>No records to display</small>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              
+              <!-- Order Controls (from first HTML, positioned like second HTML) -->
+              <div class="d-flex justify-content-between align-items-center p-2 border-top">
+                <div class="order-controls" id="orderControls" aria-label="Order controls">
+                  <button class="btn btn-sm btn-outline-primary order-btn" type="button" data-order-action="up" 
+                          aria-label="Move up" title="Move Up">
+                    <i class="bi bi-arrow-up"></i>
+                  </button>
+                  <span class="small fw-bold text-primary text-uppercase order-label">Order</span>
+                  <button class="btn btn-sm btn-outline-primary order-btn" type="button" data-order-action="down" 
+                          aria-label="Move down" title="Move Down">
+                    <i class="bi bi-arrow-down"></i>
+                  </button>
+                </div>
+                <span class="badge bg-secondary" id="recordCount">0 records</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Behind The Scene Section -->
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-gear"></i>Behind The Scene
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell">
+                  <span class="audit-label">Created By</span>
+                  <span class="audit-value" id="CreatedBy" data-field="createdBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified By</span>
+                  <span class="audit-value" id="ModifiedBy" data-field="modifiedBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised By</span>
+                  <span class="audit-value" id="SupervisedBy" data-field="supervisedBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Created On</span>
+                  <span class="audit-value" id="CreatedOn" data-field="createdOn"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified On</span>
+                  <span class="audit-value" id="ModifiedOn" data-field="modifiedOn"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised On</span>
+                  <span class="audit-value" id="SupervisedOn" data-field="supervisedOn"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
- 
-      <!-- Right Action Panel -->
-      <aside class="de-action-panel">
-        <div class="de-action-group">
-          <div class="de-card de-card--bts">
-            <header class="de-card__header--muted" data-order-section>
-              <span class="de-card__title">Order</span>
-            </header>
-            <div class="de-card__body--bts de-order-controls">
-              <button class="de-btn de-btn--secondary" type="button" title="Move Up" data-order-action="up">
-                <i class="bi bi-arrow-up"></i>
-              </button>
-              <button class="de-btn de-btn--secondary" type="button" title="Move Down" data-order-action="down">
-                <i class="bi bi-arrow-down"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn de-action-btn--default" type="button" data-rd-action="view">
-            <i class="bi bi-eye"></i>
-            <span>View</span>
+
+      <!-- Action Panel (combined from both) -->
+      <div class="action-panel" aria-label="Form actions">
+        <div class="action-buttons">
+          <button type="button" class="btn-action btn-view" data-action="view">
+            <i class="bi bi-eye"></i>View
           </button>
-          <button class="de-action-btn" type="button" data-rd-action="add" disabled>
-            <i class="bi bi-plus-circle"></i>
-            <span>Add</span>
+          <button type="button" class="btn-action" data-action="add" disabled>
+            <i class="bi bi-plus-circle"></i>Add
           </button>
-          <button class="de-action-btn" type="button" data-rd-action="edit" disabled>
-            <i class="bi bi-pencil-square"></i>
-            <span>Edit</span>
+          <button type="button" class="btn-action" data-action="edit" disabled>
+            <i class="bi bi-pencil-square"></i>Edit
           </button>
-          <button class="de-action-btn de-action-btn--delete" type="button" data-rd-action="delete" disabled>
-            <i class="bi bi-trash"></i>
-            <span>Delete</span>
+          <button type="button" class="btn-action" data-action="delete" disabled>
+            <i class="bi bi-trash"></i>Delete
           </button>
-          <button class="de-action-btn de-action-btn--save" type="button" data-rd-action="save" disabled>
-            <i class="bi bi-check-lg"></i>
-            <span>Save</span>
+          <hr class="my-2">
+          <button type="button" class="btn-action btn-save" data-action="save" disabled>
+            <i class="bi bi-floppy"></i>Save
           </button>
-          <button class="de-action-btn de-action-btn--cancel" type="button" data-rd-action="cancel" disabled>
-            <i class="bi bi-x-circle"></i>
-            <span>Cancel</span>
+          <button type="button" class="btn-action btn-cancel" data-action="cancel" disabled>
+            <i class="bi bi-x-circle"></i>Cancel
           </button>
-          <button class="de-action-btn" type="button" data-back>
-            <i class="bi bi-arrow-left"></i>
-            <span>Back</span>
+          <button type="button" class="btn-action" data-action="back">
+            <i class="bi bi-arrow-left"></i>Back
           </button>
         </div>
-      </aside>
-    </main>
- 
-    <!-- Status Bar -->
-    <footer class="de-status-bar" role="status">Ready</footer>
- 
+      </div>
+    </div>
+
+    <!-- Message Panel -->
+    <div class="am-message-panel" id="messagePanel" hidden></div>
+
     <!-- Loading Overlay -->
-    <div class="de-loading-overlay" id="loadingOverlay" hidden>
-      <div class="de-loading-spinner">
-        <i class="bi bi-arrow-repeat"></i>
-        <span>Loading...</span>
+    <div class="loading-overlay" id="loadingOverlay" hidden>
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
       </div>
     </div>
   </div>
- 
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../assets/js/services/product/productLgLcService.js"></script>
-  <script src="../../assets/js/pages/data-entry/rule-details.embedded.js?v=20260202_1645"></script>
- 
+  <script src="../../assets/js/pages/data-entry/rule-details.embedded.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      // Collapsible section functionality
+    (function () {
+      console.log('=== Rule Details Script Starting ===');
+
+      // Section toggle functionality
       document.querySelectorAll('[data-section-toggle]').forEach(header => {
-        const btn = header.querySelector('.de-btn-icon');
-        const content = header.nextElementSibling;
-       
-        if (!btn || !content) return;
-       
-        // Function to toggle section
-        function toggleSection() {
-          const isCurrentlyExpanded = btn.getAttribute('aria-expanded') === 'true';
-          const newState = !isCurrentlyExpanded;
-         
-          btn.setAttribute('aria-expanded', newState);
-          content.style.display = newState ? '' : 'none';
-         
-          // Toggle chevron icon
-          const icon = btn.querySelector('i');
-          if (icon) {
-            icon.classList.remove('bi-chevron-up', 'bi-chevron-down');
-            icon.classList.add(newState ? 'bi-chevron-up' : 'bi-chevron-down');
-          }
-        }
-       
-        // Initialize state - ensure content is visible since aria-expanded="true"
-        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-        content.style.display = isExpanded ? '' : 'none';
-        const icon = btn.querySelector('i');
-        if (icon) {
-          icon.classList.remove('bi-chevron-up', 'bi-chevron-down');
-          icon.classList.add(isExpanded ? 'bi-chevron-up' : 'bi-chevron-down');
-        }
-       
-        // Toggle on header click
-        header.addEventListener('click', toggleSection);
-       
-        // Also toggle on button click
-        btn.addEventListener('click', function(e) {
-          e.stopPropagation();
-          toggleSection();
-        });
-       
-        // Keyboard accessibility
-        header.addEventListener('keydown', function(e) {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleSection();
+        header.addEventListener('click', () => {
+          const section = header.closest('.form-section');
+          const toggleBtn = header.querySelector('.section-toggle-btn');
+          const isCollapsed = section.classList.toggle('collapsed');
+          
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', !isCollapsed);
+            const icon = toggleBtn.querySelector('i');
+            icon.className = isCollapsed ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
           }
         });
       });
-    });
+
+      // Header action button handlers (refresh, maximize, close)
+      document.querySelectorAll('.am-header [data-action]').forEach(btn => {
+        const action = btn.getAttribute('data-action');
+        btn.addEventListener('click', () => {
+          if (action === 'refresh') {
+            console.log('[RuleDetails] Refresh triggered');
+            window.location.reload();
+          } else if (action === 'maximize') {
+            const windowEl = document.querySelector('.window');
+            const isMaximized = windowEl.classList.toggle('maximized');
+            const icon = btn.querySelector('i');
+            icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+            btn.title = isMaximized ? 'Restore' : 'Maximize';
+            btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+          } else if (action === 'close') {
+            goBack();
+          }
+        });
+      });
+
+      // Action panel button handlers
+      document.querySelectorAll('.action-panel [data-action]').forEach(btn => {
+        const action = btn.getAttribute('data-action');
+        btn.addEventListener('click', () => {
+          if (action === 'back') {
+            goBack();
+          } else {
+            console.log('Action triggered:', action);
+            // Implement other actions
+          }
+        });
+      });
+
+      // Inline action button handlers (from first HTML)
+      document.querySelectorAll('[data-inline-action]').forEach(btn => {
+        const action = btn.getAttribute('data-inline-action');
+        btn.addEventListener('click', () => {
+          console.log('Inline action:', action);
+          // Implement inline actions
+        });
+      });
+
+      // Order control handlers
+      document.querySelectorAll('[data-order-action]').forEach(btn => {
+        const action = btn.getAttribute('data-order-action');
+        btn.addEventListener('click', () => {
+          console.log('Order action:', action);
+          // Implement order movement logic
+        });
+      });
+
+      // Back button implementation
+      function goBack() {
+        try {
+          // Try to notify parent if in iframe (from second HTML)
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleClosed', 
+              source: 'Rule Details' 
+            }, '*');
+            return;
+          }
+        } catch (e) { 
+          console.log('[RuleDetails] PostMessage error:', e);
+        }
+        
+        // Fallback navigation
+        window.location.href = '../product/accounting-rule.html';
+      }
+
+      // Notify parent that submodule opened (from second HTML)
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ 
+            action: 'submoduleOpened', 
+            source: 'Rule Details' 
+          }, '*');
+        }
+      } catch (e) { 
+        console.log('[RuleDetails] Opening notification error:', e);
+      }
+
+      // Initialize form state
+      function initializeForm() {
+        console.log('[RuleDetails] Initializing form...');
+        
+        // Load data if in embedded mode
+        if (window.location.search.includes('embedded=true')) {
+          loadEmbeddedData();
+        }
+      }
+
+      function loadEmbeddedData() {
+        // Listen for initialization data from parent
+        window.addEventListener('message', function(event) {
+          if (event.data && event.data.type === 'init') {
+            console.log('[RuleDetails] Received initialization data:', event.data);
+            // Process initialization data
+            populateForm(event.data.data);
+          }
+        });
+      }
+
+      function populateForm(data) {
+        // Populate form fields from data
+        if (data && data.RequestData) {
+          const ruleId = data.RequestData.AccountingRuleId;
+          if (ruleId) {
+            // Set fields and trigger load
+            document.getElementById('Event').value = ruleId;
+            // Trigger form load
+          }
+        }
+      }
+
+      // Initialize when ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeForm);
+      } else {
+        initializeForm();
+      }
+
+      console.log('=== Rule Details Script Loaded ===');
+    })();
   </script>
 </body>
 </html>
- 

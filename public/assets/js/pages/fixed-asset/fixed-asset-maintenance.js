@@ -1024,9 +1024,119 @@
       console.log(`[FixedAssetMaintenance] ${action} button bound`);
     });
 
-    populateAssetTypeDropdown();
-    populateAssetSubTypeDropdown();
-    populateAcquisitionByDropdown();
+    // ========== Populate Dropdowns with retry mechanism ==========
+    async function initializeDropdowns() {
+      // Wait for customCodesLookupService to be available
+      let retries = 0;
+      const maxRetries = 10;
+      
+      while (!window.customCodesLookupService?.getCustomCodeOptions && retries < maxRetries) {
+        console.log('[FixedAssetMaintenance] Waiting for customCodesLookupService...', retries + 1);
+        await new Promise(resolve => setTimeout(resolve, 200));
+        retries++;
+      }
+      
+      if (!window.customCodesLookupService?.getCustomCodeOptions) {
+        console.error('[FixedAssetMaintenance] customCodesLookupService still not available after retries');
+        return;
+      }
+      
+      console.log('[FixedAssetMaintenance] customCodesLookupService is ready, populating dropdowns...');
+      
+      try {
+        await Promise.all([
+          populateAssetTypeDropdown(),
+          populateAssetSubTypeDropdown(),
+          populateAcquisitionByDropdown()
+        ]);
+        console.log('[FixedAssetMaintenance] All dropdowns populated successfully');
+      } catch (err) {
+        console.error('[FixedAssetMaintenance] Error populating dropdowns:', err);
+      }
+    }
+    
+    initializeDropdowns();
+
+    // ========== Window Control Buttons ==========
+    const titleBar = qs('.title-bar');
+    if (titleBar) {
+      // Refresh button
+      const refreshBtn = titleBar.querySelector('[data-window-action="refresh"]');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+          window.location.reload();
+        });
+      }
+
+      // Minimize button
+      const minimizeBtn = titleBar.querySelector('[data-window-action="minimize"]');
+      if (minimizeBtn) {
+        minimizeBtn.addEventListener('click', () => {
+          const windowEl = qs('.window');
+          if (windowEl) {
+            windowEl.classList.add('minimized');
+          }
+        });
+      }
+
+      // Maximize/Restore button
+      const maximizeBtn = titleBar.querySelector('[data-window-action="restore"]');
+      if (maximizeBtn) {
+        maximizeBtn.addEventListener('click', () => {
+          const windowEl = qs('.window');
+          if (windowEl) {
+            windowEl.classList.toggle('maximized');
+            const icon = maximizeBtn.querySelector('i');
+            if (windowEl.classList.contains('maximized')) {
+              icon.classList.remove('bi-square');
+              icon.classList.add('bi-arrows-angle-contract');
+            } else {
+              icon.classList.remove('bi-arrows-angle-contract');
+              icon.classList.add('bi-square');
+            }
+          }
+        });
+      }
+
+      // Close button
+      const closeBtn = titleBar.querySelector('[data-window-action="close"]');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+          // Try to close modal or navigate back
+          if (window.parent && window.parent !== window) {
+            try {
+              window.parent.postMessage({ action: 'closeSubmodule', source: 'fixed-asset-maintenance' }, '*');
+            } catch (e) {
+              // Ignore cross-origin errors
+            }
+          }
+          if (window.history.length > 1) {
+            window.history.back();
+          }
+        });
+      }
+
+      console.log('[FixedAssetMaintenance] Window controls bound');
+    }
+
+    // ========== Sidebar Nav Items ==========
+    qsa('.sidebar-left .nav-item[data-fam-nav]').forEach(navItem => {
+      navItem.addEventListener('click', () => {
+        const target = navItem.dataset.famNav;
+        
+        // Update active state
+        qsa('.sidebar-left .nav-item').forEach(item => item.classList.remove('active'));
+        navItem.classList.add('active');
+        
+        // Navigate based on target
+        if (target === 'asset-cost-history') {
+          window.location.href = '../data-entry/AssetCostHistory.html?t=' + Date.now();
+        } else if (target === 'depreciation-schedule') {
+          window.location.href = '../data-entry/DepreciationSchedule.html?t=' + Date.now();
+        }
+      });
+    });
+    console.log('[FixedAssetMaintenance] Sidebar navigation bound');
 
     // ========== Section Toggle Functionality ==========
     document.querySelectorAll('.form-section [data-section-toggle]').forEach(header => {
