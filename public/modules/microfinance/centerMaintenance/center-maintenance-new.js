@@ -128,7 +128,12 @@ function handleCenterSearch() {
         // showSnackbar('Center ID is auto-generated during Add mode. Please provide Center Name only.', 'info');
         return;
     }
-    const url = '../../common/searchDialogs/group-search/group-search.html';
+    // Pass selected branch ID as URL parameter for center/group search
+    const branchId = document.getElementById('branchId')?.value?.trim() || '';
+    let url = '../../common/searchDialogs/group-search/group-search.html';
+    if (branchId) {
+        url += `?branch=${encodeURIComponent(branchId)}&context=group`;
+    }
     openSearchDialog(url, 'Group Search');
 }
 
@@ -376,6 +381,8 @@ async function fetchOfficerDetails(officerId, fieldType) {
 }
 
 function populateForm(center) {
+    console.log('Populating form with center data:', center);
+    
     // Main form fields
     document.getElementById('branchId').value = center.OurBranchID || '';
     document.getElementById('branchName').value = center.BranchName || '';
@@ -394,46 +401,114 @@ function populateForm(center) {
     
     // Additional fields
     document.getElementById('village').value = center.VillageID || '';
-    document.getElementById('location').value = center.CityID || '';
-    document.getElementById('centre').value = center.CenterID || '';
     document.getElementById('ngoId').value = center.NGOID || '';
     document.getElementById('ngoName').value = center.NGOName || '';
     
-    // Date fields
-    if (center.FormationDate) {
-        const formationDate = new Date(center.FormationDate).toISOString().split('T')[0];
-        document.getElementById('formationDate').value = formationDate;
-    }
-    if (center.FirstMeetingDate) {
-        const firstMeetingDate = new Date(center.FirstMeetingDate).toISOString().split('T')[0];
-        document.getElementById('firstMeetingDate').value = firstMeetingDate;
-    }
-    if (center.NextMeetingDate) {
-        const nextMeetingDate = new Date(center.NextMeetingDate).toISOString().split('T')[0];
-        document.getElementById('nextMeetingDate').value = nextMeetingDate;
+    // Select fields - set value and log if not matched
+    const locationSelect = document.getElementById('location');
+    if (center.CityID) {
+        locationSelect.value = center.CityID;
+        // If value not in options, it will be empty - that's expected for dynamic selects
     }
     
-    // Select and other fields
-    document.getElementById('meetingDay').value = center.MeetingDayID || '';
-    document.getElementById('groupClass').value = center.GroupClassID || '';
-    document.getElementById('firstDay').value = center.FirstDay || '';
-    document.getElementById('nextDay').value = center.NextDay || '';
-    document.getElementById('meetingTime').value = center.MeetingTime || '';
+    const centreSelect = document.getElementById('centre');
+    if (center.CenterID) {
+        centreSelect.value = center.CenterID;
+    }
+    
+    // Group Class - must match option value
+    const groupClassSelect = document.getElementById('groupClass');
+    if (center.GroupClassID) {
+        groupClassSelect.value = center.GroupClassID;
+        console.log('Setting groupClass to:', center.GroupClassID, 'Result:', groupClassSelect.value);
+    }
+    
+    // Date fields - handle null/undefined gracefully
+    const formationDateEl = document.getElementById('formationDate');
+    const firstMeetingDateEl = document.getElementById('firstMeetingDate');
+    const nextMeetingDateEl = document.getElementById('nextMeetingDate');
+    
+    console.log('Date elements found:', {
+        formationDate: !!formationDateEl,
+        firstMeetingDate: !!firstMeetingDateEl,
+        nextMeetingDate: !!nextMeetingDateEl
+    });
+    
+    if (center.FormationDate && formationDateEl) {
+        try {
+            const formationDate = new Date(center.FormationDate).toISOString().split('T')[0];
+            formationDateEl.value = formationDate;
+            // Force the value using setAttribute as fallback
+            formationDateEl.setAttribute('value', formationDate);
+            console.log('Formation Date set to:', formationDate, 'Actual value:', formationDateEl.value);
+        } catch (e) {
+            console.warn('Error parsing FormationDate:', e);
+        }
+    } else if (formationDateEl) {
+        formationDateEl.value = '';
+    }
+    
+    if (center.FirstMeetingDate && firstMeetingDateEl) {
+        try {
+            const firstMeetingDate = new Date(center.FirstMeetingDate).toISOString().split('T')[0];
+            firstMeetingDateEl.value = firstMeetingDate;
+            firstMeetingDateEl.setAttribute('value', firstMeetingDate);
+            console.log('First Meeting Date set to:', firstMeetingDate, 'Actual value:', firstMeetingDateEl.value);
+        } catch (e) {
+            console.warn('Error parsing FirstMeetingDate:', e);
+        }
+    } else if (firstMeetingDateEl) {
+        firstMeetingDateEl.value = '';
+    }
+    
+    if (center.NextMeetingDate && nextMeetingDateEl) {
+        try {
+            const nextMeetingDate = new Date(center.NextMeetingDate).toISOString().split('T')[0];
+            nextMeetingDateEl.value = nextMeetingDate;
+            nextMeetingDateEl.setAttribute('value', nextMeetingDate);
+            console.log('Next Meeting Date set to:', nextMeetingDate, 'Actual value:', nextMeetingDateEl.value);
+        } catch (e) {
+            console.warn('Error parsing NextMeetingDate:', e);
+        }
+    } else if (nextMeetingDateEl) {
+        nextMeetingDateEl.value = '';
+    }
+    
+    // Meeting Day select
+    const meetingDaySelect = document.getElementById('meetingDay');
+    if (center.MeetingDayID) {
+        meetingDaySelect.value = center.MeetingDayID;
+        console.log('Setting meetingDay to:', center.MeetingDayID, 'Result:', meetingDaySelect.value);
+    }
+    
+    // Numeric fields - use nullish coalescing to handle 0 properly
+    document.getElementById('firstDay').value = center.FirstDay ?? '';
+    document.getElementById('nextDay').value = center.NextDay ?? '';
+    document.getElementById('meetingTime').value = center.MeetingTime ?? '';
     document.getElementById('meetingPlace').value = center.MeetingPlace || '';
-    document.getElementById('status').value = center.GroupStatusID || 'A';
+    
+    // Status select
+    const statusSelect = document.getElementById('status');
+    if (center.GroupStatusID) {
+        statusSelect.value = center.GroupStatusID;
+        console.log('Setting status to:', center.GroupStatusID, 'Result:', statusSelect.value);
+    } else {
+        statusSelect.value = 'A'; // Default to Active
+    }
     document.getElementById('statusReason').value = '';
     
     // Behind The Scene fields (from Details01)
-    document.getElementById('totalMembers').value = center.TotalMembers || '0';
-    document.getElementById('totalSavingsAcs').value = center.TotalSavingACs || '0';
-    document.getElementById('totalSavingsBalance').value = center.TotalSavingsBalance || '0';
-    document.getElementById('totalLoanAcs').value = center.TotalLoanACs || '0';
-    document.getElementById('totalLoanBalance').value = center.TotalLoanBalance || '0';
-    document.getElementById('zeroBalance').value = center.TotalZeroSavingACs || '0';
+    document.getElementById('totalMembers').value = center.TotalMembers ?? '0';
+    document.getElementById('totalSavingsAcs').value = center.TotalSavingACs ?? '0';
+    document.getElementById('totalSavingsBalance').value = center.TotalSavingsBalance ?? '0';
+    document.getElementById('totalLoanAcs').value = center.TotalLoanACs ?? '0';
+    document.getElementById('totalLoanBalance').value = center.TotalLoanBalance ?? '0';
+    document.getElementById('zeroBalance').value = center.TotalZeroSavingACs ?? '0';
     document.getElementById('loanCycleType').value = center.LoanCycleType || '';
-    document.getElementById('loanCycleNo').value = center.LoanCycleNo || '0';
-    document.getElementById('savingOsLoan').value = center.SavingsTOOSLoan || '0';
-    document.getElementById('meetingFrequency').value = center.MeetingFrequency || '';
+    document.getElementById('loanCycleNo').value = center.LoanCycleNo ?? '0';
+    document.getElementById('savingOsLoan').value = center.SavingsTOOSLoan ?? '0';
+    // MeetingFrequency comes from Details02 (may be null)
+    document.getElementById('meetingFrequency').value = center.MeetingFrequency || center.MeetingFrequencyID || '';
     
     // Audit fields
     document.getElementById('createdBy').value = center.CreatedBy || '';
@@ -701,6 +776,7 @@ function validateForm() {
     const centerName = document.getElementById('centerName').value.trim();
     const centerProductId = document.getElementById('centerProductId').value.trim();
     const primarySchemeId = document.getElementById('primarySchemeId').value.trim();
+    const groupClass = document.getElementById('groupClass').value;
     
     if (!centerName) {
         showSnackbar('Center Name is required', 'error');
@@ -714,6 +790,12 @@ function validateForm() {
     
     if (!primarySchemeId) {
         showSnackbar('Primary Scheme ID is required', 'error');
+        return false;
+    }
+    
+    // Group Class is mandatory during Add mode
+    if (isAddMode && !groupClass) {
+        showSnackbar('Group Class is required', 'error');
         return false;
     }
     

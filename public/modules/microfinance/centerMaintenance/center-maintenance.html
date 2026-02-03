@@ -133,10 +133,10 @@
                 </div>
 
                 <div class="form-card" data-main-form>
-                    <!-- Center Search Section - Collapsible -->
-                    <div class="form-section" data-section="center-search">
+                    <!-- Center Details Section - Collapsible -->
+                    <div class="form-section" data-section="center-details-main">
                         <div class="section-header" data-section-toggle>
-                            <span class="section-header__title"><i class="bi bi-search"></i>Center Search</span>
+                            <span class="section-header__title"><i class="bi bi-building"></i>Center Details</span>
                             <button type="button" class="section-toggle-btn" aria-label="Toggle Center Search" aria-expanded="true">
                                 <i class="bi bi-chevron-up"></i>
                             </button>
@@ -213,18 +213,30 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Group Class</label>
+                                    <select id="groupClass" class="bs-select" aria-label="Group Class" required>
+                                        <option value="">--Select--</option>
+                                        <option value="DEFAULT">DEFAULT GROUP CLASS</option>
+                                        <option value="MICROFINAN">MICROFINANCE GROUP</option>
+                                    </select>
+                                </div>
+                                <div class="col"></div>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Center Details Section - Collapsible -->
-                    <div class="form-section" data-section="center-details">
+                    <!-- Meeting Details Section - Collapsible -->
+                    <div class="form-section" data-section="meeting-details">
                         <div class="section-header" data-section-toggle>
-                            <span class="section-header__title"><i class="bi bi-building"></i>Center Details</span>
-                            <button type="button" class="section-toggle-btn" aria-label="Toggle Center Details" aria-expanded="true">
+                            <span class="section-header__title"><i class="bi bi-calendar-event"></i>Meeting Details</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Meeting Details" aria-expanded="true">
                                 <i class="bi bi-chevron-up"></i>
                             </button>
                         </div>
-                        <div class="section-content" data-section-content">
+                        <div class="section-content" data-section-content>
                             <div class="form-row two-col">
                                 <div class="col">
                                     <label class="label-blue">Formation Date</label>
@@ -299,27 +311,20 @@
                                     <input type="text" id="meetingPlace" class="bs-input-text" aria-label="Meeting Place">
                                 </div>
                                 <div class="col">
-                                    <label class="label-blue">Group Class</label>
-                                    <select id="groupClass" class="bs-select" aria-label="Group Class">
-                                        <option value="">--Select--</option>
-                                        <option value="DEFAULT GROUP CLASS">DEFAULT GROUP CLASS</option>
-                                        <option value="MICROFINANCE GROUP">MICROFINANCE GROUP</option>
+                                    <label class="label-blue">Status</label>
+                                    <select id="status" class="bs-select" aria-label="Status">
+                                        <option value="A" selected>Active</option>
+                                        <option value="I">Inactive</option>
                                     </select>
                                 </div>
                             </div>
 
                             <div class="form-row two-col">
                                 <div class="col">
-                                    <label class="label-blue">Status</label>
-                                    <select id="status" class="bs-select" aria-label="Status">
-                                        <option value="Active" selected>Active</option>
-                                        <option value="Inactive">Inactive</option>
-                                    </select>
-                                </div>
-                                <div class="col">
                                     <label>Status Reason</label>
                                     <input type="text" id="statusReason" class="bs-input-text" aria-label="Status Reason">
                                 </div>
+                                <div class="col"></div>
                             </div>
                         </div>
                     </div>
