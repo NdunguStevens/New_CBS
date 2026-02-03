@@ -1182,7 +1182,7 @@
       }
       console.log('[ClientMaintenance] Form found, initializing...');
       this.stepper = new Stepper(this.form.querySelector("[data-stepper]"));
-      this.nameField = this.form.querySelector("[data-client-name-field]");
+      this.nameField = this.form.querySelector("#ClientNameDisplay");
       this.addressContainer = this.form.querySelector("[data-collection='addresses']");
       this.toast = document.getElementById("formToast");
       this.summaryTargets = {
@@ -1319,7 +1319,7 @@
       stepperRoot?.addEventListener("stepchange", (event) => this.syncShellNav(event.detail?.step));
 
       // Mode switch buttons (View, New, Edit)
-      const modeButtons = this.form.querySelectorAll("[data-shell-mode]");
+      const modeButtons = document.querySelectorAll("[data-shell-mode]");
       modeButtons.forEach((button) => {
         button.addEventListener("click", () => {
           const mode = button.dataset.shellMode;
@@ -1363,7 +1363,7 @@
       });
 
       // Record navigation buttons (Previous Record, Next Record)
-      const recordNavButtons = this.form.querySelectorAll("[data-record-nav]");
+      const recordNavButtons = document.querySelectorAll("[data-record-nav]");
       recordNavButtons.forEach((button) => {
         button.addEventListener("click", () => {
           const direction = button.dataset.recordNav;
@@ -1765,6 +1765,8 @@
     }
 
     bindProductsServicesEvents() {
+      if (this.productsServicesEventsBound) return;
+      this.productsServicesEventsBound = true;
       if (this.selectAllServicesCheckbox) {
         this.selectAllServicesCheckbox.addEventListener("change", () => {
           const checked = this.selectAllServicesCheckbox.checked;
@@ -2082,19 +2084,19 @@
     }
 
     syncActionButtons() {
-      const saveBtn = this.form.querySelector('[data-submit-action="save"]');
-      const approveBtn = this.form.querySelector('[data-submit-action="approve"]');
-      const clearBtn = this.form.querySelector('[data-submit-action="clear"]');
-      const cancelBtn = this.form.querySelector('[data-submit-action="cancel"]');
+      const saveBtn = document.querySelector('[data-submit-action="save"]');
+      const approveBtn = document.querySelector('[data-submit-action="approve"]');
+      const clearBtn = document.querySelector('[data-submit-action="clear"]');
+      const cancelBtn = document.querySelector('[data-submit-action="cancel"]');
 
       // Mode switch buttons
-      const viewBtn = this.form.querySelector('[data-action-btn="view"]');
-      const newBtn = this.form.querySelector('[data-action-btn="new"]');
-      const editBtn = this.form.querySelector('[data-action-btn="edit"]');
+      const viewBtn = document.querySelector('[data-action-btn="view"]');
+      const newBtn = document.querySelector('[data-action-btn="new"]');
+      const editBtn = document.querySelector('[data-action-btn="edit"]');
 
       // Record navigation buttons
-      const prevRecordBtn = this.form.querySelector('[data-record-nav="prev"]');
-      const nextRecordBtn = this.form.querySelector('[data-record-nav="next"]');
+      const prevRecordBtn = document.querySelector('[data-record-nav="prev"]');
+      const nextRecordBtn = document.querySelector('[data-record-nav="next"]');
 
       // Workflow buttons based on page function
       if (this.state.pageFunction === "Supervise") {
@@ -2274,7 +2276,7 @@
 
       this.bindShellChromeEvents();
 
-      this.form.querySelectorAll("[data-submit-action]").forEach((button) => {
+      document.querySelectorAll("[data-submit-action]").forEach((button) => {
         button.addEventListener("click", () => this.handlePrimaryAction(button.dataset.submitAction));
       });
 
@@ -2785,8 +2787,11 @@
     }
 
     bindRelationsEvents() {
+      if (this.relationsEventsBound) return;
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) return;
+
+      this.relationsEventsBound = true;
 
       root.querySelector("[data-relation-action='lookup']")?.addEventListener("click", (event) => {
         event.preventDefault();
@@ -3100,7 +3105,9 @@
     }
 
     bindEmploymentEvents() {
+      if (this.employmentEventsBound) return;
       const employmentForm = this.form.querySelector("[data-employment-form]");
+      this.employmentEventsBound = true;
       employmentForm?.querySelector("[data-employment-action='save']")?.addEventListener("click", () => this.saveEmployment());
       employmentForm?.querySelector("[data-employment-action='cancel']")?.addEventListener("click", () => this.resetEmploymentForm());
       const employmentTable = this.form.querySelector('[data-table="employment"]');
@@ -3135,8 +3142,11 @@
     }
 
     bindDocumentEvents() {
+      if (this.documentEventsBound) return;
       const root = this.form.querySelector("[data-documents-form]");
       if (!root) return;
+
+      this.documentEventsBound = true;
 
       // Initialize lookups for the document form
       window.initLookupFields?.(root);
@@ -3205,8 +3215,11 @@
     // ========================================================================
 
     bindPhotoSignatureEvents() {
+      if (this.photoSignatureEventsBound) return;
       const root = this.form.querySelector("[data-photo-signature-form]");
       if (!root) return;
+
+      this.photoSignatureEventsBound = true;
 
       // Initialize ImageType lookup from system codes
       this.initPhotoSignatureLookups();
@@ -6672,13 +6685,54 @@
     }
 
     showToast(message, variant = "info") {
-      if (!this.toast) return;
-      this.ensureCollapsibleVisibleFor(this.toast);
-      this.toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-      this.toast.classList.add(`alert-${variant}`);
-      this.toast.textContent = message;
-      clearTimeout(this.toastTimeout);
-      this.toastTimeout = setTimeout(() => this.toast.classList.add("d-none"), 4000);
+      // Map variant names to consistent types
+      const typeMap = { success: "success", danger: "error", warning: "warning", info: "info", error: "error" };
+      const type = typeMap[variant] || "info";
+
+      // Use NotificationService if available (same as account-maintenance)
+      if (window.NotificationService && typeof window.NotificationService.showToast === 'function') {
+        window.NotificationService.showToast(message, type, 4000);
+        return;
+      }
+
+      // Fallback to CSS-based toast implementation
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+
+      // Create toast element
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+
+      // Icon mapping
+      const icons = {
+        success: "bi-check-circle-fill",
+        error: "bi-exclamation-circle-fill",
+        warning: "bi-exclamation-triangle-fill",
+        info: "bi-info-circle-fill"
+      };
+      const icon = icons[type] || icons.info;
+
+      toast.innerHTML = `
+        <i class="bi ${icon} toast-icon"></i>
+        <div class="toast-content">
+          <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" aria-label="Close">&times;</button>
+      `;
+
+      container.appendChild(toast);
+
+      // Auto-remove after 4 seconds
+      setTimeout(() => {
+        toast.classList.add("hiding");
+        setTimeout(() => toast.remove(), 200);
+      }, 4000);
+
+      // Close button
+      toast.querySelector(".toast-close")?.addEventListener("click", () => {
+        toast.classList.add("hiding");
+        setTimeout(() => toast.remove(), 200);
+      });
     }
   }
 
