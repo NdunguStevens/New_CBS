@@ -41,6 +41,7 @@ function caGetActionButton(action) {
 function caSetActionButtonsState(state) {
   const map = {
     view: caGetActionButton('view'),
+    add: caGetActionButton('add'),
     edit: caGetActionButton('edit'),
     delete: caGetActionButton('delete'),
     save: caGetActionButton('save'),
@@ -77,7 +78,7 @@ function caDisableAllControlsExceptCancel() {
   });
 
   // Disable action buttons except Cancel
-  caSetActionButtonsState({ view: false, edit: false, delete: false, save: false, cancel: true });
+  caSetActionButtonsState({ view: false, add: false, edit: false, delete: false, save: false, cancel: true });
 
   // Keep internal state consistent
   caSetMeetingFieldsEditable(false);

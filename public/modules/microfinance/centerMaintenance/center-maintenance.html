@@ -129,9 +129,6 @@
             <div class="form-content">
                 <!-- Inline Child Form (hidden by default) -->
                 <div class="child-inline" data-child-inline hidden>
-                    <button type="button" class="btn-maximize-child" id="maximizeChildBtn" aria-label="Maximize" title="Maximize">
-                        <i class="bi bi-square"></i>
-                    </button>
                     <iframe class="child-iframe-inline" data-child-iframe title="DataEntry Submodule"></iframe>
                 </div>
 
@@ -686,13 +683,20 @@
 
         // Listen for messages from child iframes to close
         window.addEventListener('message', function(event) {
-            if (event.data === 'closeChildForm') {
+            if (event.data === 'closeChildForm' || event.data?.action === 'submoduleClosed') {
                 closeChildForm();
             }
         });
 
-        // Also wire up the maximize button to act as a close button
-        document.getElementById('maximizeChildBtn').addEventListener('click', closeChildForm);
+        // Wire up child control buttons
+        document.getElementById('closeChildBtn')?.addEventListener('click', closeChildForm);
+        
+        document.getElementById('refreshChildBtn')?.addEventListener('click', function() {
+            const childIframe = document.querySelector('[data-child-iframe]');
+            if (childIframe && childIframe.src && childIframe.src !== 'about:blank') {
+                childIframe.contentWindow.location.reload();
+            }
+        });
     </script>
 </body>
 </html>

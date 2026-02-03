@@ -32,12 +32,12 @@
                                     <label class="label-blue">Exit Type ID</label>
                                     <div class="kairo-control" data-kairo-control>
                                         <input type="text" id="exitTypeId" class="kairo-control__id" aria-label="Exit Type ID" placeholder="Enter Exit Type ID">
-                                        <button type="button" class="btn-lookup" data-search="exitType" aria-label="Search Exit Type"><i class="bi bi-search"></i></button>
+                                        <button type="button" class="btn-lookup kairo-control__lookup" data-search="exitType" aria-label="Search Exit Type"><i class="bi bi-search"></i></button>
                                     </div>
                                 </div>
                                 <div class="col">
                                     <label class="label-blue">Description</label>
-                                    <input type="text" class="bs-input-text" id="exitTypeName" placeholder="Exit Type Name" readonly aria-label="Exit Type Description">
+                                    <input type="text" class="bs-input-text" id="exitTypeName" placeholder="Exit Type Name" aria-label="Exit Type Description">
                                 </div>
                             </div>
                         </div>
@@ -103,25 +103,32 @@
                             </button>
                         </div>
                         <div class="section-content" data-section-content>
-                            <div class="form-row three-col">
+                            <div class="form-row two-col">
                                 <div class="col">
                                     <label class="label-blue">Not Allowed After (Days)</label>
                                     <input type="number" id="notAllowedAfter" class="bs-input-number" placeholder="0" aria-label="Not Allowed After (Days)">
                                 </div>
                                 <div class="col">
                                     <label class="label-blue">Within (Days)</label>
-                                    <div class="d-flex gap-2">
-                                        <input type="number" id="withinDays" class="bs-input-number" placeholder="0" aria-label="Within (Days)" style="flex: 1;">
-                                        <select id="withinLevel" class="bs-select" aria-label="Within Level" style="flex: 1;"></select>
-                                    </div>
+                                    <input type="number" id="withinDays" class="bs-input-number" placeholder="0" aria-label="Within (Days)">
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Within Level</label>
+                                    <select id="withinLevel" class="bs-select" aria-label="Within Level"></select>
                                 </div>
                                 <div class="col">
                                     <label class="label-blue">After (Days)</label>
-                                    <div class="d-flex gap-2">
-                                        <input type="number" id="afterDays" class="bs-input-number" placeholder="0" aria-label="After (Days)" style="flex: 1;">
-                                        <select id="afterLevel" class="bs-select" aria-label="After Level" style="flex: 1;"></select>
-                                    </div>
+                                    <input type="number" id="afterDays" class="bs-input-number" placeholder="0" aria-label="After (Days)">
                                 </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">After Level</label>
+                                    <select id="afterLevel" class="bs-select" aria-label="After Level"></select>
+                                </div>
+                                <div class="col"></div>
                             </div>
                         </div>
                     </div>
@@ -189,7 +196,7 @@
                             </button>
                         </div>
                         <div class="section-content" data-section-content>
-                            <div class="form-row three-col">
+                            <div class="form-row two-col">
                                 <div class="col">
                                     <label class="d-flex align-items-center gap-2">
                                         <input class="bs-checkbox" type="checkbox" id="forfeitCollateral">
@@ -202,12 +209,15 @@
                                         Charge-Off
                                     </label>
                                 </div>
+                            </div>
+                            <div class="form-row two-col">
                                 <div class="col">
                                     <label class="d-flex align-items-center gap-2">
                                         <input class="bs-checkbox" type="checkbox" id="writeOffSavings">
                                         Allow Write Off
                                     </label>
                                 </div>
+                                <div class="col"></div>
                             </div>
                             <div class="form-row two-col">
                                 <div class="col">
