@@ -252,6 +252,23 @@
                 removeParentBlur();
                 console.log('Submodule closed:', event.data.source);
             }
+        } else if (event.data.action === 'toggleSidebarForMaximize') {
+            // Handle sidebar collapse/expand for maximize button
+            const sidebar = document.querySelector('.sidebar');
+            const mainContainer = document.querySelector('.main-container');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            
+            if (event.data.maximize) {
+                // Collapse sidebar when maximizing
+                if (sidebar) sidebar.classList.add('collapsed');
+                if (mainContainer) mainContainer.classList.add('sidebar-collapsed');
+                if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'false');
+            } else {
+                // Expand sidebar when restoring
+                if (sidebar) sidebar.classList.remove('collapsed');
+                if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+                if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'true');
+            }
         }
     });
 
@@ -4214,9 +4231,15 @@
      * Reset all form controls to empty/default state
      */
     function resetAllFormControls() {
-        // Clear all text inputs
+        // Store current BranchID to preserve it
+        const branchIdInput = document.getElementById('BranchID');
+        const preservedBranchId = branchIdInput ? branchIdInput.value : '';
+        
+        // Clear all text inputs (except BranchID)
         document.querySelectorAll('input[type="text"], input[type="email"], input[type="number"], textarea').forEach(input => {
-            input.value = '';
+            if (input.id !== 'BranchID') {
+                input.value = '';
+            }
         });
         
         // Reset all selects
@@ -4228,6 +4251,11 @@
         document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
             checkbox.checked = false;
         });
+        
+        // Restore BranchID if it had a value
+        if (branchIdInput && preservedBranchId) {
+            branchIdInput.value = preservedBranchId;
+        }
         
         // Reset behind-the-scene values to dashes
         document.querySelectorAll('.behind-scene-value').forEach(span => {
