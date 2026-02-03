@@ -188,6 +188,7 @@ window.addEventListener("load", () => {
   const state = {
     mode: MODES.VIEW,
     currentUpdateCount: 0,
+    currentRecord: null,
   };
 
   function getOperatorId() {
@@ -206,14 +207,16 @@ window.addEventListener("load", () => {
 
   function setToast(message, variant = "info") {
     const toast = qs("#fatToast");
-    if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
+    if (!toast) {
+      console.log(`[FixedAssetType] Toast (${variant}): ${message}`);
+      return;
+    }
     toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2200);
+    toast.className = `fa-alert show ${variant}`;
+    window.setTimeout(() => toast.classList.remove("show"), 5000);
   }
 
-  function setMode(nextMode, { source } = {}) {
+  function setMode(nextMode) {
     state.mode = nextMode;
 
     const pill = qs("[data-page-function-pill]");
@@ -222,38 +225,167 @@ window.addEventListener("load", () => {
     const form = qs("#fa-type-form");
     if (!form) return;
 
-      // Only Edit, Delete, and Back buttons should be enabled; all others disabled
-      const editBtn = qs('[data-fa-type-action="edit"]');
-      const deleteBtn = qs('[data-fa-type-action="delete"]');
-      const backBtn = qs('[data-fa-type-action="back"]');
-      const saveBtn = qs('[data-fa-type-action="save"]');
-      const cancelBtn = qs('[data-fa-type-action="cancel"]');
-      const addBtn = qs('[data-fa-type-action="add"]');
-      const updateBtn = qs('[data-fa-type-action="update"]');
+    const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
 
-      // Disable all action buttons first
-      [editBtn, deleteBtn, backBtn, saveBtn, cancelBtn, addBtn, updateBtn].forEach(btn => {
-        if (btn) btn.disabled = true;
-      });
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.hasAttribute("data-always-enabled")) {
+        el.disabled = false;
+      } else if (nextMode === MODES.UPDATE && el.id === "FixedAssetType") {
+        el.disabled = true;
+      } else {
+        el.disabled = !isEditable;
+      }
+    });
 
-      // Enable only Edit, Delete, Back
-      if (editBtn) editBtn.disabled = false;
-      if (deleteBtn) deleteBtn.disabled = false;
-      if (backBtn) backBtn.disabled = false;
+    // Action buttons
+    const viewBtn = qs('.btn-view');
+    const addBtn = qs('.btn-add');
+    const editBtn = qs('.btn-edit');
+    const deleteBtn = qs('.btn-delete');
+    const saveBtn = qs('.btn-save');
+    const cancelBtn = qs('.btn-cancel');
+
+    const hasRecord = !!state.currentRecord;
+
+    setButtonDisabled(viewBtn, isEditable);
+    setButtonDisabled(addBtn, isEditable);
+    setButtonDisabled(editBtn, isEditable || !hasRecord);
+    setButtonDisabled(deleteBtn, isEditable || !hasRecord);
+    setButtonDisabled(saveBtn, !isEditable);
+    setButtonDisabled(cancelBtn, false);
   }
 
-  function bindModeButtons() {
-    qsa("[data-shell-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const next = btn.getAttribute("data-shell-mode");
-        if (!next || !MODES[next.toUpperCase()]) return;
-        setMode(MODES[next.toUpperCase()], { source: "buttons" });
+  function setButtonDisabled(btn, disabled) {
+    if (btn) btn.disabled = Boolean(disabled);
+  }
 
-        if (MODES[next.toUpperCase()] === MODES.VIEW) {
-          loadAndPopulateFATypes();
+  const isActionButton = (target) => {
+    const btn = target?.closest('.cm-shell__action');
+    if (!btn) return null;
+    if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
+    if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
+    if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };
+    if (btn.classList.contains('btn-delete')) return { btn, text: 'delete' };
+    if (btn.classList.contains('btn-save')) return { btn, text: 'save' };
+    if (btn.classList.contains('btn-cancel')) return { btn, text: 'cancel' };
+    const text = (btn.textContent || '').trim().toLowerCase();
+    return { btn, text };
+  };
+
+  function clearForm() {
+    const form = qs("#fa-type-form");
+    if (form) {
+      form.reset();
+      qsa("select", form).forEach(s => { s.selectedIndex = -1; });
+      qsa("input[type='checkbox']", form).forEach(cb => { cb.checked = false; });
+    }
+    state.currentUpdateCount = 0;
+    state.currentRecord = null;
+  }
+
+  async function handleSave() {
+    if (state.mode === MODES.VIEW) {
+      setToast("Switch to Add/Edit before saving.", "warning");
+      return;
+    }
+
+    const typeId = qs("#FixedAssetType")?.value;
+    if (!typeId) {
+      setToast("Fixed Asset Type ID is required.", "warning");
+      return;
+    }
+
+    setToast("Saving...", "info");
+
+    const service = await loadFixedAssetsService();
+    if (!service) {
+      setToast("Service not available.", "danger");
+      return;
+    }
+
+    const operatorId = getOperatorId();
+    const nowSmall = formatSmallDateTime(new Date());
+    const bankId = window.Environment?.defaultBankId || window.Environment?.bankId || '00';
+
+    const createdByFromUi = (qs('#CreatedBy')?.value || '').trim();
+    const createdOnFromUi = (qs('#CreatedOn')?.value || '').trim();
+
+    const requestData = {
+      BankID: bankId,
+      FixedAssetTypeID: typeId,
+      Description: qs('#Description')?.value || '',
+      RevaluationTypeID: qs('#RevaluationType')?.value || '',
+      AssetPrefix: qs('#AssetIdPrefix')?.value || '',
+      DepreciationMethodID: qs('#DepreciationMethod')?.value || '',
+      DepreciationFrequencyID: qs('#DepreciationFrequency')?.value || '',
+      DepreciationRateTypeID: qs('#DepreciationRateType')?.value || '',
+      DepreciationRateID: qs('#RateMenu')?.value || '',
+      DepreciationRate: qs('#DepreciationRate')?.value || 0,
+      MaxExpectedAssetLife: qs('#MaxExpectedLife')?.value || 0,
+      GenerateSchedule: qs('#GenerateSchedule')?.checked ? 1 : 0,
+      SalvageRate: qs('#SalvageRate')?.value || 0,
+      CreatedBy: state.mode === MODES.ADD ? operatorId : (createdByFromUi || operatorId),
+      NewRecord: state.mode === MODES.ADD ? 1 : (state.currentUpdateCount || 0),
+    };
+
+    try {
+      const resp = await service.addEditFATypes(requestData);
+      if (resp && resp.success) {
+        setToast("Fixed Asset Type saved successfully.", "success");
+        clearForm();
+        setMode(MODES.VIEW);
+        loadAndPopulateFATypes();
+      } else {
+        if (resp?.Status === '091' && resp?.Message?.includes('Edit already done by another User')) {
+          setToast("Edit failed: record was updated by another user. Please reload and try again.", "danger");
+        } else {
+          setToast(resp?.message || "Failed to save.", "danger");
         }
-      });
-    });
+      }
+    } catch (err) {
+      console.error("Save error:", err);
+      setToast("An error occurred while saving.", "danger");
+    }
+  }
+
+  async function handleDelete() {
+    const typeId = qs("#FixedAssetType")?.value;
+    if (!typeId) {
+      setToast("Please select a record to delete.", "warning");
+      return;
+    }
+
+    const confirmed = confirm(`Are you sure you want to delete Fixed Asset Type: ${typeId}?`);
+    if (!confirmed) return;
+
+    setToast("Deleting...", "info");
+
+    const service = await loadFixedAssetsService();
+    if (!service) {
+      setToast("Service not available.", "danger");
+      return;
+    }
+
+    const requestData = {
+      BankID: window.Environment?.defaultBankId || window.Environment?.bankId || "00",
+      FixedAssetTypeID: typeId,
+      // NewRecord is a concurrency token (UpdateCount) for deletes.
+      NewRecord: state.currentUpdateCount || 0
+    };
+
+    try {
+      const resp = await service.deleteFATypes(requestData);
+      if (resp && resp.success) {
+        setToast("Fixed Asset Type deleted successfully.", "success");
+        clearForm();
+        setMode(MODES.VIEW);
+      } else {
+        setToast(resp?.message || "Failed to delete.", "danger");
+      }
+    } catch (err) {
+      console.error("Delete error:", err);
+      setToast("An error occurred while deleting.", "danger");
+    }
   }
 
   function bindLeftNav() {
@@ -284,172 +416,7 @@ window.addEventListener("load", () => {
     });
   }
 
-  function bindActions() {
-    const saveBtn = qs('[data-fa-type-action="save"]');
-    const cancelBtn = qs('[data-fa-type-action="cancel"]');
-    const deleteBtn = qs('[data-fa-type-action="delete"]');
 
-    saveBtn?.addEventListener("click", () => {
-      handleSave();
-    });
-
-    async function handleSave() {
-      if (state.mode === MODES.VIEW) {
-        setToast("Switch to Add/Edit before saving.", "warning");
-        return;
-      }
-
-      const typeId = qs("#FixedAssetType").value;
-      if (!typeId) {
-        setToast("Fixed Asset Type ID is required.", "warning");
-        return;
-      }
-
-      setToast("Saving...", "info");
-
-      const service = await loadFixedAssetsService();
-      if (!service) {
-        setToast("Service not available.", "danger");
-        return;
-      }
-
-      const operatorId = getOperatorId();
-      const now = new Date();
-      const nowSmall = formatSmallDateTime(now);
-
-      const bankId = window.Environment?.defaultBankId || window.Environment?.bankId || '00';
-
-      const createdByFromUi = (qs('#CreatedBy')?.value || '').trim();
-      const createdOnFromUi = (qs('#CreatedOn')?.value || '').trim();
-
-      const requestData = {
-        BankID: bankId,
-        FixedAssetTypeID: typeId,
-        Description: qs('#Description').value,
-        RevaluationTypeID: qs('#RevaluationType').value,
-        AssetPrefix: qs('#AssetIdPrefix').value,
-        DepreciationMethodID: qs('#DepreciationMethod').value,
-        DepreciationFrequencyID: qs('#DepreciationFrequency').value,
-        DepreciationRateTypeID: qs('#DepreciationRateType').value,
-        DepreciationRateID: qs('#RateMenu').value,
-        DepreciationRate: qs('#DepreciationRate').value,
-        StartDate: nowSmall,
-        EndDate: nowSmall,
-        MaxExpectedAssetLife: qs('#MaxExpectedLife').value || 0,
-        GenerateSchedule: qs('#GenerateSchedule').checked ? 1 : 0,
-        SalvageRate: qs('#SalvageRate').value || 0,
-        CreatedBy: state.mode === MODES.ADD ? operatorId : (createdByFromUi || operatorId),
-        CreatedOn: state.mode === MODES.ADD ? nowSmall : (createdOnFromUi || nowSmall),
-        ModifiedBy: operatorId,
-        ModifiedOn: nowSmall,
-        SupervisedBy: (qs('#SupervisedBy')?.value || '').trim() || operatorId,
-        NewRecord: state.mode === MODES.ADD ? 1 : (state.currentUpdateCount || 0),
-      };
-
-      try {
-        const resp = await service.addEditFATypes(requestData);
-        if (resp && resp.success) {
-          setToast("Fixed Asset Type saved successfully.", "success");
-          state.currentUpdateCount = 0;
-          setMode(MODES.VIEW);
-        } else {
-          if (resp?.Status === '091' && resp?.Message?.includes('Edit already done by another User')) {
-            setToast("Edit failed: record was updated by another user. Please reload and try again.", "danger");
-          } else {
-            setToast(resp?.message || "Failed to save.", "danger");
-          }
-        }
-      } catch (err) {
-        console.error("Save error:", err);
-        setToast("An error occurred while saving.", "danger");
-      }
-    }
-
-    // Use a direct listener for clarity
-    document.addEventListener("click", (e) => {
-      const target = e.target.closest('[data-fa-type-action="cancel"]');
-      if (!target) return;
-
-      console.log("[FixedAssetType] Global Cancel handler triggered");
-      e.preventDefault();
-
-      const form = document.getElementById("fa-type-form");
-      if (form) {
-        console.log("[FixedAssetType] Robustly clearing every field...");
-        form.reset();
-        const allElements = form.querySelectorAll("input, select, textarea");
-        allElements.forEach(el => {
-          if (el.type === 'checkbox' || el.type === 'radio') {
-            el.checked = false;
-          } else {
-            el.value = "";
-          }
-        });
-
-        // Handle select2 or other dynamic selects if they exist
-        qsa("select", form).forEach(s => { s.selectedIndex = -1; });
-      }
-
-      setToast("Screen cleared", "success");
-      state.currentUpdateCount = 0;
-      setMode(MODES.VIEW);
-    });
-
-    deleteBtn?.addEventListener("click", () => {
-      handleDelete();
-    });
-
-    async function handleDelete() {
-      const typeId = qs("#FixedAssetType").value;
-      if (!typeId) {
-        setToast("Please select a record to delete.", "warning");
-        return;
-      }
-
-      const confirmed = confirm(`Are you sure you want to delete Fixed Asset Type: ${typeId}?`);
-      if (!confirmed) return;
-
-      setToast("Deleting...", "info");
-
-      const service = await loadFixedAssetsService();
-      if (!service) {
-        setToast("Service not available.", "danger");
-        return;
-      }
-
-      const requestData = {
-        BankID: window.Environment?.defaultBankId || window.Environment?.bankId || "00",
-        FixedAssetTypeID: typeId,
-        // NewRecord is a concurrency token (UpdateCount) for deletes in this system.
-        // If no record has been viewed/loaded, we fall back to 0.
-        NewRecord: state.currentUpdateCount || 0
-      };
-
-      try {
-        const resp = await service.deleteFATypes(requestData);
-        if (resp && resp.success) {
-          setToast("Fixed Asset Type deleted successfully.", "success");
-
-          // Clear form and reset mode
-          const form = qs("#fa-type-form");
-          if (form) {
-            form.reset();
-            qsa("select", form).forEach(s => { s.selectedIndex = -1; });
-          }
-          state.currentUpdateCount = 0;
-          setMode(MODES.VIEW);
-        } else {
-          setToast(resp?.message || "Failed to delete.", "danger");
-        }
-      } catch (err) {
-        console.error("Delete error:", err);
-        setToast("An error occurred while deleting.", "danger");
-      }
-    }
-
-    const searchBtn = qs('button[aria-label="Search Fixed Asset Type"]');
-    searchBtn?.addEventListener("click", () => loadAndPopulateFATypes());
-  }
 
   async function loadFixedAssetsService() {
     if (window.FixedAssetsService) return window.FixedAssetsService;
@@ -515,6 +482,7 @@ window.addEventListener("load", () => {
 
         if (Object.keys(aggregatedData).length > 0) {
           bindFATypesToForm(aggregatedData);
+          setMode(MODES.VIEW);
           setToast("Fixed Asset Type loaded.", "success");
         } else {
           setToast("No details found for this type.", "warning");
@@ -623,8 +591,9 @@ window.addEventListener("load", () => {
   function bindFATypesToForm(data) {
     if (!data) return;
 
+    state.currentRecord = data;
     // Track UpdateCount (used as NewRecord for edits)
-    state.currentUpdateCount = data.UpdateCount ?? data.updateCount ?? state.currentUpdateCount ?? 0;
+    state.currentUpdateCount = data.UpdateCount ?? data.updateCount ?? 0;
 
     const map = {
       FixedAssetTypeID: "FixedAssetType",
@@ -692,13 +661,61 @@ window.addEventListener("load", () => {
   let dropdownsPromise = null;
 
   window.addEventListener("load", () => {
-    bindModeButtons();
     bindLeftNav();
-    bindActions();
     setMode(MODES.VIEW);
     dropdownsPromise = populateDropdowns().then(() => {
       dropdownsLoadedRegex = true;
     });
+
+    // Centralized Click Handler
+    document.addEventListener('click', async (e) => {
+      const action = isActionButton(e.target);
+      if (!action) return;
+      if (action.btn.disabled) return;
+      e.preventDefault();
+
+      if (action.text === 'view') {
+        loadAndPopulateFATypes();
+        setMode(MODES.VIEW);
+        return;
+      }
+      if (action.text === 'add') {
+        const preservedId = (qs("#FixedAssetType")?.value || "").trim();
+        clearForm();
+        if (preservedId) qs("#FixedAssetType").value = preservedId;
+        setMode(MODES.ADD);
+        setToast("Add mode active", "info");
+        return;
+      }
+      if (action.text === 'edit' || action.text === 'update') {
+        setMode(MODES.UPDATE);
+        setToast("Edit mode active", "info");
+        return;
+      }
+      if (action.text === 'save') {
+        handleSave();
+        return;
+      }
+      if (action.text === 'cancel') {
+        if (state.mode === MODES.UPDATE && state.currentRecord) {
+          bindFATypesToForm(state.currentRecord);
+          setMode(MODES.VIEW);
+          setToast("Edit cancelled. Record restored.", "info");
+          return;
+        }
+        clearForm();
+        setToast("Screen cleared", "success");
+        setMode(MODES.VIEW);
+        return;
+      }
+      if (action.text === 'delete') {
+        handleDelete();
+        return;
+      }
+    });
+
+    const searchBtn = qs('button[aria-label="Search Fixed Asset Type"]');
+    searchBtn?.addEventListener("click", () => loadAndPopulateFATypes());
   });
 
   // Ensure loadAndPopulateFATypes waits for dropdowns

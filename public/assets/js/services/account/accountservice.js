@@ -1,0 +1,251 @@
+(function (global) {
+  const CoreApi = global.CoreApi;
+  const Environment = global.Environment || {};
+
+  const BASE_URL = (Environment.baseUrlAccount || Environment.baseUrlCommon || "http://localhost:XXXX").replace(/\/+$/, "");
+  const ACCOUNT_ENDPOINT = `${BASE_URL}/api/OldAPI`;
+
+  const AccountService = {
+    getAccount(requestData) {
+      const formId = "dbo.p_GetAccountCustomers";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    saveAccount(requestData) {
+      const formId = "dbo.p_AddEditAccountCustomers";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getAccountOpeningDetails(requestData) {
+      const formId = "dbo.p_GetAccountOpeningDetails";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getAccountDocuments(requestData) {
+      const formId = "dbo.p_GetAccountDocuments";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    addEditAccountDocuments(requestData) {
+      const formId = "dbo.p_AddEditAccountDocuments";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getUnClearBalance(requestData) {
+      const formId = "dbo.p_GetUnClearBalance";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getUnsupervised(requestData) {
+      const formId = "dbo.p_GetUnsupervised";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getAccountFreezeTrx(requestData) {
+      const formId = "dbo.p_GetAccountFreezeTrx";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getPendingCharges(requestData) {
+      const formId = "dbo.p_GetPendingCharges";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getODAccountDetail(requestData) {
+      const formId = "dbo.p_GetODAccountDetail";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getAccountOperatedBy(requestData) {
+      const formId = "dbo.p_GetAccountOperatedBy";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getSignatoryTypes(requestData) {
+      const formId = "dbo.p_getSignatoryTypes";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+
+    addEditChequeBookRequests(requestData) {
+      const formId = "dbo.p_AddEditChequeBookRequests";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account transactions for statement view
+     * @param {Object} requestData - { OurBranchID, AccountID, FromDate, ToDate, OperatorID }
+     * @returns {Promise} API response with transaction records
+     */
+    getAccountTransactions(requestData) {
+      const formId = "dbo.p_GetAccountTransactions";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get client portfolio data
+     * @param {Object} requestData - { OurBranchID, ClientID, OperatorID, Base }
+     * @returns {Promise} API response with portfolio records
+     */
+    getClientPortfolio(requestData) {
+      const formId = "dbo.p_GetClientPortfolio";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getLoanRepaymentDetails(requestData) {
+      const formId = "dbo.p_SILoanDetailView";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getDebitInterestWorksheet(requestData) {
+      const formId = "dbo.p_GetDebitInterestWorksheet";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    
+        getCreditInterestWorksheet(requestData) {
+      const formId = "dbo.p_GetCreditInterestWorksheet";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account signatories
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID }
+     * @returns {Promise} API response with signatory records
+     */
+    getAccountSignatories(requestData) {
+      const formId = "dbo.p_GetAccountSignatories";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    getSignatoryImage(requestData) {
+      const formId = "dbo.p_GetSignatoryImage";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account sweeping configuration
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID }
+     * @returns {Promise} API response with sweeping records
+     */
+    getAccountSweeping(requestData) {
+      const formId = "dbo.p_GetAccountSweeping";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or edit account sweeping configuration
+     * @param {Object} requestData - Sweeping configuration data
+     * @returns {Promise} API response
+     */
+    addEditAccountSweeping(requestData) {
+      const formId = "dbo.p_AddEditAccountSweeping";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or edit account nominee
+     * @param {Object} requestData - Nominee data payload
+     * @returns {Promise} API response
+     */
+    addEditAccountNominee(requestData) {
+      const formId = "dbo.p_AddEditAccountNominee";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account notes
+     * @param {Object} requestData - { OurBranchID, ModuleID, SearchID }
+     * @returns {Promise} API response with notes content
+     */
+    getAccountNotes(requestData) {
+      const formId = "dbo.p_GetNotes";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Update account notes
+     * @param {Object} requestData - { OurBranchID, ModuleID, Searchkey, Notes, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, SupervisedOn, UpdateCount }
+     * @returns {Promise} API response
+     */
+    updateAccountNotes(requestData) {
+      const formId = "dbo.p_UpdateNotes";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Edit account product notifications
+     * @param {Object} requestData - { XMLData, OperatorID, ProductID, BranchID, AccountID }
+     * @returns {Promise} API response
+     */
+    editAccountProductNotification(requestData) {
+      const formId = "dbo.p_EditAccountProductNotification";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account special conditions
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID }
+     * @returns {Promise} API response
+     */
+    getAccountSpecialConditions(requestData) {
+      const formId = "dbo.p_GetAccountSpecialConditions";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Edit account special conditions
+     * @param {Object} requestData - { OurBranchID, AccountID, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, SupervisedOn, UpdateCount, DetailRecords }
+     * @returns {Promise} API response
+     */
+    editAccountSpecialConditions(requestData) {
+      const formId = "dbo.p_EditAccountSpecialConditions";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account closing details
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID, InsertYN }
+     * @returns {Promise} API response
+     */
+    getAccountClosingDetails(requestData) {
+      const formId = "dbo.P_GetAcClosingDetails";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    }
+  };
+
+  global.AccountService = AccountService;
+  // Preserve legacy lowercase accessor
+  global.accountservice = AccountService;
+})
+(window);
+

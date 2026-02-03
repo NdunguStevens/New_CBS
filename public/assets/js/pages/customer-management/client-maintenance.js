@@ -1,9 +1,12 @@
 (function (global) {
+  console.log('[ClientMaintenance] Script starting...');
+
   if (global.__ClientMaintenanceLoaded) {
     console.warn("client-maintenance.js already loaded; skipping duplicate execution.");
     return;
   }
   global.__ClientMaintenanceLoaded = true;
+  console.log('[ClientMaintenance] First load, continuing...');
 
   // Track if dependencies are loaded
   let dependenciesReady = false;
@@ -15,7 +18,7 @@
       console.error('[ClientMaintenance] ServiceLoader not available');
       return;
     }
-    
+
     try {
       await ServiceLoader.loadCore();
       await ServiceLoader.loadCommonServices();
@@ -23,7 +26,7 @@
       await ServiceLoader.loadFileService();
       await ServiceLoader.loadClientDocumentService();
       await ServiceLoader.loadTempImageService();
-      
+
       const basePath = ServiceLoader.getBasePath();
       await ServiceLoader.loadScripts([
         `${basePath}data/countries.js`,
@@ -32,10 +35,10 @@
         `${basePath}auth/auth.service.js`,
         `${basePath}app.js`
       ]);
-      
+
       dependenciesReady = true;
       console.log('[ClientMaintenance] Dependencies loaded');
-      
+
       // Initialize if DOM is already ready
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initClientMaintenancePage);
@@ -59,7 +62,7 @@
     I: [CLIENT_SCOPE.INDIVIDUAL],
     M: [CLIENT_SCOPE.INDIVIDUAL, "minor"],
     N: [CLIENT_SCOPE.INDIVIDUAL, "nonresident"],
-    G: [CLIENT_SCOPE.INDIVIDUAL, "group"],
+    G: ["group"],
     NC: [CLIENT_SCOPE.INDIVIDUAL, "nonclient"],
     default: [CLIENT_SCOPE.INDIVIDUAL]
   };
@@ -89,6 +92,17 @@
   };
 
   const boolToInt = (value) => (coerceBool(value) ? 1 : 0);
+
+  // Helper to read checkbox value correctly - use .checked for checkboxes
+  const getCheckboxValue = (element) => {
+    if (!element) return false;
+    // If it's a checkbox, use .checked property
+    if (element.type === 'checkbox') {
+      return element.checked;
+    }
+    // Otherwise fall back to coerceBool of value
+    return coerceBool(element.value);
+  };
 
   const extractOldApiInnerDetails = (response) => {
     const wrapper = response?.data?.[0] ?? response?.Details?.[0] ?? response?.[0];
@@ -142,8 +156,16 @@
     }
   };
 
+  // Format date for display using GlobalUtils if available, otherwise ISO format
   const toDateInputValue = (value) => {
     if (!value) return "";
+    // Skip "null" dates like 1900-01-01
+    if (typeof value === "string" && value.startsWith("1900-01-01")) return "";
+    // Use GlobalUtils.formatDate if available (returns "D MMM YYYY" format)
+    if (window.GlobalUtils?.formatDate) {
+      return window.GlobalUtils.formatDate(value);
+    }
+    // Fallback to ISO format for native date inputs
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "";
     return date.toISOString().slice(0, 10);
@@ -158,16 +180,72 @@
     });
   };
 
+  // Helper to set a date field value (handles flatpickr hidden inputs)
+  const setDateFieldValue = (el, value) => {
+    if (!el) return;
+    const formatted = toDateInputValue(value);
+
+    // Check if flatpickr is attached
+    const fpInstance = el._flatpickr;
+
+    if (fpInstance) {
+      // Use flatpickr API - this handles display formatting via altInput
+      fpInstance.setDate(value, true);
+    } else if (el.type === "hidden" && el.classList?.contains("flatpickr-input")) {
+      // Flatpickr made this hidden and created an altInput sibling
+      el.value = value; // Hidden stores original format
+      const altInput = el.nextElementSibling;
+      if (altInput && altInput.classList.contains('flatpickr-input')) {
+        altInput.value = formatted;
+      }
+    } else {
+      // Regular text input or flatpickr not yet initialized
+      el.value = formatted;
+    }
+  };
+
   const setFormFieldValue = (form, name, value) => {
     if (!form || !name) return;
-    const field = form.elements?.[name];
-    if (!field) return;
+    let field = form.elements?.[name];
+
+    // If field is hidden (e.g., flatpickr converts input to hidden with altInput)
+    if (field?.type === "hidden" && field.classList?.contains("flatpickr-input")) {
+      const formatted = toDateInputValue(value);
+      if (field._flatpickr) {
+        // Use flatpickr API - this updates both hidden and altInput
+        field._flatpickr.setDate(value, true);
+      } else {
+        // Flatpickr not initialized yet - set hidden and find altInput (next sibling)
+        field.value = value; // Hidden stores original/ISO format
+        const altInput = field.nextElementSibling;
+        if (altInput && altInput.classList.contains('flatpickr-input')) {
+          altInput.value = formatted;
+        }
+      }
+      return;
+    }
+
+    // Handle non-flatpickr hidden fields
+    if (field?.type === "hidden") {
+      // Try to find visible input with same name
+      const visibleField = form.querySelector(`input[name="${name}"]:not([type="hidden"])`);
+      if (visibleField) {
+        field = visibleField;
+      }
+    }
+
+    if (!field) {
+      return;
+    }
+
     if (field.type === "checkbox") {
       field.checked = coerceBool(value);
       return;
     }
-    if (field.type === "date") {
-      field.value = toDateInputValue(value);
+    // For date fields (text or date type), use formatted date
+    if (field.type === "date" || field.classList?.contains("bs-input-date")) {
+      const formatted = toDateInputValue(value);
+      field.value = formatted;
       return;
     }
     field.value = value ?? "";
@@ -819,11 +897,11 @@
       }
       this.hideEmptyState();
       results.forEach((record, index) => {
-        const typeLabel = record.ClientTypeID === "I" ? "Individual" : 
-                         record.ClientTypeID === "C" ? "Corporate" : 
-                         record.ClientTypeID || "-";
+        const typeLabel = record.ClientTypeID === "I" ? "Individual" :
+          record.ClientTypeID === "C" ? "Corporate" :
+            record.ClientTypeID || "-";
         const createdOn = record.CreatedOn ? new Date(record.CreatedOn).toLocaleString() : "-";
-        
+
         const row = document.createElement("tr");
         row.dataset.resultIndex = String(index);
         row.innerHTML = `
@@ -869,13 +947,243 @@
     }
   }
 
+  /**
+   * GL Account Lookup Modal
+   * Searches for General Ledger accounts using GeneralLedgerID TableID
+   */
+  class GLAccountLookupModal {
+    constructor({ searchService, session, onSelect }) {
+      this.searchService = searchService;
+      this.session = session;
+      this.onSelect = onSelect;
+      this.modalElement = document.getElementById("glAccountLookupModal");
+      this.bootstrapModal = null;
+      this.form = this.modalElement?.querySelector("[data-gl-lookup-form]");
+      this.resultsBody = this.modalElement?.querySelector("[data-gl-lookup-results]");
+      this.emptyState = this.modalElement?.querySelector("[data-gl-lookup-empty]");
+      this.loadingState = this.modalElement?.querySelector("[data-gl-lookup-loading]");
+      this.searchButton = this.modalElement?.querySelector("[data-gl-lookup-submit]");
+      this.resetButton = this.modalElement?.querySelector("[data-gl-lookup-reset]");
+      this.refreshButton = this.modalElement?.querySelector("[data-gl-lookup-refresh]");
+      this.results = [];
+      this.bindEvents();
+    }
+
+    ensureModalInstance() {
+      if (!this.modalElement) return null;
+      if (this.bootstrapModal) return this.bootstrapModal;
+      const ModalCtor = window.bootstrap?.Modal;
+      if (!ModalCtor) return null;
+      this.bootstrapModal = typeof ModalCtor.getOrCreateInstance === "function"
+        ? ModalCtor.getOrCreateInstance(this.modalElement)
+        : new ModalCtor(this.modalElement);
+      return this.bootstrapModal;
+    }
+
+    isReady() {
+      return Boolean(this.ensureModalInstance());
+    }
+
+    bindEvents() {
+      this.form?.addEventListener("submit", (event) => {
+        event.preventDefault();
+        this.performSearch();
+      });
+      this.searchButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.performSearch();
+      });
+      this.resetButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.resetCriteria();
+      });
+      this.refreshButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.performSearch();
+      });
+      // Single click on row to select
+      this.resultsBody?.addEventListener("click", (event) => {
+        const row = event.target.closest("tr[data-result-index]");
+        if (!row) return;
+        this.selectResult(Number(row.dataset.resultIndex));
+      });
+    }
+
+    open(prefillValue = "") {
+      const modalInstance = this.ensureModalInstance();
+      if (!modalInstance) return;
+      if (this.form) {
+        const idField = this.form.querySelector("[data-gl-lookup-field='AccountID']");
+        if (idField) idField.value = prefillValue?.trim() || "";
+      }
+      modalInstance.show();
+      // Auto-search on open
+      this.performSearch();
+    }
+
+    close() {
+      this.ensureModalInstance()?.hide();
+    }
+
+    resetCriteria() {
+      this.form?.querySelectorAll("[data-gl-lookup-field]").forEach((field) => {
+        field.value = "";
+      });
+      this.renderResults([]);
+    }
+
+    collectCriteria() {
+      if (!this.form) return [];
+      const fields = Array.from(this.form.querySelectorAll("[data-gl-lookup-field]"));
+      return fields
+        .map((field) => ({
+          column: field.dataset.glLookupField,
+          value: field.value?.trim() || "",
+          mode: this.form.querySelector(`[data-gl-lookup-mode='${field.dataset.glLookupField}']`)?.value || "Like"
+        }))
+        .filter((entry) => entry.value);
+    }
+
+    buildClause(column, mode, value) {
+      if (!column || !value) return null;
+      const sanitized = value.replace(/'/g, "''");
+      if (mode === "Exact") {
+        return `${column} = '${sanitized}'`;
+      }
+      return `${column} like '%${sanitized}%'`;
+    }
+
+    buildSearchPayload() {
+      const criteria = this.collectCriteria();
+      const clauses = criteria.map((entry) => this.buildClause(entry.column, entry.mode, entry.value)).filter(Boolean);
+      const whereStmt = clauses.length ? clauses.join(" AND ") : "";
+
+      const envBranchId = window.Environment?.OurBranchID || window.Environment?.ourBranchId || "";
+      const ourBranchId = this.session?.branchID || this.session?.branchId || this.session?.BranchID || envBranchId || "0603";
+      return {
+        TableID: "GeneralLedgerID",
+        AdvFilterString: "",
+        WhereStmt: whereStmt,
+        PrevOrNext: "1",
+        RefID: "",
+        OperatorID: this.session?.operatorId || this.session?.name || "web_portal",
+        ModuleID: 1000,
+        OurBranchID: ourBranchId
+      };
+    }
+
+    normalizeResults(response) {
+      let results = response?.Details || response?.data?.Details || [];
+      if (!Array.isArray(results)) {
+        results = results ? [results] : [];
+      }
+      return results.map((item) => ({
+        AccountID: item.AccountID || "",
+        Description: item.Description || "",
+        ShortName: item.ShortName || "",
+        GLAccountTypeID: item.GLAccountTypeID || ""
+      }));
+    }
+
+    async performSearch() {
+      const searchSvc = this.searchService || window.SearchService;
+      if (!searchSvc?.search) {
+        this.showEmptyState("SearchService not available.");
+        return;
+      }
+      const payload = this.buildSearchPayload();
+      this.setLoading(true);
+      try {
+        const response = await searchSvc.search(payload);
+        const results = this.normalizeResults(response);
+        this.renderResults(results);
+      } catch (error) {
+        console.error("[GLAccountLookup] Search error:", error);
+        this.showEmptyState(error.message || "Unable to fetch GL accounts.");
+      } finally {
+        this.setLoading(false);
+      }
+    }
+
+    renderResults(results) {
+      if (!this.resultsBody) return;
+      this.results = results;
+      this.resultsBody.innerHTML = "";
+      if (!results.length) {
+        this.showEmptyState("No GL accounts matched the supplied filters.");
+        return;
+      }
+      this.hideEmptyState();
+      results.forEach((record, index) => {
+        const typeLabel = this.getGLAccountTypeLabel(record.GLAccountTypeID);
+
+        const row = document.createElement("tr");
+        row.dataset.resultIndex = String(index);
+        row.innerHTML = `
+          <td>${record.AccountID || "-"}</td>
+          <td>${record.Description || "-"}</td>
+          <td>${record.ShortName || "-"}</td>
+          <td>${typeLabel}</td>
+        `;
+        this.resultsBody.appendChild(row);
+      });
+    }
+
+    getGLAccountTypeLabel(typeId) {
+      const types = {
+        "A": "Asset",
+        "L": "Liability",
+        "E": "Expense",
+        "I": "Income",
+        "S": "Shareholders' Equity"
+      };
+      return types[typeId] || typeId || "-";
+    }
+
+    setLoading(isLoading) {
+      if (!this.loadingState) return;
+      this.loadingState.classList.toggle("d-none", !isLoading);
+      if (isLoading) {
+        this.resultsBody && (this.resultsBody.innerHTML = "");
+        this.hideEmptyState();
+      }
+    }
+
+    showEmptyState(message) {
+      if (this.emptyState) {
+        this.emptyState.textContent = message;
+        this.emptyState.classList.remove("d-none");
+      }
+      this.resultsBody && (this.resultsBody.innerHTML = "");
+    }
+
+    hideEmptyState() {
+      this.emptyState?.classList.add("d-none");
+    }
+
+    selectResult(index) {
+      this.applySelection(this.results[index]);
+    }
+
+    applySelection(record) {
+      if (!record) return;
+      this.onSelect?.(record);
+      this.close();
+    }
+  }
+
   class ClientMaintenancePage {
     constructor() {
+      console.log('[ClientMaintenance] Constructor called');
       this.form = document.getElementById("client-form");
-      if (!this.form) return;
+      if (!this.form) {
+        console.error('[ClientMaintenance] Form not found! Aborting.');
+        return;
+      }
+      console.log('[ClientMaintenance] Form found, initializing...');
       this.stepper = new Stepper(this.form.querySelector("[data-stepper]"));
       this.nameField = this.form.querySelector("[data-client-name-field]");
-      this.addressContainer = this.form.querySelector("[data-collection='addresses'] [data-collection-items]");
+      this.addressContainer = this.form.querySelector("[data-collection='addresses']");
       this.toast = document.getElementById("formToast");
       this.summaryTargets = {
         headline: document.querySelector("[data-client-name]"),
@@ -987,6 +1295,11 @@
         session: this.session,
         onSelect: (record) => this.applyApplicationSelection(record)
       });
+      this.glAccountLookupModal = new GLAccountLookupModal({
+        searchService: this.searchService,
+        session: this.session,
+        onSelect: (record) => this.applyGLAccountSelection(record)
+      });
 
       this.init();
     }
@@ -1010,7 +1323,7 @@
       modeButtons.forEach((button) => {
         button.addEventListener("click", () => {
           const mode = button.dataset.shellMode;
-          
+
           // View button: If ClientID is entered, do a lookup
           if (mode === "View") {
             const clientIdField = this.form.elements.ClientID;
@@ -1027,14 +1340,14 @@
             }
             return;
           }
-          
+
           // New button: Switch to Add mode and reset form
           if (mode === "Add") {
             this.resetForm();
             this.setPageFunction("Add");
             return;
           }
-          
+
           // Edit button: Only works if data is loaded
           if (mode === "Update") {
             if (!this.state.clientDataLoaded) {
@@ -1044,7 +1357,7 @@
             this.setPageFunction("Update");
             return;
           }
-          
+
           this.setPageFunction(mode);
         });
       });
@@ -1078,10 +1391,10 @@
       }
 
       const directionValue = direction === "next" ? 1 : direction === "prev" ? -1 : 0;
-      
+
       try {
         this.showToast(`Loading ${direction === "next" ? "next" : "previous"} client...`, "info");
-        
+
         const response = await this.clientService.getClientBasicDetails({
           ClientID: clientId,
           RequestID: "",
@@ -1692,10 +2005,13 @@
     }
 
     async init() {
+      console.log('[ClientMaintenance] init() called');
       await window.initLookupFields?.(this.form);
       await this.loadAuxLookups();
       this.parseQueryParams();
+      console.log('[ClientMaintenance] About to call bindEvents()');
       this.bindEvents();
+      console.log('[ClientMaintenance] bindEvents() complete');
       this.initKycBehaviour();
       this.initEmploymentBehaviour();
       this.initWindowMenus();
@@ -1751,7 +2067,7 @@
         this.state.pageFunction = action;
       }
       // If pageFunction is View (default) and no explicit action, keep it as View
-      
+
       this.state.requestCode = this.query.get("requestCode") || "";
       this.state.prefillClientId = this.query.get("prefillClientId") || "";
       const clientTypeParam = this.query.get("ClientTypeID");
@@ -1770,12 +2086,12 @@
       const approveBtn = this.form.querySelector('[data-submit-action="approve"]');
       const clearBtn = this.form.querySelector('[data-submit-action="clear"]');
       const cancelBtn = this.form.querySelector('[data-submit-action="cancel"]');
-      
+
       // Mode switch buttons
       const viewBtn = this.form.querySelector('[data-action-btn="view"]');
       const newBtn = this.form.querySelector('[data-action-btn="new"]');
       const editBtn = this.form.querySelector('[data-action-btn="edit"]');
-      
+
       // Record navigation buttons
       const prevRecordBtn = this.form.querySelector('[data-record-nav="prev"]');
       const nextRecordBtn = this.form.querySelector('[data-record-nav="next"]');
@@ -1800,29 +2116,29 @@
       }
 
       // Mode switch button states
-      // View button is always enabled (allows lookup)
-      if (viewBtn) viewBtn.disabled = false;
-      
+      // View button: disabled in Add mode (to prevent leaving unsaved new record)
+      if (viewBtn) viewBtn.disabled = this.state.pageFunction === "Add";
+
       // New button: enabled only in View mode (to start fresh entry)
       if (newBtn) newBtn.disabled = this.state.pageFunction !== "View";
-      
+
       // Edit button: enabled only when client data is loaded and in View mode
       if (editBtn) editBtn.disabled = !this.state.clientDataLoaded || this.state.pageFunction !== "View";
-      
+
       // Record navigation buttons: enabled only when client data is loaded AND not a pipeline application
       // (pipeline apps don't have a real ClientID for navigation)
-      const canNavigateRecords = this.state.clientDataLoaded && 
-                                  !this.state.isPipelineApplication && 
-                                  !!this.state.loadedClientId;
+      const canNavigateRecords = this.state.clientDataLoaded &&
+        !this.state.isPipelineApplication &&
+        !!this.state.loadedClientId;
       if (prevRecordBtn) prevRecordBtn.disabled = !canNavigateRecords;
       if (nextRecordBtn) nextRecordBtn.disabled = !canNavigateRecords;
-      
+
       // Highlight the active mode button
       [viewBtn, newBtn, editBtn].forEach((btn) => {
         if (!btn) return;
         const btnMode = btn.dataset.shellMode;
-        const isActive = btnMode === this.state.pageFunction || 
-                         (btnMode === "Update" && this.state.pageFunction === "Update");
+        const isActive = btnMode === this.state.pageFunction ||
+          (btnMode === "Update" && this.state.pageFunction === "Update");
         btn.classList.toggle("is-active", isActive);
       });
 
@@ -1836,8 +2152,10 @@
     toggleReadOnlyMode() {
       const lockModes = ["View", "Supervise"];
       const shouldLock = lockModes.includes(this.state.pageFunction);
-      const exemptFields = new Set(["ClientID"]);
-      this.form.querySelectorAll("input, select, textarea").forEach((field) => {
+      // ClientTypeID should always be editable to allow switching client types before loading data
+      const exemptFields = new Set(["ClientID", "ClientTypeID"]);
+      // Only toggle input, select, textarea - NOT buttons (so search buttons remain active)
+      this.form.querySelectorAll("input:not([type='button']), select, textarea").forEach((field) => {
         if (exemptFields.has(field.name)) return;
         const key = "prevDisabledMode";
         if (shouldLock) {
@@ -1855,6 +2173,7 @@
     }
 
     bindEvents() {
+      console.log('[ClientMaintenance] bindEvents() starting');
       this.form.addEventListener("input", (event) => {
         if (["FirstName", "MiddleName", "LastName", "CompanyName"].includes(event.target.name)) {
           this.updateClientName();
@@ -1872,10 +2191,17 @@
         this.resetProductsAndServices();
       });
 
-      this.form.elements.RelationshipManager?.addEventListener("change", () => this.updateSummaryMeta());
+      // RelationshipManager may have multiple elements (Personal and Corporate steppers)
+      // Use querySelectorAll to bind to all of them
+      const rmFields = this.form.querySelectorAll('[name="RelationshipManager"]');
+      rmFields.forEach(field => {
+        field.addEventListener("change", () => this.updateSummaryMeta());
+      });
 
       const searchButton = this.form.querySelector("[data-client-search]");
+      console.log('[ClientMaintenance] Search button:', searchButton);
       searchButton?.addEventListener("click", (event) => {
+        console.log('[ClientMaintenance] Search button clicked!');
         event.preventDefault();
         const typedClientId = this.form.elements.ClientID?.value?.trim();
         const forceLookupModal = event.shiftKey || event.altKey;
@@ -1895,12 +2221,24 @@
 
       // Application ID lookup button
       const appSearchButton = this.form.querySelector("[data-application-search]");
+      console.log('[ClientMaintenance] Application search button:', appSearchButton);
       appSearchButton?.addEventListener("click", (event) => {
         event.preventDefault();
         if (this.applicationLookupModal?.isReady?.()) {
           this.applicationLookupModal.open("");
         } else {
           this.showToast("Application lookup is not available.", "warning");
+        }
+      });
+
+      // GL Account lookup button (for Corporate stepper)
+      const glSearchButton = this.form.querySelector("[data-gl-search]");
+      glSearchButton?.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (this.glAccountLookupModal?.isReady?.()) {
+          this.glAccountLookupModal.open("");
+        } else {
+          this.showToast("GL Account lookup is not available.", "warning");
         }
       });
 
@@ -1957,7 +2295,7 @@
       });
 
       // Bind DataEntry nav links (Address, Introducer, etc.)
-      const navButtons = this.form.querySelectorAll("[data-dataentry-link]");
+      const navButtons = document.querySelectorAll("[data-dataentry-link]");
       console.log("Found DataEntry buttons:", navButtons.length, navButtons);
       navButtons.forEach((button) => {
         const handler = (event) => {
@@ -2002,7 +2340,7 @@
       });
 
       // Bind View nav links (Signature and Photograph, etc.)
-      const viewButtons = this.form.querySelectorAll("[data-view-link]");
+      const viewButtons = document.querySelectorAll("[data-view-link]");
       console.log("Found View buttons:", viewButtons.length, viewButtons);
       viewButtons.forEach((button) => {
         const handler = (event) => {
@@ -2027,15 +2365,37 @@
 
     applyLookupSelection(record) {
       if (!record?.ClientID) return;
-      
+
       // This is a finalized client with a real ClientID, not a pipeline application
       this.state.isPipelineApplication = false;
-      
+
       if (this.form.elements.ClientID) {
         this.form.elements.ClientID.value = record.ClientID;
       }
       this.updateSummaryMeta();
       this.loadClient(record.ClientID);
+    }
+
+    /**
+     * Handle selection from the GL Account Lookup Modal
+     * Populates the Reporting GL AccountID field in the Corporate stepper.
+     */
+    applyGLAccountSelection(record) {
+      if (!record?.AccountID) return;
+
+      // Set the GL Account ID field
+      const glIdField = document.getElementById("corpReportingGLAccountID");
+      if (glIdField) {
+        glIdField.value = record.AccountID;
+      }
+
+      // Also set hidden description field if we want to track that
+      const glDescField = document.getElementById("corpReportingGLDescription");
+      if (glDescField) {
+        glDescField.value = record.Description || "";
+      }
+
+      this.showToast(`GL Account ${record.AccountID} selected.`, "success");
     }
 
     /**
@@ -2054,28 +2414,28 @@
       // The "ClientID" from WFClientID is actually the RequestID
       const pipelineRequestId = record?.ClientID;
       if (!pipelineRequestId) return;
-      
+
       console.log("[ApplicationLookup] Selected pipeline application:", record);
       console.log("[ApplicationLookup] Pipeline RequestID:", pipelineRequestId);
-      
+
       // IMPORTANT: Mark this as a pipeline application FIRST
       // This flag prevents other methods from setting ClientID
       this.state.isPipelineApplication = true;
-      
+
       // Set the stepperRequestId to the pipeline's RequestID
       // This ensures all subsequent stepper saves use the same RequestID
       this.state.stepperRequestId = pipelineRequestId;
-      
+
       // Clear requestCode state since this is a pipeline application without a ClientID
       this.state.requestCode = "";
-      
+
       // DO NOT set ClientID - pipeline applications don't have a real ClientID yet
       // The ClientID will be generated on final save
       // Clear ClientID field
       if (this.form.elements.ClientID) {
         this.form.elements.ClientID.value = "";
       }
-      
+
       // Set the Application ID field (this IS the RequestID, for display/tracking)
       // Use getElementById for more reliable element selection
       const applicationIdField = document.getElementById("ApplicationID") || this.form.elements.ApplicationID;
@@ -2085,26 +2445,26 @@
       } else {
         console.warn("[ApplicationLookup] ApplicationID field not found");
       }
-      
+
       // Set Client Type based on the application
       if (record.ClientTypeID && this.form.elements.ClientTypeID) {
         this.form.elements.ClientTypeID.value = record.ClientTypeID;
         // Trigger scope update
         this.updateScope();
       }
-      
+
       // Set Client Name if available
       if (record.Name && this.form.elements.ClientName) {
         this.form.elements.ClientName.value = record.Name;
       }
-      
+
       // Update summary display
       this.updateSummaryMeta();
-      
+
       // Load the pipeline application data using the RequestID
       // This will fetch from temp tables using the stepperRequestId
       this.loadPipelineApplication(pipelineRequestId);
-      
+
       this.showToast(`Pipeline application ${pipelineRequestId} selected. Continue editing to complete.`, "success");
     }
 
@@ -2125,7 +2485,7 @@
 
       try {
         this.showToast(`Loading pipeline application ${requestId}...`, "info");
-        
+
         // Reset existing step data tracking
         this.state.existingStepData = {
           basicDetails: false,
@@ -2140,7 +2500,7 @@
           otherDetails: false,
           productsServices: false
         };
-        
+
         // For pipeline applications, we pass the RequestID as both ClientID and RequestID
         // because the temp tables are keyed by RequestID
         const baseReq = { ClientID: requestId, RequestID: requestId };
@@ -2168,7 +2528,8 @@
               const rows = extractOldApiInnerDetails(resp);
               const row = Array.isArray(rows) ? rows[0] : rows;
               if (row && Object.keys(row).length > 0) {
-                this.applyCorporateStepper(row);
+                // Merge basic details into corporate row for shared fields
+                this.applyCorporateStepper(row, basic);
                 this.state.existingStepData.corporate = true;
                 console.log("[loadPipelineApplication] Corporate details found - will use UPDATE");
               }
@@ -2196,9 +2557,14 @@
               if (Array.isArray(rows) && rows.length > 0) {
                 const mapped = rows.map((r) => ({
                   ...r,
+                  // Map API field names to form field names
                   Region: r.Region ?? r.RegionID ?? "",
                   SubCityZone: r.SubCityZone ?? r.SubCityID ?? "",
-                  HouseNumber: r.HouseNumber ?? r.HouseNo ?? ""
+                  HouseNumber: r.HouseNumber ?? r.HouseNo ?? "",
+                  PhoneWork: r.PhoneWork ?? r.Phone1 ?? "",
+                  PhoneHome: r.PhoneHome ?? r.Phone2 ?? "",
+                  FaxNo: r.FaxNo ?? r.Fax ?? "",
+                  ZipCode: r.ZipCode ?? r.ZIPCode ?? ""
                 }));
                 this.bootstrapAddresses(mapped);
                 this.state.existingStepData.address = true;
@@ -2245,7 +2611,7 @@
                   CreatedBy: r.CreatedBy || "",
                   CreatedOn: r.CreatedOn || ""
                 }));
-                this.refreshRelationsTable();
+                this.renderRelationsTable();
                 this.state.existingStepData.relations = true;
                 console.log("[loadPipelineApplication] Relations found - will use UPDATE");
               }
@@ -2259,10 +2625,35 @@
             svc.getClientDocuments(baseReq).then((resp) => {
               const rows = extractOldApiInnerDetails(resp);
               if (Array.isArray(rows) && rows.length > 0) {
-                this.collections.documents = rows;
-                this.refreshDocumentsTable();
+                // Helper to look up label from dropdown by value
+                const getLabelFromDropdown = (selector, value) => {
+                  if (!value) return "";
+                  const dropdown = this.form.querySelector(selector);
+                  if (!dropdown) return value;
+                  const option = dropdown.querySelector(`option[value="${value}"]`);
+                  return option ? option.textContent.trim() : value;
+                };
+
+                // Map API format to internal format expected by renderDocumentsTable
+                this.collections.documents = rows.map(doc => ({
+                  ...doc,
+                  // Store codes
+                  DocumentID: doc.DocumentID || "",
+                  DocumentTypeID: doc.DocumentTypeID || "",
+                  LocationID: doc.LocationID || "",
+                  // Look up labels from dropdowns
+                  DocumentIDLabel: getLabelFromDropdown('[data-document-field="DocumentID"]', doc.DocumentID) || doc.Description || doc.DocumentID || "",
+                  DocumentTypeLabel: getLabelFromDropdown('[data-document-field="DocumentTypeID"]', doc.DocumentTypeID) || doc.DocumentTypeID || "",
+                  LocationLabel: getLabelFromDropdown('[data-document-field="LocationID"]', doc.LocationID) || doc.LocationID || "",
+                  // Map FilePath to filePath for download/preview
+                  filePath: doc.FilePath || doc.filePath || "",
+                  // Mark as saved (came from server)
+                  __saved: true,
+                  imageID: doc.ImageID || doc.imageID || null
+                }));
+                this.renderDocumentsTable();
                 this.state.existingStepData.documents = true;
-                console.log("[loadPipelineApplication] Documents found - will use UPDATE");
+                console.log("[loadPipelineApplication] Documents loaded:", this.collections.documents);
               }
             }).catch(e => console.warn("[loadPipelineApplication] Documents error:", e))
           );
@@ -2316,18 +2707,42 @@
           tasks.push(
             svc.getProductAndServices(baseReq).then((resp) => {
               const data = extractOldApiInnerDetails(resp);
+              console.log("[loadPipelineApplication] Products/Services raw data:", data);
               if (data && !Array.isArray(data) && typeof data === "object") {
-                const hasProducts = data.Products && (typeof data.Products === "string" ? JSON.parse(data.Products) : data.Products).length > 0;
-                const hasServices = data.Services && (typeof data.Services === "string" ? JSON.parse(data.Services) : data.Services).length > 0;
-                if (hasProducts || hasServices) {
-                  // Apply products and services data
-                  if (hasProducts) {
-                    this.products = typeof data.Products === "string" ? JSON.parse(data.Products) : data.Products;
-                  }
-                  if (hasServices) {
-                    this.services = typeof data.Services === "string" ? JSON.parse(data.Services) : data.Services;
-                  }
+                const rawProducts = data.Products ? (typeof data.Products === "string" ? JSON.parse(data.Products) : data.Products) : [];
+                const rawServices = data.Services ? (typeof data.Services === "string" ? JSON.parse(data.Services) : data.Services) : [];
+
+                if (rawProducts.length > 0) {
+                  // Map API format to internal format expected by renderProducts
+                  this.products = rawProducts.map((item, index) => ({
+                    serialNo: Number(item.SerialNo) || index + 1,
+                    id: item.ProductID || "",
+                    productTypeId: item.ProductTypeID || "",
+                    productTypeLabel: item.ProductTypeID || "",
+                    description: item.Description || "",
+                    isSelected: coerceBool(item.IsSelected),
+                    isDefault: coerceBool(item.IsDefault)
+                  }));
+                  console.log("[loadPipelineApplication] Mapped products:", this.products);
+                }
+
+                if (rawServices.length > 0) {
+                  // Map API format to internal format expected by renderServices
+                  this.services = rawServices.map((svc, index) => ({
+                    id: svc.SubCodeID || svc.ServiceID || String(index + 1),
+                    code: svc.SubCodeID || svc.ServiceID || "",
+                    description: svc.Description || "",
+                    typeId: svc.ID || "TypeOfServiceID",
+                    serialNo: Number(svc.SerialNo) || index + 1,
+                    status: Number(svc.StatusID) === 1 || coerceBool(svc.StatusID)
+                  }));
+                  console.log("[loadPipelineApplication] Mapped services:", this.services);
+                }
+
+                if (rawProducts.length > 0 || rawServices.length > 0) {
                   this.state.existingStepData.productsServices = true;
+                  this.renderProducts();
+                  this.renderServices();
                   console.log("[loadPipelineApplication] Products/Services found - will use UPDATE");
                 }
               }
@@ -2336,30 +2751,30 @@
         }
 
         await Promise.all(tasks);
-        
+
         // After loading all data, ensure the Application ID field still shows the RequestID
         // (in case applyBasicDetailsStepper cleared or overwrote it)
         const applicationIdField = document.getElementById("ApplicationID") || this.form.elements.ApplicationID;
         if (applicationIdField && this.state.isPipelineApplication) {
           applicationIdField.value = requestId;
         }
-        
+
         // Also ensure ClientID is still empty for pipeline applications
         if (this.form.elements.ClientID && this.state.isPipelineApplication) {
           this.form.elements.ClientID.value = "";
         }
-        
+
         // Mark that data has been loaded (enables Edit button, record navigation)
         this.state.clientDataLoaded = true;
         this.state.loadedClientId = ""; // Pipeline apps don't have a ClientID yet
         this.syncActionButtons();
-        
+
         // Log which steps have existing data
         console.log("[loadPipelineApplication] Existing step data:", this.state.existingStepData);
-        
+
         this.showToast(`Pipeline application ${requestId} loaded. Continue editing.`, "success");
         console.log("[loadPipelineApplication] Finished loading pipeline application:", requestId);
-        
+
       } catch (error) {
         console.error("[loadPipelineApplication] Error loading pipeline application:", error);
         this.state.clientDataLoaded = false;
@@ -2379,11 +2794,26 @@
         this.openLookupForRelatedClient(prefill);
       });
 
-      root.querySelector("[data-relation-action='new']")?.addEventListener("click", () => this.resetRelationsForm(true));
-      root.querySelector("[data-relation-action='clear']")?.addEventListener("click", () => this.resetRelationsForm(false));
-      root.querySelector("[data-relation-action='alter']")?.addEventListener("click", () => this.alterSelectedRelation());
-      root.querySelector("[data-relation-action='remove']")?.addEventListener("click", () => this.removeSelectedRelation());
-      root.querySelector("[data-relation-action='update']")?.addEventListener("click", () => this.saveRelationFromForm());
+      root.querySelector("[data-relation-action='new']")?.addEventListener("click", () => {
+        console.log("[Relations] New button clicked");
+        this.resetRelationsForm(true);
+      });
+      root.querySelector("[data-relation-action='clear']")?.addEventListener("click", () => {
+        console.log("[Relations] Clear button clicked");
+        this.resetRelationsForm(false);
+      });
+      root.querySelector("[data-relation-action='alter']")?.addEventListener("click", () => {
+        console.log("[Relations] Alter button clicked");
+        this.alterSelectedRelation();
+      });
+      root.querySelector("[data-relation-action='remove']")?.addEventListener("click", () => {
+        console.log("[Relations] Remove button clicked");
+        this.removeSelectedRelation();
+      });
+      root.querySelector("[data-relation-action='update']")?.addEventListener("click", () => {
+        console.log("[Relations] Update button clicked, editing.relations:", this.state.editing.relations);
+        this.saveRelationFromForm();
+      });
 
       const relatedIdField = root.querySelector('[data-relation-field="RelatedClientID"]');
       relatedIdField?.addEventListener("blur", () => {
@@ -2438,6 +2868,7 @@
     }
 
     resetRelationsForm(resetRelatedClient = false) {
+      console.log("[resetRelationsForm] Called with resetRelatedClient:", resetRelatedClient, "- Previous editing.relations:", this.state.editing.relations);
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) return;
       root.querySelectorAll("[data-relation-field]").forEach((field) => {
@@ -2450,12 +2881,16 @@
 
     alterSelectedRelation() {
       const index = this.state.selectedRelationIndex;
+      console.log("[alterSelectedRelation] Starting with selectedRelationIndex:", index);
       if (index === null || index === undefined || index < 0) {
         this.showToast("Select a relation row to alter.", "warning");
         return;
       }
       const entry = this.collections.relations[index];
-      if (!entry) return;
+      if (!entry) {
+        console.warn("[alterSelectedRelation] No entry found at index:", index);
+        return;
+      }
 
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) return;
@@ -2476,6 +2911,7 @@
       root.querySelector('[data-relation-field="Remarks"]').value = entry.Remarks || "";
 
       this.state.editing.relations = index;
+      console.log("[alterSelectedRelation] Set editing.relations to:", index);
     }
 
     removeSelectedRelation() {
@@ -2534,10 +2970,10 @@
 
       const relatedClientIdEl = root.querySelector('[data-relation-field="RelatedClientID"]');
       const relationIdEl = root.querySelector('[data-relation-field="RelationID"]');
-      
+
       const relatedClientId = relatedClientIdEl?.value?.trim() || "";
       const relationId = relationIdEl?.value || "";
-      
+
       if (!relatedClientId || !relationId) {
         this.showToast("Client Relation and Relation are required.", "danger");
         return;
@@ -2585,11 +3021,25 @@
         return;
       }
 
-      if (this.state.editing.relations !== null) {
-        this.collections.relations[this.state.editing.relations] = entry;
+      const editingIndex = this.state.editing.relations;
+      const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
+
+      console.log("[saveRelationFromForm] state.editing.relations:", editingIndex, "isEditing:", isEditing);
+      console.log("[saveRelationFromForm] collections.relations before:", this.collections.relations.length);
+
+      if (isEditing && editingIndex < this.collections.relations.length) {
+        console.log("[saveRelationFromForm] Updating existing entry at index:", editingIndex);
+        // Preserve the __rowId if it exists
+        entry.__rowId = this.collections.relations[editingIndex].__rowId;
+        this.collections.relations[editingIndex] = entry;
       } else {
+        console.log("[saveRelationFromForm] Adding new entry");
+        // Assign a unique row ID for new entries
+        entry.__rowId = `rel_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
         this.collections.relations.push(entry);
       }
+
+      console.log("[saveRelationFromForm] collections.relations after:", this.collections.relations.length);
 
       this.resetRelationsForm(true);
       this.renderRelationsTable();
@@ -2722,7 +3172,7 @@
       table?.addEventListener("click", (event) => {
         const row = event.target.closest("tr[data-index]");
         if (!row) return;
-        
+
         // Handle action button clicks
         const index = Number(row.dataset.index);
         if (event.target.closest("[data-action='preview']")) {
@@ -2738,7 +3188,7 @@
           this.removeSelectedDocument();
           return;
         }
-        
+
         this.setSelectedDocumentIndex(index);
       });
 
@@ -2753,7 +3203,7 @@
     // ========================================================================
     // PHOTO AND SIGNATURE METHODS
     // ========================================================================
-    
+
     bindPhotoSignatureEvents() {
       const root = this.form.querySelector("[data-photo-signature-form]");
       if (!root) return;
@@ -2831,7 +3281,7 @@
       if (!file) return;
 
       const FileService = window.FileService;
-      
+
       // Validate file type using FileService
       if (FileService) {
         const validation = FileService.validateFileType(file, ["image/*"]);
@@ -2855,14 +3305,14 @@
 
       if (previewImg) {
         try {
-          const dataUrl = FileService 
+          const dataUrl = FileService
             ? await FileService.fileToDataUrl(file)
             : await new Promise((resolve) => {
-                const reader = new FileReader();
-                reader.onload = (e) => resolve(e.target.result);
-                reader.readAsDataURL(file);
-              });
-          
+              const reader = new FileReader();
+              reader.onload = (e) => resolve(e.target.result);
+              reader.readAsDataURL(file);
+            });
+
           previewImg.src = dataUrl;
           previewImg.style.display = "block";
           if (placeholder) placeholder.style.display = "none";
@@ -2886,22 +3336,22 @@
       if (!video) return;
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ 
-          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } 
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }
         });
-        
+
         this.state.photoSignature.cameraStream = stream;
         this.state.photoSignature.isCapturing = true;
-        
+
         video.srcObject = stream;
         video.style.display = "block";
         if (previewImg) previewImg.style.display = "none";
         if (placeholder) placeholder.style.display = "none";
-        
+
         // Enable snapshot buttons
         if (snapshotBtn) snapshotBtn.disabled = false;
         if (cancelBtn) cancelBtn.disabled = false;
-        
+
         console.log("[PhotoSignature] Camera started");
       } catch (error) {
         console.error("[PhotoSignature] Camera access error:", error);
@@ -2933,7 +3383,7 @@
           // Show preview
           previewImg.src = canvas.toDataURL("image/png");
           previewImg.style.display = "block";
-          
+
           console.log("[PhotoSignature] Snapshot taken:", filename);
         }
       }, "image/png");
@@ -2955,12 +3405,12 @@
       }
 
       this.state.photoSignature.isCapturing = false;
-      
+
       if (video) {
         video.srcObject = null;
         video.style.display = "none";
       }
-      
+
       // Disable snapshot buttons
       if (snapshotBtn) snapshotBtn.disabled = true;
       if (cancelBtn) cancelBtn.disabled = true;
@@ -3006,7 +3456,7 @@
 
         if (result.success) {
           console.log("[PhotoSignature] Upload successful:", result.data);
-          
+
           // Add to collection
           this.collections.photoSignatures.push({
             tempImageId: result.data.tempImageID,
@@ -3100,7 +3550,7 @@
 
         try {
           this.showToast("Uploading pending image...", "info");
-          
+
           const result = await TempImageService.uploadTempImage({
             ImageTypeID: imageType,
             File: file,
@@ -3112,7 +3562,7 @@
 
           if (result.success) {
             console.log("[PhotoSignature] Auto-upload successful:", result.data);
-            
+
             // Add to collection
             this.collections.photoSignatures.push({
               tempImageId: result.data.tempImageID,
@@ -3125,7 +3575,7 @@
             this.renderPhotoSignatureTable();
             this.clearPhotoSignatureForm();
             this.showToast("Image uploaded successfully!", "success");
-            
+
             return { success: true, code: "00", message: "Photo/Signature saved", data: result.data };
           } else {
             console.error("[PhotoSignature] Auto-upload failed:", result.message);
@@ -3193,7 +3643,7 @@
       tbody.innerHTML = this.collections.photoSignatures.map((item, index) => {
         const typeLabel = item.imageTypeId === "P" ? "Photo" : item.imageTypeId === "S" ? "Signature" : item.imageTypeId;
         const createdDate = item.createdOn ? new Date(item.createdOn).toLocaleString() : "-";
-        
+
         return `
           <tr data-index="${index}">
             <td>${typeLabel}</td>
@@ -3231,11 +3681,11 @@
           const imageData = result.data.sImage || result.data.image;
           if (imageData) {
             // Use FileService if available, otherwise fallback
-            const dataUrl = FileService 
+            const dataUrl = FileService
               ? FileService.base64ToDataUrl(imageData, "image/png")
               : TempImageService.base64ToDataUrl(imageData, "image/png");
-            
-            FileService 
+
+            FileService
               ? FileService.previewDataUrl(dataUrl)
               : window.open(dataUrl, "_blank");
           }
@@ -3259,7 +3709,7 @@
       try {
         const blob = await TempImageService.downloadTempImage(item.tempImageId);
         const filename = item.description || `image_${item.tempImageId}`;
-        
+
         // Use FileService if available
         if (FileService) {
           FileService.downloadBlob(blob, filename);
@@ -3393,7 +3843,7 @@
       root.querySelector('[data-document-field="LocationID"]').value = entry.LocationID || "";
       root.querySelector('[data-document-field="Remarks"]').value = entry.Remarks || "";
       root.querySelector('[data-document-field="ReceivedBy"]').value = entry.ReceivedBy || "";
-      root.querySelector('[data-document-field="ReceivedDate"]').value = toDateInputValue(entry.ReceivedDate) || "";
+      setDateFieldValue(root.querySelector('[data-document-field="ReceivedDate"]'), entry.ReceivedDate);
 
       this.state.editing.documents = index;
       this.state.currentDocumentData = { ...entry };
@@ -3521,7 +3971,7 @@
 
       const rows = this.collections.documents || [];
       const visibleRows = rows.filter(r => !r.__deleted);
-      
+
       visibleRows.forEach((entry, displayIndex) => {
         const actualIndex = rows.indexOf(entry);
         const hasFile = !!(entry.sImage || entry.fileName || entry.filePath);
@@ -3619,11 +4069,11 @@
       if (!root) return;
       const actionsContainer = root.querySelector("[data-document-file-actions]");
       if (!actionsContainer) return;
-      
-      const hasFile = !!(this.state.currentDocumentData?.sImage || 
+
+      const hasFile = !!(this.state.currentDocumentData?.sImage ||
         this.state.currentDocumentData?.filePath ||
         (this.state.editing.documents !== null && (this.collections.documents[this.state.editing.documents]?.sImage || this.collections.documents[this.state.editing.documents]?.filePath)));
-      
+
       actionsContainer.style.display = hasFile ? "flex" : "none";
     }
 
@@ -3987,9 +4437,20 @@
     }
 
     previewDocument(doc) {
+      const ClientDocSvc = global.ClientDocumentService;
+
+      // If we have an ImageID, use the image download endpoint
+      if (doc.imageID || doc.ImageID) {
+        if (ClientDocSvc?.getImageDownloadUrl) {
+          const fileUrl = ClientDocSvc.getImageDownloadUrl(doc.imageID || doc.ImageID);
+          console.log("[previewDocument] Using ImageID URL:", fileUrl);
+          window.open(fileUrl, "_blank");
+          return;
+        }
+      }
+
       // If we have a server file path, use it directly
       if (doc.filePath && !doc.sImage) {
-        const ClientDocSvc = global.ClientDocumentService;
         if (ClientDocSvc) {
           const fileUrl = ClientDocSvc.getDocumentFileUrl(doc.filePath);
           window.open(fileUrl, "_blank");
@@ -4008,9 +4469,24 @@
     }
 
     downloadDocument(doc) {
+      const ClientDocSvc = global.ClientDocumentService;
+
+      // If we have an ImageID, use the image download endpoint
+      if (doc.imageID || doc.ImageID) {
+        if (ClientDocSvc?.getImageDownloadUrl) {
+          const fileUrl = ClientDocSvc.getImageDownloadUrl(doc.imageID || doc.ImageID);
+          console.log("[downloadDocument] Using ImageID URL:", fileUrl);
+          const link = document.createElement("a");
+          link.href = fileUrl;
+          link.download = doc.fileName || doc.Description || `document-${Date.now()}`;
+          link.target = "_blank";
+          link.click();
+          return;
+        }
+      }
+
       // If we have a server file path, use it directly
       if (doc.filePath && !doc.sImage) {
-        const ClientDocSvc = global.ClientDocumentService;
         if (ClientDocSvc) {
           const fileUrl = ClientDocSvc.getDocumentFileUrl(doc.filePath);
           const link = document.createElement("a");
@@ -4124,25 +4600,39 @@
     }
 
     async saveStepDraft(activeStep) {
+      console.log("[saveStepDraft] Called with activeStep:", activeStep);
       const svc = this.clientService;
-      if (!svc) return { success: true, code: "00", message: "No service", data: null };
+      if (!svc) {
+        console.log("[saveStepDraft] No clientService - returning early");
+        return { success: true, code: "00", message: "No service", data: null };
+      }
 
       const lockModes = ["View", "Supervise"];
-      if (lockModes.includes(this.state.pageFunction)) return { success: true, code: "00", message: "Read-only mode", data: null };
+      if (lockModes.includes(this.state.pageFunction)) {
+        console.log("[saveStepDraft] Read-only mode:", this.state.pageFunction);
+        return { success: true, code: "00", message: "Read-only mode", data: null };
+      }
 
       const requestId = this.getOrCreateStepperRequestId();
+      console.log("[saveStepDraft] requestId:", requestId);
 
       const ensureClientId = () => {
         // For pipeline applications (continuing a workflow), use the RequestID as the ClientID
         // because temp tables are keyed by RequestID. The real ClientID will be generated on final save.
         if (this.state.isPipelineApplication) {
           console.log("[ensureClientId] Pipeline application - using RequestID as ClientID:", requestId);
-          // For pipeline apps, we don't set the ClientID field (it should remain empty)
-          // but we use the RequestID for API calls
           return requestId;
         }
-        
-        // For normal applications (new or edit of finalized client)
+
+        // For NEW applications (Add mode), we do NOT have a ClientID yet.
+        // The real ClientID will be generated on final save/approval.
+        // Send empty string - the backend uses RequestID from the payload for temp table keying.
+        if (this.state.pageFunction === "Add") {
+          console.log("[ensureClientId] Add mode - no ClientID yet, returning empty string");
+          return "";
+        }
+
+        // For Update mode (editing existing finalized client)
         const field = this.form.elements.ClientID;
         const current = field?.value?.trim() || this.state.requestCode || "";
         if (current) {
@@ -4150,15 +4640,14 @@
           this.state.requestCode = current;
           return current;
         }
-        const generated = generateClientId();
-        if (field) field.value = generated;
-        this.state.requestCode = generated;
-        return generated;
+        // This shouldn't happen in Update mode - client should already have an ID
+        console.warn("[ensureClientId] Update mode but no ClientID found");
+        return requestId;
       };
 
       const clientId = ensureClientId();
       const isUpdate = this.state.pageFunction === "Update";
-      
+
       // Helper to determine if a step should use UPDATE (vs CREATE) for pipeline applications
       // For pipeline apps, we check if the step already has data loaded from temp tables
       const shouldUseUpdateForStep = (stepKey) => {
@@ -4179,7 +4668,7 @@
           console.log("[maybeSyncClientIdFromResponse] Pipeline application - skipping ClientID sync");
           return;
         }
-        
+
         const inner = extractOldApiInnerDetails(response);
         if (!inner) return;
         const picked = Array.isArray(inner) ? inner[0] : inner;
@@ -4202,45 +4691,45 @@
 
         const data = useUpdate
           ? {
-              RequestID: requestId,
-              ClientID: clientId,
-              ClientTypeID: this.form.elements.ClientTypeID?.value || "",
-              Name: this.nameField?.value || "",
-              TitleID: this.form.elements.TitleID?.value || "",
-              OpenedBy: openedBy,
-              OpenedDate: openedDate,
-              ClientStatusID: this.form.elements.ClientStatusID?.value || "",
-              CreatedBy: createdBy,
-              CreatedOn: createdOn,
-              ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
-              ModifiedOn: this.form.elements.ModifiedOn?.value || nowIso(),
-              ApprovedBy: this.form.elements.ApprovedBy?.value || "",
-              ApprovedOn: this.form.elements.ApprovedOn?.value || "",
-              UpdateCount: this.form.elements.UpdateCount?.value || "0",
-              WorkFlowID: this.form.elements.WorkFlowID?.value || "",
-              WFStageID: this.form.elements.WFStageID?.value || "",
-              PhotoID: this.form.elements.PhotoID?.value || "",
-              SignID: this.form.elements.SignID?.value || "",
-              LanguageID: this.form.elements.LanguageID?.value || "",
-              RecommendedBy: this.form.elements.RecommendedBy?.value || "",
-              KnowFrom: this.form.elements.KnowFrom?.value || "",
-              RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || this.form.elements.RelationshipManager?.value || "",
-              IdentificationTypeID: this.form.elements.IdentificationTypeID?.value || "",
-              AMLStatusID: this.form.elements.AMLStatusID?.value || ""
-            }
+            RequestID: requestId,
+            ClientID: clientId,
+            ClientTypeID: this.form.elements.ClientTypeID?.value || "",
+            Name: this.nameField?.value || "",
+            TitleID: this.form.elements.TitleID?.value || "",
+            OpenedBy: openedBy,
+            OpenedDate: openedDate,
+            ClientStatusID: this.form.elements.ClientStatusID?.value || "",
+            CreatedBy: createdBy,
+            CreatedOn: createdOn,
+            ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
+            ModifiedOn: this.form.elements.ModifiedOn?.value || nowIso(),
+            ApprovedBy: this.form.elements.ApprovedBy?.value || "",
+            ApprovedOn: this.form.elements.ApprovedOn?.value || "",
+            UpdateCount: this.form.elements.UpdateCount?.value || "0",
+            WorkFlowID: this.form.elements.WorkFlowID?.value || "",
+            WFStageID: this.form.elements.WFStageID?.value || "",
+            PhotoID: this.form.elements.PhotoID?.value || "",
+            SignID: this.form.elements.SignID?.value || "",
+            LanguageID: this.form.elements.LanguageID?.value || "",
+            RecommendedBy: this.form.elements.RecommendedBy?.value || "",
+            KnowFrom: this.form.elements.KnowFrom?.value || "",
+            RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || (this.form.elements.RelationshipManager?.length ? this.form.elements.RelationshipManager[0]?.value : this.form.elements.RelationshipManager?.value) || "",
+            IdentificationTypeID: this.form.querySelector('#idType')?.value || "",
+            AMLStatusID: this.form.elements.AMLStatusID?.value || ""
+          }
           : {
-              RequestID: requestId,
-              OurBranchID: ourBranchId,
-              ClientID: clientId,
-              ClientTypeID: this.form.elements.ClientTypeID?.value || "",
-              Name: this.nameField?.value || "",
-              ApplicationID: this.form.elements.ApplicationID?.value || clientId,
-              OpenedBy: openedBy,
-              OpenedDate: openedDate,
-              CreatedBy: createdBy,
-              CreatedOn: createdOn,
-              UpdateCount: this.form.elements.UpdateCount?.value || 0
-            };
+            RequestID: requestId,
+            OurBranchID: ourBranchId,
+            ClientID: clientId,
+            ClientTypeID: this.form.elements.ClientTypeID?.value || "",
+            Name: this.nameField?.value || "",
+            ApplicationID: this.form.elements.ApplicationID?.value || clientId,
+            OpenedBy: openedBy,
+            OpenedDate: openedDate,
+            CreatedBy: createdBy,
+            CreatedOn: createdOn,
+            UpdateCount: this.form.elements.UpdateCount?.value || 0
+          };
 
         const resp = useUpdate && svc.updateClientBasicDetails ? await svc.updateClientBasicDetails(data) : await svc.createClientBasicDetails(data);
         // After first save, mark this step as having existing data
@@ -4257,141 +4746,150 @@
           return coerceBool(selected);
         })();
 
+        // Debug logging for IdentificationTypeID
+        const idTypeSelect = this.form.querySelector('#idType');
+        console.log("[saveIndividual] IdentificationTypeID debug:", {
+          value: idTypeSelect?.value,
+          selectedIndex: idTypeSelect?.selectedIndex,
+          selectedOption: idTypeSelect?.options?.[idTypeSelect?.selectedIndex]?.text
+        });
+
         const data = useUpdate
           ? {
-              RequestID: requestId,
-              ClientID: clientId,
-              BankID: "",
-              Name: this.nameField?.value || "",
-              ClientTypeID: this.form.elements.ClientTypeID?.value || "",
-              TitleID: this.form.elements.TitleID?.value || "",
-              FirstName: this.form.elements.FirstName?.value || "",
-              LastName: this.form.elements.LastName?.value || "",
-              MiddleName: this.form.elements.MiddleName?.value || "",
-              GenderID: this.form.elements.GenderID?.value || "",
-              NationalityID: this.form.elements.NationalityID?.value || "",
-              IsDOBGiven: dob ? "1" : "0",
-              DateOfBirth: dob,
-              Age: String(readNumber((this.form.elements.Age?.value || "").toString().replace(/\D+/g, ""), 0)),
-              AgeAsOn: "",
-              BloodGroupID: "",
-              CanDonateBlood: boolToInt(this.form.elements.CanDonateBlood?.checked),
-              ResidentID: this.form.elements.ResidentID?.value || "",
-              LiteracyLevelID: this.form.elements.LiteracyLevel?.value || "",
-              PassportNo: this.form.elements.NationalId?.value || "",
-              PassportIssuedCityID: "",
-              PassportExpiryDate: this.form.elements.IDExpiryDate?.value || "",
-              MaritalStatusID: this.form.elements.MaritalStatus?.value || "",
-              SpouseID: "",
-              NextOfKinID: "",
-              NumberOfHouseMembers: String(readNumber(this.form.elements.NumberOfHouseMembers?.value, 0)),
-              NumberOfChildren: String(readNumber(this.form.elements.NumberOfChildren?.value, 0)),
-              NumberOfDependents: String(readNumber(this.form.elements.NumberOfDependents?.value, 0)),
-              IsSalaried: isSalaried ? "1" : "0",
-              OccupationID: this.form.elements.Occupation?.value || "",
-              DesignationID: this.form.elements.Designation?.value || "",
-              CompanyTypeID: this.form.elements.CompanyType?.value || "",
-              EmployerName: this.form.elements.EmploymentCompanyName?.value || "",
-              EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
-              WorkingSince: this.form.elements.WorkingSince?.value || "",
-              Salary: String(readNumber(this.form.elements.MonthlyIncome?.value, 0)),
-              FamilyIncome: String(readNumber(this.form.elements.FamilyIncome?.value, 0)),
-              OtherIncome: String(readNumber(this.form.elements.OtherIncome?.value, 0)),
-              RentExpense: String(readNumber(this.form.elements.RentExpenses?.value, 0)),
-              OtherExpenses: String(readNumber(this.form.elements.OtherExpenses?.value, 0)),
-              WorkPermitNo: this.form.elements.WorkPermitNo?.value || "",
-              IdentificationTypeID: this.form.elements.IdentificationTypeID?.value || "",
-              AddressTypeID: "",
-              Address1: "",
-              Address2: "",
-              CityID: "",
-              CountryID: "",
-              Zipcode: "",
-              Phone1: "",
-              Phone2: "",
-              Mobile: "",
-              Fax: "",
-              Email: "",
-              CanSendGreetings: "",
-              CanSendOurSpecialOffers: "",
-              CanSendAssociateSpecialOffer: "",
-              eStatementRequired: "",
-              MobileAlertRequired: "",
-              NoOfEmployee: "",
-              BusinessLineID: this.form.elements.BusinessLine?.value || "",
-              BusinessOwnershipID: this.form.elements.BusinessOwnership?.value || "",
-              BusinessStartedYear: "",
-              OpenedBy: this.form.elements.OpenedBy?.value || userCode,
-              OpenedDate: this.form.elements.OpenedDate?.value || "",
-              ClientStatusID: "",
-              Comments: "",
-              CreatedBy: this.form.elements.CreatedBy?.value || userCode,
-              CreatedOn: this.form.elements.CreatedOn?.value || nowIso(),
-              SupervisedBy: this.form.elements.SupervisedBy?.value || "",
-              SupervisedOn: this.form.elements.SupervisedOn?.value || "",
-              ID1: "",
-              ID2: "",
-              TotalLimit: "",
-              IsExpired: "",
-              UpdateCount: this.form.elements.UpdateCount?.value || "0",
-              ClientClassID: "",
-              BaseID: "",
-              RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || this.form.elements.RelationshipManager?.value || "",
-              Region: "",
-              Street: "",
-              KRAPin: "",
-              NextOfKinName: "",
-              NextOfKinRelationship: "",
-              NextOfKinMobile: "",
-              NextOfKinEmail: "",
-              ParentClientID: "",
-              CountryIssued: "",
-              Email2: "",
-              PhysicalAddress: "",
-              NationalId: this.form.elements.NationalId?.value || ""
-            }
+            RequestID: requestId,
+            ClientID: clientId,
+            BankID: "",
+            Name: this.nameField?.value || "",
+            ClientTypeID: this.form.elements.ClientTypeID?.value || "",
+            TitleID: this.form.elements.TitleID?.value || "",
+            FirstName: this.form.elements.FirstName?.value || "",
+            LastName: this.form.elements.LastName?.value || "",
+            MiddleName: this.form.elements.MiddleName?.value || "",
+            GenderID: this.form.elements.GenderID?.value || "",
+            NationalityID: this.form.elements.NationalityID?.value || "",
+            IsDOBGiven: dob ? "1" : "0",
+            DateOfBirth: dob,
+            Age: String(readNumber((this.form.elements.Age?.value || "").toString().replace(/\D+/g, ""), 0)),
+            AgeAsOn: "",
+            BloodGroupID: "",
+            CanDonateBlood: boolToInt(this.form.elements.CanDonateBlood?.checked),
+            ResidentID: this.form.elements.ResidentID?.value || "",
+            LiteracyLevelID: this.form.elements.LiteracyLevel?.value || "",
+            PassportNo: this.form.elements.NationalId?.value || "",
+            PassportIssuedCityID: "",
+            PassportExpiryDate: this.form.elements.IDExpiryDate?.value || "",
+            MaritalStatusID: this.form.elements.MaritalStatus?.value || "",
+            SpouseID: "",
+            NextOfKinID: "",
+            NumberOfHouseMembers: String(readNumber(this.form.elements.NumberOfHouseMembers?.value, 0)),
+            NumberOfChildren: String(readNumber(this.form.elements.NumberOfChildren?.value, 0)),
+            NumberOfDependents: String(readNumber(this.form.elements.NumberOfDependents?.value, 0)),
+            IsSalaried: isSalaried ? "1" : "0",
+            OccupationID: this.form.elements.Occupation?.value || "",
+            DesignationID: this.form.elements.Designation?.value || "",
+            CompanyTypeID: this.form.elements.CompanyType?.value || "",
+            EmployerName: this.form.elements.EmploymentCompanyName?.value || "",
+            EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
+            WorkingSince: this.form.elements.WorkingSince?.value || "",
+            Salary: String(readNumber(this.form.elements.MonthlyIncome?.value, 0)),
+            FamilyIncome: String(readNumber(this.form.elements.FamilyIncome?.value, 0)),
+            OtherIncome: String(readNumber(this.form.elements.OtherIncome?.value, 0)),
+            RentExpense: String(readNumber(this.form.elements.RentExpenses?.value, 0)),
+            OtherExpenses: String(readNumber(this.form.elements.OtherExpenses?.value, 0)),
+            WorkPermitNo: this.form.elements.WorkPermitNo?.value || "",
+            IdentificationTypeID: this.form.querySelector('#idType')?.value || "",
+            AddressTypeID: "",
+            Address1: "",
+            Address2: "",
+            CityID: "",
+            CountryID: "",
+            Zipcode: "",
+            Phone1: "",
+            Phone2: "",
+            Mobile: "",
+            Fax: "",
+            Email: "",
+            CanSendGreetings: "",
+            CanSendOurSpecialOffers: "",
+            CanSendAssociateSpecialOffer: "",
+            eStatementRequired: "",
+            MobileAlertRequired: "",
+            NoOfEmployee: "",
+            BusinessLineID: this.form.elements.BusinessLine?.value || "",
+            BusinessOwnershipID: this.form.elements.BusinessOwnership?.value || "",
+            BusinessStartedYear: "",
+            OpenedBy: this.form.elements.OpenedBy?.value || userCode,
+            OpenedDate: this.form.elements.OpenedDate?.value || "",
+            ClientStatusID: "",
+            Comments: "",
+            CreatedBy: this.form.elements.CreatedBy?.value || userCode,
+            CreatedOn: this.form.elements.CreatedOn?.value || nowIso(),
+            SupervisedBy: this.form.elements.SupervisedBy?.value || "",
+            SupervisedOn: this.form.elements.SupervisedOn?.value || "",
+            ID1: "",
+            ID2: "",
+            TotalLimit: "",
+            IsExpired: "",
+            UpdateCount: this.form.elements.UpdateCount?.value || "0",
+            ClientClassID: "",
+            BaseID: "",
+            RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || (this.form.elements.RelationshipManager?.length ? this.form.elements.RelationshipManager[0]?.value : this.form.elements.RelationshipManager?.value) || "",
+            Region: "",
+            Street: "",
+            KRAPin: "",
+            NextOfKinName: "",
+            NextOfKinRelationship: "",
+            NextOfKinMobile: "",
+            NextOfKinEmail: "",
+            ParentClientID: "",
+            CountryIssued: "",
+            Email2: "",
+            PhysicalAddress: "",
+            NationalId: this.form.elements.NationalId?.value || ""
+          }
           : {
-              RequestID: requestId,
-              ClientID: clientId,
-              TitleID: this.form.elements.TitleID?.value || "",
-              FirstName: this.form.elements.FirstName?.value || "",
-              LastName: this.form.elements.LastName?.value || "",
-              MiddleName: this.form.elements.MiddleName?.value || "",
-              GenderID: this.form.elements.GenderID?.value || "",
-              NationalityID: this.form.elements.NationalityID?.value || "",
-              IsDOBGiven: dob ? "1" : "0",
-              DateOfBirth: dob,
-              Age: String(readNumber((this.form.elements.Age?.value || "").toString().replace(/\D+/g, ""), 0)),
-              AgeAsOn: "",
-              BloodGroupID: "",
-              CanDonateBlood: boolToInt(this.form.elements.CanDonateBlood?.checked),
-              ResidentID: this.form.elements.ResidentID?.value || "",
-              LiteracyLevelID: this.form.elements.LiteracyLevel?.value || "",
-              PassportNo: this.form.elements.NationalId?.value || "",
-              PassportIssuedCityID: "",
-              PassportExpiryDate: this.form.elements.IDExpiryDate?.value || "",
-              MaritalStatusID: this.form.elements.MaritalStatus?.value || "",
-              SpouseID: "",
-              NextOfKinID: "",
-              NumberOfHouseMembers: String(readNumber(this.form.elements.NumberOfHouseMembers?.value, 0)),
-              NumberOfChildren: String(readNumber(this.form.elements.NumberOfChildren?.value, 0)),
-              NumberOfDependents: String(readNumber(this.form.elements.NumberOfDependents?.value, 0)),
-              IsSalaried: isSalaried ? "1" : "0",
-              OccupationID: this.form.elements.Occupation?.value || "",
-              DesignationID: this.form.elements.Designation?.value || "",
-              CompanyTypeID: this.form.elements.CompanyType?.value || "",
-              EmployerName: this.form.elements.EmploymentCompanyName?.value || "",
-              EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
-              WorkingSince: this.form.elements.WorkingSince?.value || "",
-              Salary: String(readNumber(this.form.elements.MonthlyIncome?.value, 0)),
-              FamilyIncome: String(readNumber(this.form.elements.FamilyIncome?.value, 0)),
-              OtherIncome: String(readNumber(this.form.elements.OtherIncome?.value, 0)),
-              RentExpense: String(readNumber(this.form.elements.RentExpenses?.value, 0)),
-              OtherExpenses: String(readNumber(this.form.elements.OtherExpenses?.value, 0)),
-              WorkPermitNo: this.form.elements.WorkPermitNo?.value || "",
-              IdentificationTypeID: this.form.elements.IdentificationTypeID?.value || "",
-              NationalId: this.form.elements.NationalId?.value || ""
-            };
+            RequestID: requestId,
+            ClientID: clientId,
+            ClientTypeID: this.form.elements.ClientTypeID?.value || "",
+            TitleID: this.form.elements.TitleID?.value || "",
+            FirstName: this.form.elements.FirstName?.value || "",
+            LastName: this.form.elements.LastName?.value || "",
+            MiddleName: this.form.elements.MiddleName?.value || "",
+            GenderID: this.form.elements.GenderID?.value || "",
+            NationalityID: this.form.elements.NationalityID?.value || "",
+            IsDOBGiven: dob ? "1" : "0",
+            DateOfBirth: dob,
+            Age: String(readNumber((this.form.elements.Age?.value || "").toString().replace(/\D+/g, ""), 0)),
+            AgeAsOn: "",
+            BloodGroupID: "",
+            CanDonateBlood: boolToInt(this.form.elements.CanDonateBlood?.checked),
+            ResidentID: this.form.elements.ResidentID?.value || "",
+            LiteracyLevelID: this.form.elements.LiteracyLevel?.value || "",
+            PassportNo: this.form.elements.NationalId?.value || "",
+            PassportIssuedCityID: "",
+            PassportExpiryDate: this.form.elements.IDExpiryDate?.value || "",
+            MaritalStatusID: this.form.elements.MaritalStatus?.value || "",
+            SpouseID: "",
+            NextOfKinID: "",
+            NumberOfHouseMembers: String(readNumber(this.form.elements.NumberOfHouseMembers?.value, 0)),
+            NumberOfChildren: String(readNumber(this.form.elements.NumberOfChildren?.value, 0)),
+            NumberOfDependents: String(readNumber(this.form.elements.NumberOfDependents?.value, 0)),
+            IsSalaried: isSalaried ? "1" : "0",
+            OccupationID: this.form.elements.Occupation?.value || "",
+            DesignationID: this.form.elements.Designation?.value || "",
+            CompanyTypeID: this.form.elements.CompanyType?.value || "",
+            EmployerName: this.form.elements.EmploymentCompanyName?.value || "",
+            EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
+            WorkingSince: this.form.elements.WorkingSince?.value || "",
+            Salary: String(readNumber(this.form.elements.MonthlyIncome?.value, 0)),
+            FamilyIncome: String(readNumber(this.form.elements.FamilyIncome?.value, 0)),
+            OtherIncome: String(readNumber(this.form.elements.OtherIncome?.value, 0)),
+            RentExpense: String(readNumber(this.form.elements.RentExpenses?.value, 0)),
+            OtherExpenses: String(readNumber(this.form.elements.OtherExpenses?.value, 0)),
+            WorkPermitNo: this.form.elements.WorkPermitNo?.value || "",
+            IdentificationTypeID: this.form.querySelector('#idType')?.value || "",
+            NationalId: this.form.elements.NationalId?.value || ""
+          };
         const resp = useUpdate && svc.updateClientIndividual ? await svc.updateClientIndividual(data) : await svc.createClientIndividual(data);
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.individual = true;
@@ -4405,29 +4903,47 @@
         const ourBranchId =
           this.form.elements.OurBranchID?.value || this.session?.branchID || this.session?.branchId || this.session?.BranchID || envBranchId || "0101";
 
+        // Use getElementById directly to avoid issues with duplicate field names across steppers
+        const getVal = (id) => document.getElementById(id)?.value || "";
+
+        // Get the selected text from Line Of Business dropdown for buisnesslinedescription
+        const businessLineSelect = document.getElementById("corpLineOfBusiness");
+        const businessLineDescription = businessLineSelect?.selectedOptions?.[0]?.text || "";
+
         const base = {
           RequestID: requestId,
           OurBranchID: ourBranchId,
           ClientTypeID: this.form.elements.ClientTypeID?.value || "",
-          CompanyName: this.form.elements.CompanyName?.value || "",
-          RegistrationDate: this.form.elements.DateOfRegistration?.value || "",
-          RegistrationNumber: this.form.elements.RegistrationNumber?.value || "",
-          RegistratedAt: "",
-          RegisteredOffice: "",
-          BusinessDescription: "",
-          Website: "",
-          IdentificationTypeID: this.form.elements.IdentificationTypeID?.value || "",
-          CorporateIssueBy: "",
-          CorporateIssueDate: "",
-          CorporateExpireDate: "",
-          buisnesslinedescription: "",
-          Countryofincorporation: "",
-          corporateTinnumber: this.form.elements.TaxId?.value || "",
-          BusinessLineID: this.form.elements.BusinessLine?.value || "",
-          BusinessOwnershipID: this.form.elements.BusinessOwnership?.value || "",
-          VATRegNumber: "",
-          VATRegDate: ""
+          CompanyName: getVal("corpCompanyName"),
+          RegistrationDate: getVal("corpRegistrationDate"),
+          RegistrationNumber: getVal("corpRegistrationNumber"),
+          RegistratedAt: getVal("corpRegisteredAt"),
+          RegisteredOffice: getVal("corpRegisteredOffice"),
+          BusinessDescription: getVal("corpDescription"),
+          Website: getVal("corpWebsite"),
+          IdentificationTypeID: getVal("corpIdentificationType"),
+          CorporateIssueBy: getVal("corpIssuedBy"),
+          CorporateIssueDate: getVal("corpIssueDate"),
+          CorporateExpireDate: getVal("corpExpiryDate"),
+          buisnesslinedescription: businessLineDescription,  // Backend expects this typo - it's the description text
+          Countryofincorporation: getVal("corpCountryOfIncorporation"),
+          corporateTinnumber: getVal("corpTinNumber"),
+          BusinessLineID: getVal("corpLineOfBusiness"),
+          BusinessOwnershipID: getVal("corpConstitution"),
+          VATRegNumber: getVal("corpVatRegNo"),
+          VATRegDate: getVal("corpVatRegDate"),
+          ReportingGLID: getVal("corpReportingGLAccountID"),
+          BusinessStartedYear: getVal("corpBusinessStartedYear"),
+          NoOfEmployees: getVal("corpNoOfEmployees"),
+          Comments: getVal("corpComments"),
+          OpenedBy: getVal("corpOpenedBy") || userCode,
+          OpenedOn: getVal("corpOpenedOn") || nowIso(),
+          SectorID: getVal("corpSector"),
+          SubSectorID: getVal("corpSubSector")
         };
+
+        // Debug log to verify values are being captured
+        console.log("[saveCorporate] Payload:", JSON.stringify(base, null, 2));
 
         const data = useUpdate ? { ...base, ClientID: clientId } : base;
         const resp = useUpdate && svc.updateClientCorporate ? await svc.updateClientCorporate(data) : await svc.createClientCorporate(data);
@@ -4458,30 +4974,39 @@
             Mobile: address.Mobile || "",
             Fax: address.FaxNo || "",
             Email: address.Email || "",
-            IsMailingAddress: boolToInt(address.IsMailingAddress)
+            IsMailingAddress: boolToInt(address.IsMailingAddress),
+            // Additional fields required by backend
+            SubCityID: address.SubCityZone || address.SubCityID || "",
+            RegionID: address.Region || address.RegionID || "",
+            Wereda: address.Wereda || "",
+            Kebele: address.Kebele || "",
+            HouseNo: address.HouseNumber || address.HouseNo || "",
+            Subcitydescription: address.Subcitydescription || "",
+            citydescription: address.citydescription || ""
           };
 
           const payload = useUpdate
             ? {
-                ...base,
-                ClientID: clientId,
-                CreatedBy: this.form.elements.CreatedBy?.value || userCode,
-                CreatedOn: this.form.elements.CreatedOn?.value || nowIso(),
-                ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
-                ModifiedOn: this.form.elements.ModifiedOn?.value || nowIso(),
-                SupervisedBy: this.form.elements.SupervisedBy?.value || "",
-                SupervisedOn: this.form.elements.SupervisedOn?.value || "",
-                UpdateCount: this.form.elements.UpdateCount?.value || 0
-              }
+              ...base,
+              ClientID: clientId,
+              CreatedBy: this.form.elements.CreatedBy?.value || userCode,
+              CreatedOn: this.form.elements.CreatedOn?.value || nowIso(),
+              ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
+              ModifiedOn: this.form.elements.ModifiedOn?.value || nowIso(),
+              SupervisedBy: this.form.elements.SupervisedBy?.value || "",
+              SupervisedOn: this.form.elements.SupervisedOn?.value || "",
+              UpdateCount: this.form.elements.UpdateCount?.value || 0
+            }
             : {
-                ...base,
-                CreatedBy: this.form.elements.CreatedBy?.value || userCode,
-                CreatedOn: this.form.elements.CreatedOn?.value || nowIso(),
-                SupervisedBy: this.form.elements.SupervisedBy?.value || "",
-                SupervisedOn: this.form.elements.SupervisedOn?.value || "",
-                UpdateCount: this.form.elements.UpdateCount?.value || 0
-              };
+              ...base,
+              CreatedBy: this.form.elements.CreatedBy?.value || userCode,
+              CreatedOn: this.form.elements.CreatedOn?.value || nowIso(),
+              SupervisedBy: this.form.elements.SupervisedBy?.value || "",
+              SupervisedOn: this.form.elements.SupervisedOn?.value || "",
+              UpdateCount: this.form.elements.UpdateCount?.value || 0
+            };
 
+          console.log("[saveAddress] Sending payload:", JSON.stringify(payload, null, 2));
           lastResp = useUpdate && svc.updateClientAddress ? await svc.updateClientAddress(payload) : await svc.createClientAddress(payload);
           if (!lastResp?.success) return lastResp;
           maybeSyncClientIdFromResponse(lastResp);
@@ -4582,13 +5107,14 @@
         const useUpdate = shouldUseUpdateForStep('specialOffers');
         const data = {
           ClientID: clientId,
-          CanSendAssociateSpecialOffer: coerceBool(this.form.elements.CanSendAssociateSpecialOffer?.checked || this.form.elements.CanSendAssociateSpecialOffer?.value),
-          CanSendGreetings: coerceBool(this.form.elements.CanSendGreetings?.checked || this.form.elements.CanSendGreetings?.value),
-          CanSendOurSpecialOffers: coerceBool(this.form.elements.CanSendOurSpecialOffers?.checked || this.form.elements.CanSendOurSpecialOffers?.value),
-          eStatementRequired: coerceBool(this.form.elements.eStatementRequired?.checked || this.form.elements.eStatementRequired?.value),
-          MobileAlertRequired: coerceBool(this.form.elements.MobileAlertRequired?.checked || this.form.elements.MobileAlertRequired?.value),
+          CanSendAssociateSpecialOffer: getCheckboxValue(this.form.elements.CanSendAssociateSpecialOffer),
+          CanSendGreetings: getCheckboxValue(this.form.elements.CanSendGreetings),
+          CanSendOurSpecialOffers: getCheckboxValue(this.form.elements.CanSendOurSpecialOffers),
+          eStatementRequired: getCheckboxValue(this.form.elements.eStatementRequired),
+          MobileAlertRequired: getCheckboxValue(this.form.elements.MobileAlertRequired),
           RequestID: requestId
         };
+        console.log("[saveSpecialOffers] Sending data:", JSON.stringify(data, null, 2));
         const resp = useUpdate && svc.updateSpecialOffers ? await svc.updateSpecialOffers(data) : await svc.createSpecialOffers(data);
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.specialOffers = true;
@@ -4613,8 +5139,8 @@
           NBENoImport: this.form.elements.NBEImportAccountID?.value || "",
           NBENBENoExport: this.form.elements.NBEExportAccountID?.value || "",
           TradeLicenseNo: this.form.elements.TradeLicenseNo?.value || "",
-          BlackList: coerceBool(this.form.elements.BlackList?.checked || this.form.elements.BlackList?.value),
-          Lawsuit: coerceBool(this.form.elements.UnderLawSuit?.checked || this.form.elements.UnderLawSuit?.value),
+          BlackList: getCheckboxValue(this.form.elements.BlackList),
+          Lawsuit: getCheckboxValue(this.form.elements.UnderLawSuit),
           ispoliticallyexposed: pep ? (pep === "Y" ? "1" : "0") : existing.ispoliticallyexposed,
           isuscitizen: us ? (us === "Y" ? "1" : "0") : existing.isuscitizen,
           isdatacleansed: cleansed ? (cleansed === "Y" ? "1" : "0") : existing.isdatacleansed,
@@ -4638,15 +5164,15 @@
         };
         const data = useUpdate
           ? {
-              ...base,
-              ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
-              ModifiedOn: this.form.elements.ModifiedOn?.value || nowIso()
-            }
+            ...base,
+            ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
+            ModifiedOn: this.form.elements.ModifiedOn?.value || nowIso()
+          }
           : {
-              ...base,
-              CreatedBy: this.form.elements.CreatedBy?.value || userCode,
-              CreatedOn: this.form.elements.CreatedOn?.value || nowIso()
-            };
+            ...base,
+            CreatedBy: this.form.elements.CreatedBy?.value || userCode,
+            CreatedOn: this.form.elements.CreatedOn?.value || nowIso()
+          };
 
         const resp = useUpdate && svc.updateOtherDetails ? await svc.updateOtherDetails(data) : await svc.createOtherDetails(data);
         // After first save, mark this step as having existing data
@@ -4656,7 +5182,13 @@
       };
 
       const saveProducts = async () => {
+        console.log("[saveProducts] Starting Products & Services save...");
+        console.log("[saveProducts] this.products:", this.products);
+        console.log("[saveProducts] this.services:", this.services);
+
         const useUpdate = shouldUseUpdateForStep('productsServices');
+        console.log("[saveProducts] useUpdate:", useUpdate);
+
         const now = nowIso();
         const products = (this.products || []).map((p, index) => ({
           RequestID: requestId,
@@ -4699,17 +5231,22 @@
 
         const payload = useUpdate
           ? {
-              ...base,
-              ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
-              ModifiedOn: this.form.elements.ModifiedOn?.value || now
-            }
+            ...base,
+            ModifiedBy: this.form.elements.ModifiedBy?.value || userCode,
+            ModifiedOn: this.form.elements.ModifiedOn?.value || now
+          }
           : {
-              ...base,
-              CreatedBy: this.form.elements.CreatedBy?.value || userCode,
-              CreatedOn: this.form.elements.CreatedOn?.value || now
-            };
+            ...base,
+            CreatedBy: this.form.elements.CreatedBy?.value || userCode,
+            CreatedOn: this.form.elements.CreatedOn?.value || now
+          };
+
+        console.log("[saveProducts] Payload to send:", JSON.stringify(payload, null, 2));
+        console.log("[saveProducts] svc.createProductAndServices:", typeof svc.createProductAndServices);
+        console.log("[saveProducts] svc.updateProductAndServices:", typeof svc.updateProductAndServices);
 
         const resp = useUpdate && svc.updateProductAndServices ? await svc.updateProductAndServices(payload) : await svc.createProductAndServices(payload);
+        console.log("[saveProducts] API response:", resp);
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.productsServices = true;
         maybeSyncClientIdFromResponse(resp);
@@ -4719,15 +5256,29 @@
       const saveDocuments = async () => {
         // Use the new ClientDocumentService for multipart/form-data uploads
         const ClientDocSvc = global.ClientDocumentService;
+        console.log("[saveDocuments] ClientDocumentService available:", !!ClientDocSvc);
         if (!ClientDocSvc) {
           console.warn("[ClientMaintenance] ClientDocumentService not loaded, falling back to old API");
           return await saveDocumentsLegacy();
         }
 
         const docs = this.collections.documents || [];
+        console.log("[saveDocuments] Total documents in collection:", docs.length);
+        console.log("[saveDocuments] Documents:", docs.map(d => ({
+          DocumentID: d.DocumentID,
+          __deleted: d.__deleted,
+          __saved: d.__saved,
+          hasSImage: !!d.sImage,
+          sImageLength: d.sImage?.length || 0
+        })));
+
         // Filter only new documents (not already saved to server, no imageID from server)
         const newDocs = docs.filter(d => !d.__deleted && !d.__saved && d.sImage);
-        if (!newDocs.length) return { success: true, code: "00", message: "No new documents to save", data: null };
+        console.log("[saveDocuments] New docs to save (after filter):", newDocs.length);
+        if (!newDocs.length) {
+          console.log("[saveDocuments] No new documents to save - returning early");
+          return { success: true, code: "00", message: "No new documents to save", data: null };
+        }
 
         let lastResp = null;
         for (const d of newDocs) {
@@ -4808,17 +5359,17 @@
 
           const payload = useUpdate
             ? {
-                ...base,
-                ClientID: clientId,
-                ReceivedBy: "",
-                ReceivedDate: "",
-                LocationID: "",
-                DeletedOn: "",
-                DeletedBy: "",
-                DocumentReferenceNo: "",
-                DocumentDate: "",
-                SendingBank: ""
-              }
+              ...base,
+              ClientID: clientId,
+              ReceivedBy: "",
+              ReceivedDate: "",
+              LocationID: "",
+              DeletedOn: "",
+              DeletedBy: "",
+              DocumentReferenceNo: "",
+              DocumentDate: "",
+              SendingBank: ""
+            }
             : base;
 
           lastResp = useUpdate && svc.updateClientDocuments ? await svc.updateClientDocuments(payload) : await svc.createClientDocuments(payload);
@@ -4868,6 +5419,7 @@
             return resp || { success: true, code: "00", message: "Saved", data: null };
           }
           case "products": {
+            console.log("[saveStepDraft] Matched 'products' case - calling saveProducts()");
             const resp = await saveProducts();
             return resp || { success: true, code: "00", message: "Saved", data: null };
           }
@@ -5039,9 +5591,14 @@
             if (!Array.isArray(rows)) return;
             const mapped = rows.map((r) => ({
               ...r,
+              // Map API field names to form field names
               Region: r.Region ?? r.RegionID ?? "",
               SubCityZone: r.SubCityZone ?? r.SubCityID ?? "",
-              HouseNumber: r.HouseNumber ?? r.HouseNo ?? ""
+              HouseNumber: r.HouseNumber ?? r.HouseNo ?? "",
+              PhoneWork: r.PhoneWork ?? r.Phone1 ?? "",
+              PhoneHome: r.PhoneHome ?? r.Phone2 ?? "",
+              FaxNo: r.FaxNo ?? r.Fax ?? "",
+              ZipCode: r.ZipCode ?? r.ZIPCode ?? ""
             }));
             this.bootstrapAddresses(mapped);
           })
@@ -5214,27 +5771,27 @@
         this.nameField.value = details.Name || this.nameField.value || "";
       }
       this.populateClientSummary(details, details.ClientID);
-      
+
       // Populate Behind The Scene audit fields
       this.populateAuditFields(details);
     }
-    
+
     /**
      * Populate Behind The Scene audit fields from ClientBasicDetails response
      * @param {Object} details - ClientBasicDetails response object
      */
     populateAuditFields(details) {
       if (!details) return;
-      
+
       // Helper to format date for display
       const formatAuditDate = (dateStr) => {
         if (!dateStr) return '';
         try {
           const date = new Date(dateStr);
           if (isNaN(date.getTime())) return dateStr;
-          return date.toLocaleDateString('en-GB', { 
-            day: '2-digit', 
-            month: 'short', 
+          return date.toLocaleDateString('en-GB', {
+            day: '2-digit',
+            month: 'short',
             year: 'numeric',
             hour: '2-digit',
             minute: '2-digit'
@@ -5243,60 +5800,44 @@
           return dateStr;
         }
       };
-      
+
+      // Helper to set audit panel value (works with both input and span elements)
+      const setAuditValue = (elementId, value) => {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+          el.value = value;
+        } else {
+          el.textContent = value;
+        }
+      };
+
       // Status
-      const statusField = document.getElementById('auditStatus');
-      if (statusField) {
-        statusField.value = details.ClientStatusDescription || details.ClientStatusID || '';
-      }
-      
+      setAuditValue('auditStatus', details.ClientStatusDescription || details.ClientStatusID || '');
+
       // Open Date
-      const openDateField = document.getElementById('auditOpenDate');
-      if (openDateField) {
-        openDateField.value = formatAuditDate(details.OpenedDate);
-      }
-      
+      setAuditValue('auditOpenDate', formatAuditDate(details.OpenedDate));
+
       // Closed Date
-      const closedDateField = document.getElementById('auditClosedDate');
-      if (closedDateField) {
-        closedDateField.value = formatAuditDate(details.CloseDate);
-      }
-      
+      setAuditValue('auditClosedDate', formatAuditDate(details.CloseDate));
+
       // Created By
-      const createdByField = document.getElementById('auditCreatedBy');
-      if (createdByField) {
-        createdByField.value = details.CreatedBy || '';
-      }
-      
+      setAuditValue('auditCreatedBy', details.CreatedBy || '');
+
       // Modified By
-      const modifiedByField = document.getElementById('auditModifiedBy');
-      if (modifiedByField) {
-        modifiedByField.value = details.ModifiedBy || '';
-      }
-      
+      setAuditValue('auditModifiedBy', details.ModifiedBy || '');
+
       // Supervised By
-      const supervisedByField = document.getElementById('auditSupervisedBy');
-      if (supervisedByField) {
-        supervisedByField.value = details.SupervisedBy || '';
-      }
-      
+      setAuditValue('auditSupervisedBy', details.SupervisedBy || '');
+
       // Created On
-      const createdOnField = document.getElementById('auditCreatedOn');
-      if (createdOnField) {
-        createdOnField.value = formatAuditDate(details.CreatedOn);
-      }
-      
+      setAuditValue('auditCreatedOn', formatAuditDate(details.CreatedOn));
+
       // Modified On
-      const modifiedOnField = document.getElementById('auditModifiedOn');
-      if (modifiedOnField) {
-        modifiedOnField.value = formatAuditDate(details.ModifiedOn);
-      }
-      
+      setAuditValue('auditModifiedOn', formatAuditDate(details.ModifiedOn));
+
       // Supervised On
-      const supervisedOnField = document.getElementById('auditSupervisedOn');
-      if (supervisedOnField) {
-        supervisedOnField.value = formatAuditDate(details.SupervisedOn);
-      }
+      setAuditValue('auditSupervisedOn', formatAuditDate(details.SupervisedOn));
     }
 
     applyIndividualStepper(row) {
@@ -5346,16 +5887,121 @@
       }
     }
 
-    applyCorporateStepper(row) {
-      setFormFieldValue(this.form, "CompanyName", row.CompanyName);
-      setFormFieldValue(this.form, "RegistrationNumber", row.RegistrationNumber);
-      setFormFieldValue(this.form, "DateOfRegistration", row.RegistrationDate);
-      setFormFieldValue(this.form, "IdentificationTypeID", row.IdentificationTypeID);
+    applyCorporateStepper(row, basicDetails = null) {
+      if (!row) return; // Guard against undefined/null row
 
-      // Best-effort mappings
-      setFormFieldValue(this.form, "TaxId", row.corporateTinnumber);
-      setFormFieldValue(this.form, "BusinessLine", row.BusinessLineID);
-      setFormFieldValue(this.form, "BusinessOwnership", row.BusinessOwnershipID);
+      // Merge basic details for shared fields that aren't in corporate response
+      const basic = basicDetails || {};
+
+      // Helper to set value by element ID - handles date formatting for date inputs
+      const setById = (id, value) => {
+        const el = document.getElementById(id);
+        if (!el) {
+          return;
+        }
+        if (value === undefined || value === null || value === '') {
+          return;
+        }
+
+        const valueStr = String(value);
+
+        // Detect if this is a date field
+        const isDateInput = el.type === 'date' || el.classList.contains('bs-input-date');
+        const looksLikeDateTime = valueStr.includes('T') && valueStr.includes(':');
+
+        if (isDateInput || looksLikeDateTime) {
+          // Use toDateInputValue for consistent "D MMM YYYY" formatting
+          const formatted = toDateInputValue(value);
+
+          // Check if flatpickr is attached - could be on el directly or el might be the hidden input
+          const fpInstance = el._flatpickr;
+
+          if (fpInstance) {
+            // Use flatpickr API - this handles display formatting via altInput
+            fpInstance.setDate(value, true);
+          } else if (el.type === 'hidden' && el.classList.contains('flatpickr-input')) {
+            // Flatpickr made this hidden and created an altInput sibling
+            el.value = value; // Hidden stores original format
+            // The altInput (visible) is the next sibling
+            const altInput = el.nextElementSibling;
+            if (altInput && altInput.classList.contains('flatpickr-input')) {
+              altInput.value = formatted;
+            }
+          } else {
+            // Regular text input or flatpickr not yet initialized
+            // Set formatted value - flatpickr will pick it up when it initializes
+            el.value = formatted;
+          }
+        } else if (el.tagName === 'SELECT') {
+          el.value = valueStr;
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          el.value = value;
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      };
+
+      // Row 1: Company Name, Constitution, Line Of Business, Description
+      setById("corpCompanyName", row.CompanyName);
+      setById("corpConstitution", row.BusinessOwnershipID);
+      setById("corpLineOfBusiness", row.BusinessLineID);
+      setById("corpDescription", row.BusinessDescription);
+
+      // Row 2: Identification Type, Date Of Registration, Identification No, Registered Office
+      setById("corpIdentificationType", row.IdentificationTypeID);
+      setById("corpRegistrationDate", row.RegistrationDate);
+      setById("corpRegistrationNumber", row.RegistrationNumber);
+      setById("corpRegisteredOffice", row.RegisteredOffice);
+
+      // Row 3: Registered At, TIN Number, Business Started Year, No Of Employees
+      setById("corpRegisteredAt", row.RegistratedAt);
+      setById("corpTinNumber", row.corporateTinnumber);
+      setById("corpBusinessStartedYear", row.BusinessStartedYear);
+      setById("corpNoOfEmployees", row.NoOfEmployees);
+
+      // Row 4: ID Issue Date, Issued By, ID Expiry Date, Country Of Incorporation
+      setById("corpIssueDate", row.CorporateIssueDate);
+      setById("corpIssuedBy", row.CorporateIssueBy);
+      setById("corpExpiryDate", row.CorporateExpireDate);
+      setById("corpCountryOfIncorporation", row.Countryofincorporation);
+
+      // Row 5: VAT Reg.No, VAT Reg. Date, Reporting GL AccountID
+      setById("corpVatRegNo", row.VATRegNumber);
+      setById("corpVatRegDate", row.VATRegDate);
+      setById("corpReportingGLAccountID", row.ReportingGLID);
+
+      // Row 6: Comments, WebSite
+      setById("corpComments", row.Comments);
+      setById("corpWebsite", row.Website);
+
+      // Row 7: Opened By, Relationship Manager, Opened On
+      // These fields come from Basic Details, not Corporate Details
+      setById("corpOpenedBy", row.OpenedBy || basic.OpenedBy);
+
+      // For Relationship Manager: The corporate stepper select may not have options populated.
+      // Copy options from personal stepper if needed, then set value
+      const corpRM = document.getElementById("corpRelationshipManager");
+      const personalRM = document.getElementById("relationshipManager");
+      const rmValue = row.RelationshipManager || basic.RelationshipManagerID;
+      if (corpRM && rmValue) {
+        // If corporate RM has no options (or just the placeholder), copy from personal
+        if (corpRM.options.length <= 1 && personalRM && personalRM.options.length > 1) {
+          console.log("[applyCorporateStepper] Copying RM options from personal stepper");
+          Array.from(personalRM.options).forEach((opt, idx) => {
+            if (idx === 0) return; // Skip placeholder
+            corpRM.add(new Option(opt.text, opt.value));
+          });
+        }
+        corpRM.value = String(rmValue);
+        corpRM.dispatchEvent(new Event('change', { bubbles: true }));
+        console.log(`[applyCorporateStepper] Set corpRelationshipManager to: "${rmValue}", actual value: "${corpRM.value}"`);
+      }
+
+      setById("corpOpenedOn", row.OpenedOn || basic.OpenedDate);
+
+      // Row 8: Sector, Sub-Sector
+      setById("corpSector", row.SectorID);
+      setById("corpSubSector", row.SubSectorID);
     }
 
     applyEmploymentStepper(row) {
@@ -5510,10 +6156,12 @@
 
     populateClientSummary(payload, fallbackId) {
       const status = payload?.WFClientStatusID || "Draft";
-      const rmField = this.form.elements.RelationshipManager;
+      // RelationshipManager may be a collection if multiple fields have the same name
+      const rmFields = this.form.elements.RelationshipManager;
+      const rmField = rmFields?.length ? rmFields[0] : rmFields; // Get first element if collection
       const rmValue = payload?.RelationshipManager ?? "";
       let rm = rmValue || "Unassigned";
-      if (rmField) {
+      if (rmField?.options) {
         const match = Array.from(rmField.options).find((option) => option.value === String(rmValue));
         if (match?.textContent) {
           rm = match.textContent.trim();
@@ -5621,7 +6269,9 @@
     }
 
     updateSummaryMeta() {
-      const rmField = this.form.elements.RelationshipManager;
+      // RelationshipManager may be a collection if multiple fields have the same name
+      const rmFields = this.form.elements.RelationshipManager;
+      const rmField = rmFields?.length ? rmFields[0] : rmFields; // Get first element if collection
       const clientIdField = this.form.elements.ClientID;
       const clientTypeField = this.form.elements.ClientTypeID;
       if (this.summaryBadges.mode) {
@@ -5637,7 +6287,7 @@
       setText(this.summaryTargets.segment, inlineSegment);
       if (this.summaryBadges.relationshipManager) {
         let label = "—";
-        if (rmField && rmField.options && rmField.selectedIndex > -1) {
+        if (rmField?.options && rmField.selectedIndex > -1) {
           label = rmField.options[rmField.selectedIndex]?.textContent?.trim() || rmField.value || "—";
         }
         this.summaryBadges.relationshipManager.textContent = label;
@@ -5778,39 +6428,69 @@
       try {
         this.state.posting = true;
 
-        const clientId = this.form?.elements?.ClientID?.value?.trim() || "";
-        if (!clientId) {
-          throw new Error("ClientID is required before finalizing.");
+        const requestId = this.getOrCreateStepperRequestId();
+        if (!requestId) {
+          throw new Error("RequestID is required before finalizing.");
         }
+
+        // For Add mode or pipeline apps, we don't have a ClientID yet - the backend will generate one
+        // For Update mode (editing existing finalized client), we use the existing ClientID
+        const clientId = this.form?.elements?.ClientID?.value?.trim() || "";
+        const isAddMode = this.state.pageFunction === "Add";
+        const isPipelineApp = this.state.isPipelineApplication;
+        const isNewClient = isAddMode || isPipelineApp || !clientId;
+
+        console.log("[handleSubmit] Mode check:", { pageFunction: this.state.pageFunction, isAddMode, isPipelineApp, isNewClient, clientId });
+
+        // Only require ClientID for Update mode on finalized clients (not pipeline apps)
+        if (this.state.pageFunction === "Update" && !isPipelineApp && !clientId) {
+          throw new Error("ClientID is required for updating existing clients.");
+        }
+
         if (!window.CoreApi || typeof window.CoreApi.post !== "function") {
           throw new Error("CoreApi not available (window.CoreApi.post missing).");
         }
 
-        const requestId = this.getOrCreateStepperRequestId();
         const envelope = {
           RequestID: "p_v1_FinalizeClient",
           FormId: "p_v1_FinalizeClient",
           RequestData: {
             RequestID: requestId,
-            ClientID: clientId
+            // For new clients (Add mode or pipeline apps), send empty ClientID
+            // The backend uses RequestID to find temp table data and generate the real ClientID
+            ClientID: isNewClient ? "" : clientId
           },
           RequestTime: new Date().toISOString(),
           AppName: "PROJECT_KAIRO",
           Checksum: ""
         };
 
+        console.log("[handleSubmit] Finalizing client:", { isAddMode, requestId, clientId, envelope });
+
         this.showToast("Finalizing client...", "info");
         const clientApiUrl = `${(window.Environment?.baseUrlClient || "").replace(/\/+$/, "")}/api/OldAPI`;
         const response = await window.CoreApi.post(clientApiUrl, envelope);
         const isSuccess = String(response?.ResponseCode || response?.code || "") === "00";
+
+        // Extract the new ClientID from the response if this was a new client
+        const responseClientId = response?.Details?.ClientID || response?.details?.ClientID || response?.Details?.clientID || clientId;
+
         this.showToast(
           response?.ResponseMessage || response?.message || (isSuccess ? "Client finalized." : "Finalize returned non-success."),
           isSuccess ? "success" : "warning"
         );
         if (isSuccess) {
-          this.state.requestCode = clientId;
-          if (this.state.pageFunction === "Add") {
+          // Update with the real ClientID from the response (for Add mode)
+          if (responseClientId && isAddMode) {
+            this.form.elements.ClientID.value = responseClientId;
+            this.state.requestCode = responseClientId;
+          } else {
+            this.state.requestCode = clientId || requestId;
+          }
+
+          if (isAddMode) {
             this.state.pageFunction = "Update";
+            this.state.clientDataLoaded = true;
             this.syncActionButtons();
           }
           this.updateSummaryMeta();
@@ -5846,810 +6526,117 @@
       }
     }
 
-    loadAddressPanel() {
-      console.log("loadAddressPanel called");
-      // Create a modal or overlay to load the address form
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
+    openDataEntryModal(title, url) {
+      const modalEl = document.getElementById("dataEntryModal");
+      if (!modalEl) {
+        console.warn("DataEntryModal not found in DOM");
+        return;
+      }
+      const titleEl = modalEl.querySelector(".modal-title");
+      const iframe = document.getElementById("dataEntryFrame");
 
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647; /* ensure on top */
-      padding: 8px;
-    `;
+      if (titleEl) titleEl.textContent = title;
+      if (iframe) iframe.src = url;
 
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 0.5rem;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-      width: 78%;
-      max-width: 1200px;
-      height: 96vh;
-      max-height: 96vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    `;
+      // Use bootstrap from global scope if available, or try window.bootstrap
+      const bs = window.bootstrap || global.bootstrap;
+      if (bs && bs.Modal) {
+        const modal = new bs.Modal(modalEl);
+        modal.show();
 
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 16px;
-      background-color: #e8f1ff;
-      border-bottom: 1px solid #d0e0f5;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; color: #003d82; font-size: 15px; font-weight: 600;">Address</h3>
-      <button class="close-btn" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #0066cc;">&times;</button>
-    `;
+        // Handle close message from iframe
+        const messageHandler = (event) => {
+          if (event.data && event.data.type === 'CLOSE_DATAENTRY') {
+            modal.hide();
+            window.removeEventListener('message', messageHandler);
+          }
+        };
+        window.addEventListener('message', messageHandler);
 
-      const iframe = document.createElement("iframe");
-      // Use the new DataEntry address form
-      iframe.src = "/modules/customer-management/DataEntry/client-address.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-      border-radius: 0 0 0.5rem 0.5rem;
-    `;
-      iframe.title = "Address Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-      console.log("Modal appended to body");
-
-      // Close button handler (explicit close only; avoid accidental outside close)
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        console.log("Close button clicked");
-        overlay.remove();
-      });
-
-      // Listen for messages from the iframe to close the modal
-      const messageHandler = (event) => {
-        if (event.data && event.data.type === 'CLOSE_DATAENTRY') {
-          overlay.remove();
+        modalEl.addEventListener('hidden.bs.modal', () => {
+          if (iframe) iframe.src = "";
           window.removeEventListener('message', messageHandler);
-        }
-      };
-      window.addEventListener('message', messageHandler);
+        }, { once: true });
+      } else {
+        console.warn("Bootstrap not loaded, cannot show modal");
+      }
+    }
+
+    loadAddressPanel() {
+      console.log("loadAddressPanel called - opening modal");
+      this.openDataEntryModal("Address", "/modules/customer-management/DataEntry/client-address.html");
     }
 
     loadIntroducerPanel() {
-      console.log("loadIntroducerPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 0.5rem;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-      width: 85%;
-      max-width: 1200px;
-      height: 90vh;
-      max-height: 90vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 16px;
-      background-color: #e8f1ff;
-      border-bottom: 1px solid #d0e0f5;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; color: #003d82; font-size: 15px; font-weight: 600;">Introducer Details</h3>
-      <button class="close-btn" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #0066cc;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/introducer.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-      border-radius: 0 0 0.5rem 0.5rem;
-    `;
-      iframe.title = "Introducer Details Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Introducer Details", "/modules/customer-management/DataEntry/introducer.html");
     }
 
     loadBankAccountsPanel() {
-      console.log("loadBankAccountsPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1200px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Bank Accounts</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/bank-accounts.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Bank Accounts Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Bank Accounts", "/modules/customer-management/bank-accounts.html");
     }
 
     loadRelationPanel() {
-      console.log("loadRelationPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1200px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Relation</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/relation.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Relation Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Relation", "/modules/customer-management/relation.html");
     }
 
     loadClientProfileChangePanel() {
-      console.log("loadClientProfileChangePanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Client Profile Change</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/client-profile-change.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Client Profile Change Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Client Profile Change", "/modules/customer-management/client-profile-change.html");
     }
 
     loadDemiseDetailsPanel() {
-      console.log("loadDemiseDetailsPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Demise Details</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/demise-details.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Demise Details Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Demise Details", "/modules/customer-management/demise-details.html");
     }
 
     loadUDF1Panel() {
-      console.log("loadUDF1Panel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">User Defined Fields 1</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/udf1.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "User Defined Fields 1 Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("User Defined Fields 1", "/modules/customer-management/udf1.html");
     }
 
     loadUDF2Panel() {
-      console.log("loadUDF2Panel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">User Defined Fields 2</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/udf2.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "User Defined Fields 2 Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("User Defined Fields 2", "/modules/customer-management/udf2.html");
     }
 
     loadUDF3Panel() {
-      console.log("loadUDF3Panel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">User Defined Fields 3</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/udf3.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "User Defined Fields 3 Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("User Defined Fields 3", "/modules/customer-management/udf3.html");
     }
 
     loadClientIdentityTypesPanel() {
-      console.log("loadClientIdentityTypesPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Client Identity Types</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/client-identity-types.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Client Identity Types Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Client Identity Types", "/modules/customer-management/client-identity-types.html");
     }
 
     loadSignaturePhotoPanel() {
-      console.log("loadSignaturePhotoPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Signature and Photograph</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/signature-photo.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Signature and Photograph Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Signature and Photograph", "/modules/customer-management/signature-photo.html");
     }
+
+
 
     resetForm() {
       this.form.reset();
+
+      // Reset all select elements to their placeholder (first option with empty value)
+      // form.reset() doesn't properly handle selects with disabled placeholder options
+      this.form.querySelectorAll("select[data-lookup]").forEach((select) => {
+        const placeholder = select.querySelector('option[value=""]');
+        if (placeholder) {
+          select.value = "";
+          placeholder.selected = true;
+        } else if (select.options.length > 0) {
+          // Fallback: select first option
+          select.selectedIndex = 0;
+        }
+      });
+
       this.state.editing = { relations: null, employment: null };
       this.state.selectedRelationIndex = null;
-      this.collections = { relations: [], employment: [], documents: [] };
-      
+      this.collections = { relations: [], employment: [], documents: [], photoSignatures: [] };
+
       // Reset pipeline application state
       this.state.isPipelineApplication = false;
       this.state.stepperRequestId = "";
-      
+
       // Reset client data loaded state
       this.state.clientDataLoaded = false;
       this.state.loadedClientId = "";
-      
+
       // Reset existing step data tracking
       this.state.existingStepData = {
         basicDetails: false,
@@ -6664,7 +6651,7 @@
         otherDetails: false,
         productsServices: false
       };
-      
+
       if (this.state.pageFunction === "Add") {
         this.state.requestCode = "";
       }
@@ -6701,7 +6688,7 @@
       setTimeout(initClientMaintenancePage, 100);
       return;
     }
-    
+
     const pageId = document.body.dataset.page;
     const supportedPages = ["client", "client-maintenance"];
     if (!supportedPages.includes(pageId)) return;

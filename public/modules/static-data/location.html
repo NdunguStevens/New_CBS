@@ -8,88 +8,154 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../common/toast-messages/toast-messages.css" />
+  <style>
+    /* Active state for action buttons - matches Account Maintenance theme */
+    .btn-action.active {
+      background: linear-gradient(180deg, #4A7C95 0%, #3d6a7f 100%) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+      font-weight: 600 !important;
+    }
+    .btn-action.active:hover {
+      background: linear-gradient(180deg, #3d6a7f 0%, #2d5566 100%) !important;
+    }
+    
+    /* Collapsible section styles */
+    .section-header {
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-toggle-btn {
+      background: none;
+      border: none;
+      padding: 4px 8px;
+      cursor: pointer;
+      color: #64748b;
+      transition: transform 0.3s ease;
+      margin-left: auto;
+    }
+    .section-toggle-btn:hover {
+      color: #1e293b;
+    }
+    .form-section.collapsed .section-toggle-btn {
+      transform: rotate(-90deg);
+    }
+    .form-section.collapsed .section-content {
+      display: none;
+    }
+    .section-content {
+      transition: all 0.3s ease;
+    }
+  </style>
 </head>
 
 <body class="location copilot-theme">
   <div class="window">
     <div class="main-container">
+      <!-- Form Content -->
       <div class="form-content">
         <form id="location-form" autocomplete="off" novalidate>
-          <div class="d-flex align-items-center justify-content-between">
-            <div class="section-header mb-0">Location</div>
-            <span class="cm-summary-pill" data-page-function-pill>Mode · View</span>
-          </div>
+          <div class="form-card">
+            <!-- Location Information Section -->
+            <div class="form-section" data-section="location-info">
+              <div class="section-header">
+                <h2 class="section-header__title"><i class="bi bi-geo-alt"></i>Location Information</h2>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+              </div>
+              <div class="section-content">
+                <!-- Row 1: Location ID and Location Name -->
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="LocationID">Location ID</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input type="text" id="LocationID" class="kairo-control__id" aria-label="Location ID" data-always-enabled>
+                      <input type="text" id="LocationDesc" class="kairo-control__name" aria-label="Location Description" placeholder="Location Name" readonly>
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-target-input="LocationID" data-location-action="search" aria-label="Search Location"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="LocationName">Location Name</label>
+                    <input type="text" class="form-control" id="LocationName" name="LocationName" required>
+                  </div>
+                </div>
 
-          <div class="form-row">
-            <label class="bs-label bs-label-mand" for="LocationID">Location ID</label>
-            <input type="text" class="bs-input-text" id="LocationID" name="LocationID" required data-always-enabled style="flex: 0 0 280px; max-width: 280px;" />
-            <button class="bs-btn" type="button" aria-label="Search location" data-always-enabled data-location-action="search">
-              <i class="bi bi-search"></i>
-            </button>
-          </div>
+                <!-- Row 2: Building and Room/Office -->
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label for="Building">Building</label>
+                    <textarea class="form-control" id="Building" name="Building" rows="2" style="min-height: 60px;"></textarea>
+                  </div>
+                  <div class="col">
+                    <label for="RoomOffice">Room/Office</label>
+                    <textarea class="form-control" id="RoomOffice" name="RoomOffice" rows="2" style="min-height: 60px;"></textarea>
+                  </div>
+                </div>
 
-          <div class="form-row">
-            <label class="bs-label bs-label-mand" for="LocationName">Location Name</label>
-            <input type="text" class="bs-input-text" id="LocationName" name="LocationName" required />
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="Building">Building</label>
-            <textarea class="bs-textarea" id="Building" name="Building" rows="2" style="min-height: 36px;"></textarea>
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="RoomOffice">Room/Office</label>
-            <textarea class="bs-textarea" id="RoomOffice" name="RoomOffice" rows="2" style="min-height: 36px;"></textarea>
-          </div>
-
-          <div class="form-row">
-            <label class="bs-label" for="Store">Store</label>
-            <div class="d-flex align-items-center gap-2">
-              <input class="bs-checkbox" type="checkbox" id="Store" name="Store" />
-              <span style="font-size: 10px; color: var(--text-gray);">Store</span>
+                <!-- Row 3: Store Checkbox -->
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label for="Store">Store</label>
+                    <div class="d-flex align-items-center gap-2">
+                      <input type="checkbox" id="Store" name="Store">
+                      <span style="font-size: 11px; color: #64748b;">Mark as Store</span>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <!-- Empty column for spacing -->
+                  </div>
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div class="section-header">Behind The Scene</div>
-          <div class="form-row two-col">
-            <div class="col">
-              <label class="bs-label" for="CreatedBy">Created By</label>
-              <input type="text" class="bs-input-text audit-input" id="CreatedBy" name="CreatedBy" disabled />
-            </div>
-            <div class="col">
-              <label class="bs-label" for="ModifiedBy">Modified By</label>
-              <input type="text" class="bs-input-text audit-input" id="ModifiedBy" name="ModifiedBy" disabled />
-            </div>
-          </div>
-          <div class="form-row two-col">
-            <div class="col">
-              <label class="bs-label" for="CreatedOn">Created On</label>
-              <input type="text" class="bs-input-text audit-input" id="CreatedOn" name="CreatedOn" disabled />
-            </div>
-            <div class="col">
-              <label class="bs-label" for="ModifiedOn">Modified On</label>
-              <input type="text" class="bs-input-text audit-input" id="ModifiedOn" name="ModifiedOn" disabled />
-            </div>
-          </div>
+            <!-- Behind The Scene Section -->
+            <div class="form-section" data-section="behind-scene">
+              <div class="section-header">
+                <h2 class="section-header__title"><i class="bi bi-clock-history"></i>Behind The Scene</h2>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle section" aria-expanded="true">
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+              </div>
+              <div class="section-content">
+                <!-- Row 1: Created By and Modified By -->
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label for="CreatedBy">Created By</label>
+                    <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" disabled>
+                  </div>
+                  <div class="col">
+                    <label for="ModifiedBy">Modified By</label>
+                    <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" disabled>
+                  </div>
+                </div>
 
-          <!-- Toast copied from Insurance Code/Policy for identical look/feel (fallback if SweetAlert2 is unavailable) -->
-          <div id="formToast" class="toast align-items-center text-bg-success border-0 position-fixed bottom-0 end-0 m-4 d-none" role="alert" aria-live="assertive" aria-atomic="true" style="z-index: 9999; min-width: 260px;">
-            <div class="d-flex">
-              <div class="toast-body" id="formToastBody"></div>
-              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                <!-- Row 2: Created On and Modified On -->
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label for="CreatedOn">Created On</label>
+                    <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" disabled>
+                  </div>
+                  <div class="col">
+                    <label for="ModifiedOn">Modified On</label>
+                    <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" disabled>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </form>
       </div>
 
+      <!-- Right Action Panel -->
       <aside class="action-panel" aria-label="Actions">
         <div class="action-buttons">
-          <button type="button" class="btn-action" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
+          <button type="button" class="btn-action active" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
           <button type="button" class="btn-action" data-shell-mode="Add"><i class="bi bi-plus-circle"></i> Add</button>
           <button type="button" class="btn-action" data-shell-mode="Update"><i class="bi bi-pencil-square"></i> Edit</button>
           <button type="button" class="btn-action" data-location-action="delete"><i class="bi bi-trash"></i> Delete</button>
-          <button type="button" class="btn-action" data-location-action="save"><i class="bi bi-save"></i> Save</button>
+          <button type="button" class="btn-action" data-location-action="save" disabled><i class="bi bi-save"></i> Save</button>
           <button type="button" class="btn-action" data-location-action="cancel"><i class="bi bi-x-circle"></i> Cancel</button>
         </div>
       </aside>
@@ -98,6 +164,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
+  <script src="../common/toast-messages/toast-messages.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/auth/auth.config.js"></script>

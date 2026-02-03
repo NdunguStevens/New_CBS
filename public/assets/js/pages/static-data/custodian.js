@@ -31,13 +31,99 @@
     return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
+  // =========================================================================
+  // TOAST NOTIFICATION SYSTEM - Account Maintenance Pattern
+  // =========================================================================
+  
+  function ensureToastContainer() {
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function showToast(message, { title = 'Notification', variant = 'info', timeoutMs = 5000 } = {}) {
+    const container = ensureToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast kairo-toast--${variant}`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const header = document.createElement('div');
+    header.className = 'kairo-toast__title';
+
+    const titleEl = document.createElement('div');
+    titleEl.textContent = title;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'kairo-toast__close';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+
+    const body = document.createElement('div');
+    body.className = 'kairo-toast__body';
+    body.textContent = String(message || '');
+
+    header.appendChild(titleEl);
+    header.appendChild(closeBtn);
+    toast.appendChild(header);
+    toast.appendChild(body);
+    container.appendChild(toast);
+
+    const remove = () => {
+      try {
+        toast.classList.remove('is-show');
+        setTimeout(() => { if (toast.parentElement) toast.parentElement.removeChild(toast); }, 300);
+      } catch { /* ignore */ }
+    };
+
+    closeBtn.addEventListener('click', remove);
+    setTimeout(() => toast.classList.add('is-show'), 0);
+    if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+  }
+
   function setToast(message, variant = "success") {
-    const toast = qs("#formToast");
-    if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2500);
+    const titleMap = {
+      success: 'Success',
+      danger: 'Error',
+      warning: 'Warning',
+      info: 'Information'
+    };
+    showToast(message, { title: titleMap[variant] || 'Notice', variant: variant, timeoutMs: 4000 });
+  }
+
+  // =========================================================================
+  // SECTION TOGGLE FUNCTIONALITY
+  // =========================================================================
+  
+  function bindSectionToggles() {
+    qsa('.form-section').forEach((section) => {
+      const header = section.querySelector('.section-header');
+      const toggleBtn = section.querySelector('.section-toggle-btn');
+      
+      if (header && toggleBtn) {
+        header.addEventListener('click', (e) => {
+          if (e.target.closest('.section-toggle-btn')) return;
+          section.classList.toggle('collapsed');
+          const isExpanded = !section.classList.contains('collapsed');
+          toggleBtn.setAttribute('aria-expanded', isExpanded);
+        });
+        
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          section.classList.toggle('collapsed');
+          const isExpanded = !section.classList.contains('collapsed');
+          toggleBtn.setAttribute('aria-expanded', isExpanded);
+        });
+      }
+    });
   }
 
   function setButtonDisabled(buttonEl, disabled) {
@@ -466,6 +552,21 @@
 
     state.currentUpdateCount = row.UpdateCount ?? row.updateCount ?? 0;
     state.lastLoadedRow = { ...row };
+  }
+
+  function clearFormAll() {
+    const form = qs("#custodian-form");
+    if (!form) return;
+    qsa("input, select, textarea", form).forEach((el) => {
+      if (el.type === "checkbox") {
+        el.checked = false;
+        return;
+      }
+      el.value = "";
+    });
+    state.hasLoaded = false;
+    state.canAddFromId = false;
+    state.lastLoadedRow = null;
   }
 
   function clearFormData(opts = {}) {
@@ -974,14 +1075,38 @@
       setToast("Cleared.", "info");
     });
 
-    del?.addEventListener("click", async () => {
-      if (!state.hasLoaded) {
-        setToast("Load a record first.", "warning");
-        return;
-      }
-      if (confirm("Are you sure you want to delete this custodian?")) {
+    del?.addEventListener("click", () => {
+      (async () => {
+        if (del.disabled) return;
+        if (state.isBusy) return;
+        
+        if (!state.hasLoaded) {
+          setToast("Load a record before deleting.", "warning");
+          return;
+        }
+
+        const id = qs("#CustodianID")?.value?.trim() || "";
+        if (!id) {
+          setToast("Enter Custodian ID to delete.", "warning");
+          return;
+        }
+
+        // Use SweetAlert2 for delete confirmation
+        const result = await window.Swal.fire({
+          title: 'Delete Record?',
+          text: `Are you sure you want to delete Custodian ${id}? This action cannot be undone.`,
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonText: 'Yes, Delete',
+          confirmButtonColor: '#dc3545',
+          cancelButtonText: 'Cancel',
+          cancelButtonColor: '#6c757d'
+        });
+
+        if (!result.isConfirmed) return;
+
         await handleDelete();
-      }
+      })();
     });
   }
 
@@ -1021,16 +1146,16 @@
       const resp = await window.StaticDataService.addEditCustodian(requestData);
 
       if (resp && resp.success) {
-        setToast("Saved successfully.", "success");
+        setToast("Saved.", "success");
         state.currentUpdateCount = 0;
-        setMode(MODES.VIEW);
-        await handleViewOrSearch(); // Reload to get fresh audit info/UpdateCount
+        clearFormAll();
+        setMode(MODES.VIEW, { initial: true });
       } else {
-        setToast(resp?.message || "Failed to save.", "danger");
+        setToast(resp?.message || "Save failed.", "danger");
       }
     } catch (e) {
       console.error(e);
-      setToast(e?.message || "Save error.", "danger");
+      setToast(e?.message || "Save failed.", "danger");
     } finally {
       state.isBusy = false;
       updateActionButtons();
@@ -1039,8 +1164,12 @@
 
   async function handleDelete() {
     if (state.isBusy) return;
+
     const id = qs("#CustodianID")?.value?.trim() || "";
     if (!id) return;
+
+    console.groupCollapsed("[Custodian] dbo.P_DeleteCustodian");
+    console.info("CustodianID", id);
 
     state.isBusy = true;
     setToast("Deleting...", "info");
@@ -1049,16 +1178,21 @@
       const resp = await window.StaticDataService.deleteCustodian(id);
 
       if (resp && resp.success) {
-        setToast("Deleted successfully.", "success");
-        clearFormData({ keepId: false });
+        setToast("Custodian deleted successfully.", "success");
+        clearFormAll();
         state.currentUpdateCount = 0;
-        setMode(MODES.VIEW);
+        setMode(MODES.VIEW, { initial: true });
+        console.groupEnd();
       } else {
-        setToast(resp?.message || "Failed to delete.", "danger");
+        const errorMsg = resp?.message || resp?.Message || resp?.ResponseMessage || "Delete failed.";
+        setToast(errorMsg, "danger");
+        console.groupEnd();
       }
     } catch (e) {
       console.error(e);
-      setToast(e?.message || "Delete error.", "danger");
+      const errorMsg = e?.message || e?.Message || "Delete failed.";
+      setToast(errorMsg, "danger");
+      console.groupEnd();
     } finally {
       state.isBusy = false;
       updateActionButtons();
@@ -1068,6 +1202,7 @@
   window.addEventListener("load", () => {
     bindModeButtons();
     bindActions();
+    bindSectionToggles();
     setMode(MODES.VIEW);
     updateActionButtons();
     populateDropdowns();

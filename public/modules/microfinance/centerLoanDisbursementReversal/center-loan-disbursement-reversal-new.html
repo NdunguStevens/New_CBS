@@ -4,152 +4,114 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Center Loan/Disbursement-Reversal</title>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="center-loan-disbursement-reversal-new.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201">
 </head>
 <body>
-    <div class="module-shell">
-        <div class="module-layout">
-            <main class="content">
-                <div id="statusMessage" class="status hidden" role="alert">
-                    <i class="bi bi-info-circle" aria-hidden="true"></i>
-                    <span class="status-text">Status message appears here</span>
-                    <button type="button" class="status-close" aria-label="Close">
-                        <i class="bi bi-x"></i>
-                    </button>
-                </div>
+    <!-- Toast Container -->
+    <div class="kairo-toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-                <!-- Search Details Section -->
-                <div class="form-section" data-section="search-details">
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-search" aria-hidden="true"></i>
-                                Search Details
-                            </div>
-                            <div class="card-body form-grid two-col">
-                                <div class="form-control-group">
-                                    <label class="form-label">
-                                        <i class="bi bi-building"></i>
-                                        Branch ID
-                                    </label>
-                                    <div class="segmented-input">
-                                        <div class="id-part">
-                                            <input type="text" id="branchId" placeholder="Branch ID" value="0101" readonly>
-                                        </div>
-                                        <div class="divider"></div>
-                                        <div class="description-part">
-                                            <input type="text" id="branchName" placeholder="Branch Name" disabled>
-                                        </div>
-                                        <button type="button" class="search-btn" aria-label="Search Branch">
-                                            <i class="bi bi-search"></i>
-                                        </button>
+    <div class="window">
+        <div class="main-container no-sidebar">
+
+            <!-- Form Content -->
+            <div class="form-content">
+                <div class="form-card" data-main-form>
+                    <!-- Search Details Section -->
+                    <div class="form-section" data-section="search-details">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-search"></i>Search Details</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Search Details" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Branch ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="branchId" class="kairo-control__id" aria-label="Branch ID" placeholder="Branch ID" value="0101">
+                                        <input type="text" id="branchName" class="kairo-control__name" placeholder="Branch Name" readonly aria-label="Branch Name">
+                                        <button type="button" class="btn-lookup" data-search="branch" aria-label="Search Branch"><i class="bi bi-search"></i></button>
                                     </div>
                                 </div>
-
-                                <div class="form-control-group">
-                                    <label class="form-label">
-                                        <i class="bi bi-diagram-3"></i>
-                                        Center ID
-                                    </label>
-                                    <div class="segmented-input">
-                                        <div class="id-part">
-                                            <input type="text" id="centerId" placeholder="Center ID">
-                                        </div>
-                                        <div class="divider"></div>
-                                        <div class="description-part">
-                                            <input type="text" id="centerName" placeholder="Center Name" disabled>
-                                        </div>
-                                        <button type="button" class="search-btn" aria-label="Search Center">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label class="form-label">
-                                        <i class="bi bi-people"></i>
-                                        Group ID
-                                    </label>
-                                    <div class="segmented-input">
-                                        <div class="id-part">
-                                            <input type="text" id="groupId" placeholder="Group ID">
-                                        </div>
-                                        <div class="divider"></div>
-                                        <div class="description-part">
-                                            <input type="text" id="groupName" placeholder="Group Name" disabled>
-                                        </div>
-                                        <button type="button" class="search-btn" aria-label="Search Group">
-                                            <i class="bi bi-search"></i>
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label class="form-label">
-                                        <i class="bi bi-card-list"></i>
-                                        Scheme ID
-                                    </label>
-                                    <div class="segmented-input">
-                                        <div class="id-part">
-                                            <input type="text" id="schemeId" placeholder="Scheme ID">
-                                        </div>
-                                        <div class="divider"></div>
-                                        <div class="description-part">
-                                            <input type="text" id="schemeName" placeholder="Scheme Name" disabled>
-                                        </div>
-                                        <button type="button" class="search-btn" aria-label="Search Scheme">
-                                            <i class="bi bi-search"></i>
-                                        </button>
+                                <div class="col">
+                                    <label class="label-blue">Center ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="centerId" class="kairo-control__id" aria-label="Center ID" placeholder="Center ID">
+                                        <input type="text" id="centerName" class="kairo-control__name" placeholder="Center Name" readonly aria-label="Center Name">
+                                        <button type="button" class="btn-lookup" data-search="center" aria-label="Search Center"><i class="bi bi-search"></i></button>
                                     </div>
                                 </div>
                             </div>
-                        </section>
-
-                        <!-- Group Loan Accounts -->
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-table" aria-hidden="true"></i>
-                                Group Loan Accounts
-                            </div>
-                            <div class="card-body">
-                                <div class="table-container">
-                                    <table id="loanAccountsTable" class="data-table">
-                                        <thead>
-                                            <tr>
-                                                <th><input type="checkbox" id="selectAll" onclick="handleSelectAll()"></th>
-                                                <th>Client ID</th>
-                                                <th>Client Name</th>
-                                                <th>Application ID</th>
-                                                <th>Loan Account ID</th>
-                                                <th>Loan Amount</th>
-                                                <th>Disbursed Amount</th>
-                                                <th>Disbursed By</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr class="empty-row">
-                                                <td colspan="8">No records to display</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Group ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="groupId" class="kairo-control__id" aria-label="Group ID" placeholder="Group ID">
+                                        <input type="text" id="groupName" class="kairo-control__name" placeholder="Group Name" readonly aria-label="Group Name">
+                                        <button type="button" class="btn-lookup" data-search="group" aria-label="Search Group"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Scheme ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="schemeId" class="kairo-control__id" aria-label="Scheme ID" placeholder="Scheme ID">
+                                        <input type="text" id="schemeName" class="kairo-control__name" placeholder="Scheme Name" readonly aria-label="Scheme Name">
+                                        <button type="button" class="btn-lookup" data-search="scheme" aria-label="Search Scheme"><i class="bi bi-search"></i></button>
+                                    </div>
                                 </div>
                             </div>
-                        </section>
+                        </div>
+                    </div>
 
-                        <!-- Cancellation Reason -->
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-x-circle" aria-hidden="true"></i>
-                                Cancellation Reason
+                    <!-- Group Loan Accounts Section -->
+                    <div class="form-section" data-section="loan-accounts">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-table"></i>Group Loan Accounts</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Group Loan Accounts" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="table-responsive">
+                                <table id="loanAccountsTable" class="table table-sm table-hover table-bordered align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th style="width: 40px;"><input type="checkbox" class="bs-checkbox" id="selectAll" onclick="handleSelectAll()"></th>
+                                            <th>Client ID</th>
+                                            <th>Client Name</th>
+                                            <th>Application ID</th>
+                                            <th>Loan Account ID</th>
+                                            <th class="text-end">Loan Amount</th>
+                                            <th class="text-end">Disbursed Amount</th>
+                                            <th>Disbursed By</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td colspan="8" class="text-center text-muted py-4">No records to display</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
-                            <div class="card-body form-grid two-col">
-                                <div class="form-control-group">
-                                    <label class="form-label">
-                                        <i class="bi bi-exclamation-triangle"></i>
-                                        Reason
-                                    </label>
-                                    <select id="cancellationReason" class="form-control">
+                        </div>
+                    </div>
+
+                    <!-- Cancellation Reason Section -->
+                    <div class="form-section" data-section="cancellation-reason">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-x-circle"></i>Cancellation Reason</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Cancellation Reason" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Reason</label>
+                                    <select id="cancellationReason" class="bs-select" aria-label="Cancellation Reason">
                                         <option value="">Select Reason</option>
                                         <option value="operational">Operational Mistake</option>
                                         <option value="wrongCenter">Wrong Center</option>
@@ -157,70 +119,174 @@
                                         <option value="other">Other</option>
                                     </select>
                                 </div>
-
-                                <div class="form-control-group">
-                                    <label class="form-label">
-                                        <i class="bi bi-chat-left-text"></i>
-                                        Remarks
-                                    </label>
-                                    <input type="text" id="remarks" placeholder="Enter remarks" class="form-control">
+                                <div class="col">
+                                    <label class="label-blue">Remarks</label>
+                                    <input type="text" id="remarks" class="bs-input-text" placeholder="Enter remarks" aria-label="Remarks">
                                 </div>
                             </div>
-                        </section>
-
-                        <!-- Behind The Scene -->
-                        <section class="card">
-                            <div class="card-header">
-                                <i class="bi bi-gear" aria-hidden="true"></i>
-                                Behind The Scene
-                            </div>
-                            <div class="card-body form-grid two-col">
-                                <div class="form-control-group">
-                                    <label class="form-label">
-                                        <i class="bi bi-box"></i>
-                                        Product ID
-                                    </label>
-                                    <input type="text" id="productId" placeholder="Product ID" readonly class="form-control">
-                                </div>
-
-                                <div class="form-control-group">
-                                    <label class="form-label">
-                                        <i class="bi bi-currency-exchange"></i>
-                                        Currency ID
-                                    </label>
-                                    <input type="text" id="currencyId" placeholder="Currency ID" readonly class="form-control">
-                                </div>
-                            </div>
-                        </section>
+                        </div>
                     </div>
-            </main>
 
-            <aside class="action-panel">
-                <div class="action-buttons">
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-eye"></i>
-                        View
-                    </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-pencil"></i>
-                        Edit
-                    </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-trash"></i>
-                        Delete
-                    </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-floppy"></i>
-                        Save
-                    </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-x-circle"></i>
-                        Cancel
-                    </button>
+                    <!-- Behind The Scene Section -->
+                    <div class="form-section behind-scene" data-section="behind-scene">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Product ID</label>
+                                    <input type="text" id="productId" class="bs-input-text" placeholder="Product ID" readonly aria-label="Product ID">
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Currency ID</label>
+                                    <input type="text" id="currencyId" class="bs-input-text" placeholder="Currency ID" readonly aria-label="Currency ID">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </aside>
-        </div> 
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <div class="nav-group">
+                    <button class="btn-nav green" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
+                    <span>Reversal</span>
+                    <button class="btn-nav green" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-action action-button view underline" data-action="view" title="View"><i class="bi bi-eye me-1"></i>View</button>
+                    <button class="btn-action action-button edit" data-action="edit" title="Edit"><i class="bi bi-pencil me-1"></i>Edit</button>
+                    <button class="btn-action action-button delete" data-action="delete" title="Delete"><i class="bi bi-trash me-1"></i>Delete</button>
+                    <button class="btn-action action-button save" data-action="save" title="Save"><i class="bi bi-floppy me-1"></i>Save</button>
+                    <button class="btn-action action-button cancel" data-action="cancel" title="Cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <!-- Branch Search Modal -->
+    <div class="modal fade" id="branchSearchModal" tabindex="-1" aria-labelledby="branchSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="branchSearchModalLabel">Branch Search</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="branchSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Center Search Modal -->
+    <div class="modal fade" id="centerSearchModal" tabindex="-1" aria-labelledby="centerSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="centerSearchModalLabel">Center Search</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="centerSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Group Search Modal -->
+    <div class="modal fade" id="groupSearchModal" tabindex="-1" aria-labelledby="groupSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="groupSearchModalLabel">Group Search</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="groupSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheme Search Modal -->
+    <div class="modal fade" id="schemeSearchModal" tabindex="-1" aria-labelledby="schemeSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="schemeSearchModalLabel">Loan Scheme Search</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="schemeSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="center-loan-disbursement-reversal-new.js"></script>
+    <script>
+        // Initialize sidebar toggle and section interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar toggle
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('main-sidebar');
+            
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+                    const isExpanded = !sidebar.classList.contains('collapsed');
+                    sidebarToggle.setAttribute('aria-expanded', isExpanded);
+                });
+            }
+
+            // Nav section toggles
+            document.querySelectorAll('.nav-arrow--card').forEach(arrow => {
+                arrow.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const section = this.closest('.nav-section');
+                    const items = section.querySelector('.nav-items--card');
+                    const isOpen = section.classList.toggle('is-open');
+                    
+                    this.setAttribute('aria-expanded', isOpen);
+                    items.hidden = !isOpen;
+                    
+                    const icon = this.querySelector('i');
+                    icon.className = isOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+                });
+            });
+
+            // Section toggles for form sections
+            document.querySelectorAll('[data-section-toggle]').forEach(header => {
+                header.addEventListener('click', function() {
+                    const section = this.closest('.form-section');
+                    const content = section.querySelector('[data-section-content]');
+                    const btn = this.querySelector('.section-toggle-btn');
+                    const icon = btn.querySelector('i');
+                    const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+                    
+                    btn.setAttribute('aria-expanded', !isExpanded);
+                    content.hidden = isExpanded;
+                    icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+                });
+            });
+
+            // Sidebar item click handlers
+            document.querySelectorAll('.sidebar-item[data-dataentry]').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
 </body>
 </html>

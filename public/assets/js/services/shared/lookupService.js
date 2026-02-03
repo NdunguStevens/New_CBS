@@ -10,9 +10,10 @@
   // Per project convention, route OldAPI calls through baseUrlCommon when available.
   // Fallback to baseUrlSystemCodes for older deployments.
   const SYSTEM_CODES_BASE_URL = (
+    Environment.baseUrl ||
     Environment.baseUrlCommon ||
     Environment.baseUrlSystemCodes ||
-    "http://localhost:5059"
+    "http://172.16.2.31:3306"
   ).replace(/\/+$/, "");
 
   // Optional overrides for system-code IDs (lets backend differ by env without UI hardcoding)
@@ -39,7 +40,7 @@
         }
         return null;
       };
-      
+
       return {
         value: getField(row, 'SubCodeID', 'subcodeid', 'SubCode', 'Value', 'ID', 'CodeID') || '',
         label: getField(row, 'CodeDescription', 'codedescription', 'Description', 'Label', 'Name') || '',
@@ -65,7 +66,7 @@
 
     try {
       const response = await CoreApi.post(endpoints.getSystemCode, envelope);
-      
+
       console.log(`[LookupService] Response for ${codeId}:`, response);
 
       console.log(`[LookupService] Raw response for ${codeId}:`, response);
@@ -76,15 +77,17 @@
       }
 
       // Handle various response structures
-      let rows = response.data || response.Details || [];
-      
-      // If data is nested (e.g., response.data.Details)
+      let rows = response.data || response.Details || response.Details01 || [];
+
+      // If data is nested (e.g., response.data.Details or response.data.Details01)
       if (rows && rows.Details) {
         rows = rows.Details;
+      } else if (rows && rows.Details01) {
+        rows = rows.Details01;
       }
-      
+
       console.log(`[LookupService] Rows for ${codeId}:`, rows);
-      
+
       // Log first row structure for debugging
       if (Array.isArray(rows) && rows.length > 0) {
         console.log(`[LookupService] First row keys for ${codeId}:`, Object.keys(rows[0]));
@@ -92,7 +95,7 @@
 
       const options = mapSystemCodeDetails(Array.isArray(rows) ? rows : [rows]);
       console.log(`[LookupService] Mapped options for ${codeId}:`, options);
-      
+
       cache.set(cacheKey, options);
       return options;
     } catch (error) {
@@ -213,6 +216,14 @@
       return getSystemCodeOptions("SubCityID");
     }
 
+    async getSectors() {
+      return getSystemCodeOptions("SectorID");
+    }
+
+    async getSubSectors() {
+      return getSystemCodeOptions("SubSectorID");
+    }
+
     async getLanguages() {
       return getSystemCodeOptions("LanguageID");
     }
@@ -231,6 +242,10 @@
 
     async getGroupTypes() {
       return getSystemCodeOptions(resolveCodeId("groupTypes", "GroupTypeID"));
+    }
+
+    async getGuarantorTypes() {
+      return getSystemCodeOptions("GuarantorClientTypeID");
     }
 
     async getMeetingDays() {
@@ -363,15 +378,15 @@
       return getSystemCodeOptions("BuySellID");
     }
 
-      async getSignatoryTypes() {
+    async getSignatoryTypes() {
       return getSystemCodeOptions("SignatoryTypeID");
     }
 
-          async getClientPortfolioTypes() {
+    async getClientPortfolioTypes() {
       return getSystemCodeOptions("ClientPortfolioType");
     }
 
-         async getMandates() {
+    async getMandates() {
       return getSystemCodeOptions("AgentMandateID");
     }
     // Treasury: Buy/Sell dropdown (data-lookup="BuySell" => LookupService.getBuySell)

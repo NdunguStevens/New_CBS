@@ -420,7 +420,7 @@ function populateForm(center) {
     document.getElementById('nextDay').value = center.NextDay || '';
     document.getElementById('meetingTime').value = center.MeetingTime || '';
     document.getElementById('meetingPlace').value = center.MeetingPlace || '';
-    document.getElementById('status').value = center.GroupStatusID || 'Active';
+    document.getElementById('status').value = center.GroupStatusID || 'A';
     document.getElementById('statusReason').value = '';
     
     // Behind The Scene fields (from Details01)
@@ -550,7 +550,7 @@ async function handleView() {
 
 function handleAdd() {
     clearForm();
-    document.getElementById('status').value = 'Active';
+    document.getElementById('status').value = 'A';
     isAddMode = true;
     setEditMode(true);
     document.getElementById('centerName').removeAttribute('readonly');
@@ -621,24 +621,24 @@ async function handleSave() {
     const isNew = isAddMode;
     const requestData = {
         OurBranchID: document.getElementById('branchId').value.trim(),
-        GroupID: isNew ? '' : document.getElementById('centerId').value.trim(), // Autogenerate for new
+        GroupID: isNew ? null : document.getElementById('centerId').value.trim(), // Autogenerate for new
         GroupName: document.getElementById('centerName').value.trim(),
         GroupProductID: document.getElementById('centerProductId').value.trim(),
         DefaultLoanSchemeID: document.getElementById('primarySchemeId').value.trim(),
         FormationDate: document.getElementById('formationDate').value || null,
         OpenDate: '2025-08-29',
-        GroupClassID: document.getElementById('groupClass').value || '',
+        GroupClassID: document.getElementById('groupClass').value || null,
         CreditOfficerID: document.getElementById('creditOfficer').value.trim(),
         GroupFormedBy: document.getElementById('groupFormedBy').value.trim(),
-        CityID: document.getElementById('location').value || '',
-        CenterID: document.getElementById('centre').value || '',
-        VillageID: document.getElementById('village').value.trim(),
-        NGOID: document.getElementById('ngoId').value.trim(),
-        MeetingFrequencyID: document.getElementById('meetingFrequency').value || '',
+        CityID: document.getElementById('location').value || null,
+        CenterID: document.getElementById('centre').value || null,
+        VillageID: document.getElementById('village').value.trim() || null,
+        NGOID: document.getElementById('ngoId').value.trim() || null,
+        MeetingFrequencyID: document.getElementById('meetingFrequency').value || null,
         FirstMeetingDate: document.getElementById('firstMeetingDate').value || null,
         FirstDay: parseInt(document.getElementById('firstDay').value) || 0,
         NextDay: parseInt(document.getElementById('nextDay').value) || 0,
-        MeetingDayID: document.getElementById('meetingDay').value || '',
+        MeetingDayID: document.getElementById('meetingDay').value || null,
         MeetingPlace: document.getElementById('meetingPlace').value.trim(),
         MeetingTime: parseInt(document.getElementById('meetingTime').value) || null,
         NextMeetingDate: document.getElementById('nextMeetingDate').value || null,
@@ -646,7 +646,7 @@ async function handleSave() {
         GroupLead1: '', // Not in form
         GroupLead2: '', // Not in form
         GroupLead3: '', // Not in form
-        GroupStatusID: document.getElementById('status').value || '',
+        GroupStatusID: isNew?'A':document.getElementById('status').value || 'A',
         CreatedBy: 'CSADM',
         CreatedOn: new Date().toISOString(),
         ModifiedBy: 'CSADM',
@@ -820,14 +820,7 @@ document.head.appendChild(style);
 // ═══════════════════════════════════════════════════════════════
 // CHILD FORM OVERLAY SYSTEM (matching user maintenance)
 // ═══════════════════════════════════════════════════════════════
-const CHILD_FORMS = {
-    'center-bank-details': 'dataEntry/center-bank-details.html',
-    'user-defined-fields': 'dataEntry/user-defined-fields.html',
-    'group-details': 'dataEntry/group-details.html',
-    'grt-details': 'dataEntry/grt-details.html',
-    'center-members': 'view/center-members.html',
-    'groups': 'view/groups.html'
-};
+// NOTE: openChildForm is now handled in center-maintenance.html inline script
 
 const THEME_VAR_KEYS = [
     // Core theme vars used by center-maintenance.css and DataEntry overlay
@@ -857,52 +850,21 @@ function copyThemeVarsToDocument(targetDoc) {
 }
 
 function applyThemeVarsToChildIframe() {
-    const iframe = document.getElementById('dataEntryFrame');
+    const iframe = document.querySelector('[data-child-iframe]');
     if (!iframe) return;
     try {
         const doc = iframe.contentDocument;
         if (!doc) return;
         copyThemeVarsToDocument(doc);
     } catch {
-        // ignore
+        // ignore cross-origin restrictions
     }
 }
 
-function openChildForm(childKey) {
-    const path = CHILD_FORMS[childKey];
-    const container = document.getElementById('dataEntryContainer');
-    const iframe = document.getElementById('dataEntryFrame');
-
-    if (!path || !container || !iframe) return;
-
-    // Hide main content and action bar
-    const allCards = document.querySelectorAll('.content .card');
-    const actionBar = document.querySelector('.action-bar');
-    const moduleLayout = document.querySelector('.module-layout');
-
-    // Hide all cards in the content area
-    allCards.forEach(card => {
-        card.style.display = 'none';
-    });
-
-    // Hide action bar and adjust layout to full width
-    if (actionBar) actionBar.style.display = 'none';
-    if (moduleLayout) moduleLayout.style.gridTemplateColumns = '180px 1fr';
-
-    iframe.onload = function () {
-        applyThemeVarsToChildIframe();
-    };
-    iframe.src = path;
-    container.style.display = 'block';
-
-    // Scroll to the data entry container
-    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 function openSearchDialog(url, title) {
-    const modal = document.getElementById('centerMaintenanceDataEntryModal');
-    const iframe = document.getElementById('centerMaintenanceDataEntryFrame');
-    const modalTitle = document.getElementById('centerMaintenanceDataEntryTitle');
+    const modal = document.getElementById('searchModal');
+    const iframe = document.getElementById('searchModalFrame');
+    const modalTitle = document.getElementById('searchModalTitle');
 
     if (!modal || !iframe || !modalTitle) return;
 
@@ -914,31 +876,12 @@ function openSearchDialog(url, title) {
     bsModal.show();
 }
 
-function closeChildForm() {
-    const container = document.getElementById('dataEntryContainer');
-    const iframe = document.getElementById('dataEntryFrame');
-
-    if (iframe) {
-        iframe.src = 'about:blank';
-    }
-    if (container) {
-        container.style.display = 'none';
-    }
-
-    // Show main content and action bar again
-    const allCards = document.querySelectorAll('.content .card');
-    const actionBar = document.querySelector('.action-bar');
-    const moduleLayout = document.querySelector('.module-layout');
-
-    // Show all cards in the content area
-    allCards.forEach(card => {
-        card.style.display = '';
-    });
-
-    // Show action bar and restore layout
-    if (actionBar) actionBar.style.display = '';
-    if (moduleLayout) moduleLayout.style.gridTemplateColumns = '180px 1fr 120px';
+function openNestedDataEntry(url, title) {
+    // Use the same modal for nested data entry dialogs (e.g., search dialogs opened from child forms)
+    openSearchDialog(url, title);
 }
+
+// closeChildForm is now handled in center-maintenance.html inline script
 
 (() => {
     const setActiveNavItem = (btn) => {
@@ -987,6 +930,10 @@ function closeChildForm() {
                 const bsModal = bootstrap.Modal.getInstance(modal);
                 if (bsModal) bsModal.hide();
             }
+        } else if (event?.data?.type === 'kairo-open-dataentry') {
+            // Handle opening nested data entry dialogs (e.g., search dialogs from child forms)
+            const { url, title } = event.data;
+            openNestedDataEntry(url, title);
         } else if (event?.data?.type === 'kairo-dataentry-minimize') {
             // Handle minimize - hide the data entry container
             const container = document.getElementById('dataEntryContainer');

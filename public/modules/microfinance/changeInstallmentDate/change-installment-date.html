@@ -1,259 +1,288 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Change Installment Date · MicroFinance</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="change-installment-date-new.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201">
 </head>
-
 <body>
-    <div class="module-shell">
-        <div class="module-layout">
-            <main class="content">
-                <!-- Status Message -->
-                <div id="statusMessage" class="status hidden" role="alert">
-                    <i class="bi bi-info-circle" aria-hidden="true"></i>
-                    <span class="status-text">Status message appears here</span>
-                    <button type="button" class="status-close" aria-label="Close">
-                        <i class="bi bi-x"></i>
-                    </button>
-                </div>
+    <!-- Toast Container -->
+    <div class="kairo-toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-                <!-- Identifiers -->
-                <div class="card">
-                    <div class="card-header">
-                        <i class="bi bi-info-square"></i>
-                        Identifiers
-                    </div>
-                    <div class="card-body">
-                        <div class="form-grid two-col">
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-building"></i>
-                                    Branch ID
-                                </label>
-                                <div class="segmented-input">
-                                    <div class="id-part">
-                                        <input type="text" id="BranchId" value="0101">
-                                    </div>
-                                    <div class="divider"></div>
-                                    <div class="description-part">
-                                        <input type="text" id="BranchName" value="Head Office" disabled>
-                                    </div>
-                                    <button type="button" class="search-btn" aria-label="Search Branch">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
+    <div class="window">
+        <!-- Main Container -->
+        <div class="main-container">
 
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-building"></i>
-                                    Center ID
-                                </label>
-                                <div class="segmented-input">
-                                    <div class="id-part">
-                                        <input type="text" id="CenterId" placeholder="Center ID">
-                                    </div>
-                                    <div class="divider"></div>
-                                    <div class="description-part">
-                                        <input type="text" id="CenterName" placeholder="Center Name" disabled>
-                                    </div>
-                                    <button type="button" class="search-btn" aria-label="Search Center">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="form-grid">
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-diagram-3"></i>
-                                    Scheme ID
-                                </label>
-                                <div class="segmented-input">
-                                    <div class="id-part">
-                                        <input type="text" id="SchemeId" placeholder="Scheme ID">
-                                    </div>
-                                    <div class="divider"></div>
-                                    <div class="description-part">
-                                        <input type="text" id="SchemeName" placeholder="Scheme Name" disabled>
-                                    </div>
-                                    <button type="button" class="search-btn" aria-label="Search Scheme">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Change Options -->
-                <div class="card">
-                    <div class="card-header">
-                        <i class="bi bi-gear"></i>
-                        Change Options
-                    </div>
-                    <div class="card-body">
-                        <div class="form-grid two-col">
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-ui-radios"></i>
-                                    Change Mode
-                                </label>
-                                <div class="radio-group">
-                                    <label class="radio-item">
-                                        <input type="radio" name="ChangeMode" value="holiday" checked>
-                                        <span>Marking Holiday</span>
-                                    </label>
-                                    <label class="radio-item">
-                                        <input type="radio" name="ChangeMode" value="meeting">
-                                        <span>Changing Meeting Day</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-calendar-event"></i>
-                                    Date
-                                </label>
-                                <select class="form-control" id="InstallmentDate">
-                                    <option selected>--Select--</option>
-                                    <option>12-Jan-2026</option>
-                                    <option>19-Jan-2026</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-grid two-col">
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-chat-left-text"></i>
-                                    Description
-                                </label>
-                                <input type="text" class="form-control" id="Description" placeholder="Enter description">
-                            </div>
-
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-calendar-week"></i>
-                                    Day Of Week
-                                </label>
-                                <select class="form-control" id="DayOfWeek">
-                                    <option selected>--Select--</option>
-                                    <option>Monday</option>
-                                    <option>Tuesday</option>
-                                    <option>Wednesday</option>
-                                    <option>Thursday</option>
-                                    <option>Friday</option>
-                                    <option>Saturday</option>
-                                    <option>Sunday</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="generate-section">
-                            <button type="button" class="btn-generate">
-                                <i class="bi bi-play-circle"></i>
-                                Generate
+            <!-- Form Content -->
+            <div class="form-content">
+                <div class="form-card" data-main-form>
+                    <!-- Identifiers Section -->
+                    <div class="form-section" data-section="identifiers">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-info-square"></i>Identifiers</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Identifiers" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
                             </button>
                         </div>
-                    </div>
-                </div>
-
-                <!-- Installment List -->
-                <div class="card">
-                    <div class="card-header">
-                        <i class="bi bi-list-ol"></i>
-                        Installment List
-                    </div>
-                    <div class="card-body">
-                        <div class="table-container">
-                            <table class="data-table">
-                                <thead>
-                                    <tr>
-                                        <th>Actual Inst Date</th>
-                                        <th>New Inst Date</th>
-                                        <th>Expected Amount</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr class="empty-row">
-                                        <td colspan="3">No records to display.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Behind The Scene -->
-                <div class="card">
-                    <div class="card-header">
-                        <i class="bi bi-eye-slash"></i>
-                        Behind The Scene
-                    </div>
-                    <div class="card-body">
-                        <div class="form-grid two-col">
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-box"></i>
-                                    Product ID
-                                </label>
-                                <input type="text" class="form-control" id="ProductId" placeholder="Product ID">
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Branch ID</label>
+                                    <div class="kairo-branch-control" data-kairo-control>
+                                        <input type="text" id="BranchId" class="kairo-branch-control__id" aria-label="Branch ID" value="0101">
+                                        <input type="text" id="BranchName" class="kairo-branch-control__name" aria-label="Branch Name" value="Head Office" readonly>
+                                        <button type="button" class="btn-lookup" data-search="branch" aria-label="Search Branch"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Center ID</label>
+                                    <div class="kairo-control" data-kairo-control>
+                                        <input type="text" id="CenterId" class="kairo-control__id" aria-label="Center ID" placeholder="Center ID">
+                                        <input type="text" id="CenterName" class="kairo-control__name" aria-label="Center Name" placeholder="Center Name" readonly>
+                                        <button type="button" class="btn-lookup" data-search="center" aria-label="Search Center"><i class="bi bi-search"></i></button>
+                                    </div>
+                                </div>
                             </div>
-
-                            <div class="form-control-group">
-                                <label class="form-label">
-                                    <i class="bi bi-currency-exchange"></i>
-                                    Currency
-                                </label>
-                                <input type="text" class="form-control" id="Currency" placeholder="Currency">
+                            <div class="form-row">
+                                <label class="label-blue">Scheme ID</label>
+                                <div class="kairo-control" data-kairo-control>
+                                    <input type="text" id="SchemeId" class="kairo-control__id" aria-label="Scheme ID" placeholder="Scheme ID">
+                                    <input type="text" id="SchemeName" class="kairo-control__name" aria-label="Scheme Name" placeholder="Scheme Name" readonly>
+                                    <button type="button" class="btn-lookup" data-search="scheme" aria-label="Search Scheme"><i class="bi bi-search"></i></button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </main>
 
-            <!-- Action Panel -->
-            <aside class="action-panel">
+                    <!-- Change Options Section -->
+                    <div class="form-section" data-section="change-options">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-gear"></i>Change Options</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Change Options" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue d-flex align-items-center gap-2">
+                                        <input type="radio" name="ChangeMode" value="holiday" class="bs-radio" checked>
+                                        Marking Holiday
+                                    </label>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Date</label>
+                                    <input type="date" class="bs-input-date" id="InstallmentDate" placeholder="Select date">
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue d-flex align-items-center gap-2">
+                                        <input type="radio" name="ChangeMode" value="meeting" class="bs-radio">
+                                        Changing Meeting Day
+                                    </label>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Day Of Week</label>
+                                    <select class="bs-select" id="DayOfWeek">
+                                        <option selected>--Select--</option>
+                                        <option>Monday</option>
+                                        <option>Tuesday</option>
+                                        <option>Wednesday</option>
+                                        <option>Thursday</option>
+                                        <option>Friday</option>
+                                        <option>Saturday</option>
+                                        <option>Sunday</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Description</label>
+                                    <input type="text" class="bs-input-text" id="Description" placeholder="Enter description">
+                                </div>
+                                <div class="col d-flex align-items-end">
+                                    <button type="button" class="btn-action" id="btnGenerate">
+                                        <i class="bi bi-play-circle me-1"></i>Generate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Installment List Section -->
+                    <div class="form-section" data-section="installment-list">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-list-ol"></i>Installment List</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Installment List" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover" id="installmentTable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Actual Inst Date</th>
+                                            <th>New Inst Date</th>
+                                            <th>Expected Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="installmentTableBody">
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted">No records to display.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Behind The Scene Section -->
+                    <div class="form-section behind-scene" data-section="behind-scene">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-eye-slash"></i>Behind The Scene</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Product ID</label>
+                                    <input type="text" class="bs-input-text" id="ProductId" placeholder="Product ID" readonly>
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Currency</label>
+                                    <input type="text" class="bs-input-text" id="Currency" placeholder="Currency" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <div class="nav-group">
+                    <button class="btn-nav green" aria-label="Previous Scheme"><i class="bi bi-chevron-left"></i></button>
+                    <span>Scheme</span>
+                    <button class="btn-nav green" aria-label="Next Scheme"><i class="bi bi-chevron-right"></i></button>
+                </div>
+
                 <div class="action-buttons">
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-eye"></i>
-                        View
-                    </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-pencil"></i>
-                        Edit
-                    </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-trash"></i>
-                        Delete
-                    </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-floppy"></i>
-                        Save
-                    </button>
-                    <button type="button" class="btn-action">
-                        <i class="bi bi-x-circle"></i>
-                        Cancel
-                    </button>
+                    <button class="btn-action" data-action="save" title="Save"><i class="bi bi-floppy me-1"></i>Save</button>
+                    <button class="btn-action" data-action="cancel" title="Cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
                 </div>
-            </aside>
+            </div>
         </div>
     </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/environment.js"></script>
-  <script src="../../assets/js/auth/auth.config.js"></script>
-  <script src="../../assets/js/auth/auth.service.js"></script>
-  <script src="../../assets/js/app.js"></script>
-  <script src="../../assets/js/pages/microfinance/change-installment-date.embedded.js"></script>
-</body>
+    <!-- Branch Search Modal -->
+    <div class="modal fade" id="branchSearchModal" tabindex="-1" aria-labelledby="branchSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="branchSearchModalLabel">Branch Search</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="branchSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Center Search Modal -->
+    <div class="modal fade" id="centerSearchModal" tabindex="-1" aria-labelledby="centerSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="centerSearchModalLabel">Center Search</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="centerSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheme Search Modal -->
+    <div class="modal fade" id="schemeSearchModal" tabindex="-1" aria-labelledby="schemeSearchModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="schemeSearchModalLabel">Loan Scheme Search</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <iframe id="schemeSearchFrame" style="width: 100%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="change-installment-date.js"></script>
+    <script>
+        // Initialize sidebar toggle and section interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar toggle
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('main-sidebar');
+            
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+                    const isExpanded = !sidebar.classList.contains('collapsed');
+                    sidebarToggle.setAttribute('aria-expanded', isExpanded);
+                });
+            }
+
+            // Nav section toggles
+            document.querySelectorAll('.nav-arrow--card').forEach(arrow => {
+                arrow.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const section = this.closest('.nav-section');
+                    const items = section.querySelector('.nav-items--card');
+                    const isOpen = section.classList.toggle('is-open');
+                    
+                    this.setAttribute('aria-expanded', isOpen);
+                    items.hidden = !isOpen;
+                    
+                    const icon = this.querySelector('i');
+                    icon.className = isOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+                });
+            });
+
+            // Section toggles for form sections
+            document.querySelectorAll('[data-section-toggle]').forEach(header => {
+                header.addEventListener('click', function() {
+                    const section = this.closest('.form-section');
+                    const content = section.querySelector('[data-section-content]');
+                    const btn = this.querySelector('.section-toggle-btn');
+                    const icon = btn.querySelector('i');
+                    const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+                    
+                    btn.setAttribute('aria-expanded', !isExpanded);
+                    content.hidden = isExpanded;
+                    icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+                });
+            });
+
+            // Sidebar item click handlers
+            document.querySelectorAll('.sidebar-item[data-dataentry]').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
 </html>

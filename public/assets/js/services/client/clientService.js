@@ -247,6 +247,27 @@
       const BASE_URL = "http://172.16.2.31:3306";
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
+
+    getClientIntroducer(requestData) {
+      const formId = "dbo.p_GetClientIntroducer";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    addEditClientIntroducer(requestData) {
+      const formId = "dbo.p_AddEditClientIntroducer";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    deleteClientIntroducer(requestData) {
+      const formId = "dbo.p_DeleteClientIntroducer";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
   };
 
   global.ClientService = ClientService;

@@ -11,139 +11,178 @@
 
 <body>
   <div class="window">
+    <!-- Window Header -->
+    <div class="window-header">
+      <div class="window-title">
+        <i class="bi bi-shield-lock"></i>
+        <span>Client Limit</span>
+      </div>
+      <div class="window-actions">
+        <button id="btnRefresh" class="window-btn" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button id="btnMinimize" class="window-btn" title="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button id="btnMaximize" class="window-btn" title="Maximize"><i class="bi bi-square"></i></button>
+        <button class="window-btn btn-close-win" title="Close"><i class="bi bi-x-circle"></i></button>
+      </div>
+    </div>
+
     <!-- Main Container -->
     <div class="main-container">
 
       <!-- Form Content -->
       <div class="form-content">
-        <!-- Row 1: Branch ID -->
-        <div class="form-row">
-          <label class="label-blue">Branch ID</label>
-          <div class="lookup-group" style="width: 500px;">
-            <input type="text" id="BranchId" value="0325" style="width: 60px;">
-            <input type="text" id="BranchName" value="" style="flex: 1;" readonly>
-            <button class="btn-lookup">🔍</button>
-          </div>
-        </div>
-
-        <!-- Row 2: Limit ID | Reference No. -->
-        <div class="form-row two-col">
-          <div class="col">
-            <label class="label-blue">Limit ID</label>
-            <div class="lookup-group">
-              <input type="text" id="LimitId" class="input-full">
-              <button class="btn-lookup">🔍</button>
+        <!-- Section 1: Identification (Search) -->
+        <div class="form-card">
+          <div class="section-header">
+            <div class="section-header__title">
+              <i class="bi bi-search"></i>
+              <span>Identification</span>
             </div>
+            <i class="bi bi-chevron-up toggle-icon"></i>
           </div>
-          <div class="col">
-            <label>Reference No.</label>
-            <input type="text" id="ReferenceNo" class="input-full">
-          </div>
-        </div>
 
-        <!-- Row 3: Client ID | Currency ID -->
-        <div class="form-row two-col">
-          <div class="col">
-            <label class="label-blue">Client ID</label>
-            <div class="lookup-group">
-              <input type="text" id="ClientId" style="width: 70px;">
-              <input type="text" id="ClientName" style="flex: 1;" readonly>
-              <button class="btn-lookup">🔍</button>
-            </div>
-          </div>
-          <div class="col">
-            <label class="label-blue">Currency ID</label>
-            <div class="lookup-group">
-              <input type="text" id="CurrencyId" style="width: 70px;">
-              <input type="text" id="CurrencyName" style="flex: 1;" readonly>
-              <button class="btn-lookup">🔍</button>
+          <div class="section-content">
+            <div class="form-row two-col">
+              <!-- Branch ID -->
+              <div class="col">
+                <label class="label-blue">Branch ID</label>
+                <div class="lookup-group">
+                  <input type="text" id="BranchId" value="0325" style="width: 70px; flex: 0 0 auto;">
+                  <input type="text" id="BranchName" value="" style="flex: 1;" readonly>
+                  <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <!-- Limit ID -->
+              <div class="col">
+                <label class="label-blue">Limit ID</label>
+                <div class="lookup-group">
+                  <input type="text" id="LimitId" class="input-full">
+                  <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Row 4: Limit Level | Limit Type -->
-        <div class="form-row two-col">
-          <div class="col">
-            <label class="label-blue">Limit Level</label>
-            <input type="text" id="LimitLevel" class="input-full">
+        <!-- Section 2: Client Limit Details -->
+        <div class="form-card">
+          <div class="section-header">
+            <div class="section-header__title">
+              <i class="bi bi-person-lines-fill"></i>
+              <span>Client Limit Details</span>
+            </div>
+            <i class="bi bi-chevron-up toggle-icon"></i>
           </div>
-          <div class="col">
-            <label class="label-blue">Limit Type</label>
-            <select id="LimitType" class="input-full">
-              <option value="">--Select--</option>
-              <option value="Revolving">Revolving</option>
-              <option value="Non Revolving">Non Revolving</option>
-            </select>
-          </div>
-        </div>
 
-        <!-- Row 5: Effective Date | Expiry Date -->
-        <div class="form-row two-col">
-          <div class="col">
-            <label class="label-blue">Effective Date</label>
-            <div class="lookup-group">
-              <input type="date" id="EffectiveDate" class="input-full" />
-              <button type="button" class="btn-lookup btn-date" data-open-date="EffectiveDate"
-                aria-label="Open calendar">
-                <i class="bi bi-calendar3"></i>
-              </button>
+          <div class="section-content">
+            <!-- Row 1: Client ID | Reference No -->
+            <div class="form-row two-col">
+              <div class="col">
+                <label class="label-blue">Client ID</label>
+                <div class="lookup-group">
+                  <input type="text" id="ClientId" style="width: 100px; flex: 0 0 auto;">
+                  <input type="text" id="ClientName" style="flex: 1;" readonly>
+                  <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+              <div class="col">
+                <label>Reference No.</label>
+                <input type="text" id="ReferenceNo" class="input-full">
+              </div>
+            </div>
+
+            <!-- Row 2: Currency ID -->
+            <div class="form-row">
+              <div class="col">
+                <label class="label-blue">Currency ID</label>
+                <div class="lookup-group">
+                  <input type="text" id="CurrencyId" style="width: 100px; flex: 0 0 auto;">
+                  <input type="text" id="CurrencyName" style="flex: 1;" readonly>
+                  <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="row-divider" style="height: 1px; background: #f1f5f9; margin: 12px 0;"></div>
+
+            <!-- Row 3: Limit Level | Limit Type | Effective Date | Expiry Date -->
+            <div class="form-row four-col">
+              <div class="col">
+                <label class="label-blue">Limit Level</label>
+                <input type="text" id="LimitLevel" class="input-full">
+              </div>
+              <div class="col">
+                <label class="label-blue">Limit Type</label>
+                <select id="LimitType" class="input-full">
+                  <option value="">--Select--</option>
+                  <option value="Revolving">Revolving</option>
+                  <option value="Non Revolving">Non Revolving</option>
+                </select>
+              </div>
+              <div class="col">
+                <label class="label-blue">Effective Date</label>
+                <div class="lookup-group">
+                  <input type="text" id="EffectiveDate" class="input-full" data-date-picker />
+                  <button type="button" class="btn-lookup btn-date" data-open-date="EffectiveDate">
+                    <i class="bi bi-calendar3"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col">
+                <label class="label-blue">Expiry Date</label>
+                <div class="lookup-group">
+                  <input type="text" id="ExpiryDate" class="input-full" data-date-picker />
+                  <button type="button" class="btn-lookup btn-date" data-open-date="ExpiryDate">
+                    <i class="bi bi-calendar3"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 4: Sanctioned Date | Sanctioned Limit | DP Definition | Drawing Power -->
+            <div class="form-row four-col">
+              <div class="col">
+                <label class="label-blue">Sanctioned Date</label>
+                <div class="lookup-group">
+                  <input type="text" id="SanctionedDate" class="input-full" data-date-picker />
+                  <button type="button" class="btn-lookup btn-date" data-open-date="SanctionedDate">
+                    <i class="bi bi-calendar3"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col">
+                <label class="label-blue">Sanctioned Limit</label>
+                <input type="text" id="SanctionedLimit" class="input-full money-field">
+              </div>
+              <div class="col">
+                <label class="label-blue">DP Definition</label>
+                <select id="DpDefinition" class="input-full">
+                  <option value="">--Select--</option>
+                  <option value="Derived From Linked Collaterals">Derived From Linked Collaterals</option>
+                  <option value="Fixed Value">Fixed Value</option>
+                </select>
+              </div>
+              <div class="col">
+                <label class="label-blue">Drawing Power</label>
+                <input type="text" id="DrawingPower" class="input-full money-field">
+              </div>
+            </div>
+
+            <!-- Remarks -->
+            <div class="form-row">
+              <label>Remarks</label>
+              <input type="text" id="Remarks" class="input-full">
             </div>
           </div>
-          <div class="col">
-            <label class="label-blue">Expiry Date</label>
-            <div class="lookup-group">
-              <input type="date" id="ExpiryDate" class="input-full" />
-              <button type="button" class="btn-lookup btn-date" data-open-date="ExpiryDate" aria-label="Open calendar">
-                <i class="bi bi-calendar3"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Row 6: Sanctioned Date | Sanctioned Limit -->
-        <div class="form-row two-col">
-          <div class="col">
-            <label class="label-blue">Sanctioned Date</label>
-            <div class="lookup-group">
-              <input type="date" id="SanctionedDate" class="input-full" />
-              <button type="button" class="btn-lookup btn-date" data-open-date="SanctionedDate"
-                aria-label="Open calendar">
-                <i class="bi bi-calendar3"></i>
-              </button>
-            </div>
-          </div>
-          <div class="col">
-            <label class="label-blue">Sanctioned Limit</label>
-            <input type="text" id="SanctionedLimit" class="input-full money-field">
-          </div>
-        </div>
-
-        <!-- Row 7: DP Definition | Drawing Power -->
-        <div class="form-row two-col">
-          <div class="col">
-            <label class="label-blue">DP Definition</label>
-            <select id="DpDefinition" class="input-full">
-              <option value="">--Select--</option>
-            </select>
-          </div>
-          <div class="col">
-            <label>Drawing Power</label>
-            <input type="text" id="DrawingPower" class="input-full money-field">
-          </div>
-        </div>
-
-
-        <!-- Row 8: Remarks -->
-        <div class="form-row">
-          <label>Remarks</label>
-          <input type="text" id="Remarks" class="input-full" style="width: 100%; max-width: none;">
         </div>
 
         <!-- LIMIT DETAILS TABULAR CARD (Legacy Style) -->
-        <div id="LimitDetailsContainer" style="margin-top:18px;">
-          <div
-            style="background:#1976d2;color:#fff;font-weight:bold;padding:6px 12px;border-top-left-radius:4px;border-top-right-radius:4px;">
-            Limit Details
+        <div id="LimitDetailsContainer" style="margin-top:18px; display: none;">
+          <div class="section-header" style="justify-content: flex-start !important; gap: 8px;">
+            <div class="section-header__title">
+              <i class="bi bi-list-check"></i>
+              <span>Limit Details</span>
+            </div>
+            <i class="bi bi-chevron-up toggle-icon"></i>
           </div>
           <div class="legacy-table-container">
             <table id="LimitDetailsTable" class="legacy-table">
@@ -163,85 +202,163 @@
             </table>
           </div>
         </div>
-        <!-- END LIMIT DETAILS TABULAR CARD -->
+        <div id="LimitDetailsActions" class="limit-details-actions"
+          style="display: none; justify-content: center; gap: 12px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #f1f5f9;">
+          <button id="btnAlterLimit" class="btn-secondary btn-edit-sm"><i
+              class="bi bi-pencil"></i><span>Alter</span></button>
+          <button id="btnUpdateLimit" class="btn-secondary btn-edit-sm" disabled><i
+              class="bi bi-arrow-clockwise"></i><span>Update</span></button>
+          <button id="btnWithdrawLimit" class="btn-secondary btn-withdraw-sm"><i
+              class="bi bi-arrow-down-circle"></i><span>Withdraw</span></button>
+        </div>
 
-        <!-- COLLATERAL DETAILS TABULAR CARD (Legacy Style) -->
-        <div id="CollateralDetailsContainer" style="margin-top:18px; display: none;">
-          <div
-            style="background:#1976d2;color:#fff;font-weight:bold;padding:6px 12px;border-top-left-radius:4px;border-top-right-radius:4px;">
-            Collateral Details
+        <!-- Section 3: Collateral Details -->
+        <div id="CollateralDetailsContainer" class="form-card" style="display: none;">
+          <div class="section-header">
+            <div class="section-header__title">
+              <i class="bi bi-link-45deg"></i>
+              <span>Collateral Details</span>
+            </div>
+            <i class="bi bi-chevron-up toggle-icon"></i>
           </div>
-          <div class="legacy-table-container">
-            <table id="CollateralDetailsTable" class="legacy-table">
-              <thead>
-                <tr>
-                  <th>Collateral ID</th>
-                  <th>Reference No</th>
-                  <th class="text-right">Apportioned Ratio (%)</th>
-                  <th class="text-right">Apportioned Value</th>
-                  <th class="text-right">Margin (%)</th>
-                  <th class="text-right">Net Collateral Value</th>
-                </tr>
-              </thead>
-              <tbody id="CollateralDetailsTableBody"></tbody>
-            </table>
+
+          <div class="section-content">
+            <div class="collateral-form-container">
+              <!-- Row 1: Collateral ID | Reference No | Apportioned Ratio | Margin -->
+              <div class="form-row four-col">
+                <div class="col">
+                  <label class="label-blue">Collateral ID</label>
+                  <div class="lookup-group">
+                    <input type="text" id="CollateralId" class="input-full">
+                    <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="col">
+                  <label>Reference No.</label>
+                  <input type="text" id="CollateralRefNo" class="input-full">
+                </div>
+                <div class="col">
+                  <label class="label-blue">Apportioned Ratio</label>
+                  <input type="text" id="ApportionedRatio" class="input-full">
+                </div>
+                <div class="col">
+                  <label class="label-blue">Margin</label>
+                  <input type="text" id="CollateralMargin" class="input-full">
+                </div>
+              </div>
+
+              <!-- Row 2: Apportioned Value | Apportioned Collateral Value | Assigned Date | Limit Collateral Value -->
+              <div class="form-row four-col">
+                <div class="col">
+                  <label class="label-blue">Apportioned Value</label>
+                  <input type="text" id="ApportionedValue" class="input-full money-field">
+                </div>
+                <div class="col">
+                  <label class="label-blue">Apportioned Collateral Value</label>
+                  <input type="text" id="ApportionedCollateralValue" class="input-full money-field">
+                </div>
+                <div class="col">
+                  <label class="label-blue">Assigned Date</label>
+                  <div class="lookup-group">
+                    <input type="text" id="AssignedDate" class="input-full" data-date-picker />
+                    <button type="button" class="btn-lookup btn-date" data-open-date="AssignedDate">
+                      <i class="bi bi-calendar3"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="col">
+                  <label>Limit Collateral Value</label>
+                  <input type="text" id="LimitCollateralValue" class="input-full money-field">
+                </div>
+              </div>
+
+              <!-- Collateral Actions -->
+              <div class="collateral-actions"
+                style="display: flex; justify-content: center; gap: 10px; margin: 15px 0; padding-bottom: 15px; border-bottom: 1px solid #f1f5f9;">
+                <button id="btnCollateralNew" class="btn-secondary-sm btn-add-sm"><i
+                    class="bi bi-plus-lg"></i>New</button>
+                <button id="btnCollateralAlter" class="btn-secondary-sm btn-edit-sm"><i
+                    class="bi bi-pencil"></i>Alter</button>
+                <button id="btnCollateralUpdate" class="btn-secondary-sm btn-edit-sm" disabled><i
+                    class="bi bi-arrow-clockwise"></i>Update</button>
+                <button id="btnCollateralRemove" class="btn-secondary-sm btn-remove-sm"><i
+                    class="bi bi-trash"></i>Remove</button>
+                <button id="btnCollateralClear" class="btn-secondary-sm btn-clear-sm"><i
+                    class="bi bi-eraser"></i>Clear</button>
+                <button id="btnCollateralWithdraw" class="btn-secondary-sm btn-withdraw-sm"><i
+                    class="bi bi-arrow-down-circle"></i>Withdraw</button>
+              </div>
+
+              <table id="CollateralDetailsTable" class="legacy-table">
+                <thead>
+                  <tr>
+                    <th width="15%">Collateral ID</th>
+                    <th width="15%">Ref No</th>
+                    <th width="15%" class="text-right">Apportioned Ratio</th>
+                    <th width="15%" class="text-right">Apportioned Value</th>
+                    <th width="15%" class="text-right">Margin</th>
+                    <th width="25%" class="text-right">Net Value</th>
+                  </tr>
+                </thead>
+                <tbody id="CollateralDetailsTableBody">
+                  <!-- Loaded dynamically -->
+                </tbody>
+              </table>
+            </div>
+
           </div>
         </div>
-        <!-- END COLLATERAL DETAILS TABULAR CARD -->
 
-        <!-- Behind The Scene Section -->
-        <div class="section-title">Behind The Scene</div>
-        <div class="behind-scene">
-          <div class="form-row three-col">
-            <div class="col">
-              <label>Net Collateral Value</label>
-              <input type="text" id="NetCollateralValue" readonly>
+        <!-- Section 4: Behind the Scenes -->
+        <div class="form-card">
+          <div class="section-header">
+            <div class="section-header__title">
+              <i class="bi bi-gear-wide-connected"></i>
+              <span>Behind the Scenes</span>
             </div>
-            <div class="col">
-              <label>Status</label>
-              <input type="text" id="Status" readonly>
-            </div>
-            <div class="col">
-              <label>Total Apportioned Value</label>
-              <input type="text" id="TotalApportionedValue" readonly>
-            </div>
+            <i class="bi bi-chevron-up toggle-icon"></i>
           </div>
-          <div class="form-row two-col">
-            <div class="col" style="flex: 0 0 33.33%;">
-              <label>Withdrawn Date</label>
-              <input type="text" id="WithdrawnDate" readonly>
+
+          <div class="section-content">
+            <div class="form-row two-col">
+              <div class="col">
+                <label>Withdrawn Date</label>
+                <input type="text" id="WithdrawnDate" readonly>
+              </div>
             </div>
-            <div class="col" style="flex: 1;">
-              <label>Withdrawn Reason</label>
-              <input type="text" id="WithdrawnReason" readonly style="width: 100%; max-width: none;">
+            <div class="form-row">
+              <div class="col">
+                <label>Withdrawn Reason</label>
+                <input type="text" id="WithdrawnReason" readonly>
+              </div>
             </div>
-          </div>
-          <div class="form-row three-col">
-            <div class="col">
-              <label>Created By</label>
-              <input type="text" id="CreatedBy" readonly>
+            <div class="form-row three-col">
+              <div class="col">
+                <label>Created By</label>
+                <input type="text" id="CreatedBy" readonly>
+              </div>
+              <div class="col">
+                <label>Modified By</label>
+                <input type="text" id="ModifiedBy" readonly>
+              </div>
+              <div class="col">
+                <label>Supervised By</label>
+                <input type="text" id="SupervisedBy" readonly>
+              </div>
             </div>
-            <div class="col">
-              <label>Modified By</label>
-              <input type="text" id="ModifiedBy" readonly>
-            </div>
-            <div class="col">
-              <label>Supervised By</label>
-              <input type="text" id="SupervisedBy" readonly>
-            </div>
-          </div>
-          <div class="form-row three-col">
-            <div class="col">
-              <label>Created On</label>
-              <input type="text" id="CreatedOn" readonly>
-            </div>
-            <div class="col">
-              <label>Modified On</label>
-              <input type="text" id="ModifiedOn" readonly>
-            </div>
-            <div class="col">
-              <label>Supervised On</label>
-              <input type="text" id="SupervisedOn" readonly>
+            <div class="form-row three-col">
+              <div class="col">
+                <label>Created On</label>
+                <input type="text" id="CreatedOn" readonly>
+              </div>
+              <div class="col">
+                <label>Modified On</label>
+                <input type="text" id="ModifiedOn" readonly>
+              </div>
+              <div class="col">
+                <label>Supervised On</label>
+                <input type="text" id="SupervisedOn" readonly>
+              </div>
             </div>
           </div>
         </div>
@@ -255,12 +372,13 @@
         </div>
 
         <div class="action-buttons">
-          <button class="btn-action" id="btnWithdraw"><i class="bi bi-arrow-down-circle me-2"></i>Withdraw</button>
-          <button class="btn-action" id="btnView"><i class="bi bi-eye me-2"></i>View</button>
-          <button class="btn-action" id="btnAdd"><i class="bi bi-plus-circle me-2"></i>Add</button>
-          <button class="btn-action" id="btnEdit" disabled><i class="bi bi-pencil-square me-2"></i>Edit</button>
-          <button class="btn-action" id="btnSave" disabled><i class="bi bi-save2 me-2"></i>Save</button>
-          <button class="btn-action" id="btnCancel" disabled><i class="bi bi-x-circle me-2"></i>Cancel</button>
+          <button class="btn-action" id="btnWithdraw"><i
+              class="bi bi-arrow-down-circle"></i><span>Withdraw</span></button>
+          <button class="btn-action" id="btnView"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="btn-action" id="btnAdd"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="btn-action" id="btnEdit" disabled><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="btn-action" id="btnSave" disabled><i class="bi bi-save2"></i><span>Save</span></button>
+          <button class="btn-action" id="btnCancel" disabled><i class="bi bi-x-circle"></i><span>Cancel</span></button>
         </div>
       </div>
 

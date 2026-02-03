@@ -6,6 +6,7 @@
     <title>Guarantor Details</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/styles.css">
     <link rel="stylesheet" href="guarantor-modal.css">
 </head>
 <body>
@@ -31,45 +32,48 @@
                         Guarantor Details
                     </div>
                     <div class="form-grid">
-                        <div class="form-group">
-                            <label for="guarantorType">Guarantor Type</label>
-                            <select id="guarantorType" class="form-control">
-                                <option value="individual">Individual Guarantor</option>
-                                <option value="institutional">Institutional Guarantor</option>
-                            </select>
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="guarantorType" class="label-blue">Guarantor Type</label>
+                                <select id="guarantorType" class="form-control">
+                                    <option value="">Select Guarantor Type</option>
+                                </select>
+                            </div>
+                            <div class="form-group"></div>
                         </div>
 
-                        <div></div>
-
-                        <div class="form-group">
-                            <label for="guarantorId">Guarantor ID</label>
-                            <div class="input-with-search">
-                                <input type="text" id="guarantorId" class="form-control">
-                                <button class="btn-search">
-                                    <i class="bi bi-search"></i>
-                                </button>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label for="guarantorId" class="label-blue">Guarantor ID</label>
+                                <div class="input-display-group">
+                                    <input type="text" id="guarantorId" class="form-input" placeholder="">
+                                    <button class="search-icon-btn-inline" id="btnSearchGuarantor" title="Search Guarantor">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
-                        <div></div>
-
-                        <div class="form-group">
-                            <label for="institutionClientId">Institution/Client ID</label>
-                            <input type="text" id="institutionClientId" class="form-control" readonly>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label for="institutionClientId">Institution/Client ID</label>
+                                <input type="text" id="institutionClientId" class="form-control" readonly>
+                            </div>
                         </div>
 
-                        <div></div>
-
-                        <div class="form-group">
-                            <label for="guaranteeAmount">Guarantee Amount</label>
-                            <input type="number" id="guaranteeAmount" class="form-control" step="0.01">
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="guaranteeAmount">Guarantee Amount</label>
+                                <input type="number" id="guaranteeAmount" class="form-control" step="0.01">
+                            </div>
+                            <div class="form-group"></div>
                         </div>
 
-                        <div></div>
-
-                        <div class="form-group full-width">
-                            <label for="remarks">Remarks</label>
-                            <textarea id="remarks" class="form-control" rows="3"></textarea>
+                        <div class="form-row-2col">
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label for="remarks" style="align-self: flex-start; padding-top: 4px;">Remarks</label>
+                                <textarea id="remarks" class="form-control" rows="2"></textarea>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -77,74 +81,98 @@
                 <!-- Behind The Scene -->
                 <div class="form-card">
                     <div class="form-card-header">
-                        <i class="bi bi-gear"></i>
+                        <i class="bi bi-eye-slash"></i>
                         Behind The Scene
                     </div>
                     <div class="form-grid">
-                        <div class="form-group">
-                            <label for="guaranteedAmount">Guaranteed Amount</label>
-                            <input type="number" id="guaranteedAmount" class="form-control" readonly step="0.01">
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="guaranteedAmount">Guaranteed Amount</label>
+                                <input type="number" id="guaranteedAmount" class="form-control" readonly step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="signedBy">Signed By</label>
+                                <input type="text" id="signedBy" class="form-control" readonly>
+                            </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="maxGuaranteeAmount">Max. Guarantee Amount</label>
-                            <input type="number" id="maxGuaranteeAmount" class="form-control" readonly step="0.01">
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="maxGuaranteeAmount">Max. Guarantee Amount</label>
+                                <input type="number" id="maxGuaranteeAmount" class="form-control" readonly step="0.01">
+                            </div>
+                            <div class="form-group"></div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="loansAlreadyGuaranteed">No. Of Loans Already Guaranteed</label>
-                            <input type="number" id="loansAlreadyGuaranteed" class="form-control" readonly>
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="loansAlreadyGuaranteed">No. Of Loans Already Guaranteed</label>
+                                <input type="number" id="loansAlreadyGuaranteed" class="form-control" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="maxNoOfLoan">Max. No. Of Loan</label>
+                                <input type="number" id="maxNoOfLoan" class="form-control" readonly>
+                            </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="maxNoOfLoan">Max. No. Of Loan</label>
-                            <input type="number" id="maxNoOfLoan" class="form-control" readonly>
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="netWorth">Net Worth</label>
+                                <input type="number" id="netWorth" class="form-control" readonly step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label for="liability">Liability</label>
+                                <input type="number" id="liability" class="form-control" readonly step="0.01">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Application Status -->
+                <div class="form-card">
+                    <div class="form-card-header">
+                        <i class="bi bi-clock-history"></i>
+                        Application Status
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="applicationStatus">Status</label>
+                                <input type="text" id="applicationStatus" class="form-control" readonly>
+                            </div>
+                            <div class="form-group"></div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="netWorth">Net Worth</label>
-                            <input type="number" id="netWorth" class="form-control" readonly step="0.01">
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="createdBy">Created By</label>
+                                <input type="text" id="createdBy" class="form-control" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="modifiedBy">Modified By</label>
+                                <input type="text" id="modifiedBy" class="form-control" readonly>
+                            </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="liability">Liability</label>
-                            <input type="number" id="liability" class="form-control" readonly step="0.01">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="applicationStatus">Application Status</label>
-                            <input type="text" id="applicationStatus" class="form-control" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="signedBy">Signed By</label>
-                            <input type="text" id="signedBy" class="form-control" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="createdBy">Created By</label>
-                            <input type="text" id="createdBy" class="form-control" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="modifiedBy">Modified By</label>
-                            <input type="text" id="modifiedBy" class="form-control" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="createdOn">Created On</label>
-                            <input type="text" id="createdOn" class="form-control" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="modifiedOn">Modified On</label>
-                            <input type="text" id="modifiedOn" class="form-control" readonly>
+                        <div class="form-row-2col">
+                            <div class="form-group">
+                                <label for="createdOn">Created On</label>
+                                <input type="text" id="createdOn" class="form-control" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label for="modifiedOn">Modified On</label>
+                                <input type="text" id="modifiedOn" class="form-control" readonly>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Guarantor List Table -->
                 <div class="form-card">
+                    <div class="form-card-header">
+                        <i class="bi bi-table"></i>
+                        Guarantor List
+                    </div>
                     <div class="table-container">
                         <table class="modern-table">
                             <thead>
@@ -165,7 +193,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+            </div>
 
         <!-- Right Action Sidebar -->
         <div class="action-sidebar">
@@ -182,7 +210,7 @@
                 Edit
             </button>
             <button class="btn-sidebar btn-save" id="saveBtn">
-                <i class="bi bi-floppy"></i>
+                <i class="bi bi-check-circle"></i>
                 Save
             </button>
             <button class="btn-sidebar btn-cancel" id="cancelBtn">
@@ -197,6 +225,22 @@
         </div>
     </div>
 
+    <!-- Include Guarantor Search Modal -->
+    <div id="guarantorSearchModalContainer"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/environment.js"></script>
+    <script src="../../assets/js/services/shared/coreApi.js"></script>
+    <script src="../../assets/js/services/shared/lookupService.js"></script>
     <script src="guarantor-modal.js"></script>
+    <script>
+        // Load Guarantor Search Modal
+        fetch('guarantor-search-modal.html')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('guarantorSearchModalContainer').innerHTML = html;
+            })
+            .catch(error => console.error('Error loading guarantor search modal:', error));
+    </script>
 </body>
 </html>

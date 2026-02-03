@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   Object.defineProperty(window, 'currentFormState', {
     get: () => currentFormState,
     set: (val) => { currentFormState = val; },
-    configurable: true
+    configurable: true                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
   });
   
   // Track update count for edit mode (NewRecord in API payload)
@@ -387,6 +387,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const LOOKUP_SEARCH_INPUT_ID = 'lookupSearchInput';
   const LOOKUP_SEARCH_BTN_ID = 'lookupSearchBtn';
   const LOOKUP_CLEAR_BTN_ID = 'lookupClearBtn';
+  const LOOKUP_OK_BTN_ID = 'lookupOkBtn';
   const LOOKUP_RESULTS_HEADER_ID = 'lookupResultsHeader';
   const LOOKUP_RESULTS_BODY_ID = 'lookupResultsBody';
   const LOOKUP_RESULTS_META_ID = 'lookupResultsMeta';
@@ -444,7 +445,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       modalEl.innerHTML = `
         <div class="modal-dialog modal-dialog-centered modal-xl">
           <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white">
               <h5 class="modal-title" id="${LOOKUP_MODAL_LABEL_ID}">Lookup</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -454,9 +455,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                   <label for="${LOOKUP_SEARCH_INPUT_ID}" class="form-label mb-1">Search</label>
                   <input type="text" class="form-control" id="${LOOKUP_SEARCH_INPUT_ID}" placeholder="Type to search..." />
                 </div>
-                <div class="col-12 col-lg-4 d-flex gap-2">
-                  <button type="button" class="btn btn-primary flex-fill" id="${LOOKUP_SEARCH_BTN_ID}">Search</button>
-                  <button type="button" class="btn btn-outline-secondary" id="${LOOKUP_CLEAR_BTN_ID}">Clear</button>
+                <div class="col-12 col-lg-4 d-flex justify-content-center">
+                  <button type="button" class="btn btn-primary" id="${LOOKUP_SEARCH_BTN_ID}">Search</button>
                 </div>
               </div>
 
@@ -497,9 +497,8 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                   </div>
 
-                  <div class="col-12 d-flex gap-2 justify-content-end mt-2">
+                  <div class="col-12 d-flex justify-content-center mt-2">
                     <button type="button" class="btn btn-primary" id="${LOOKUP_ADVANCED_SEARCH_BTN_ID}">Search</button>
-                    <button type="button" class="btn btn-outline-secondary" id="${LOOKUP_ADVANCED_CLEAR_BTN_ID}">Clear</button>
                   </div>
                 </form>
               </div>
@@ -507,12 +506,15 @@ document.addEventListener('DOMContentLoaded', async () => {
               <hr class="my-3" />
 
               <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle">
+                <table class="table table-sm table-hover table-striped align-middle cmm-lookup__table">
                   <thead><tr id="${LOOKUP_RESULTS_HEADER_ID}"></tr></thead>
                   <tbody id="${LOOKUP_RESULTS_BODY_ID}"></tbody>
                 </table>
               </div>
               <div class="text-muted small" id="${LOOKUP_RESULTS_META_ID}"></div>
+            </div>
+            <div class="modal-footer bg-primary justify-content-center">
+              <button type="button" class="btn" id="${LOOKUP_OK_BTN_ID}" data-bs-dismiss="modal">OK</button>
             </div>
           </div>
         </div>
@@ -549,7 +551,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     headerEl.innerHTML = '';
     bodyEl.innerHTML = '';
 
-    const headerCells = ['Select', ...columns];
+    const headerCells = ['#', ...columns];
     headerCells.forEach((col) => {
       const th = document.createElement('th');
       th.scope = 'col';
@@ -560,20 +562,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     rows.forEach((row) => {
       const tr = document.createElement('tr');
 
-      const selectTd = document.createElement('td');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-sm btn-success';
-      btn.textContent = 'Select';
-      btn.addEventListener('click', () => {
+      // SearchModal-style selection: click the row (numbered first column)
+      tr.tabIndex = 0;
+      tr.style.cursor = 'pointer';
+      const doSelect = () => {
         try {
           onSelectRow?.(row);
         } finally {
           lookupModalInstance?.hide?.();
         }
+      };
+      tr.addEventListener('click', (e) => {
+        // Avoid double-trigger if inner interactive elements are added later
+        if (e.defaultPrevented) return;
+        doSelect();
       });
-      selectTd.appendChild(btn);
-      tr.appendChild(selectTd);
+      tr.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          doSelect();
+        }
+      });
+
+      const numTd = document.createElement('td');
+      numTd.textContent = String(bodyEl.children.length + 1);
+      numTd.style.textAlign = 'center';
+      tr.appendChild(numTd);
 
       columns.forEach((col) => {
         const td = document.createElement('td');
@@ -796,13 +810,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         case 'center': {
           tableId = 'GroupID';
           columns = ['GroupID', 'GroupName'];
-          useService = 'center';
-          const groupIdField = advancedForm?.querySelector?.('[data-lookup-field="GroupID"]');
-          const centerIdVal = String(groupIdField?.value || centerIdInput?.value || '').trim();
-          serviceCenterId = centerIdVal;
-          advFilterString = `OurBranchID='${branchId}'${centerIdVal ? ` AND GroupID= '${centerIdVal}'` : ''}`;
-          // Per requirement, WhereStmt should be empty for center search
-          whereStmt = '';
+          // IMPORTANT: Center lookup must honor advanced filters (GroupID/GroupName).
+          // Use AdvFilterString only for scoping (branch + active groups), and send the user filters via WhereStmt.
+          useService = 'search';
+          advFilterString = `OurBranchID='${branchId}' AND GroupStatusID='A'`;
           onSelect = async (selected) => {
             if (selected) {
               centerIdInput.value = selected.GroupID || '';
@@ -895,9 +906,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       let rows = [];
       let result = null;
-      if (useService === 'center') {
-        rows = await svc.searchGroupID({ branchId, operatorId, centerId: serviceCenterId });
-      } else if (useService === 'subGroup') {
+      if (useService === 'subGroup') {
         rows = await svc.searchSubGroupID({ branchId, operatorId, centerId: serviceCenterId });
       } else if (hasSearchService) {
         result = await window.SearchService.search(payload);

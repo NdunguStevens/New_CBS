@@ -16,6 +16,19 @@
       min-width: 120px;
       max-width: 120px;
     }
+
+    /* Ensure text is visible in ShipmentDate and ModeOfPayment fields */
+    #ShipmentDate,
+    #ModeOfPayment {
+      color: #2C3E50 !important;
+      background-color: #FFFFFF !important;
+    }
+
+    #ShipmentDate:focus,
+    #ModeOfPayment:focus {
+      color: #2C3E50 !important;
+      background-color: #FFFFFF !important;
+    }
   </style>
 </head>
 
@@ -30,14 +43,6 @@
     <form id="scr-form" class="cm-shell-form" autocomplete="off" novalidate>
       <section class="cm-legacy-content" aria-label="Sales Contract Registration">
         <section class="card-surface elc-surface">
-          <header class="elc-header" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #e0e0e0;">
-            <h1 class="elc-title" style="margin: 0; font-size: 1.5rem; font-weight: 600; color: #2c3e50;">Sales Contract Registration</h1>
-            <button id="refreshFormBtn" type="button" class="btn btn-outline-secondary" title="Refresh form" style="display: flex; align-items: center; gap: 6px;">
-              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
-              <span>Refresh</span>
-            </button>
-          </header>
-
           <div class="elc-panel" role="region" aria-label="Contract identifiers">
             <div class="elc-fields">
               <div class="elc-row">
@@ -168,7 +173,7 @@
                     <div class="elc-field">
                       <label class="form-label elc-label" for="ShipmentDate"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Shipment Date</span></label>
                       <div class="elc-control">
-                        <input id="ShipmentDate" name="ShipmentDate" type="date" class="form-control" data-editable="true" />
+                        <input id="ShipmentDate" name="ShipmentDate" type="text" class="form-control" data-editable="true" placeholder="DD MMM YYYY" />
                       </div>
                     </div>
 
@@ -218,20 +223,6 @@
                       <label class="form-label elc-label" for="CourierAWBBLNumber1"><i class="bi bi-truck" aria-hidden="true"></i><span>Courier AWB/BL Number</span></label>
                       <div class="elc-control">
                         <input id="CourierAWBBLNumber1" name="CourierAWBBLNumber1" type="text" class="form-control" data-editable="true" />
-                      </div>
-                    </div>
-
-                    <div class="elc-field">
-                      <label class="form-label elc-label" for="CollectingBank2"><i class="bi bi-bank" aria-hidden="true"></i><span>Collecting Bank</span></label>
-                      <div class="elc-control">
-                        <input id="CollectingBank2" name="CollectingBank2" type="text" class="form-control" data-editable="true" />
-                      </div>
-                    </div>
-
-                    <div class="elc-field">
-                      <label class="form-label elc-label" for="CourierAWBBLNumber2"><i class="bi bi-truck" aria-hidden="true"></i><span>Courier AWB/BL Number</span></label>
-                      <div class="elc-control">
-                        <input id="CourierAWBBLNumber2" name="CourierAWBBLNumber2" type="text" class="form-control" data-editable="true" />
                       </div>
                     </div>
                 </div>
@@ -355,7 +346,7 @@
                 </div>
 
                 <div class="elc-tablewrap" aria-label="Documents list">
-                  <table class="table table-sm table-bordered mb-0 elc-table">
+                  <table class="table table-sm table-bordered mb-0 elc-table" data-scr-doc-table>
                     <thead>
                       <tr>
                         <th scope="col">DocumentID</th>
@@ -379,8 +370,17 @@
           </div>
 
           <section class="elc-bts" aria-label="Behind the scene">
-            <div class="elc-sectionbar">Behind The Scene</div>
-            <div class="elc-form-grid elc-form-grid--two elc-form-grid--bts">
+            <button type="button" class="elc-sectionbar elc-sectionbar--toggle" data-bs-toggle="collapse" data-bs-target="#scrBtsCollapse"
+              aria-expanded="false" aria-controls="scrBtsCollapse">
+              <span><i class="bi bi-eye-fill me-2" aria-hidden="true"></i>Behind The Scene</span>
+              <span class="scr-bts-caret" aria-hidden="true">
+                <i class="bi bi-caret-down-fill"></i>
+                <i class="bi bi-caret-up-fill"></i>
+              </span>
+            </button>
+
+            <div id="scrBtsCollapse" class="collapse">
+              <div class="elc-form-grid elc-form-grid--two elc-form-grid--bts">
               <div class="elc-field">
                 <label class="form-label elc-label" for="Status"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Status</span></label>
                 <div class="elc-control">
@@ -450,9 +450,10 @@
                   <input id="RejectReason" name="RejectReason" type="text" class="form-control" readonly />
                 </div>
               </div>
-            </div>
+              </div>
 
-            <div id="scrToast" class="alert alert-info mt-2 d-none" role="status" aria-live="polite"></div>
+              <div id="scrToast" class="alert alert-info mt-2 d-none" role="status" aria-live="polite"></div>
+            </div>
           </section>
         </section>
       </section>
@@ -558,6 +559,51 @@
             style="padding: 0.375rem 0.75rem; border-radius: 0; background: #6c757d; color: white; min-width: 80px;">
             Next <i class="bi bi-arrow-right"></i>
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Browse Image Modal (modernized legacy popup) -->
+  <div class="modal fade" id="scrBrowseImageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 640px; width: 100%;">
+      <div class="modal-content" style="border-radius: 12px; box-shadow: 0 18px 60px rgba(0,0,0,0.22); overflow: hidden;">
+        <div class="modal-header" style="background: linear-gradient(135deg, #0d6efd, #0b5ed7); color: #fff;">
+          <h5 class="modal-title" style="font-weight: 600; letter-spacing: 0.2px;">Browse Image</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="background: #f8fafc;">
+          <div class="p-3" style="background: #ffffff; border: 1px solid #e9ecef; border-radius: 12px;">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <div style="width: 34px; height: 34px; border-radius: 10px; background: rgba(13,110,253,0.12); display:flex; align-items:center; justify-content:center;">
+                <i class="bi bi-cloud-arrow-up" style="color:#0d6efd;"></i>
+              </div>
+              <div>
+                <div style="font-weight: 600;">Image Upload</div>
+                <div class="text-muted" style="font-size: 0.85rem;">Choose a file then click OK.</div>
+              </div>
+            </div>
+
+            <div class="row g-3 align-items-center">
+              <div class="col-12 col-md-8">
+                <input class="form-control" type="file" id="scrDocImageFile" accept=".pdf,.png,.jpg,.jpeg,.tif,.tiff,.doc,.docx,.xls,.xlsx" />
+              </div>
+              <div class="col-12 col-md-4">
+                <input class="form-control" type="text" id="scrDocImageFileName" placeholder="No file chosen" readonly />
+              </div>
+            </div>
+
+            <div class="mt-3 p-3" style="border: 1px dashed #cfe2ff; border-radius: 12px; background: rgba(13,110,253,0.04);">
+              <div class="d-flex align-items-center gap-2 text-muted" style="font-size: 0.9rem;">
+                <i class="bi bi-info-circle"></i>
+                <span>Tip: PDFs and images are recommended for document scans.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="background: #f8fafc; border-top: 1px solid #e9ecef; justify-content: center; gap: 10px;">
+          <button type="button" class="btn btn-outline-secondary" id="scrBrowseImageCancel" data-bs-dismiss="modal" style="min-width: 110px; border-radius: 10px;">Cancel</button>
+          <button type="button" class="btn btn-primary" id="scrBrowseImageOk" style="min-width: 110px; border-radius: 10px;">OK</button>
         </div>
       </div>
     </div>
