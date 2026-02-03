@@ -5,709 +5,271 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Introducer Details</title>
-    <link rel="stylesheet" href="../../assets/css/styles.css">
+    <!-- Use relative link to the base framework in account-maintenance -->
+    <link rel="stylesheet" href="../../account-maintenance/DataEntry/dataentry-base.css?v=20250128" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        :root {
-            --primary: #4A90E2;
-            --primary-dark: #357ABD;
-            --secondary: #F5F7FA;
-            --border: #90b9df;
-            --text-dark: #2C3E50;
-            --text-muted: #5A6C7D;
-            --white: #FFFFFF;
-            --success: #27AE60;
-            --warning: #F39C12;
-            --danger: #E74C3C;
-            --info: #3498DB;
-            --radius: 3px;
-            --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-            font-size: 11px;
-            line-height: 1.4;
-            background: #F5F6F8;
-            color: var(--text-dark);
-        }
-
-        .window {
-            background: #F5F6F8;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .nav-header {
-            background: linear-gradient(90deg, #1F6DB1 0%, #165A96 100%);
-            color: var(--white);
-            padding: 8px 16px;
-            font-weight: 700;
-            font-size: 14px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
+        /* Module specific overrides to match "Documents" and "Address" exactly */
+        .de-card__header {
+            background: linear-gradient(180deg, #4A7C95 0%, #3D6A7F 100%) !important;
             flex-shrink: 0;
+            color: white !important;
         }
 
-        .nav-arrow {
-            cursor: pointer;
-            color: var(--white);
-            font-size: 16px;
-        }
-
-        .nav-arrow:hover {
-            opacity: 0.8;
-        }
-
-        .main-container {
-            display: flex;
-            flex: 1;
-            min-height: 0;
-            overflow: hidden;
-        }
-
-        .sidebar {
-            width: 8px;
-            background: transparent;
-            flex-shrink: 0;
-            overflow: hidden;
-            border-right: none;
-        }
-
-        .form-content {
-            flex: 1;
-            padding: 16px 20px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            background: #ffffff;
-        }
-
-        .form-content::-webkit-scrollbar {
-            width: 14px;
-        }
-
-        .form-content::-webkit-scrollbar-thumb {
-            background: rgba(74, 144, 226, 0.25);
-            border-radius: 8px;
-            border: 3px solid transparent;
-            background-clip: padding-box;
-        }
-
-        /* Section Headers - Darker blue matching account maintenance */
-        .section-header {
-            background: linear-gradient(90deg, #1F6DB1 0%, #165A96 100%);
-            color: var(--white);
-            padding: 8px 12px;
-            font-weight: 700;
-            font-size: 13px;
-            margin: 0 0 0 0;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .section-header:first-of-type {
-            margin-top: 0;
-        }
-
-        /* Form Row */
-        .form-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .form-row label {
-            min-width: 140px;
-            text-align: right;
-            font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 750;
-            text-transform: capitalize;
-        }
-
-        .label-blue {
-            color: #4A90E2 !important;
-            font-weight: 900 !important;
-            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-            letter-spacing: 0.01em;
-        }
-
-        .form-row.two-col {
-            gap: 14px;
-        }
-
-        .form-row.two-col .col {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .form-row.two-col .col label {
-            min-width: 140px;
-        }
-
-        .form-row.two-col .col input,
-        .form-row.two-col .col select {
-            flex: 1;
-        }
-
-        .columns-container {
-            display: flex;
-            gap: 20px;
-        }
-
-        .form-column {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        /* Input styling matching account maintenance */
-        input[type="text"],
-        input[type="email"],
-        input[type="tel"],
-        input[type="number"],
-        select {
-            height: 24px;
-            padding: 3px 8px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-dark);
-            background: #fdfefe;
-            transition: border 0.2s ease, box-shadow 0.2s ease;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
-        }
-
-        input[type="text"]:focus,
-        input[type="email"]:focus,
-        input[type="tel"]:focus,
-        input[type="number"]:focus,
-        select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.12);
-        }
-
-        select {
-            background-color: #fff;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-            background-position: right 0.5rem center;
-            background-repeat: no-repeat;
-            background-size: 1.2em 1.2em;
-            padding-right: 2rem;
-        }
-
-        input::placeholder,
-        textarea::placeholder {
-            color: rgba(0, 0, 0, 0.35) !important;
-            font-weight: 600 !important;
-            opacity: 1;
-        }
-
-        .input-full {
-            flex: 1;
-            min-width: 300px;
-        }
-
-        /* Lookup button */
-        .btn-lookup {
-            width: 28px;
-            height: 24px;
-            border: 1px solid var(--primary) !important;
-            background: var(--white);
-            color: var(--primary);
-            border-radius: var(--radius);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease;
-            margin-left: 4px;
-        }
-
-        .btn-lookup:hover {
-            background: var(--primary);
-            color: var(--white);
-        }
-
-        .btn-lookup:disabled {
+        .de-card__header--muted,
+        .de-card__header--bts {
+            background: linear-gradient(180deg, #4A7C95 0%, #3D6A7F 100%) !important;
+            color: white !important;
             cursor: default !important;
-            opacity: 0.2;
-            pointer-events: none;
         }
 
-        /* Combined Input Group */
-        .combined-input-group {
-            display: flex;
-            align-items: stretch;
-            gap: 0;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 0;
-            flex: 1;
-            min-width: 300px;
+        .de-card__header--bts:hover {
+            background: linear-gradient(180deg, #4A7C95 0%, #3D6A7F 100%) !important;
         }
 
-        .combined-input-group input {
-            border: none !important;
-            padding: 3px 8px !important;
-            height: 24px !important;
-            line-height: 1.4 !important;
-            font-size: 11px;
-            background: #fdfefe;
+        /* Force full height for embedded view */
+        html,
+        body,
+        .de-window {
+            height: 100% !important;
+            margin: 0 !important;
+            overflow: hidden !important;
         }
 
-        .combined-input-group input:focus {
-            box-shadow: inset 0 0 0 2px rgba(74, 144, 226, 0.12) !important;
-        }
-
-        .input-separator {
-            padding: 0 6px;
-            color: #999;
-            user-select: none;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            border-left: 1px solid #ddd;
-            border-right: 1px solid #ddd;
-        }
-
-        .combined-input-group .btn-lookup {
-            border: none;
-            background: transparent;
-            padding: 0px 6px !important;
-            height: 24px !important;
-            margin-left: 0 !important;
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            color: var(--primary);
-            transition: color 0.2s ease;
-        }
-
-        .combined-input-group .btn-lookup:hover {
-            color: var(--primary-dark);
-        }
-
-        /* Audit Section */
-        .audit-section {
-            margin-top: 16px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border);
-        }
-
-        .audit-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 8px;
-        }
-
-        .audit-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .audit-item label {
-            font-size: 10px;
-            color: #999;
-            min-width: 80px;
-            font-weight: 600;
-        }
-
-        .audit-item input {
-            flex: 1;
-            font-size: 10px;
-            padding: 2px 6px;
-        }
-
-        /* Action Panel */
-        .action-panel {
-            width: 120px;
-            background: var(--secondary);
-            flex-shrink: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 16px;
-            border-left: 1px solid var(--border);
-            overflow-y: auto;
-        }
-
-        .action-panel::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .action-panel::-webkit-scrollbar-thumb {
-            background: rgba(74, 144, 226, 0.2);
-            border-radius: 4px;
-        }
-
-        .action-spacer {
-            flex: 1;
-        }
-
-        .btn-action {
-            padding: 7px 10px;
-            border-radius: var(--radius);
-            border: 1.5px solid var(--primary);
-            background: var(--white);
-            color: var(--primary);
-            font-weight: 600;
-            font-size: 11px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
-        }
-
-        .btn-action:hover:not(:disabled) {
-            background: var(--primary);
-            color: var(--white);
-            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.25);
-            transform: translateY(-2px);
+        .de-label--blue {
+            color: #4A7C95;
             font-weight: 700;
         }
 
-        .btn-action:disabled {
-            opacity: 0.25;
-            cursor: not-allowed;
-            background: #f5f5f5;
-            border-color: #e0e0e0;
-            color: #bbb;
+        /* Specialized input group for ID + Name + Lookup */
+        .de-input-group--extended {
+            display: flex;
+            gap: 2px;
+            width: 100%;
         }
 
-        .btn-action.action-view {
-            border-color: var(--info);
-            color: var(--info);
+        .de-input--id {
+            width: 80px !important;
+            flex: 0 0 80px !important;
         }
 
-        .btn-action.action-view:hover {
-            background: var(--info);
-            color: var(--white);
+        .de-input--name {
+            flex: 1 !important;
         }
 
-        .btn-action.action-add {
-            border-color: var(--success);
-            color: var(--success);
-        }
-
-        .btn-action.action-add:hover {
-            background: var(--success);
-            color: var(--white);
-        }
-
-        .btn-action.action-edit {
-            border-color: var(--warning);
-            color: var(--warning);
-        }
-
-        .btn-action.action-edit:hover {
-            background: var(--warning);
-            color: var(--white);
-        }
-
-        .btn-action.action-delete {
-            border-color: var(--danger);
-            color: var(--danger);
-        }
-
-        .btn-action.action-delete:hover {
-            background: var(--danger);
-            color: var(--white);
-        }
-
-        .btn-action.action-save {
-            border-color: var(--primary-dark);
-            color: var(--primary-dark);
-        }
-
-        .btn-action.action-save:hover {
-            background: var(--primary-dark);
-            color: var(--white);
-        }
-
-        .btn-action.action-cancel {
-            border-color: var(--danger);
-            color: var(--danger);
-        }
-
-        .btn-action.action-cancel:hover {
-            background: var(--danger);
-            color: var(--white);
-        }
-
-        .btn-action.action-back {
-            border-color: var(--text-muted);
-            color: var(--text-muted);
-        }
-
-        .btn-action.action-back:hover {
-            background: var(--text-muted);
-            color: var(--white);
-        }
-
-        .section-body-bordered {
-            border: 1px solid var(--border);
-            border-radius: 4px;
-            padding: 15px;
-            margin-bottom: 20px;
-            background: #ffffff;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
-        }
-
-        /* Responsive Design */
-        @media (max-width: 1400px) {
-
-            .form-row.two-col .col input,
-            .form-row.two-col .col select {
-                flex: 0 0 160px;
-            }
-        }
-
-        @media (max-width: 1200px) {
-
-            .form-row.two-col .col input,
-            .form-row.two-col .col select {
-                flex: 0 0 140px;
-            }
-        }
-
-        @media (max-width: 1000px) {
-
-            .form-row.two-col .col input,
-            .form-row.two-col .col select {
-                flex: 0 0 120px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .form-row.two-col {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            .form-row.two-col .col {
-                flex-direction: column;
-            }
-
-            .form-row.two-col .col label {
-                text-align: left;
-                min-width: auto;
-            }
-
-            .form-row.two-col .col input,
-            .form-row.two-col .col select {
-                flex: 1;
-                width: 100%;
-            }
-
-            .main-container {
-                flex-direction: column;
-            }
-
-            .sidebar {
-                width: 100%;
-                height: auto;
-                border-right: none;
-                border-bottom: 1px solid var(--border);
-                display: flex;
-                flex-direction: row;
-                padding: 8px;
-                gap: 8px;
-            }
-
-            .action-panel {
-                width: 100%;
-                flex-direction: row;
-                border-left: none;
-                border-top: 1px solid var(--border);
-                padding: 8px;
-            }
-        }
-
-        @media (resolution: 150dpi) {
-
-            .form-row.two-col .col input,
-            .form-row.two-col .col select {
-                flex: 0 0 140px;
-            }
+        /* Section headers for better grouping within cards if needed */
+        .de-section-divider {
+            grid-column: 1 / -1;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
         }
     </style>
 </head>
 
 <body>
-    <div class="window">
-        <div class="main-container">
-            <div class="sidebar"></div>
-
-            <div class="form-content">
-                <div class="section-header">
-                    <i class="bi bi-person-fill"></i> Introduced By
-                </div>
-
-                <div class="section-body-bordered">
-                    <div class="form-row">
-                        <label class="label-blue">Introducer Client ID</label>
-                        <div class="combined-input-group">
-                            <input type="text" id="introducerClientId" placeholder="Enter ID"
-                                style="flex: 0 0 auto; width: 100px;">
-                            <span class="input-separator">|</span>
-                            <input type="text" id="introducerClientName" readonly placeholder="Introducer Name"
-                                style="flex: 1;">
-                            <button class="btn-lookup"><i class="bi bi-search"></i></button>
+    <div class="de-window">
+        <!-- Title Bar removed to match modern embedded look in Client Maintenance -->
+        <main class="de-main de-main--with-panel">
+            <div class="de-form-shell" role="region" aria-label="Introducer form">
+                <!-- Main Form Card -->
+                <section class="de-card">
+                    <header class="de-card__header">
+                        <span class="de-card__title"><i class="bi bi-person-fill"></i> Introducer Information</span>
+                        <div class="de-card__actions">
+                            <button class="de-btn-icon" type="button" onclick="location.reload()" title="Reset Form">
+                                <i class="bi bi-eraser"></i>
+                            </button>
                         </div>
-                    </div>
+                    </header>
 
-                    <div class="form-row two-col">
-                        <div class="col">
-                            <label class="label-blue">Known Since</label>
-                            <input type="number" id="knownSince" placeholder="Months">
-                        </div>
-                        <div class="col"></div>
-                    </div>
-
-                    <div class="form-row">
-                        <label class="label-blue">Remarks</label>
-                        <textarea id="remarks" class="input-full" placeholder="Enter any additional remarks..."
-                            style="height: 60px; flex: 1; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 11px; font-family: 'Segoe UI'; resize: none;"></textarea>
-                    </div>
-                </div>
-
-                <div class="section-header">
-                    <i class="bi bi-info-circle"></i> Behind The Scene
-                </div>
-
-                <div class="section-body-bordered behind-the-scene-section">
-                    <div class="form-row">
-                        <label>Base Branch ID</label>
-                        <input type="text" id="baseBranchId" placeholder="Branch ID" class="input-full"
-                            style="flex: 1;">
-                    </div>
-
-                    <div class="form-row">
-                        <label>Address 1</label>
-                        <input type="text" id="address1" placeholder="Address Line 1" class="input-full"
-                            style="flex: 1;">
-                    </div>
-
-                    <div class="form-row">
-                        <label>Address 2</label>
-                        <input type="text" id="address2" placeholder="Address Line 2" class="input-full"
-                            style="flex: 1;">
-                    </div>
-
-                    <div class="columns-container">
-                        <!-- Left Column -->
-                        <div class="form-column">
-                            <div class="form-row">
-                                <label>City</label>
-                                <input type="text" id="city" placeholder="City" style="flex: 1;">
+                    <div class="de-card__body section-body-bordered">
+                        <div class="de-form-grid">
+                            <!-- Introducer Identification -->
+                            <div class="de-field de-field--span2">
+                                <label class="de-label de-label--blue" for="introducerClientId">Introducer Client
+                                    ID</label>
+                                <div class="de-input-group--extended">
+                                    <input type="text" id="introducerClientId" name="introducerClientId"
+                                        placeholder="ID" class="de-input bs-input-text de-input--id">
+                                    <input type="text" id="introducerClientName" name="introducerClientName"
+                                        placeholder="Introducer Name" class="de-input bs-input-text de-input--name"
+                                        readonly>
+                                    <button class="de-btn-lookup btn-lookup" type="button" title="Search Introducer">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="form-row">
-                                <label>Phone</label>
-                                <input type="tel" id="phone" placeholder="Phone" style="flex: 1;">
-                            </div>
-                            <div class="form-row">
-                                <label>Mobile</label>
-                                <input type="tel" id="mobile" placeholder="Mobile No" style="flex: 1;">
-                            </div>
-                            <div class="form-row">
-                                <label>Gender</label>
-                                <input type="text" id="gender" placeholder="Gender" style="flex: 1;">
-                            </div>
-                        </div>
 
-                        <!-- Right Column -->
-                        <div class="form-column">
-                            <div class="form-row">
-                                <label>Country</label>
-                                <input type="text" id="country" placeholder="Country" style="flex: 1;">
+                            <div class="de-field">
+                                <label class="de-label de-label--blue" for="knownSince">Known Since (Months)</label>
+                                <input type="number" id="knownSince" name="knownSince" placeholder="Months"
+                                    class="de-input bs-input-text">
                             </div>
-                            <div class="form-row">
-                                <label>Fax No</label>
-                                <input type="text" id="faxNo" placeholder="Fax No" style="flex: 1;">
-                            </div>
-                            <div class="form-row">
-                                <label>Email ID</label>
-                                <input type="email" id="emailId" placeholder="Email Address" style="flex: 1;">
-                            </div>
-                            <div class="form-row">
-                                <label>Relation</label>
-                                <input type="text" id="relation" placeholder="Relationship" style="flex: 1;">
+
+                            <div class="de-field de-field--full">
+                                <label class="de-label de-label--blue" for="remarks">Remarks</label>
+                                <textarea id="remarks" name="remarks" placeholder="Enter any additional remarks..."
+                                    class="de-textarea bs-textarea" style="height: 60px; resize: none;"></textarea>
                             </div>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- Audit Section -->
-                <div class="audit-section">
-                    <div class="audit-row">
-                        <div class="audit-item">
-                            <label>Created By</label>
-                            <input type="text" id="createdBy" readonly>
-                        </div>
-                        <div class="audit-item">
-                            <label>Modified By</label>
-                            <input type="text" id="modifiedBy" readonly>
-                        </div>
-                        <div class="audit-item">
-                            <label>Supervised By</label>
-                            <input type="text" id="supervisedBy" readonly>
+                <!-- Detailed Info Card (Data currently in "Behind the Scene" but relevant for display) -->
+                <section class="de-card">
+                    <header class="de-card__header de-card__header--muted">
+                        <span class="de-card__title"><i class="bi bi-info-circle"></i> Behind the scene</span>
+                    </header>
+                    <div class="de-card__body">
+                        <div class="de-form-grid">
+                            <div class="de-field">
+                                <label class="de-label" for="baseBranchId">Base Branch ID</label>
+                                <input type="text" id="baseBranchId" class="de-input bs-input-text" readonly>
+                            </div>
+                            <div class="de-field">
+                                <label class="de-label" for="gender">Gender</label>
+                                <input type="text" id="gender" class="de-input bs-input-text" readonly>
+                            </div>
+                            <div class="de-field de-field--span2">
+                                <label class="de-label" for="relation">Relation</label>
+                                <input type="text" id="relation" class="de-input bs-input-text" readonly>
+                            </div>
+
+                            <div class="de-field de-field--span2">
+                                <label class="de-label" for="address1">Address #1</label>
+                                <input type="text" id="address1" class="de-input bs-input-text" readonly>
+                            </div>
+                            <div class="de-field de-field--span2">
+                                <label class="de-label" for="address2">Address #2</label>
+                                <input type="text" id="address2" class="de-input bs-input-text" readonly>
+                            </div>
+
+                            <div class="de-field">
+                                <label class="de-label" for="city">City</label>
+                                <input type="text" id="city" class="de-input bs-input-text" readonly>
+                            </div>
+                            <div class="de-field">
+                                <label class="de-label" for="country">Country</label>
+                                <input type="text" id="country" class="de-input bs-input-text" readonly>
+                            </div>
+                            <div class="de-field">
+                                <label class="de-label" for="phone">Phone</label>
+                                <input type="tel" id="phone" class="de-input bs-input-text" readonly>
+                            </div>
+                            <div class="de-field">
+                                <label class="de-label" for="mobile">Mobile</label>
+                                <input type="tel" id="mobile" class="de-input bs-input-text" readonly>
+                            </div>
+                            <div class="de-field">
+                                <label class="de-label" for="emailId">Email Address</label>
+                                <input type="email" id="emailId" class="de-input bs-input-text" readonly>
+                            </div>
+                            <div class="de-field">
+                                <label class="de-label" for="faxNo">Fax No</label>
+                                <input type="text" id="faxNo" class="de-input bs-input-text" readonly>
+                            </div>
                         </div>
                     </div>
-                    <div class="audit-row">
-                        <div class="audit-item">
-                            <label>Created On</label>
-                            <input type="text" id="createdOn" readonly>
-                        </div>
-                        <div class="audit-item">
-                            <label>Modified On</label>
-                            <input type="text" id="modifiedOn" readonly>
-                        </div>
-                        <div class="audit-item">
-                            <label>Supervised On</label>
-                            <input type="text" id="supervisedOn" readonly>
+                </section>
+
+                <!-- Behind The Scene Section -->
+                <section class="de-card de-card--bts" id="btsSection">
+                    <header class="de-card__header de-card__header--bts" id="btsHeader">
+                        <span class="de-card__title"><i class="bi bi-gear"></i> Audit Information</span>
+                        <button type="button" class="de-bts-toggle" aria-label="Toggle Behind The Scene">
+                            <i class="bi bi-chevron-up"></i>
+                        </button>
+                    </header>
+                    <div class="de-card__body de-card__body--bts" id="btsBody">
+                        <div class="de-audit-grid">
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Created By</span>
+                                <span class="de-audit-value" id="createdBy">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Created On</span>
+                                <span class="de-audit-value" id="createdOn">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Modified By</span>
+                                <span class="de-audit-value" id="modifiedBy">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Modified On</span>
+                                <span class="de-audit-value" id="modifiedOn">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Supervised By</span>
+                                <span class="de-audit-value" id="supervisedBy">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Supervised On</span>
+                                <span class="de-audit-value" id="supervisedOn">-</span>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </section>
             </div>
 
-            <div class="action-panel">
-                <div class="action-spacer"></div>
-                <button class="btn-action action-view"><i class="bi bi-eye"></i> View</button>
-                <button class="btn-action action-add"><i class="bi bi-plus-lg"></i> Add</button>
-                <button class="btn-action action-edit" disabled><i class="bi bi-pencil"></i> Edit</button>
-                <button class="btn-action action-delete" disabled style="display: none;"><i class="bi bi-trash"></i>
-                    Delete</button>
-                <button class="btn-action action-save" disabled><i class="bi bi-save"></i> Save</button>
-                <button class="btn-action action-cancel" disabled><i class="bi bi-x-lg"></i> Cancel</button>
-                <button class="btn-action action-back"><i class="bi bi-arrow-left"></i> Back</button>
-            </div>
-        </div>
+            <!-- Right Action Panel -->
+            <aside class="de-action-panel">
+                <div class="de-action-group de-action-group--bottom">
+                    <button class="de-action-btn btn-action action-view de-action-btn--default" type="button">
+                        <i class="bi bi-eye"></i><span>View</span>
+                    </button>
+                    <button class="de-action-btn btn-action action-add" type="button">
+                        <i class="bi bi-plus-circle"></i><span>Add</span>
+                    </button>
+                    <button class="de-action-btn btn-action action-edit" type="button">
+                        <i class="bi bi-pencil-square"></i><span>Edit</span>
+                    </button>
+                    <button class="de-action-btn btn-action action-delete de-action-btn--delete" type="button"
+                        style="display: none;">
+                        <i class="bi bi-trash3"></i><span>Delete</span>
+                    </button>
+                    <button class="de-action-btn btn-action action-save de-action-btn--save" type="button">
+                        <i class="bi bi-check-lg"></i><span>Save</span>
+                    </button>
+                    <button class="de-action-btn btn-action action-cancel de-action-btn--cancel" type="button">
+                        <i class="bi bi-x-lg"></i><span>Cancel</span>
+                    </button>
+                    <button class="de-action-btn btn-action action-back de-action-btn--cancel" type="button">
+                        <i class="bi bi-box-arrow-right"></i><span>Close</span>
+                    </button>
+                </div>
+            </aside>
+        </main>
     </div>
 
-
+    <!-- Scripts -->
     <script src="../../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="../../shared/toast-notification.js"></script>
+
+    <!-- Framework Utilities -->
+    <script src="../../account-maintenance/DataEntry/dataentry-base.js?v=20250128"></script>
+    <script src="../../account-maintenance/DataEntry/dataentry-utils.js"></script>
+
+    <!-- Page Logic -->
     <script src="introducer.js"></script>
+
+    <script>
+        // Manually trigger BTS toggle initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.querySelector('.de-bts-toggle');
+            const btsCard = document.querySelector('.de-card--bts');
+            if (toggleBtn && btsCard) {
+                toggleBtn.addEventListener('click', () => {
+                    btsCard.classList.toggle('collapsed');
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

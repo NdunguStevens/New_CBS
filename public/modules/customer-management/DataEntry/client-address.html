@@ -4,647 +4,354 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Address</title>
-    <link rel="stylesheet" href="../../assets/css/styles.css">
+    <title>Address Details</title>
+    <!-- Use relative link to the base framework in account-maintenance -->
+    <link rel="stylesheet" href="../../account-maintenance/DataEntry/dataentry-base.css?v=20250128" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
-        :root {
-            --primary: #4A90E2;
-            --primary-dark: #357ABD;
-            --secondary: #F5F7FA;
-            --border: #90b9df;
-            --text-dark: #2C3E50;
-            --text-muted: #5A6C7D;
-            --white: #FFFFFF;
-            --success: #27AE60;
-            --warning: #F39C12;
-            --danger: #E74C3C;
-            --info: #3498DB;
-            --radius: 3px;
-            --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-            font-size: 11px;
-            line-height: 1.4;
-            background: #F5F6F8;
-            color: var(--text-dark);
-        }
-
-        .window {
-            background: #F5F6F8;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .main-container {
-            display: flex;
-            flex: 1;
-            min-height: 0;
-            overflow: hidden;
-        }
-
-        .form-content {
-            flex: 1;
-            padding: 16px 20px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            background: #ffffff;
-        }
-
-        .form-content::-webkit-scrollbar {
-            width: 14px;
-        }
-
-        .form-content::-webkit-scrollbar-thumb {
-            background: rgba(74, 144, 226, 0.25);
-            border-radius: 8px;
-            border: 3px solid transparent;
-            background-clip: padding-box;
-        }
-
-        /* Section Headers - Darker blue matching account maintenance */
-        .section-header {
-            background: linear-gradient(90deg, #1F6DB1 0%, #165A96 100%);
-            color: var(--white);
-            padding: 8px 12px;
-            font-weight: 700;
-            font-size: 13px;
-            margin: 8px 0 16px 0;
-            border-radius: var(--radius);
-            box-shadow: var(--shadow-sm);
-        }
-
-        /* Form Row */
-        .form-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .form-row label {
-            min-width: 140px;
-            text-align: right;
-            font-size: 11px;
-            color: var(--text-muted);
-            font-weight: 750;
-            text-transform: capitalize;
-        }
-
-        .label-blue {
-            color: #4A90E2 !important;
-            font-weight: 900 !important;
-            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-            letter-spacing: 0.01em;
-        }
-
-        .form-row.two-col {
-            gap: 14px;
-        }
-
-        .form-row.two-col .col {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .form-row.two-col .col label {
-            min-width: 140px;
-        }
-
-        .form-row.two-col .col input,
-        .form-row.two-col .col select {
-            flex: 1;
-        }
-
-        .columns-container {
-            display: flex;
-            gap: 20px;
-        }
-
-        .form-column {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        /* Input styling matching account maintenance */
-        input[type="text"],
-        input[type="email"],
-        select {
-            height: 24px;
-            padding: 3px 8px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-dark);
-            background: #fdfefe;
-            transition: border 0.2s ease, box-shadow 0.2s ease;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-            appearance: none;
-        }
-
-        input[type="text"]:focus,
-        input[type="email"]:focus,
-        select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.12);
-        }
-
-        select {
-            background-color: #fff;
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-            background-position: right 0.5rem center;
-            background-repeat: no-repeat;
-            background-size: 1.2em 1.2em;
-            padding-right: 2rem;
-        }
-
-        input::placeholder,
-        textarea::placeholder {
-            color: rgba(0, 0, 0, 0.35) !important;
-            font-weight: 600 !important;
-            opacity: 1;
-        }
-
-        .input-full {
-            flex: 1;
-            min-width: 300px;
-        }
-
-        /* Lookup button */
-        .btn-lookup {
-            width: 28px;
-            height: 24px;
-            border: 1px solid var(--primary) !important;
-            background: var(--white);
-            color: var(--primary);
-            border-radius: var(--radius);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease;
-            margin-left: 4px;
-        }
-
-        .btn-lookup:hover {
-            background: var(--primary);
-            color: var(--white);
-        }
-
-        .btn-lookup:disabled {
-            cursor: default !important;
-            opacity: 0.2;
-            pointer-events: none;
-        }
-
-        /* Input group for lookup fields */
-        .input-group {
-            display: flex;
-            align-items: center;
-            gap: 0;
-        }
-
-        .input-group input {
-            margin-right: 0;
-            border-radius: var(--radius) 0 0 var(--radius);
-        }
-
-        .input-group .btn-lookup {
-            border-radius: 0 var(--radius) var(--radius) 0;
-            margin-left: 0;
-            border-left: none;
-        }
-
-        /* Navigation arrows matching account maintenance */
-        .nav-group {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-size: 10px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-        }
-
-        .btn-nav {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            border: 1px solid var(--success);
-            background: var(--white);
-            color: var(--success);
-            cursor: pointer;
-            font-size: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.2s ease, color 0.2s ease;
-        }
-
-        .btn-nav:hover {
-            background: var(--success);
-            color: var(--white);
-        }
-
-        /* Action Panel */
-        .action-panel {
-            width: 120px;
-            background: var(--secondary);
-            border-left: 1px solid var(--border);
-            padding: 12px 10px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+        /* Module specific overrides to match "Documents" exactly */
+        .de-card__header {
+            background: linear-gradient(180deg, #4A7C95 0%, #3D6A7F 100%) !important;
             flex-shrink: 0;
-            overflow-y: auto;
+            color: white !important;
         }
 
-        .action-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-top: auto;
+        .de-card__header--bts {
+            background: linear-gradient(180deg, #4A7C95 0%, #3D6A7F 100%) !important;
+            color: white !important;
+            cursor: default !important;
         }
 
-        .btn-action {
-            padding: 7px 10px;
-            border-radius: var(--radius);
-            border: 1.5px solid var(--primary);
-            background: var(--white);
-            color: var(--primary);
-            font-weight: 600;
-            font-size: 11px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
+        .de-card__header--bts:hover {
+            background: linear-gradient(180deg, #4A7C95 0%, #3D6A7F 100%) !important;
         }
 
-        .btn-action:hover:not(:disabled) {
-            background: var(--primary);
-            color: var(--white);
-            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.25);
-            transform: translateY(-2px);
+        /* Force full height for embedded view */
+        html,
+        body,
+        .de-window {
+            height: 100% !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+        }
+
+        .de-label--blue {
+            color: #4A7C95;
             font-weight: 700;
         }
 
-        .btn-action:disabled {
-            opacity: 0.15;
-            cursor: default !important;
-            pointer-events: none;
-            background: #f5f5f5;
-            border-color: #e0e0e0;
-            color: #ccc;
-        }
-
-        input:disabled,
-        select:disabled {
-            cursor: default !important;
-            background-color: #f8f9fa !important;
-            color: #6c757d !important;
-        }
-
-        .btn-action.action-view {
-            border-color: var(--info);
-            color: var(--info);
-        }
-
-        .btn-action.action-view:hover {
-            background: var(--info);
-            color: var(--white);
-        }
-
-        .btn-action.action-add {
-            border-color: var(--success);
-            color: var(--success);
-        }
-
-        .btn-action.action-add:hover {
-            background: var(--success);
-            color: var(--white);
-        }
-
-        .btn-action.action-edit {
-            border-color: var(--warning);
-            color: var(--warning);
-        }
-
-        .btn-action.action-edit:hover {
-            background: var(--warning);
-            color: var(--white);
-        }
-
-        .btn-action.action-delete {
-            border-color: var(--danger);
-            color: var(--danger);
-        }
-
-        .btn-action.action-delete:hover {
-            background: var(--danger);
-            color: var(--white);
-        }
-
-        .btn-action.action-save {
-            border-color: var(--primary-dark);
-            color: var(--primary-dark);
-        }
-
-        .btn-action.action-save:hover {
-            background: var(--primary-dark);
-            color: var(--white);
-        }
-
-        .btn-action.action-cancel {
-            border-color: var(--danger);
-            color: var(--danger);
-        }
-
-        .btn-action.action-cancel:hover {
-            background: var(--danger);
-            color: var(--white);
-        }
-
-        .btn-action.action-back {
-            border-color: var(--text-muted);
-            color: var(--text-muted);
-        }
-
-        .btn-action.action-back:hover {
-            background: var(--text-muted);
-            color: var(--white);
-        }
-
-        .underline {
-            text-decoration: underline;
-        }
-
-        /* Audit Section */
-        .audit-section {
-            margin-top: 16px;
-            padding: 12px;
-            background: #F9FBFF;
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: inset 0 1px 3px rgba(74, 144, 226, 0.1);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .audit-row {
-            display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
-        }
-
-        .audit-item {
+        /* Navigation group for address switching, styled to match the framework */
+        .de-nav-group {
             display: flex;
             align-items: center;
-            gap: 6px;
-        }
-
-        .audit-item label {
-            min-width: 90px;
-            text-align: right;
-            font-size: 10px;
-            color: var(--text-muted);
-        }
-
-        .audit-item input {
-            width: 140px;
-            background: #eef4fb;
-            color: var(--text-muted);
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 10px;
+            font-size: 11px;
             font-weight: 600;
+            color: #475569;
         }
 
-        .section-body-bordered {
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 15px;
-            margin-bottom: 20px;
-            background: #ffffff;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+        .de-btn-nav {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 50%;
+            color: #4A7C95;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .de-btn-nav:hover {
+            background: #4A7C95;
+            color: white;
+            border-color: #4A7C95;
+        }
+
+        /* Placeholder for logic-required class */
+        /* .section-body-bordered is used by JS toggleFields and clearAllFields to find the inputs */
+
+        /* Ensure lookup buttons look correct */
+        .de-btn-lookup.btn-lookup i {
+            font-size: 11px;
+        }
+
+        /* Action Panel button styles */
+        .de-action-btn i {
+            margin-bottom: 2px;
         }
     </style>
 </head>
 
 <body>
-    <div class="window address-window">
-        <div class="main-container">
-            <!-- Form Content -->
-            <div class="form-content">
-                <!-- Client Addresses Section Header -->
-                <div class="section-header">Client Addresses</div>
+    <div class="de-window">
+        <!-- Title Bar removed to match modern embedded look and save space, header info passed to host -->
+        <!-- <div class="de-title-bar" ...> ... </div> -->
 
-                <div class="section-body-bordered">
-                    <!-- Address Type Row -->
-                    <div class="form-row">
-                        <label class="label-blue" for="addressType">Address Type</label>
-                        <select id="addressType" class="input-full">
-                            <option value="R">Residential Address</option>
-                            <option value="B">Business Address</option>
-                            <option value="O">Office Address</option>
-                        </select>
-                    </div>
+        <main class="de-main de-main--with-panel">
+            <div class="de-form-shell" role="region" aria-label="Address form">
+                <!-- Main Form Card -->
+                <section class="de-card de-card--grid">
+                    <header class="de-card__header">
+                        <span class="de-card__title">Address Information</span>
+                        <div class="de-card__actions">
+                            <button class="de-btn-icon" type="button" onclick="location.reload()" title="Reset Form">
+                                <i class="bi bi-eraser"></i>
+                            </button>
+                        </div>
+                    </header>
 
-                    <!-- Address #1 Row -->
-                    <div class="form-row">
-                        <label class="label-blue" for="address1">Address #1</label>
-                        <input type="text" id="address1" placeholder="Address Line 1" class="input-full">
-                    </div>
+                    <div class="de-card__body section-body-bordered">
+                        <div class="de-form-grid">
+                            <!-- Row 1: Address Type -->
+                            <div class="de-field de-field--full">
+                                <label class="de-label de-label--blue" for="addressType">Address Type</label>
+                                <select id="addressType" class="de-select bs-select">
+                                    <option value="R">Residential Address</option>
+                                    <option value="B">Business Address</option>
+                                    <option value="O">Office Address</option>
+                                </select>
+                            </div>
 
-                    <!-- Address #2 Row -->
-                    <div class="form-row">
-                        <label for="address2">Address #2</label>
-                        <input type="text" id="address2" placeholder="Address Line 2" class="input-full">
-                    </div>
+                            <!-- Row 2: Address 1 -->
+                            <div class="de-field de-field--span2">
+                                <label class="de-label de-label--blue" for="address1">Address #1</label>
+                                <input type="text" id="address1" name="address1" placeholder="Address Line 1"
+                                    class="de-input bs-input-text">
+                            </div>
 
-                    <!-- Land Mark Row -->
-                    <div class="form-row">
-                        <label for="landMark">Land Mark</label>
-                        <input type="text" id="landMark" placeholder="Landmark/Nearby Building" class="input-full">
-                    </div>
+                            <!-- Row 3: Address 2 -->
+                            <div class="de-field de-field--span2">
+                                <label class="de-label" for="address2">Address #2</label>
+                                <input type="text" id="address2" name="address2" placeholder="Address Line 2"
+                                    class="de-input bs-input-text">
+                            </div>
 
-                    <!-- Two Column Section -->
-                    <div class="columns-container">
-                        <!-- Left Column -->
-                        <div class="form-column">
-                            <div class="form-row">
-                                <label class="label-blue" for="country">Country</label>
-                                <div class="input-group" style="flex: 1;">
-                                    <input type="text" id="country" placeholder="Country" style="flex: 1;">
-                                    <button class="btn-lookup" type="button" aria-label="Lookup Country">
+                            <!-- Row 4: Land Mark -->
+                            <div class="de-field de-field--span2">
+                                <label class="de-label" for="landMark">Land Mark</label>
+                                <input type="text" id="landMark" name="landMark" placeholder="Landmark/Nearby Building"
+                                    class="de-input bs-input-text">
+                            </div>
+
+                            <!-- Country Lookup -->
+                            <div class="de-field">
+                                <label class="de-label de-label--blue" for="country">Country</label>
+                                <div class="de-input-group">
+                                    <input type="text" id="country" name="country" placeholder="Country"
+                                        class="de-input bs-input-text">
+                                    <button class="de-btn-lookup btn-lookup" type="button">
                                         <i class="bi bi-search"></i>
                                     </button>
                                 </div>
                             </div>
-                            <div class="form-row">
-                                <label for="phoneHome">Phone(Home)</label>
-                                <input type="text" id="phoneHome" placeholder="Home Phone No" style="flex: 1;">
-                            </div>
-                            <div class="form-row">
-                                <label class="label-blue" for="mobile">Mobile</label>
-                                <input type="text" id="mobile" placeholder="Mobile No" style="flex: 1;">
-                            </div>
-                            <div class="form-row">
-                                <label class="label-blue" for="emailId">Email ID</label>
-                                <input type="email" id="emailId" placeholder="Email Address" style="flex: 1;">
-                            </div>
-                            <div class="form-row">
-                                <label for="subCityZone">Sub-City/Zone</label>
-                                <select id="subCityZone" style="flex: 1;">
-                                    <option value="">--Select--</option>
-                                </select>
-                            </div>
-                            <div class="form-row">
-                                <label for="wereda">Wereda</label>
-                                <input type="text" id="wereda" placeholder="Wereda" style="flex: 1;">
-                            </div>
-                            <div class="form-row">
-                                <label for="houseNumber">House Number</label>
-                                <input type="text" id="houseNumber" placeholder="House No" style="flex: 1;">
-                            </div>
-                        </div>
 
-                        <!-- Right Column -->
-                        <div class="form-column">
-                            <div class="form-row">
-                                <label class="label-blue" for="city">City</label>
-                                <div class="input-group" style="flex: 1;">
-                                    <input type="text" id="city" placeholder="City" style="flex: 1;">
-                                    <button class="btn-lookup" type="button" aria-label="Lookup City">
+                            <!-- City Lookup -->
+                            <div class="de-field">
+                                <label class="de-label de-label--blue" for="city">City</label>
+                                <div class="de-input-group">
+                                    <input type="text" id="city" name="city" placeholder="City"
+                                        class="de-input bs-input-text">
+                                    <button class="de-btn-lookup btn-lookup" type="button">
                                         <i class="bi bi-search"></i>
                                     </button>
                                 </div>
                             </div>
-                            <div class="form-row">
-                                <label for="phoneWork">Phone(Work)</label>
-                                <input type="text" id="phoneWork" placeholder="Work Phone No" style="flex: 1;">
+
+                            <div class="de-field">
+                                <label class="de-label" for="phoneHome">Phone (Home)</label>
+                                <input type="text" id="phoneHome" name="phoneHome" placeholder="Home Phone No"
+                                    class="de-input bs-input-text">
                             </div>
-                            <div class="form-row">
-                                <label for="faxNo">Fax No</label>
-                                <input type="text" id="faxNo" placeholder="Fax No" style="flex: 1;">
+
+                            <div class="de-field">
+                                <label class="de-label" for="phoneWork">Phone (Work)</label>
+                                <input type="text" id="phoneWork" name="phoneWork" placeholder="Work Phone No"
+                                    class="de-input bs-input-text">
                             </div>
-                            <div class="form-row">
-                                <label for="zipCode">Zip Code</label>
-                                <input type="text" id="zipCode" placeholder="Zip Code" style="flex: 1;">
+
+                            <div class="de-field">
+                                <label class="de-label de-label--blue" for="mobile">Mobile No</label>
+                                <input type="text" id="mobile" name="mobile" placeholder="Mobile No"
+                                    class="de-input bs-input-text">
                             </div>
-                            <div class="form-row">
-                                <label for="region">Region</label>
-                                <select id="region" style="flex: 1;">
+
+                            <div class="de-field">
+                                <label class="de-label" for="faxNo">Fax No</label>
+                                <input type="text" id="faxNo" name="faxNo" placeholder="Fax No"
+                                    class="de-input bs-input-text">
+                            </div>
+
+                            <div class="de-field">
+                                <label class="de-label de-label--blue" for="emailId">Email Address</label>
+                                <input type="email" id="emailId" name="emailId" placeholder="Email Address"
+                                    class="de-input bs-input-text">
+                            </div>
+
+                            <div class="de-field">
+                                <label class="de-label" for="zipCode">Zip Code</label>
+                                <input type="text" id="zipCode" name="zipCode" placeholder="Zip Code"
+                                    class="de-input bs-input-text">
+                            </div>
+
+                            <div class="de-field">
+                                <label class="de-label" for="subCityZone">Sub-City/Zone</label>
+                                <select id="subCityZone" name="subCityZone" class="de-select bs-select">
                                     <option value="">--Select--</option>
                                 </select>
                             </div>
-                            <div class="form-row">
-                                <label for="kebele">Kebele</label>
-                                <input type="text" id="kebele" placeholder="Kebele" style="flex: 1;">
+
+                            <div class="de-field">
+                                <label class="de-label" for="region">Region</label>
+                                <select id="region" name="region" class="de-select bs-select">
+                                    <option value="">--Select--</option>
+                                </select>
                             </div>
-                            <div class="form-row">
-                                <label for="tinNumber">TIN Number</label>
-                                <input type="text" id="tinNumber" placeholder="TIN No" style="flex: 1;">
+
+                            <div class="de-field">
+                                <label class="de-label" for="wereda">Wereda</label>
+                                <input type="text" id="wereda" name="wereda" placeholder="Wereda"
+                                    class="de-input bs-input-text">
+                            </div>
+
+                            <div class="de-field">
+                                <label class="de-label" for="kebele">Kebele</label>
+                                <input type="text" id="kebele" name="kebele" placeholder="Kebele"
+                                    class="de-input bs-input-text">
+                            </div>
+
+                            <div class="de-field">
+                                <label class="de-label" for="houseNumber">House Number</label>
+                                <input type="text" id="houseNumber" name="houseNumber" placeholder="House No"
+                                    class="de-input bs-input-text">
+                            </div>
+
+                            <div class="de-field">
+                                <label class="de-label" for="tinNumber">TIN Number</label>
+                                <input type="text" id="tinNumber" name="tinNumber" placeholder="TIN No"
+                                    class="de-input bs-input-text">
+                            </div>
+
+                            <div class="de-field de-field--full">
+                                <label class="de-label" for="communicationAddress">Communication Address</label>
+                                <input type="text" id="communicationAddress" name="communicationAddress"
+                                    placeholder="Mailing Address" class="de-input bs-input-text">
                             </div>
                         </div>
                     </div>
+                </section>
 
-                    <!-- Communication Address Row -->
-                    <div class="form-row" style="margin-top: 8px;">
-                        <label for="communicationAddress">Communication Address</label>
-                        <input type="text" id="communicationAddress" placeholder="Mailing Address" class="input-full">
-                    </div>
-                </div>
+                </section>
 
                 <!-- Behind The Scene Section -->
-                <div class="section-header">Behind The Scene</div>
-
-                <div class="audit-section">
-                    <div class="audit-row">
-                        <div class="audit-item">
-                            <label>Created By</label>
-                            <input type="text" id="createdBy" readonly>
-                        </div>
-                        <div class="audit-item">
-                            <label>Modified By</label>
-                            <input type="text" id="modifiedBy" readonly>
-                        </div>
-                        <div class="audit-item">
-                            <label>Supervised By</label>
-                            <input type="text" id="supervisedBy" readonly>
+                <section class="de-card de-card--bts" id="btsSection">
+                    <header class="de-card__header de-card__header--bts" id="btsHeader">
+                        <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+                        <button type="button" class="de-bts-toggle" aria-label="Toggle Behind The Scene">
+                            <i class="bi bi-chevron-up"></i>
+                        </button>
+                    </header>
+                    <div class="de-card__body de-card__body--bts" id="btsBody">
+                        <div class="de-audit-grid">
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Created By</span>
+                                <span class="de-audit-value" id="createdBy">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Created On</span>
+                                <span class="de-audit-value" id="createdOn">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Modified By</span>
+                                <span class="de-audit-value" id="modifiedBy">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Modified On</span>
+                                <span class="de-audit-value" id="modifiedOn">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Supervised By</span>
+                                <span class="de-audit-value" id="supervisedBy">-</span>
+                            </div>
+                            <div class="de-audit-cell">
+                                <span class="de-audit-label">Supervised On</span>
+                                <span class="de-audit-value" id="supervisedOn">-</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="audit-row">
-                        <div class="audit-item">
-                            <label>Created On</label>
-                            <input type="text" id="createdOn" readonly>
-                        </div>
-                        <div class="audit-item">
-                            <label>Modified On</label>
-                            <input type="text" id="modifiedOn" readonly>
-                        </div>
-                        <div class="audit-item">
-                            <label>Supervised On</label>
-                            <input type="text" id="supervisedOn" readonly>
-                        </div>
-                    </div>
-                </div>
+                </section>
             </div>
 
-
             <!-- Right Action Panel -->
-            <aside class="action-panel">
-                <div class="nav-group">
-                    <button class="btn-nav" aria-label="Previous Address">
+            <aside class="de-action-panel">
+                <div class="de-nav-group">
+                    <button class="de-btn-nav btn-nav" aria-label="Previous Address">
                         <i class="bi bi-chevron-left"></i>
                     </button>
                     <span>Address</span>
-                    <button class="btn-nav" aria-label="Next Address">
+                    <button class="de-btn-nav btn-nav" aria-label="Next Address">
                         <i class="bi bi-chevron-right"></i>
                     </button>
                 </div>
 
-                <div class="action-buttons">
-                    <button class="btn-action action-view underline">
-                        <i class="bi bi-eye me-1"></i>View
+                <div class="de-action-group de-action-group--bottom">
+                    <button class="de-action-btn btn-action action-view de-action-btn--default" type="button">
+                        <i class="bi bi-eye"></i><span>View</span>
                     </button>
-                    <button class="btn-action action-add underline">
-                        <i class="bi bi-plus-circle me-1"></i>Add
+                    <button class="de-action-btn btn-action action-add" type="button">
+                        <i class="bi bi-plus-circle"></i><span>Add</span>
                     </button>
-                    <button class="btn-action action-edit">
-                        <i class="bi bi-pencil-square me-1"></i>Edit
+                    <button class="de-action-btn btn-action action-edit" type="button">
+                        <i class="bi bi-pencil-square"></i><span>Edit</span>
                     </button>
-                    <button class="btn-action action-delete">
-                        <i class="bi bi-trash me-1"></i>Delete
+                    <button class="de-action-btn btn-action action-delete de-action-btn--delete" type="button">
+                        <i class="bi bi-trash3"></i><span>Delete</span>
                     </button>
-                    <button class="btn-action action-save">
-                        <i class="bi bi-save2 me-1"></i>Save
+                    <button class="de-action-btn btn-action action-save de-action-btn--save" type="button">
+                        <i class="bi bi-check-lg"></i><span>Save</span>
                     </button>
-                    <button class="btn-action action-cancel">
-                        <i class="bi bi-x-lg me-1"></i>Cancel
+                    <button class="de-action-btn btn-action action-cancel de-action-btn--cancel" type="button">
+                        <i class="bi bi-x-lg"></i><span>Cancel</span>
                     </button>
-                    <button class="btn-action action-back">
-                        <i class="bi bi-arrow-left me-1"></i>Back
+                    <button class="de-action-btn btn-action action-back de-action-btn--cancel" type="button">
+                        <i class="bi bi-box-arrow-right"></i><span>Close</span>
                     </button>
                 </div>
             </aside>
-        </div>
+        </main>
     </div>
 
+    <!-- Scripts -->
     <script src="../../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="../../shared/toast-notification.js"></script>
+
+    <!-- Framework Utilities -->
+    <script src="../../account-maintenance/DataEntry/dataentry-base.js?v=20250128"></script>
+    <script src="../../account-maintenance/DataEntry/dataentry-utils.js"></script>
+
+    <!-- Page Logic -->
     <script src="../../../assets/js/pages/customer-management/client-address.js"></script>
+
+    <script>
+        // Manually trigger BTS toggle initialization if dataentry-base doesn't do it automatically or if needed
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.querySelector('.de-bts-toggle');
+            const btsCard = document.querySelector('.de-card--bts');
+            if (toggleBtn && btsCard) {
+                toggleBtn.addEventListener('click', () => {
+                    btsCard.classList.toggle('collapsed');
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
