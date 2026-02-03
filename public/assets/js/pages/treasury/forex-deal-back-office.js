@@ -6,19 +6,29 @@
   const $ = (selector, root = formEl) => root.querySelector(selector);
   const $$ = (selector, root = formEl) => Array.from(root.querySelectorAll(selector));
 
-  const actionButtons = $$('aside.cm-legacy-actions button.cm-shell__action');
-  const getActionButton = (label) =>
-    actionButtons.find((b) => (b.textContent || '').trim().toLowerCase() === label.toLowerCase()) || null;
+  const actionPanel = document.querySelector('.action-panel');
+  const actionButtons = actionPanel
+    ? Array.from(actionPanel.querySelectorAll('.btn-action[data-fx-action]'))
+    : [];
 
-  const btnSupervise = getActionButton('Supervise');
-  const btnView = getActionButton('View');
-  const btnAdd = getActionButton('Add');
-  const btnEdit = getActionButton('Edit');
-  const btnDelete = getActionButton('Delete');
-  const btnSave = getActionButton('Save');
-  const btnCancel = getActionButton('Cancel');
+  const getActionButton = (action) => {
+    const key = String(action || '').toLowerCase();
+    return (
+      actionButtons.find(
+        (b) => (b.dataset.fxAction || '').trim().toLowerCase() === key
+      ) || null
+    );
+  };
 
-  const dealsTable = $('section[aria-label="Unsupervised deals"] table');
+  const btnSupervise = getActionButton('supervise');
+  const btnView = getActionButton('view');
+  const btnAdd = getActionButton('add');
+  const btnEdit = getActionButton('edit');
+  const btnDelete = getActionButton('delete');
+  const btnSave = getActionButton('save');
+  const btnCancel = getActionButton('cancel');
+
+  const dealsTable = $('section[data-section="unsupervised-deals"] table');
   const dealsTbody = dealsTable ? dealsTable.querySelector('tbody') : null;
 
   let selectedRow = null;

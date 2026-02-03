@@ -8,6 +8,7 @@ console.log('🚀 GL Sub Type Group module script loaded!');
 
   // Service references
   let GeneralLedgerService = null;
+  let LookupService = null;
 
   // State management
   let currentMode = 'view'; // 'view', 'edit', 'new'
@@ -49,17 +50,25 @@ console.log('🚀 GL Sub Type Group module script loaded!');
     try {
       console.log('🔧 Initializing GL Sub Type Group module...');
       
-      // Check if ServiceLoader is available
-      if (typeof ServiceLoader === 'undefined') {
-        console.error('❌ ServiceLoader not found!');
+      // Access services from global scope
+      if (typeof window.GeneralLedgerService !== 'undefined') {
+        GeneralLedgerService = window.GeneralLedgerService;
+        console.log('✅ GeneralLedgerService loaded successfully:', GeneralLedgerService);
+      } else {
+        console.error('❌ GeneralLedgerService not found on window object!');
+        toast('GeneralLedgerService not available', 'error');
         return;
       }
       
-      console.log('✅ ServiceLoader found, loading GeneralLedgerService...');
+      if (typeof window.LookupService !== 'undefined') {
+        LookupService = window.LookupService;
+        console.log('✅ LookupService loaded successfully:', LookupService);
+      } else {
+        console.error('❌ LookupService not found on window object!');
+      }
       
-      // Load services
-      GeneralLedgerService = await ServiceLoader.loadService('generalLedger');
-      console.log('✅ Services loaded successfully:', GeneralLedgerService);
+      // Load Account Types
+      await loadAccountTypes();
       
       // Set up Account Type change listener
       const accountTypeSelect = id('accountTypeSelect');
@@ -78,6 +87,45 @@ console.log('🚀 GL Sub Type Group module script loaded!');
   }
 
   /**
+   * Load Account Types from system codes
+   */
+  async function loadAccountTypes() {
+    try {
+      console.log('🔍 Loading Account Types from system codes...');
+      
+      if (!LookupService) {
+        console.warn('⚠️ LookupService not available, using hardcoded options');
+        return;
+      }
+      
+      // Get Account Types from system codes
+      const accountTypes = await LookupService.getSystemCodeOptions('GLAccountTypeID');
+      console.log('✅ Account Types loaded:', accountTypes);
+      
+      const accountTypeSelect = id('accountTypeSelect');
+      if (!accountTypeSelect) {
+        console.error('❌ Account Type select not found!');
+        return;
+      }
+      
+      // Clear existing options except the first "--Select--" option
+      accountTypeSelect.innerHTML = '<option value="">--Select--</option>';
+      
+      // Populate dropdown with account types
+      accountTypes.forEach(type => {
+        const option = document.createElement('option');
+        option.value = type.value;
+        option.textContent = type.label;
+        accountTypeSelect.appendChild(option);
+      });
+      
+      console.log('✅ Account Type dropdown populated with', accountTypes.length, 'options');
+    } catch (error) {
+      console.error('❌ Error loading account types:', error);
+    }
+  }
+
+  /**
    * Handle Account Type change
    */
   async function handleAccountTypeChange(event) {
@@ -89,52 +137,75 @@ console.log('🚀 GL Sub Type Group module script loaded!');
     }
 
     log(`Account type changed to: ${accountTypeId}`);
-    // Auto-load data when account type is selected
-    await loadSubAccountTypes();
+    // Clear grid - data will only load when View button is clicked
+    clearForm();
+    currentData = [];
+    populateTable([]);
   }
 
   /**
    * Get session data from localStorage
    */
   function getSessionData() {
-    return {
+    const sessionData = {
       BankID: localStorage.getItem('BankID') || '',
       BranchID: localStorage.getItem('BranchID') || '',
       OperatorID: localStorage.getItem('OperatorID') || ''
     };
+    
+    // Warn if session data is missing
+    if (!sessionData.BankID || !sessionData.BranchID || !sessionData.OperatorID) {
+      console.warn('⚠️ Missing session data in localStorage. Please ensure you are logged in.');
+      console.warn('Current localStorage values:', {
+        BankID: sessionData.BankID || '(empty)',
+        BranchID: sessionData.BranchID || '(empty)',
+        OperatorID: sessionData.OperatorID || '(empty)'
+      });
+    }
+    
+    return sessionData;
   }
 
   /**
-   * Load Sub Account Types from API
+   * Load GL Type Group data from API (called by View button and Account Type change)
    */
   async function loadSubAccountTypes() {
     try {
+      // Ensure service is loaded
+      if (!GeneralLedgerService) {
+        console.warn('⚠️ GeneralLedgerService not loaded yet, attempting to load...');
+        await initializeGLSubTypeGroup();
+        
+        if (!GeneralLedgerService) {
+          console.error('❌ Failed to load GeneralLedgerService');
+          toast('Service not available. Please refresh the page.', 'error');
+          return;
+        }
+      }
+
       const sessionData = getSessionData();
       const accountTypeId = id('accountTypeSelect')?.value;
-      const glTypeGroupId = id('glTypeGroupIdField')?.value || '';
 
       console.log('🔍 Session Data:', sessionData);
       console.log('🔍 Account Type ID:', accountTypeId);
-      console.log('🔍 GL Type Group ID:', glTypeGroupId);
 
-      if (!accountTypeId) {
+      if (!accountTypeId || accountTypeId === '--Select--') {
         toast('Please select an Account Type', 'warning');
         return;
       }
 
-      log('Loading sub account types...', { accountTypeId, glTypeGroupId });
+      log('Loading GL Type Group data...', { accountTypeId });
 
       const requestData = {
         BankID: sessionData.BankID,
         OurBranchID: sessionData.BranchID,
         GLAccountTypeID: accountTypeId,
-        GLTypeGroupID: glTypeGroupId,
         OperatorID: sessionData.OperatorID
       };
 
       console.log('📤 Request Data:', requestData);
 
-      const result = await GeneralLedgerService.getGLSubAccountType(requestData);
+      const result = await GeneralLedgerService.getGLTypeGroup(requestData);
 
       console.log('📥 Full API Response:', result);
       console.log('📥 Response data:', result.data);
@@ -142,15 +213,23 @@ console.log('🚀 GL Sub Type Group module script loaded!');
       console.log('📥 Details01:', result.data?.Details01);
 
       if (result.success && result.data) {
-        // Extract data from Details01 array (actual data is in Details01, not Details)
-        const data = result.data.Details01 || [];
-        console.log('✅ Extracted data from Details01:', data);
+        // Extract data from Details01 array (GL Type Group data is in Details01)
+        let data = result.data.Details01 || result.data.Details || [];
+        
+        console.log('✅ Extracted data:', data);
         console.log('✅ Data length:', data.length);
+        console.log('✅ First item:', data[0]);
         
         currentData = data;
         populateTable(data);
-        toast(`Loaded ${data.length} record(s)`, 'success');
-        log('Sub account types loaded successfully');
+        
+        if (data.length === 0) {
+          toast('No GL Type Group records found for this account type.', 'warning');
+          log('No GL Type Group records found');
+        } else {
+          toast(`Loaded ${data.length} record(s)`, 'success');
+          log('GL Type Group data loaded successfully');
+        }
       } else {
         console.error('❌ API call failed:', result.message);
         toast(result.message || 'Failed to load data', 'error');
@@ -158,29 +237,11 @@ console.log('🚀 GL Sub Type Group module script loaded!');
         populateTable([]);
       }
     } catch (error) {
-      console.error('❌ Error loading sub account types:', error);
+      console.error('❌ Error loading GL Type Group data:', error);
       toast('Error loading data', 'error');
       currentData = [];
       populateTable([]);
     }
-  }
-
-  /**
-   * Handle Account Type change
-   */
-  async function handleAccountTypeChange(event) {
-    const accountTypeId = event.target.value;
-    
-    if (!accountTypeId) {
-      clearForm();
-      currentData = [];
-      populateTable([]);
-      return;
-    }
-
-    log(`Account type changed to: ${accountTypeId}`);
-    // Auto-load data when account type is selected
-    await loadSubAccountTypes();
   }
 
   /**
@@ -206,10 +267,13 @@ console.log('🚀 GL Sub Type Group module script loaded!');
     
     tbody.innerHTML = data.map((item, index) => {
       console.log(`Row ${index}:`, item);
+      // GL Type Group uses GLTypeGroupID, not GLSubAccountTypeID
+      const typeGroupId = item.GLTypeGroupID || item.GLSubAccountTypeID || '';
+      const description = item.Description || '';
       return `
-        <tr data-index="${index}" style="cursor: pointer;">
-          <td>${escapeHtml(item.GLSubAccountTypeID || '')}</td>
-          <td>${escapeHtml(item.Description || '')}</td>
+        <tr data-index="${index}">
+          <td>${escapeHtml(typeGroupId)}</td>
+          <td>${escapeHtml(description)}</td>
         </tr>
       `;
     }).join('');
@@ -218,9 +282,11 @@ console.log('🚀 GL Sub Type Group module script loaded!');
 
     // Add click handlers to rows
     tbody.querySelectorAll('tr').forEach(row => {
-      row.addEventListener('click', function() {
+      row.addEventListener('click', function(e) {
         const index = this.getAttribute('data-index');
-        handleRowClick(index);
+        if (index !== null) {
+          handleRowClick(index);
+        }
       });
     });
   }
@@ -414,7 +480,7 @@ console.log('🚀 GL Sub Type Group module script loaded!');
     
     populateForm(selectedRecord);
     currentMode = 'edit';
-    toast('Ready to alter record', 'info');
+    toast('Ready to alter record. Modify the fields and click Edit to update.', 'info');
   }
 
   function handleRemoveAction() {
@@ -482,29 +548,49 @@ console.log('🚀 GL Sub Type Group module script loaded!');
   }
 
   async function handleViewAction() {
+    console.log('🔵 View button clicked');
     log('View action triggered');
-    await loadSubAccountTypes();
+    try {
+      await loadSubAccountTypes();
+      console.log('✅ loadSubAccountTypes completed');
+    } catch (error) {
+      console.error('❌ Error in handleViewAction:', error);
+      toast('Error loading data', 'error');
+    }
   }
 
   function handleAddAction() {
     log('Add action triggered');
-    // Add current form data to table (local only)
-    const glTypeGroupId = id('glTypeGroupIdField')?.value;
-    const description = id('descriptionField')?.value;
+    // Add current form data to table (local only, saved on Save button)
+    const glTypeGroupId = id('glTypeGroupIdField')?.value?.trim();
+    const description = id('descriptionField')?.value?.trim();
 
     if (!glTypeGroupId) {
       toast('Please enter GLTypeGroupID', 'warning');
       return;
     }
 
+    // Check if ID already exists in current data
+    const exists = currentData.some(item => 
+      (item.GLTypeGroupID || item.GLSubAccountTypeID) === glTypeGroupId
+    );
+
+    if (exists) {
+      toast('GLTypeGroupID already exists in the list', 'warning');
+      return;
+    }
+
     const newRecord = {
+      GLTypeGroupID: glTypeGroupId,
       GLSubAccountTypeID: glTypeGroupId,
-      Description: description
+      Description: description || '',
+      IsNew: true // Flag to identify new records
     };
 
     currentData.push(newRecord);
     populateTable(currentData);
     clearForm();
+    toast('Record added to list. Click Save to commit changes.', 'info');
   }
 
   async function handleEditAction() {
@@ -514,9 +600,33 @@ console.log('🚀 GL Sub Type Group module script loaded!');
       return;
     }
     
-    populateForm(selectedRecord);
-    currentMode = 'edit';
-    toast('Ready to edit record', 'info');
+    // Update the selected record with current form values
+    const glTypeGroupId = id('glTypeGroupIdField')?.value?.trim();
+    const description = id('descriptionField')?.value?.trim();
+
+    if (!glTypeGroupId) {
+      toast('Please enter GLTypeGroupID', 'warning');
+      return;
+    }
+
+    // Find and update the record in currentData
+    const index = currentData.findIndex(item => 
+      item === selectedRecord
+    );
+
+    if (index !== -1) {
+      currentData[index] = {
+        ...currentData[index],
+        GLTypeGroupID: glTypeGroupId,
+        GLSubAccountTypeID: glTypeGroupId,
+        Description: description || '',
+        IsModified: true // Flag to identify modified records
+      };
+      
+      populateTable(currentData);
+      clearForm();
+      toast('Record updated in list. Click Save to commit changes.', 'info');
+    }
   }
 
   async function handleDeleteAction() {
@@ -565,38 +675,69 @@ console.log('🚀 GL Sub Type Group module script loaded!');
     try {
       const sessionData = getSessionData();
       const accountTypeId = id('accountTypeSelect')?.value;
-      const glTypeGroupId = id('glTypeGroupIdField')?.value;
-      const description = id('descriptionField')?.value;
 
-      if (!accountTypeId || !glTypeGroupId) {
-        toast('Please fill in required fields', 'warning');
+      if (!accountTypeId || accountTypeId === '--Select--') {
+        toast('Please select an Account Type', 'warning');
         return;
       }
+
+      if (!currentData || currentData.length === 0) {
+        toast('No records to save. Please add records first.', 'warning');
+        return;
+      }
+
+      // Build XML for DetailRecords
+      let detailXml = '<DetailRecords>';
+      currentData.forEach((record, index) => {
+        const glTypeGroupId = record.GLTypeGroupID || record.GLSubAccountTypeID || '';
+        const description = record.Description || '';
+        
+        detailXml += `<DetailRecord>`;
+        detailXml += `<GLTypeGroupID>${escapeXml(glTypeGroupId)}</GLTypeGroupID>`;
+        detailXml += `<Description>${escapeXml(description)}</Description>`;
+        detailXml += `</DetailRecord>`;
+      });
+      detailXml += '</DetailRecords>';
+
+      const now = new Date();
+      const dateStr = formatDate(now);
 
       const requestData = {
         BankID: sessionData.BankID,
         GLAccountTypeID: accountTypeId,
-        GLTypeGroupID: '', // May need to be populated based on selection
-        GLSubAccountTypeID: glTypeGroupId,
-        Description: description,
-        OperatorID: sessionData.OperatorID
+        OperatedBy: sessionData.OperatorID,
+        OperatedOn: dateStr,
+        SupervisedBy: sessionData.OperatorID,
+        UpdateCount: 0,
+        DetailRecords: detailXml
       };
 
-      log('Saving record...', requestData);
+      log('Saving GL Type Group records...', requestData);
 
-      const result = await GeneralLedgerService.saveGLSubAccountType(requestData);
+      const result = await GeneralLedgerService.addEditGLTypeGroup(requestData);
 
       if (result.success) {
-        toast('Record saved successfully', 'success');
+        toast('Records saved successfully', 'success');
         await loadSubAccountTypes();
         clearForm();
       } else {
-        toast(result.message || 'Failed to save record', 'error');
+        toast(result.message || 'Failed to save records', 'error');
       }
     } catch (error) {
-      console.error('Error saving record:', error);
-      toast('Error saving record', 'error');
+      console.error('Error saving records:', error);
+      toast('Error saving records', 'error');
     }
+  }
+
+  // Helper function to escape XML special characters
+  function escapeXml(unsafe) {
+    if (!unsafe) return '';
+    return String(unsafe)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
   }
 
   function handleCancelAction() {

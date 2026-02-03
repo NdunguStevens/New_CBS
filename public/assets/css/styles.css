@@ -1,9 +1,209 @@
 @import "../../assets/css/maincss.css";
+
+/* Ensure submodule is always clear and not blurred */
+.window {
+  filter: none !important;
+  -webkit-filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* Sanction Details modal: enforce compact width */
 #billSanctionDetailsModal .modal-dialog {
   max-width: 35vw !important;
   width: 35vw !important;
 }
+
+/* Header Window Controls */
+.am-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(180deg, #4a7c95 0%, #3d6a80 100%);
+  color: #fff;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.am-header__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.am-header__icon {
+  font-size: 16px;
+}
+
+.am-header__title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+.am-header__right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.am-header__right .am-btn {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  color: #3d6a80;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.am-header__right .am-btn:hover {
+  background: #f5f5f5;
+  border-color: #b0b0b0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.am-header__right .am-btn:active {
+  background: #eeeeee;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transform: scale(0.95);
+}
+
+.am-header__right .am-btn i {
+  font-size: 14px;
+}
+
+.am-header__right .am-btn--close {
+  background: #e74c3c;
+  border-color: #c0392b;
+}
+
+.am-header__right .am-btn--close:hover {
+  background: #c0392b;
+  border-color: #a93226;
+}
+
+.am-header__right .am-btn--close:active {
+  background: #a93226;
+}
+
+/* Form Title Bar - Above form card */
+.form-title-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(180deg, #4a7c95 0%, #3d6a80 100%);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 0;
+}
+
+.form-title-bar__title {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-title-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.form-title-bar__actions .am-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.form-title-bar__actions .am-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.form-title-bar__actions .am-btn:active {
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0.95);
+}
+
+.form-title-bar__actions .am-btn i {
+  font-size: 13px;
+}
+
+/* Form Layout - Account Notes & Similar Forms */
+.main-container {
+  height: calc(100vh - 80px);
+}
+
+.form-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.form-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.section-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+}
+
+.bs-textarea {
+  flex: 1;
+  height: 100%;
+  min-height: 400px;
+  resize: vertical;
+}
+
 :root {
   /* Copilot / Nimble Theme Palette */
   /* Kairo Theme Variables - PATCHED */
@@ -102,7 +302,7 @@
   color: var(--bs-input-text);
   transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, outline 0.2s ease;
   width: 100%;
-  min-height: 80px;
+  min-height: 200px!important;
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
@@ -678,10 +878,32 @@ textarea.form-control {
   right: 0;
   bottom: 0;
   background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   pointer-events: none;
   z-index: 0;
+}
+
+/* Maximized state - hide sidebar and extend form */
+.window.maximized {
+  width: 100%;
+}
+
+.window.maximized .sidebar {
+  display: none !important;
+}
+
+.window.maximized .main-container {
+  --sidebar-width: 0 !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  width: 100%;
+  flex: 1;
+}
+
+.window.maximized .form-content {
+  width: 100%;
+  min-width: 100%;
 }
 
 .title-bar {
@@ -746,8 +968,11 @@ textarea.form-control {
   display: flex;
   background: transparent;
   position: relative;
-  --sidebar-width: 200px;
-  --sidebar-collapsed-width: 60px;
+  --sidebar-width: clamp(200px, 20vw, 280px);
+  --sidebar-collapsed-width: clamp(52px, 8vw, 68px);
+  --action-panel-width: clamp(110px, 10vw, 150px);
+  gap: clamp(6px, 1vw, 12px);
+  padding: clamp(4px, 0.8vw, 10px);
   min-height: calc(100vh - var(--title-bar-height));
 }
 
@@ -1018,7 +1243,8 @@ textarea.form-control {
   font-size: 16px;
   color: #3b82f6;
 }
-
+  justify-content: flex-start;
+  gap: 12px;
 .nav-label--card {
   font-size: 12px;
   font-weight: 600;
@@ -1332,7 +1558,7 @@ textarea.form-control {
 /* Form Content */
 .form-content {
   flex: 1;
-  padding: 16px 20px;
+  /*padding: 16px 20px; */
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -1753,7 +1979,8 @@ input[data-format="currency"] {
 
 /* Action Panel */
 .action-panel {
-  width: 110px;
+  width: var(--action-panel-width);
+  flex: 0 0 var(--action-panel-width);
   background: rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -3692,7 +3919,7 @@ body {
 .br-gateway-incoming-files .brgif-inline {
   padding-top: 0.05rem;
   display: flex;
-  justify-content: flex-start;
+  justify-content: flex-end;
 }
 
 .br-gateway-incoming-files .brgif-filepath {
@@ -5437,7 +5664,10 @@ body.copilot-theme .legacy-taskbar {
 
 .legacy-shell {
   position: relative;
-  padding: 1.5rem;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 .legacy-shell .legacy-workspace {
@@ -5996,9 +6226,18 @@ body.copilot-theme .legacy-taskbar {
   background: #fff;
   border-radius: 1.25rem;
   box-shadow: 0 25px 50px rgba(6, 24, 44, 0.08);
-  padding: 1.5rem;
+  padding: 0.75rem 1rem;
   display: flex;
   flex-direction: column;
+  flex: 1;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: 12px;
+  min-height: calc(100vh - 1.5rem);
+}
+
+.legacy-workspace > * {
+  width: 100%;
 }
 
 .workspace-hero {
@@ -28170,4 +28409,43 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 
 .input-full, .bs-input-text {
     width: 300px;
+}
+
+/* ============================================================================
+   PAGE LOADING OVERLAY
+   ============================================================================ */
+
+.page-loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    backdrop-filter: blur(2px);
+}
+
+.page-loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.page-loading-spinner .spinner-border {
+    width: 3rem;
+    height: 3rem;
+    border-width: 0.25em;
+    color: #4a90e2;
+}
+
+.page-loading-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: #2c3e50;
+    text-align: center;
 }
