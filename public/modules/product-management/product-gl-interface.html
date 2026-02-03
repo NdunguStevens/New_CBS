@@ -10,14 +10,30 @@
   <style>
     .gl-interface-header {
       display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 10px;
+      gap: 16px;
+      align-items: flex-end;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
     .gl-interface-header .form-row {
       margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .gl-interface-header .form-row label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .gl-interface-header .form-row > div {
+      display: flex;
+      gap: 4px;
+      align-items: center;
     }
 
     .data-grid-container {
@@ -26,6 +42,7 @@
       border-radius: var(--radius);
       background: var(--white);
       overflow: hidden;
+      min-height: 250px;
     }
 
     .data-grid-header {
@@ -72,7 +89,9 @@
 
     .data-grid-body {
       overflow-x: auto;
+      overflow-y: auto;
       max-height: 400px;
+      min-height: 200px;
     }
 
     .data-grid-table {
@@ -179,8 +198,10 @@
 
           <div class="form-row">
             <label class="label-blue">Account ID</label>
-            <input type="text" id="accountID" name="accountID" class="bs-input-text" style="width: 300px;">
-            <button class="btn-lookup" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
+            <div>
+              <input type="text" id="accountID" name="accountID" class="bs-input-text" style="width: 300px;">
+              <button class="btn-lookup" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
+            </div>
           </div>
         </div>
 
