@@ -682,15 +682,20 @@
     }
   </style>
   <script>
-    // Global date 'T' key handler - works with native date inputs AND flatpickr
+    // Global date 'T' key handler - works with date text inputs
     (function() {
       function getTodayFormatted() {
+        // Use GlobalUtils if available (returns "D MMM YYYY" format)
+        if (window.GlobalUtils?.formatDate) {
+          return window.GlobalUtils.formatDate(new Date());
+        }
+        // Fallback
         const today = new Date();
-        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-        const day = String(today.getDate()).padStart(2, '0');
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const day = today.getDate();
         const month = months[today.getMonth()];
         const year = today.getFullYear();
-        return day + '-' + month + '-' + year;
+        return day + ' ' + month + ' ' + year;
       }
       
       document.addEventListener('keydown', function(e) {
@@ -722,7 +727,7 @@
           target.dispatchEvent(new Event('input', { bubbles: true }));
           target.dispatchEvent(new Event('change', { bubbles: true }));
         }
-      }); // Removed useCapture:true to not interfere with native behavior
+      });
     })();
   </script>
 </head>
@@ -1006,7 +1011,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="dob">Date Of Birth</label>
-                      <input type="text" id="dob" name="DateOfBirth" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" required />
+                      <input type="text" id="dob" name="DateOfBirth" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" required />
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="age">Age</label>
@@ -1043,7 +1048,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="issueDate">Identification Issue Date</label>
-                      <input type="text" id="issueDate" name="IDIssueDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" />
+                      <input type="text" id="issueDate" name="IDIssueDate" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" />
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="issuedBy">Issued By</label>
@@ -1051,7 +1056,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="expiryDate">Identification Expiry Date</label>
-                      <input type="text" id="expiryDate" name="IDExpiryDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" />
+                      <input type="text" id="expiryDate" name="IDExpiryDate" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" />
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="literacyLevel">Literacy Level</label>
@@ -1104,7 +1109,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="openedDate">Opened On</label>
-                      <input type="text" id="openedDate" name="OpenedDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" required />
+                      <input type="text" id="openedDate" name="OpenedDate" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" required />
                     </div>
                   </div>
                 </div>
@@ -1154,7 +1159,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="corpRegistrationDate">Date Of Registration</label>
-                      <input type="text" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
+                      <input type="text" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy"
                         data-corporate-field required />
                     </div>
                     <div class="cbs-field">
@@ -1193,7 +1198,7 @@
                     <!-- Row 4: ID Issue Date | Issued By | ID Expiry Date | Country Of Incorporation -->
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="corpIssueDate">Identification Issue Date</label>
-                      <input type="text" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
+                      <input type="text" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy"
                         data-corporate-field required />
                     </div>
                     <div class="cbs-field">
@@ -1203,7 +1208,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="corpExpiryDate">Identification Expiry Date</label>
-                      <input type="text" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
+                      <input type="text" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy"
                         data-corporate-field required />
                     </div>
                     <div class="cbs-field">
@@ -1222,7 +1227,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="corpVatRegDate">VAT Reg. Date</label>
-                      <input type="text" id="corpVatRegDate" name="VATRegDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
+                      <input type="text" id="corpVatRegDate" name="VATRegDate" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy"
                         data-corporate-field />
                     </div>
                     <div class="cbs-field">
@@ -1278,7 +1283,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="corpOpenedOn">Opened On</label>
-                      <input type="text" id="corpOpenedOn" name="OpenedOn" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
+                      <input type="text" id="corpOpenedOn" name="OpenedOn" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy"
                         data-corporate-field required />
                     </div>
                     <div class="cbs-field">
@@ -1461,7 +1466,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="WorkingSince">Working Since</label>
-                      <input type="text" id="WorkingSince" name="WorkingSince" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" />
+                      <input type="text" id="WorkingSince" name="WorkingSince" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" />
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="EmploymentCompanyName">Company Name</label>
@@ -2017,7 +2022,7 @@
                     <!-- Received Date -->
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="documentReceivedDate">Received Date</label>
-                      <input type="text" id="documentReceivedDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" data-document-field="ReceivedDate" required />
+                      <input type="text" id="documentReceivedDate" class="bs-input-date" placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" data-document-field="ReceivedDate" required />
                     </div>
                   </div>
 
@@ -2541,8 +2546,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../../assets/js/utils/global-utils.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260202m"></script>
+  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260202r"></script>
   
   <script>
     // Date field tooltips (T key handler is defined in <head>)
