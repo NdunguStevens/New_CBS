@@ -144,7 +144,21 @@
   </div>
 </div>
 
-<script src="../../assets/js/services/shared/serviceLoader.js"></script>
+<script>
+  // Set session data for testing
+  localStorage.setItem('BankID', '00');
+  localStorage.setItem('BranchID', '0101');
+  localStorage.setItem('OperatorID', 'SYS');
+  console.log('✅ Session data set:', {
+    BankID: localStorage.getItem('BankID'),
+    BranchID: localStorage.getItem('BranchID'),
+    OperatorID: localStorage.getItem('OperatorID')
+  });
+</script>
+<script src="../../assets/js/environment.js"></script>
+<script src="../../assets/js/services/shared/coreApi.js"></script>
+<script src="../../assets/js/services/shared/lookupService.js"></script>
+<script src="../../assets/js/services/generalLedger/generalLedgerService.js"></script>
 <script src="gl-sub-type-group.js"></script>
 </body>
 </html>
