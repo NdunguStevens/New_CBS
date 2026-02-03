@@ -323,7 +323,7 @@ input[readonly] {
 .action-buttons {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     margin-top: auto;
 }
 
@@ -533,68 +533,68 @@ input[readonly] {
     font-weight: 600 !important;
 }
 
-/* Alerts (Toasts) - Highly Visible & Premium (Top Right) */
+/* Alerts (Toasts) - Premium & Highly Visible */
 .alert-message {
     position: fixed;
-    top: 25px !important;
-    right: 25px !important;
+    top: 30px !important;
+    right: 30px !important;
     left: auto !important;
-    transform: translateY(-20px);
-    padding: 14px 28px;
-    background: #ffffff;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12), 0 5px 15px rgba(0, 0, 0, 0.08);
+    padding: 16px 24px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    z-index: 10000;
     display: none;
-    z-index: 9999;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
+    align-items: center;
+    gap: 14px;
     min-width: 320px;
-    text-align: center;
-    border: 1px solid #eef2f5;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-width: 480px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    border-left: 6px solid #4a7c95;
+    transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
     opacity: 0;
+    cursor: pointer;
 }
 
 .alert-message.show {
-    display: block !important;
+    display: flex !important;
+    transform: translateX(0);
     opacity: 1;
-    transform: translateY(0);
-    animation: slideDownRight 0.4s forwards;
 }
 
-/* Alert Variants */
 .alert-message.info {
-    border-left: 5px solid #3b82f6;
-    color: #1e40af;
-    background: #eff6ff;
+    border-left-color: #3b82f6;
+    background: rgba(239, 246, 255, 0.95);
 }
 
 .alert-message.success {
-    border-left: 5px solid #10b981;
-    color: #065f46;
-    background: #ecfdf5;
+    border-left-color: #10b981;
+    background: rgba(240, 253, 244, 0.95);
 }
 
 .alert-message.warning {
-    border-left: 5px solid #f59e0b;
-    color: #92400e;
-    background: #fffbeb;
+    border-left-color: #f59e0b;
+    background: rgba(255, 251, 235, 0.95);
 }
 
 .alert-message.error {
-    border-left: 5px solid #ef4444;
-    color: #991b1b;
-    background: #fef2f2;
+    border-left-color: #ef4444;
+    background: rgba(254, 242, 242, 0.95);
 }
 
 @keyframes slideDownRight {
     from {
-        transform: translateY(-40px);
+        transform: translate(120%, -20px);
         opacity: 0;
     }
 
     to {
-        transform: translateY(0);
+        transform: translate(0, 0);
         opacity: 1;
     }
 }
