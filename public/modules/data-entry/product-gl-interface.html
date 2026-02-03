@@ -124,7 +124,7 @@
           <button class="btn-action" type="button" data-shell-mode="update" title="Edit">
             <i class="bi bi-pencil-square"></i>Edit
           </button>
-          <button class="btn-action" type="button" data-pgi-action="delete" title="Delete" disabled>
+          <button class="btn-action btn-delete" type="button" data-pgi-action="delete" title="Delete">
             <i class="bi bi-trash3"></i>Delete
           </button>
           <button class="btn-action btn-save" type="button" data-pgi-action="save" title="Save">
@@ -188,10 +188,49 @@
         });
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initWindowControls);
-      } else {
+      // Section toggle functionality
+      function initSectionToggles() {
+        document.querySelectorAll('[data-section-toggle]').forEach((header) => {
+          // Remove any existing listeners by cloning
+          const newHeader = header.cloneNode(true);
+          header.parentNode.replaceChild(newHeader, header);
+          
+          newHeader.style.cursor = 'pointer';
+          newHeader.addEventListener('click', function(e) {
+            // Don't toggle if clicking on inputs or non-toggle buttons
+            if (e.target.closest('input, select, textarea')) return;
+            if (e.target.closest('button') && !e.target.closest('.section-toggle-btn')) return;
+            
+            const section = this.closest('.form-section');
+            if (!section) return;
+            
+            const content = section.querySelector('[data-section-content]');
+            const btn = this.querySelector('.section-toggle-btn');
+            const icon = btn ? btn.querySelector('i') : null;
+            const isExpanded = btn ? btn.getAttribute('aria-expanded') === 'true' : true;
+
+            if (content) {
+              content.hidden = isExpanded;
+            }
+            if (btn) {
+              btn.setAttribute('aria-expanded', String(!isExpanded));
+            }
+            if (icon) {
+              icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+            }
+          });
+        });
+      }
+
+      function init() {
         initWindowControls();
+        initSectionToggles();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
       }
     })();
   </script>

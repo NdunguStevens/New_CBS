@@ -57,13 +57,13 @@
 
       <div class="action-panel" aria-label="Form actions">
         <div class="action-buttons">
-          <button class="btn-action" type="button" data-pd-action="edit" title="Edit" disabled>
+          <button class="btn-action" type="button" data-pd-action="edit" title="Edit">
             <i class="bi bi-pencil-square"></i>Edit
           </button>
-          <button class="btn-action btn-save" type="button" data-pd-action="save" title="Save" disabled>
+          <button class="btn-action btn-save" type="button" data-pd-action="save" title="Save">
             <i class="bi bi-check-lg"></i>Save
           </button>
-          <button class="btn-action btn-cancel" type="button" data-pd-action="cancel" title="Cancel" disabled>
+          <button class="btn-action btn-cancel" type="button" data-pd-action="cancel" title="Cancel">
             <i class="bi bi-x-circle"></i>Cancel
           </button>
         </div>
@@ -122,6 +122,36 @@
         document.addEventListener('DOMContentLoaded', initWindowControls);
       } else {
         initWindowControls();
+      }
+
+      // Section toggle functionality
+      function initSectionToggles() {
+        document.querySelectorAll('[data-section-toggle]').forEach((header) => {
+          header.addEventListener('click', (e) => {
+            if (e.target.closest('input, select, button:not(.section-toggle-btn)')) return;
+            const section = header.closest('.form-section');
+            const content = section.querySelector('[data-section-content]');
+            const btn = header.querySelector('.section-toggle-btn');
+            const icon = btn?.querySelector('i');
+            const isExpanded = btn?.getAttribute('aria-expanded') === 'true';
+
+            if (content) {
+              content.hidden = isExpanded;
+            }
+            if (btn) {
+              btn.setAttribute('aria-expanded', String(!isExpanded));
+            }
+            if (icon) {
+              icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+            }
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initSectionToggles);
+      } else {
+        initSectionToggles();
       }
     })();
   </script>
