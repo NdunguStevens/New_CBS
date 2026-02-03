@@ -9,7 +9,7 @@
     /**
      * Search products from backend
      */
-    async searchProducts(filters = {}) {
+    async searchProducts(filters = {}, overrides = {}) {
       if (!window.ServiceLoader?.loadProductLgLcService) {
         throw new Error('ServiceLoader is not available');
       }
@@ -54,20 +54,20 @@
       }
 
       const whereStmt = whereConditions.length > 0 ? whereConditions.join(" AND ") : "";
-      // Align with required Product search contract
-      const advFilterString = `BankID='${bankId}'`;
+      // Allow caller to override search scope; default to LG/LC/AP/CD
+      const advFilterString = overrides.advFilterString || `BankID='${bankId}' AND ProductTypeID IN ('LG','LC','AP','CD')`;
 
       const requestData = {
-        TableID: "ProductID",
+        TableID: overrides.tableId || "ProductID",
         AdvFilterString: advFilterString,
         WhereStmt: whereStmt,
-        PrevOrNext: 0,
-        RefID: null,
+        PrevOrNext: overrides.prevOrNext ?? 0,
+        RefID: overrides.refId ?? null,
         OperatorID: operatorId,
-        ModuleID: 2505,
+        ModuleID: overrides.moduleId || 2512,
         OurBranchID: branchId,
-        SearchKey: null,
-        LanguageID: "en"
+        SearchKey: overrides.searchKey ?? null,
+        LanguageID: overrides.languageId || "en"
       };
 
       console.log("[ProductSearch] Search request:", requestData);
@@ -78,7 +78,7 @@
      * Open product search modal
      * @param {Function} onSelectCallback - Callback function(productId, productDescription)
      */
-    async openSearchModal(onSelectCallback) {
+    async openSearchModal(onSelectCallback, overrides = {}) {
       let modal = document.getElementById('productSearchModal');
       
       if (!modal) {
@@ -159,12 +159,6 @@
           </div>`;
         document.body.appendChild(modal);
         
-        // Add search button event listener
-        const searchBtn = modal.querySelector('#productSearchBtnModal');
-        searchBtn.addEventListener('click', async () => {
-          await ProductSearchService._performSearch(modal, onSelectCallback);
-        });
-
         // Add enter key support for search inputs
         const productIdInput = modal.querySelector('#productIdFilter');
         const productDescInput = modal.querySelector('#productDescriptionFilter');
@@ -175,6 +169,14 @@
             }
           });
         });
+      }
+
+      // Always bind the latest overrides to the search button
+      const searchBtn = modal.querySelector('#productSearchBtnModal');
+      if (searchBtn) {
+        searchBtn.onclick = async () => {
+          await ProductSearchService._performSearch(modal, onSelectCallback, overrides);
+        };
       }
       
       try {
@@ -204,7 +206,7 @@
     /**
      * Internal method to perform search
      */
-    async _performSearch(modal, onSelectCallback) {
+    async _performSearch(modal, onSelectCallback, overrides = {}) {
       const tbody = modal.querySelector('#productSearchTable tbody');
       tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4"><i class="bi bi-hourglass-split me-2"></i>Searching...</td></tr>';
 
@@ -214,12 +216,15 @@
         const productIdOp = modal.querySelector('#productIdOperator').value;
         const productDescriptionOp = modal.querySelector('#productDescriptionOperator').value;
 
-        const response = await ProductSearchService.searchProducts({
-          productId: productIdFilter,
-          productDescription: productDescriptionFilter,
-          productIdOperator: productIdOp,
-          productDescriptionOperator: productDescriptionOp
-        });
+        const response = await ProductSearchService.searchProducts(
+          {
+            productId: productIdFilter,
+            productDescription: productDescriptionFilter,
+            productIdOperator: productIdOp,
+            productDescriptionOperator: productDescriptionOp
+          },
+          overrides
+        );
 
         console.log('[Product Search] Response:', response);
         

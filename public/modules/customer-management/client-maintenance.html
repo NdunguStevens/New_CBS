@@ -33,7 +33,7 @@
     
     /* Checkbox styling */
     .client-maintenance input[type="checkbox"],
-    .client-maintenance .form-check-input {
+    .client-maintenance .form-check-input[type="checkbox"] {
       width: 18px !important;
       height: 18px !important;
       min-width: 18px !important;
@@ -49,13 +49,13 @@
     }
     
     .client-maintenance input[type="checkbox"]:checked,
-    .client-maintenance .form-check-input:checked {
+    .client-maintenance .form-check-input[type="checkbox"]:checked {
       background-color: #4A90E2 !important;
       border-color: #4A90E2 !important;
     }
     
     .client-maintenance input[type="checkbox"]:checked::before,
-    .client-maintenance .form-check-input:checked::before {
+    .client-maintenance .form-check-input[type="checkbox"]:checked::before {
       content: '✓' !important;
       position: absolute !important;
       top: 50% !important;
@@ -64,6 +64,42 @@
       color: white !important;
       font-size: 12px !important;
       font-weight: bold !important;
+    }
+    
+    /* Radio button styling - circular like checkboxes but round */
+    .client-maintenance input[type="radio"],
+    .client-maintenance .form-check-input[type="radio"] {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px !important;
+      min-height: 18px !important;
+      border: 2px solid #4A90E2 !important;
+      border-radius: 50% !important;
+      background-color: #fff !important;
+      cursor: pointer !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      position: relative !important;
+      flex-shrink: 0 !important;
+    }
+    
+    .client-maintenance input[type="radio"]:checked,
+    .client-maintenance .form-check-input[type="radio"]:checked {
+      background-color: #4A90E2 !important;
+      border-color: #4A90E2 !important;
+    }
+    
+    .client-maintenance input[type="radio"]:checked::before,
+    .client-maintenance .form-check-input[type="radio"]:checked::before {
+      content: '' !important;
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 8px !important;
+      height: 8px !important;
+      background-color: white !important;
+      border-radius: 50% !important;
     }
     
     /* ============================================================================
@@ -470,16 +506,22 @@
     .client-maintenance .bs-input-text,
     .client-maintenance .bs-select,
     .client-maintenance input[type="text"],
-    .client-maintenance input[type="date"],
     .client-maintenance select {
       background: #ffffff !important;
       border: 1px solid #dce1e8 !important;
     }
     
+    /* Date input specific styling for text-based date fields */
+    .client-maintenance .bs-input-date {
+      min-height: 26px !important;
+      height: 26px !important;
+      padding-right: 8px !important;
+      text-transform: uppercase !important;
+    }
+    
     .client-maintenance .bs-input-text:focus,
     .client-maintenance .bs-select:focus,
     .client-maintenance input[type="text"]:focus,
-    .client-maintenance input[type="date"]:focus,
     .client-maintenance select:focus {
       border-color: #4A90E2 !important;
       box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.15) !important;
@@ -644,30 +686,31 @@
     (function() {
       function getTodayFormatted() {
         const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
         const day = String(today.getDate()).padStart(2, '0');
-        return year + '-' + month + '-' + day;
+        const month = months[today.getMonth()];
+        const year = today.getFullYear();
+        return day + '-' + month + '-' + year;
       }
       
       document.addEventListener('keydown', function(e) {
+        // Only handle 'T' key
         if (e.key !== 't' && e.key !== 'T') return;
         
         const target = e.target;
         if (!target || target.tagName !== 'INPUT') return;
         
-        // Check if it's a date input (native or flatpickr)
-        const isDateInput = target.type === 'date' || 
-                           target.classList.contains('bs-input-date') ||
+        // Check if it's a date input (text with date class)
+        const isDateInput = target.classList.contains('bs-input-date') ||
                            target.classList.contains('flatpickr-input') ||
+                           target.hasAttribute('data-date-format') ||
                            target.hasAttribute('data-date-picker') ||
                            target._flatpickr;
         
         if (!isDateInput) return;
         
+        // Only prevent default for the 'T' key, don't stop propagation
         e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
         
         const todayStr = getTodayFormatted();
         
@@ -679,7 +722,7 @@
           target.dispatchEvent(new Event('input', { bubbles: true }));
           target.dispatchEvent(new Event('change', { bubbles: true }));
         }
-      }, true);
+      }); // Removed useCapture:true to not interfere with native behavior
     })();
   </script>
 </head>
@@ -963,7 +1006,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="dob">Date Of Birth</label>
-                      <input type="date" id="dob" name="DateOfBirth" class="bs-input-date" required />
+                      <input type="text" id="dob" name="DateOfBirth" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" required />
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="age">Age</label>
@@ -1000,7 +1043,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="issueDate">Identification Issue Date</label>
-                      <input type="date" id="issueDate" name="IDIssueDate" class="bs-input-date" />
+                      <input type="text" id="issueDate" name="IDIssueDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" />
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="issuedBy">Issued By</label>
@@ -1008,7 +1051,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="expiryDate">Identification Expiry Date</label>
-                      <input type="date" id="expiryDate" name="IDExpiryDate" class="bs-input-date" />
+                      <input type="text" id="expiryDate" name="IDExpiryDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" />
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="literacyLevel">Literacy Level</label>
@@ -1061,7 +1104,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="openedDate">Opened On</label>
-                      <input type="date" id="openedDate" name="OpenedDate" class="bs-input-date" required />
+                      <input type="text" id="openedDate" name="OpenedDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" required />
                     </div>
                   </div>
                 </div>
@@ -1111,7 +1154,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="corpRegistrationDate">Date Of Registration</label>
-                      <input type="date" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-date"
+                      <input type="text" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
                         data-corporate-field required />
                     </div>
                     <div class="cbs-field">
@@ -1150,7 +1193,7 @@
                     <!-- Row 4: ID Issue Date | Issued By | ID Expiry Date | Country Of Incorporation -->
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="corpIssueDate">Identification Issue Date</label>
-                      <input type="date" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-date"
+                      <input type="text" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
                         data-corporate-field required />
                     </div>
                     <div class="cbs-field">
@@ -1160,7 +1203,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="corpExpiryDate">Identification Expiry Date</label>
-                      <input type="date" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-date"
+                      <input type="text" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
                         data-corporate-field required />
                     </div>
                     <div class="cbs-field">
@@ -1179,7 +1222,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label" for="corpVatRegDate">VAT Reg. Date</label>
-                      <input type="date" id="corpVatRegDate" name="VATRegDate" class="bs-input-date"
+                      <input type="text" id="corpVatRegDate" name="VATRegDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
                         data-corporate-field />
                     </div>
                     <div class="cbs-field">
@@ -1235,7 +1278,7 @@
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="corpOpenedOn">Opened On</label>
-                      <input type="date" id="corpOpenedOn" name="OpenedOn" class="bs-input-date"
+                      <input type="text" id="corpOpenedOn" name="OpenedOn" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy"
                         data-corporate-field required />
                     </div>
                     <div class="cbs-field">
@@ -1382,26 +1425,25 @@
 
               <article class="cm-stepper__panel" data-step-panel="employment"
                 data-step-scope="individual,employee" data-client-scope="individual,employee">
-                <div class="cm-panel-card mb-3">
-                  <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div>
-                      <h4 class="mb-0">Employment Details</h4>
-                      <small class="text-muted">* All figures are monthly based</small>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                      <span class="bs-label mb-0">Income Type</span>
+                <div class="cm-panel-card">
+                  <!-- Header with Income Type Radio Buttons -->
+                  <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <small class="text-muted">* All Figures Are Monthly Based</small>
+                    <div class="d-flex align-items-center gap-4">
                       <div class="form-check form-check-inline mb-0">
                         <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSalaried"
                           value="true" />
-                        <label class="form-check-label" for="incomeSalaried">Salaried</label>
+                        <label class="form-check-label fw-semibold" for="incomeSalaried">Salaried</label>
                       </div>
                       <div class="form-check form-check-inline mb-0">
                         <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSelf" value="false" />
-                        <label class="form-check-label" for="incomeSelf">Self Employed</label>
+                        <label class="form-check-label fw-semibold" for="incomeSelf">Self Employed</label>
                       </div>
                     </div>
                   </div>
-                  <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+
+                  <!-- Main Employment Fields - 4 Column Grid Layout -->
+                  <div class="cm-form-grid">
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="Occupation">Occupation</label>
                       <select id="Occupation" name="Occupation" class="bs-select" data-lookup="occupations"
@@ -1417,37 +1459,26 @@
                       <select id="CompanyType" name="CompanyType" class="bs-select" data-lookup="companyTypes"
                         data-placeholder="--Select--" data-legacy-id="CompanyType" required></select>
                     </div>
-                  </div>
-
-                  <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
-                    <div class="cbs-field" data-employment-for="salaried">
+                    <div class="cbs-field">
+                      <label class="bs-label" for="WorkingSince">Working Since</label>
+                      <input type="text" id="WorkingSince" name="WorkingSince" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" />
+                    </div>
+                    <div class="cbs-field">
                       <label class="bs-label" for="EmploymentCompanyName">Company Name</label>
                       <input type="text" id="EmploymentCompanyName" name="EmploymentCompanyName" class="bs-input-text" />
                     </div>
-                    <div class="cbs-field" data-employment-for="salaried">
+                    <div class="cbs-field">
                       <label class="bs-label" for="EmploymentCompanyCode">Company Code</label>
                       <input type="text" id="EmploymentCompanyCode" name="EmploymentCompanyCode" class="bs-input-text" />
                     </div>
-                    <div class="cbs-field" data-employment-for="salaried">
+                    <div class="cbs-field">
                       <label class="bs-label" for="WorkPermitNo">Work Permit No</label>
                       <input type="text" id="WorkPermitNo" name="WorkPermitNo" class="bs-input-text" />
                     </div>
                     <div class="cbs-field">
-                      <label class="bs-label" for="WorkingSince">Working Since</label>
-                      <input type="date" id="WorkingSince" name="WorkingSince" class="bs-input-date" />
-                    </div>
-                  </div>
-
-                  <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
-                    <div class="cbs-field">
                       <label class="bs-label-mand" for="MonthlyIncome">Average Monthly Income</label>
                       <input type="number" id="MonthlyIncome" name="MonthlyIncome" class="bs-input-number"
                         data-legacy-id="MonthlyIncome" min="0" step="0.01" />
-                    </div>
-                    <div class="cbs-field">
-                      <label class="bs-label" for="OtherIncome">Other Income</label>
-                      <input type="number" id="OtherIncome" name="OtherIncome" class="bs-input-number" min="0"
-                        step="0.01" />
                     </div>
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="AverageAnnualIncome">Average Annual Income</label>
@@ -1455,24 +1486,26 @@
                         min="0" step="0.01" readonly />
                     </div>
                     <div class="cbs-field">
+                      <label class="bs-label" for="OtherIncome">Other Income</label>
+                      <input type="number" id="OtherIncome" name="OtherIncome" class="bs-input-number" min="0"
+                        step="0.01" />
+                    </div>
+                    <div class="cbs-field">
                       <label class="bs-label" for="TotalIncome">Total Income</label>
                       <input type="number" id="TotalIncome" name="TotalIncome" class="bs-input-number" min="0" step="0.01"
                         readonly />
                     </div>
-                  </div>
-
-                  <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
-                    <div class="cbs-field" data-employment-for="salaried">
+                    <div class="cbs-field">
                       <label class="bs-label" for="RentExpenses">Rent Expenses</label>
                       <input type="number" id="RentExpenses" name="RentExpenses" class="bs-input-number" min="0"
                         step="0.01" />
                     </div>
-                    <div class="cbs-field" data-employment-for="salaried">
+                    <div class="cbs-field">
                       <label class="bs-label" for="OtherExpenses">Other Expenses</label>
                       <input type="number" id="OtherExpenses" name="OtherExpenses" class="bs-input-number" min="0"
                         step="0.01" />
                     </div>
-                    <div class="cbs-field" data-employment-for="salaried">
+                    <div class="cbs-field">
                       <label class="bs-label" for="TotalExpenses">Total Expenses</label>
                       <input type="number" id="TotalExpenses" name="TotalExpenses" class="bs-input-number" min="0"
                         step="0.01" readonly />
@@ -1484,31 +1517,35 @@
                     </div>
                   </div>
 
-                  <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
-                    <div class="cbs-field" data-employment-for="self-employed">
-                      <label class="bs-label-mand" for="BusinessOwnership">Business Ownership</label>
-                      <select id="BusinessOwnership" name="BusinessOwnership" class="bs-select"
-                        data-lookup="businessOwnerships" data-placeholder="--Select--"></select>
-                    </div>
-                    <div class="cbs-field" data-employment-for="self-employed">
-                      <label class="bs-label-mand" for="BusinessStartedYear">Business Started Year</label>
-                      <input type="number" id="BusinessStartedYear" name="BusinessStartedYear" class="bs-input-number"
-                        min="1900" max="9999" />
-                    </div>
-                    <div class="cbs-field" data-employment-for="self-employed">
-                      <label class="bs-label-mand" for="BusinessLine">Business Line</label>
-                      <select id="BusinessLine" name="BusinessLine" class="bs-select" data-lookup="businessLines"
-                        data-placeholder="--Select--"></select>
-                    </div>
-                    <div class="cbs-field" data-employment-for="self-employed">
-                      <label class="bs-label-mand" for="NumberOfEmployees">No Of Employees / Members</label>
-                      <input type="number" id="NumberOfEmployees" name="NumberOfEmployees" class="bs-input-number"
-                        min="0" />
-                    </div>
-                    <div class="cbs-field cbs-full" data-employment-for="self-employed">
-                      <label class="bs-label" for="EmploymentComments">Comments</label>
-                      <textarea id="EmploymentComments" name="EmploymentComments" class="bs-textarea"
-                        rows="2"></textarea>
+                  <!-- Self Employed Section - Only visible when Self Employed is selected -->
+                  <div id="selfEmployedSection" class="mt-3 pt-3 border-top d-none" data-employment-for="self-employed">
+                    <h6 class="text-muted mb-2">Self Employment Details</h6>
+                    <div class="cm-form-grid">
+                      <div class="cbs-field">
+                        <label class="bs-label-mand" for="BusinessOwnership">Business Ownership</label>
+                        <select id="BusinessOwnership" name="BusinessOwnership" class="bs-select"
+                          data-lookup="businessOwnerships" data-placeholder="--Select--"></select>
+                      </div>
+                      <div class="cbs-field">
+                        <label class="bs-label-mand" for="BusinessLine">Business Line</label>
+                        <select id="BusinessLine" name="BusinessLine" class="bs-select" data-lookup="businessLines"
+                          data-placeholder="--Select--"></select>
+                      </div>
+                      <div class="cbs-field">
+                        <label class="bs-label" for="BusinessStartedYear">Business Started Year</label>
+                        <input type="number" id="BusinessStartedYear" name="BusinessStartedYear" class="bs-input-number"
+                          min="1900" max="9999" />
+                      </div>
+                      <div class="cbs-field">
+                        <label class="bs-label" for="NumberOfEmployees">No Of Employees / Members</label>
+                        <input type="number" id="NumberOfEmployees" name="NumberOfEmployees" class="bs-input-number"
+                          min="0" />
+                      </div>
+                      <div class="cbs-field cbs-field--span-4">
+                        <label class="bs-label" for="EmploymentComments">Comments</label>
+                        <textarea id="EmploymentComments" name="EmploymentComments" class="bs-textarea form-control"
+                          rows="2"></textarea>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1557,129 +1594,138 @@
 
               <article class="cm-stepper__panel" data-step-panel="kyc" data-client-scope="all">
                 <div class="cm-panel-card">
-                  <h4 class="cm-other-details__title mb-3">Other Details</h4>
+                  <h6 class="text-muted mb-3 pb-2 border-bottom">Other Details</h6>
 
-                  <div class="row g-4 cm-other-details__grid">
-                    <div class="col-lg-6">
-                      <div class="cm-other-details__card">
-                        <div class="cm-other-details__row">
-                          <label class="cm-other-details__label" for="blackList">Black List</label>
-                          <div class="form-check form-switch m-0">
-                            <input class="form-check-input" type="checkbox" id="blackList" name="BlackList" />
-                          </div>
+                  <!-- Main KYC Fields - 4 Column Grid Layout -->
+                  <div class="cm-form-grid">
+                    <div class="cbs-field cbs-field--checkbox">
+                      <label class="bs-label" for="blackList">Black List</label>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="blackList" name="BlackList" />
+                      </div>
+                    </div>
+                    <div class="cbs-field cbs-field--checkbox">
+                      <label class="bs-label" for="underLawSuit">Under Law suit</label>
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="underLawSuit" name="UnderLawSuit" />
+                      </div>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="clientArea">Client Area</label>
+                      <select id="clientArea" name="ClientArea" class="bs-select" data-lookup="clientAreas"
+                        data-placeholder="--Select--" aria-label="Client Area" title="Client Area"></select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="personalStatus">Personal Status</label>
+                      <select id="personalStatus" name="PersonalStatus" class="bs-select" data-lookup="personalStatuses"
+                        data-placeholder="--Select--" aria-label="Personal Status" title="Personal Status"></select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="closeLawSuit">Close Law suit</label>
+                      <select id="closeLawSuit" name="CloseLawSuit" class="bs-select" data-lookup="closeLawSuits"
+                        data-placeholder="--Select--" aria-label="Close Law suit" title="Close Law suit"></select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="cnfso">CNFSO</label>
+                      <select id="cnfso" name="CNFSO" class="bs-select" data-lookup="cnfsoStatuses"
+                        data-placeholder="--Select--" aria-label="CNFSO" title="CNFSO"></select>
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="nbeImportAccount">NBE Import AccountID</label>
+                      <input type="text" id="nbeImportAccount" name="NBEImportAccountID" class="bs-input-text" />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="nbeExportAccount">NBE Export AccountID</label>
+                      <input type="text" id="nbeExportAccount" name="NBEExportAccountID" class="bs-input-text" />
+                    </div>
+                    <div class="cbs-field">
+                      <label class="bs-label" for="tradeLicenseNo">Trade License No</label>
+                      <input type="text" id="tradeLicenseNo" name="TradeLicenseNo" class="bs-input-text" />
+                    </div>
+                  </div>
+
+                  <!-- Politically Exposed Person Section -->
+                  <div class="mt-3 pt-3 border-top">
+                    <div class="cbs-field cbs-field--checkbox">
+                      <label class="bs-label">Politically Exposed Person</label>
+                      <div class="d-flex align-items-center gap-3">
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="radio" name="IsPEP" id="pepYes" value="Y" />
+                          <label class="form-check-label" for="pepYes">Yes</label>
                         </div>
-
-                        <div class="cm-other-details__row">
-                          <label class="cm-other-details__label" for="underLawSuit">Under Law suit</label>
-                          <div class="form-check form-switch m-0">
-                            <input class="form-check-input" type="checkbox" id="underLawSuit" name="UnderLawSuit" />
-                          </div>
-                        </div>
-
-                        <div class="cm-other-details__field">
-                          <label class="bs-label" for="closeLawSuit">Close Law suit</label>
-                          <select id="closeLawSuit" name="CloseLawSuit" class="bs-select" data-lookup="closeLawSuits"
-                            data-placeholder="--Select--" aria-label="Close Law suit" title="Close Law suit"></select>
-                        </div>
-
-                        <div class="cm-other-details__field">
-                          <label class="bs-label" for="cnfso">CNFSO</label>
-                          <select id="cnfso" name="CNFSO" class="bs-select" data-lookup="cnfsoStatuses"
-                            data-placeholder="--Select--" aria-label="CNFSO" title="CNFSO"></select>
-                        </div>
-
-                        <div class="cm-other-details__field">
-                          <label class="bs-label" for="nbeImportAccount">NBE Import AccountID</label>
-                          <input type="text" id="nbeImportAccount" name="NBEImportAccountID" class="bs-input-text" />
-                        </div>
-
-                        <div class="cm-other-details__field">
-                          <label class="bs-label" for="tradeLicenseNo">Trade License No</label>
-                          <input type="text" id="tradeLicenseNo" name="TradeLicenseNo" class="bs-input-text" />
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="radio" name="IsPEP" id="pepNo" value="N" />
+                          <label class="form-check-label" for="pepNo">No</label>
                         </div>
                       </div>
                     </div>
-
-                    <div class="col-lg-6">
-                      <div class="cm-other-details__card">
-                        <div class="cm-other-details__field">
-                          <label class="bs-label" for="clientArea">Client Area</label>
-                          <select id="clientArea" name="ClientArea" class="bs-select" data-lookup="clientAreas"
-                            data-placeholder="--Select--" aria-label="Client Area" title="Client Area"></select>
+                    <div class="d-none" data-kyc-section="pep-details">
+                      <div class="cm-form-grid">
+                        <div class="cbs-field">
+                          <label class="bs-label" for="pepOrg">PEP Organization Name</label>
+                          <input type="text" id="pepOrg" name="PEPOrganization" class="bs-input-text" />
                         </div>
-
-                        <div class="cm-other-details__field">
-                          <label class="bs-label" for="personalStatus">Personal Status</label>
-                          <select id="personalStatus" name="PersonalStatus" class="bs-select" data-lookup="personalStatuses"
-                            data-placeholder="--Select--" aria-label="Personal Status" title="Personal Status"></select>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="pepPosition">PEP Position</label>
+                          <input type="text" id="pepPosition" name="PEPPosition" class="bs-input-text" />
                         </div>
-
-                        <div class="cm-other-details__field">
-                          <label class="bs-label" for="nbeExportAccount">NBE Export AccountID</label>
-                          <input type="text" id="nbeExportAccount" name="NBEExportAccountID" class="bs-input-text" />
+                        <div class="cbs-field">
+                          <label class="bs-label" for="pepSpouse">Spouse Name</label>
+                          <input type="text" id="pepSpouse" name="PEPSpouseName" class="bs-input-text" />
                         </div>
-
-                        <div class="cm-other-details__toggle">
-                          <div class="cm-other-details__toggle-label">Politically Exposed Person</div>
-                          <div class="btn-group" role="group" aria-label="Politically Exposed Person">
-                            <input type="radio" class="btn-check" name="IsPEP" id="pepYes" value="Y" />
-                            <label class="btn btn-outline-primary btn-sm" for="pepYes">Yes</label>
-                            <input type="radio" class="btn-check" name="IsPEP" id="pepNo" value="N" />
-                            <label class="btn btn-outline-primary btn-sm" for="pepNo">No</label>
-                          </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="pepChild">Pep Childs Name</label>
+                          <input type="text" id="pepChild" name="PEPChildName" class="bs-input-text" />
                         </div>
+                      </div>
+                    </div>
+                  </div>
 
-                        <div class="cm-other-details__inline d-none" data-kyc-section="pep-details" aria-label="PEP Details">
-                          <div class="cm-other-details__cond-grid">
-                            <label class="cm-other-details__cond-label" for="pepOrg">PEP Organization Name</label>
-                            <input type="text" id="pepOrg" name="PEPOrganization" class="bs-input-text" />
-                            <span class="cm-other-details__cond-spacer"></span>
-                            <span class="cm-other-details__cond-spacer"></span>
-
-                            <label class="cm-other-details__cond-label" for="pepPosition">PEP Position</label>
-                            <input type="text" id="pepPosition" name="PEPPosition" class="bs-input-text" />
-                            <label class="cm-other-details__cond-label" for="pepSpouse">Spouse Name</label>
-                            <input type="text" id="pepSpouse" name="PEPSpouseName" class="bs-input-text" />
-
-                            <label class="cm-other-details__cond-label" for="pepChild">Pep Childs Name</label>
-                            <input type="text" id="pepChild" name="PEPChildName" class="bs-input-text" />
-                            <span class="cm-other-details__cond-spacer"></span>
-                            <span class="cm-other-details__cond-spacer"></span>
-                          </div>
+                  <!-- US Person Section -->
+                  <div class="mt-3 pt-3 border-top">
+                    <div class="cbs-field cbs-field--checkbox">
+                      <label class="bs-label">US Person</label>
+                      <div class="d-flex align-items-center gap-3">
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="radio" name="IsUSPerson" id="usPersonYes" value="Y" />
+                          <label class="form-check-label" for="usPersonYes">Yes</label>
                         </div>
-
-                        <div class="cm-other-details__toggle">
-                          <div class="cm-other-details__toggle-label">US Person</div>
-                          <div class="btn-group" role="group" aria-label="US Person">
-                            <input type="radio" class="btn-check" name="IsUSPerson" id="usPersonYes" value="Y" />
-                            <label class="btn btn-outline-primary btn-sm" for="usPersonYes">Yes</label>
-                            <input type="radio" class="btn-check" name="IsUSPerson" id="usPersonNo" value="N" />
-                            <label class="btn btn-outline-primary btn-sm" for="usPersonNo">No</label>
-                          </div>
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="radio" name="IsUSPerson" id="usPersonNo" value="N" />
+                          <label class="form-check-label" for="usPersonNo">No</label>
                         </div>
-
-                        <div class="cm-other-details__inline d-none" data-kyc-section="us-details" aria-label="US Person Details">
-                          <div class="cm-other-details__cond-grid">
-                            <label class="cm-other-details__cond-label" for="ssn">Social Security Number</label>
-                            <input type="text" id="ssn" name="SSN" class="bs-input-text" />
-                            <label class="cm-other-details__cond-label" for="eid">EmployeeID Number</label>
-                            <input type="text" id="eid" name="EID" class="bs-input-text" />
-
-                            <label class="cm-other-details__cond-label" for="ustin">US TIN</label>
-                            <input type="text" id="ustin" name="USTIN" class="bs-input-text" />
-                            <span class="cm-other-details__cond-spacer"></span>
-                            <span class="cm-other-details__cond-spacer"></span>
-                          </div>
+                      </div>
+                    </div>
+                    <div class="d-none" data-kyc-section="us-details">
+                      <div class="cm-form-grid">
+                        <div class="cbs-field">
+                          <label class="bs-label" for="ssn">Social Security Number</label>
+                          <input type="text" id="ssn" name="SSN" class="bs-input-text" />
                         </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="eid">EmployeeID Number</label>
+                          <input type="text" id="eid" name="EID" class="bs-input-text" />
+                        </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="ustin">US TIN</label>
+                          <input type="text" id="ustin" name="USTIN" class="bs-input-text" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
-                        <div class="cm-other-details__toggle">
-                          <div class="cm-other-details__toggle-label">Data Cleansed</div>
-                          <div class="btn-group" role="group" aria-label="Data Cleansed">
-                            <input type="radio" class="btn-check" name="IsDataCleansed" id="dataCleansedYes" value="Y" />
-                            <label class="btn btn-outline-primary btn-sm" for="dataCleansedYes">Yes</label>
-                            <input type="radio" class="btn-check" name="IsDataCleansed" id="dataCleansedNo" value="N" />
-                            <label class="btn btn-outline-primary btn-sm" for="dataCleansedNo">No</label>
-                          </div>
+                  <!-- Data Cleansed Section -->
+                  <div class="mt-3 pt-3 border-top">
+                    <div class="cbs-field cbs-field--checkbox">
+                      <label class="bs-label">Data Cleansed</label>
+                      <div class="d-flex align-items-center gap-3">
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="radio" name="IsDataCleansed" id="dataCleansedYes" value="Y" />
+                          <label class="form-check-label" for="dataCleansedYes">Yes</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                          <input class="form-check-input" type="radio" name="IsDataCleansed" id="dataCleansedNo" value="N" />
+                          <label class="form-check-label" for="dataCleansedNo">No</label>
                         </div>
                       </div>
                     </div>
@@ -1971,7 +2017,7 @@
                     <!-- Received Date -->
                     <div class="cbs-field">
                       <label class="bs-label-mand" for="documentReceivedDate">Received Date</label>
-                      <input type="date" id="documentReceivedDate" class="bs-input-date" data-document-field="ReceivedDate" required />
+                      <input type="text" id="documentReceivedDate" class="bs-input-date" placeholder="dd mmm yyyy" data-date-format="dd-MMM-yyyy" data-document-field="ReceivedDate" required />
                     </div>
                   </div>
 
@@ -2496,48 +2542,13 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260131a"></script>
+  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260202m"></script>
   
   <script>
-    // Date formatting and hotkeys for client maintenance form
+    // Date field tooltips (T key handler is defined in <head>)
     document.addEventListener('DOMContentLoaded', function() {
-      // Function to format date as "DD MONTH YYYY"
-      function formatDateDisplay(dateInput) {
-        if (!dateInput.value) return;
-        
-        const date = new Date(dateInput.value);
-        if (isNaN(date.getTime())) return;
-        
-        const months = ['January', 'February', 'March', 'April', 'May', 'June', 
-                       'July', 'August', 'September', 'October', 'November', 'December'];
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = months[date.getMonth()];
-        const year = date.getFullYear();
-        
-        return `${day} ${month} ${year}`;
-      }
-      
-      // Function to get today's date in YYYY-MM-DD format
-      function getTodayDate() {
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const day = String(today.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-      }
-      
-      // Use event delegation for date input hotkeys - works for all date inputs including hidden ones
-      document.addEventListener('keydown', function(e) {
-        const target = e.target;
-        if (target.type === 'date' && e.key.toLowerCase() === 't') {
-          e.preventDefault();
-          target.value = getTodayDate();
-          target.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      });
-      
       // Add title/tooltip to existing date fields
-      const dateInputs = document.querySelectorAll('input[type="date"]');
+      const dateInputs = document.querySelectorAll('.bs-input-date, [data-date-format]');
       dateInputs.forEach(input => {
         input.setAttribute('title', 'Press T for today\'s date');
       });
@@ -2547,11 +2558,11 @@
         mutations.forEach(function(mutation) {
           mutation.addedNodes.forEach(function(node) {
             if (node.nodeType === 1) { // Element node
-              if (node.type === 'date') {
+              if (node.classList?.contains('bs-input-date') || node.hasAttribute?.('data-date-format')) {
                 node.setAttribute('title', 'Press T for today\'s date');
               }
               // Also check children
-              const childDateInputs = node.querySelectorAll?.('input[type="date"]');
+              const childDateInputs = node.querySelectorAll?.('.bs-input-date, [data-date-format]');
               childDateInputs?.forEach(input => {
                 input.setAttribute('title', 'Press T for today\'s date');
               });
