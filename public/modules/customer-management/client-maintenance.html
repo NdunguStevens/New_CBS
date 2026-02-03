@@ -33,7 +33,7 @@
 
     /* Checkbox styling */
     .client-maintenance input[type="checkbox"],
-    .client-maintenance .form-check-input {
+    .client-maintenance .form-check-input[type="checkbox"] {
       width: 18px !important;
       height: 18px !important;
       min-width: 18px !important;
@@ -49,13 +49,13 @@
     }
 
     .client-maintenance input[type="checkbox"]:checked,
-    .client-maintenance .form-check-input:checked {
+    .client-maintenance .form-check-input[type="checkbox"]:checked {
       background-color: #4A90E2 !important;
       border-color: #4A90E2 !important;
     }
 
     .client-maintenance input[type="checkbox"]:checked::before,
-    .client-maintenance .form-check-input:checked::before {
+    .client-maintenance .form-check-input[type="checkbox"]:checked::before {
       content: '✓' !important;
       position: absolute !important;
       top: 50% !important;
@@ -66,6 +66,42 @@
       font-weight: bold !important;
     }
 
+    /* Radio button styling - circular like checkboxes but round */
+    .client-maintenance input[type="radio"],
+    .client-maintenance .form-check-input[type="radio"] {
+      width: 18px !important;
+      height: 18px !important;
+      min-width: 18px !important;
+      min-height: 18px !important;
+      border: 2px solid #4A90E2 !important;
+      border-radius: 50% !important;
+      background-color: #fff !important;
+      cursor: pointer !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      position: relative !important;
+      flex-shrink: 0 !important;
+    }
+
+    .client-maintenance input[type="radio"]:checked,
+    .client-maintenance .form-check-input[type="radio"]:checked {
+      background-color: #4A90E2 !important;
+      border-color: #4A90E2 !important;
+    }
+
+    .client-maintenance input[type="radio"]:checked::before,
+    .client-maintenance .form-check-input[type="radio"]:checked::before {
+      content: '' !important;
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: 8px !important;
+      height: 8px !important;
+      background-color: white !important;
+      border-radius: 50% !important;
+    }
+
     /* ============================================================================
        SIDEBAR - Collapsible with Search
        ============================================================================ */
@@ -73,10 +109,8 @@
       transition: width 0.25s ease !important;
       overflow: hidden !important;
       flex-shrink: 0 !important;
-      width: 250px !important;
-      min-width: 250px !important;
-      background: #f0f5f7 !important;
-      border-right: 1px solid #e3e9ed !important;
+      width: 200px !important;
+      min-width: 200px !important;
     }
 
     .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed {
@@ -89,8 +123,6 @@
     .client-maintenance[data-page="client-maintenance"] .cm-shell-form {
       display: flex !important;
       flex-direction: row !important;
-      align-items: stretch !important;
-      height: calc(100vh - 35px) !important;
       gap: 4px !important;
     }
 
@@ -126,52 +158,59 @@
       overflow-x: hidden !important;
     }
 
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .nav-section--card {
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-section {
       margin: 4px 6px !important;
       border-radius: 6px !important;
-      background: #fff !important;
-      border: 1px solid #e2e8f0 !important;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+      background: transparent !important;
     }
 
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .nav-section--card:hover {
-      background: #fff !important;
-      transform: none !important;
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-section:hover {
+      background: rgba(100, 116, 139, 0.08) !important;
     }
 
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .nav-header--card {
-      padding: 12px 0 !important;
-      justify-content: center !important;
-      background: white !important;
+    /* Remove blue background when collapsed - show plain icons */
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-section {
+      margin: 2px 4px !important;
+      padding: 0 !important;
+      background: transparent !important;
       border: none !important;
-      min-height: 44px !important;
+      box-shadow: none !important;
     }
 
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .nav-header__content {
-      gap: 0 !important;
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle {
+      padding: 10px 8px !important;
       justify-content: center !important;
-      width: 100% !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 6px !important;
     }
 
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .nav-label--card,
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle:hover {
+      background: rgba(74, 144, 226, 0.1) !important;
+    }
+
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle__label span,
     .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle__chevron,
     .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .nav-badge {
       display: none !important;
     }
 
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .nav-header__icon {
-      font-size: 18px !important;
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle__label {
+      background: transparent !important;
+    }
+
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-toggle__label i {
+      font-size: 20px !important;
       color: #64748b !important;
       margin: 0 !important;
-      width: auto !important;
-      display: block !important;
     }
 
     .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-nav-items {
       display: none !important;
     }
 
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .sidebar-item--enhanced {
+    .client-maintenance[data-page="client-maintenance"] .cm-legacy-nav.collapsed .cm-legacy-nav__item {
       display: none !important;
     }
 
@@ -180,10 +219,10 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px 8px;
-      background: #f0f5f7;
+      padding: 8px 10px 6px;
+      background: transparent;
       border-bottom: 1px solid #e5e9ee;
-      min-height: 48px;
+      min-height: 36px;
     }
 
     .sidebar-header__title {
@@ -227,51 +266,45 @@
 
     /* Sidebar Search */
     .client-maintenance[data-page="client-maintenance"] .sidebar-search {
-      padding: 10px 14px 12px;
+      padding: 6px 10px;
       position: relative;
-      background: #f0f5f7;
-    }
-
-    .client-maintenance[data-page="client-maintenance"] .sidebar-search__wrapper {
-      position: relative;
-      width: 100%;
+      background: transparent;
     }
 
     .client-maintenance[data-page="client-maintenance"] .sidebar-search__input {
       width: 100% !important;
-      height: 32px !important;
-      padding: 6px 12px 6px 36px !important;
-      border: 1px solid #c9d5e0 !important;
-      border-radius: 6px !important;
+      height: 28px !important;
+      padding: 5px 10px 5px 30px !important;
+      border: 1px solid #dce1e8 !important;
+      border-radius: 4px !important;
       font-size: 11px !important;
       background: #ffffff !important;
-      color: #334155 !important;
-      transition: all 0.2s ease;
-      display: block !important;
+      color: #475569 !important;
+      transition: all 0.15s ease;
     }
 
     .client-maintenance[data-page="client-maintenance"] .sidebar-search__input::placeholder {
       color: #94a3b8 !important;
       font-size: 11px !important;
+      padding-left: 0 !important;
     }
 
     .client-maintenance[data-page="client-maintenance"] .sidebar-search__input:focus {
       outline: none;
-      border-color: #4a7c95 !important;
+      border-color: #4A90E2 !important;
       background: #fff !important;
-      box-shadow: 0 0 0 2px rgba(74, 124, 149, 0.1) !important;
+      box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.15) !important;
     }
 
     .client-maintenance[data-page="client-maintenance"] .sidebar-search__icon {
       position: absolute !important;
-      left: 12px !important;
+      left: 18px !important;
       top: 50% !important;
       transform: translateY(-50%) !important;
-      color: #64748b !important;
-      font-size: 13px !important;
+      color: #94a3b8 !important;
+      font-size: 12px !important;
       pointer-events: none !important;
-      z-index: 5 !important;
-      opacity: 0.7;
+      z-index: 1 !important;
     }
 
     /* Sidebar Content Scrolling */
@@ -280,7 +313,6 @@
       overflow-y: auto;
       overflow-x: hidden;
       padding-bottom: 12px;
-      background: #ffffff !important;
     }
 
     /* Hide nav badge counters */
@@ -474,16 +506,22 @@
     .client-maintenance .bs-input-text,
     .client-maintenance .bs-select,
     .client-maintenance input[type="text"],
-    .client-maintenance input[type="date"],
     .client-maintenance select {
       background: #ffffff !important;
       border: 1px solid #dce1e8 !important;
     }
 
+    /* Date input specific styling for text-based date fields */
+    .client-maintenance .bs-input-date {
+      min-height: 26px !important;
+      height: 26px !important;
+      padding-right: 8px !important;
+      text-transform: uppercase !important;
+    }
+
     .client-maintenance .bs-input-text:focus,
     .client-maintenance .bs-select:focus,
     .client-maintenance input[type="text"]:focus,
-    .client-maintenance input[type="date"]:focus,
     .client-maintenance select:focus {
       border-color: #4A90E2 !important;
       box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.15) !important;
@@ -642,301 +680,42 @@
     .cm-shell__action[data-record-nav] i {
       font-size: 14px;
     }
-
-    /* ============================================================================
-       SUBMODULE INTEGRATION (EMBEDDED IFRAME Overlay Style)
-       ============================================================================ */
-    .cm-submodule-host {
-      flex: 1 !important;
-      min-width: 0 !important;
-      background: #f4f8f9 !important;
-      border: none !important;
-      display: flex !important;
-      flex-direction: column !important;
-      margin: 0 !important;
-      overflow: hidden !important;
-      height: 100% !important;
-      opacity: 0;
-      transform: translateX(30px);
-      transition: opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-        transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      pointer-events: none;
-    }
-
-    .cm-submodule-host:not(.d-none) {
-      opacity: 1;
-      transform: translateX(0);
-      pointer-events: auto;
-    }
-
-    .cm-submodule-host.is-closing {
-      opacity: 0;
-      transform: translateX(-30px);
-    }
-
-    .cm-submodule-host.submodule-maximized {
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: 100vh !important;
-      z-index: 9999 !important;
-      border-radius: 0 !important;
-    }
-
-    .submodule-header {
-      padding: 6px 12px !important;
-      background: linear-gradient(135deg, #4A7C95 0%, #3D6A7F 100%) !important;
-      color: white !important;
-      display: flex !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      border-radius: 0 !important;
-      flex-shrink: 0 !important;
-      min-height: 32px !important;
-    }
-
-    .submodule-header__toolbar {
-      display: flex !important;
-      align-items: center !important;
-      gap: 5px !important;
-    }
-
-    .btn-submodule-tool {
-      background: transparent !important;
-      border: none !important;
-      color: white !important;
-      width: 28px !important;
-      height: 28px !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      border-radius: 4px !important;
-      transition: background 0.2s !important;
-      cursor: pointer !important;
-    }
-
-    .btn-submodule-tool:hover {
-      background: rgba(255, 255, 255, 0.15) !important;
-    }
-
-    .submodule-header__title {
-      font-size: 11px !important;
-      font-weight: 600 !important;
-      display: flex !important;
-      align-items: center !important;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .submodule-body {
-      flex: 1 !important;
-      position: relative !important;
-      overflow: hidden !important;
-      background: #fff !important;
-      height: 100% !important;
-    }
-
-    .submodule-iframe {
-      width: 100% !important;
-      height: 100% !important;
-      min-height: 100% !important;
-      border: none !important;
-      display: block !important;
-    }
-
-    /* Adjust main content when submodule is shown */
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-content.submodule-active,
-    .client-maintenance[data-page="client-maintenance"] .cm-legacy-actions.submodule-active {
-      display: none !important;
-    }
-
-    /* Professional Sidebar Nav Items */
-    .nav-section--card {
-      margin: 8px 10px !important;
-    }
-
-    .nav-header--card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px !important;
-      min-height: 38px !important;
-      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%) !important;
-      border: 1px solid #cbd5e1 !important;
-      border-radius: 6px !important;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
-    }
-
-    .nav-header--card:hover {
-      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%) !important;
-      border-color: #94a3b8 !important;
-    }
-
-    .nav-header__content {
-      display: flex !important;
-      align-items: center !important;
-      gap: 10px !important;
-    }
-
-    .nav-header__icon {
-      color: #64748b !important;
-      font-size: 14px !important;
-      width: 16px !important;
-      text-align: center !important;
-    }
-
-    .nav-label--card {
-      font-size: 11px !important;
-      font-weight: 500 !important;
-      color: #475569 !important;
-      text-transform: none !important;
-      letter-spacing: 0 !important;
-    }
-
-    .nav-header__badge {
-      display: flex !important;
-      align-items: center !important;
-      gap: 8px !important;
-    }
-
-    .nav-badge {
-      background: #cbd5e1 !important;
-      color: #475569 !important;
-      font-size: 9px !important;
-      font-weight: 600 !important;
-      padding: 0 6px !important;
-      border-radius: 8px !important;
-      min-width: 18px !important;
-      height: 16px !important;
-      line-height: 16px !important;
-      text-align: center !important;
-      display: inline-block !important;
-    }
-
-    .cm-nav-toggle__chevron {
-      transition: transform 0.2s ease !important;
-      font-size: 10px !important;
-      color: #94a3b8 !important;
-    }
-
-    .is-open .cm-nav-toggle__chevron {
-      transform: rotate(180deg) !important;
-    }
-
-    .cm-nav-items {
-      max-height: 800px;
-      overflow: hidden;
-      background: #fafbfc !important;
-      border: 1px solid #e2e8f0 !important;
-      border-top: none !important;
-      border-radius: 0 0 6px 6px !important;
-      margin: -1px 0 8px 0 !important;
-      padding: 6px 0 !important;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02) !important;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    }
-
-    .cm-nav-items.is-collapsed {
-      max-height: 0 !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      opacity: 0 !important;
-      border: none !important;
-    }
-
-    .sidebar-item--enhanced {
-      padding: 10px 14px !important;
-      cursor: pointer;
-      border-left: 2px solid transparent !important;
-      transition: all 0.15s ease;
-      background: transparent !important;
-      border-bottom: 1px solid rgba(226, 232, 240, 0.5) !important;
-      margin-left: 8px !important;
-    }
-
-    .sidebar-item--enhanced:hover {
-      background: rgba(100, 116, 139, 0.06) !important;
-    }
-
-    .sidebar-item--enhanced.active {
-      background: rgba(74, 124, 149, 0.06) !important;
-      border-left: 2px solid #4a7c95 !important;
-    }
-
-    .sidebar-item__content {
-      display: flex !important;
-      align-items: flex-start !important;
-      gap: 12px !important;
-    }
-
-    .sidebar-item__icon {
-      color: #64748b !important;
-      font-size: 13px !important;
-      margin-top: 2px !important;
-      width: 18px !important;
-      text-align: center !important;
-    }
-
-    .sidebar-item__text {
-      flex: 1 !important;
-    }
-
-    .sidebar-item__title {
-      font-size: 11px !important;
-      font-weight: 500 !important;
-      color: #475569 !important;
-      line-height: 1.3 !important;
-      margin-bottom: 2px !important;
-    }
-
-    .sidebar-item__description {
-      font-size: 10px !important;
-      color: #94a3b8 !important;
-      margin-top: 1px !important;
-      line-height: 1.4 !important;
-      display: flex !important;
-      align-items: center !important;
-      gap: 4px !important;
-    }
-
-    .sidebar-item__description::before {
-      content: '\F3E7';
-      font-family: 'bootstrap-icons';
-      font-size: 8px;
-    }
   </style>
   <script>
-    // Global date 'T' key handler - works with native date inputs AND flatpickr
+    // Global date 'T' key handler - works with date text inputs
     (function () {
       function getTodayFormatted() {
+        // Use GlobalUtils if available (returns "D MMM YYYY" format)
+        if (window.GlobalUtils?.formatDate) {
+          return window.GlobalUtils.formatDate(new Date());
+        }
+        // Fallback
         const today = new Date();
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const day = today.getDate();
+        const month = months[today.getMonth()];
         const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const day = String(today.getDate()).padStart(2, '0');
-        return year + '-' + month + '-' + day;
+        return day + ' ' + month + ' ' + year;
       }
 
       document.addEventListener('keydown', function (e) {
+        // Only handle 'T' key
         if (e.key !== 't' && e.key !== 'T') return;
 
         const target = e.target;
         if (!target || target.tagName !== 'INPUT') return;
 
-        // Check if it's a date input (native or flatpickr)
-        const isDateInput = target.type === 'date' ||
-          target.classList.contains('bs-input-date') ||
+        // Check if it's a date input (text with date class)
+        const isDateInput = target.classList.contains('bs-input-date') ||
           target.classList.contains('flatpickr-input') ||
+          target.hasAttribute('data-date-format') ||
           target.hasAttribute('data-date-picker') ||
           target._flatpickr;
 
         if (!isDateInput) return;
 
+        // Only prevent default for the 'T' key, don't stop propagation
         e.preventDefault();
-        e.stopPropagation();
-        e.stopImmediatePropagation();
 
         const todayStr = getTodayFormatted();
 
@@ -948,7 +727,7 @@
           target.dispatchEvent(new Event('input', { bubbles: true }));
           target.dispatchEvent(new Event('change', { bubbles: true }));
         }
-      }, true);
+      });
     })();
   </script>
 </head>
@@ -978,175 +757,104 @@
 
         <!-- Search Bar -->
         <div class="sidebar-search">
-          <div class="sidebar-search__wrapper">
-            <i class="bi bi-search sidebar-search__icon"></i>
-            <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..."
-              aria-label="Search submodules">
-          </div>
+          <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..."
+            aria-label="Search submodules">
+          <i class="bi bi-search sidebar-search__icon"></i>
         </div>
 
         <!-- Scrollable Content -->
         <div class="sidebar-content">
-          <div class="nav-section--card" data-nav-section data-section-name="Data Entry">
-            <div class="nav-header--card"
-              onclick="var items = this.closest('.nav-section--card').querySelector('.cm-nav-items'); items.classList.toggle('is-collapsed'); var section = this.closest('.nav-section--card'); section.classList.toggle('is-open');">
-              <div class="nav-header__content">
-                <i class="bi bi-folder-fill nav-header__icon"></i>
-                <span class="nav-label--card">Data Entry</span>
-              </div>
-              <div class="nav-header__badge">
-                <span class="nav-badge">10</span>
-                <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
-              </div>
-            </div>
+          <div class="cm-nav-section is-open" data-nav-section data-section-name="Data Entry">
+            <button type="button" class="cm-nav-toggle"
+              onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+              <span class="cm-nav-toggle__label"><i class="bi bi-folder-fill me-2" aria-hidden="true"></i><span>Data
+                  Entry</span></span>
+              <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
+            </button>
             <div class="cm-nav-items">
-              <div class="sidebar-item--enhanced" data-dataentry-link="address" data-search-text="address location">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-geo-alt sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">Address</div>
-                    <div class="sidebar-item__description">Manage client residential and postal addresses</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="introducer"
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="address"
+                data-search-text="address location">
+                <i class="bi bi-geo-alt me-2" aria-hidden="true"></i>
+                <span>Address</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="introducer"
                 data-search-text="introducer details referral">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-person-vcard sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">Introducer Details</div>
-                    <div class="sidebar-item__description">Client referral and introduction info</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="bank-accounts"
+                <i class="bi bi-person-vcard me-2" aria-hidden="true"></i>
+                <span>Introducer Details</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="bank-accounts"
                 data-search-text="bank accounts external">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-bank sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">Bank Accounts</div>
-                    <div class="sidebar-item__description">External banking relationships</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="relation"
+                <i class="bi bi-bank me-2" aria-hidden="true"></i>
+                <span>Bank Accounts</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="relation"
                 data-search-text="relation family next of kin">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-people sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">Relation</div>
-                    <div class="sidebar-item__description">Next of kin and family connections</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="client-profile"
+                <i class="bi bi-people me-2" aria-hidden="true"></i>
+                <span>Relation</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="client-profile"
                 data-search-text="client profile change update">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-person-gear sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">Profile Change</div>
-                    <div class="sidebar-item__description">Update client classification profile</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="demise" data-search-text="demise death deceased">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-person-x sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">Demise Details</div>
-                    <div class="sidebar-item__description">Deceased client records management</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="udf1"
+                <i class="bi bi-person-gear me-2" aria-hidden="true"></i>
+                <span>Client Profile Change</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="demise"
+                data-search-text="demise death deceased">
+                <i class="bi bi-person-x me-2" aria-hidden="true"></i>
+                <span>Demise Details</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf1"
                 data-search-text="user defined fields custom udf1">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-sliders sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">UDF 1</div>
-                    <div class="sidebar-item__description">Additional custom field group 1</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="udf2"
+                <i class="bi bi-sliders me-2" aria-hidden="true"></i>
+                <span>User Defined Fields 1</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf2"
                 data-search-text="user defined fields custom udf2">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-sliders sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">UDF 2</div>
-                    <div class="sidebar-item__description">Additional custom field group 2</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="udf3"
+                <i class="bi bi-sliders me-2" aria-hidden="true"></i>
+                <span>User Defined Fields 2</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="udf3"
                 data-search-text="user defined fields custom udf3">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-sliders sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">UDF 3</div>
-                    <div class="sidebar-item__description">Additional custom field group 3</div>
-                  </div>
-                </div>
-              </div>
-              <div class="sidebar-item--enhanced" data-dataentry-link="identity"
+                <i class="bi bi-sliders me-2" aria-hidden="true"></i>
+                <span>User Defined Fields 3</span>
+              </button>
+              <button type="button" class="cm-legacy-nav__item" data-dataentry-link="identity"
                 data-search-text="client identity types id passport">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-card-list sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">Identity Types</div>
-                    <div class="sidebar-item__description">Manage ID and passport documents</div>
-                  </div>
-                </div>
-              </div>
+                <i class="bi bi-card-list me-2" aria-hidden="true"></i>
+                <span>Client Identity Types</span>
+              </button>
             </div>
           </div>
 
-          <div class="nav-section--card" data-nav-section data-section-name="View">
-            <div class="nav-header--card"
-              onclick="var items = this.closest('.nav-section--card').querySelector('.cm-nav-items'); items.classList.toggle('is-collapsed'); var section = this.closest('.nav-section--card'); section.classList.toggle('is-open');">
-              <div class="nav-header__content">
-                <i class="bi bi-eye-fill nav-header__icon"></i>
-                <span class="nav-label--card">View</span>
-              </div>
-              <div class="nav-header__badge">
-                <span class="nav-badge">1</span>
-                <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
-              </div>
-            </div>
+          <div class="cm-nav-section" data-nav-section data-section-name="View">
+            <button type="button" class="cm-nav-toggle"
+              onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+              <span class="cm-nav-toggle__label"><i class="bi bi-eye-fill me-2"
+                  aria-hidden="true"></i><span>View</span></span>
+              <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
+            </button>
             <div class="cm-nav-items is-collapsed">
-              <div class="sidebar-item--enhanced" data-view-link="signature-photo"
+              <button type="button" class="cm-legacy-nav__item" data-view-link="signature-photo"
                 data-search-text="signature photograph photo image">
-                <div class="sidebar-item__content">
-                  <i class="bi bi-image sidebar-item__icon"></i>
-                  <div class="sidebar-item__text">
-                    <div class="sidebar-item__title">Signature/Photo</div>
-                    <div class="sidebar-item__description">View client identity images</div>
-                  </div>
-                </div>
-              </div>
+                <i class="bi bi-image me-2" aria-hidden="true"></i>
+                <span>Signature and Photograph</span>
+              </button>
             </div>
           </div>
 
-          <div class="nav-section--card" data-nav-section data-section-name="Recent Activities">
-            <div class="nav-header--card"
-              onclick="var items = this.closest('.nav-section--card').querySelector('.cm-nav-items'); items.classList.toggle('is-collapsed'); var section = this.closest('.nav-section--card'); section.classList.toggle('is-open');">
-              <div class="nav-header__content">
-                <i class="bi bi-clock-history nav-header__icon"></i>
-                <span class="nav-label--card">Recent Activities</span>
-              </div>
-              <div class="nav-header__badge">
-                <span class="nav-badge" id="recentActivitiesBadge">0</span>
-                <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
-              </div>
-            </div>
-            <div class="cm-nav-items is-collapsed" id="recentActivitiesContainer">
-              <!-- Dynamically populated -->
+          <div class="cm-nav-section" data-nav-section data-section-name="Recent Activities">
+            <button type="button" class="cm-nav-toggle"
+              onclick="this.closest('.cm-nav-section').classList.toggle('is-open'); this.closest('.cm-nav-section').querySelector('.cm-nav-items').classList.toggle('is-collapsed');">
+              <span class="cm-nav-toggle__label"><i class="bi bi-clock-history me-2" aria-hidden="true"></i><span>Recent
+                  Activities</span></span>
+              <i class="bi bi-chevron-down cm-nav-toggle__chevron" aria-hidden="true"></i>
+            </button>
+            <div class="cm-nav-items is-collapsed">
             </div>
           </div>
         </div><!-- End sidebar-content -->
       </aside>
 
-      <section class="cm-legacy-content" id="mainEntrySection">
+      <section class="cm-legacy-content">
         <!-- CLIENT SEARCH Section - Collapsible -->
         <div class="form-section" data-section="client-search">
           <div class="section-header" data-section-toggle>
@@ -1321,7 +1029,8 @@
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="dob">Date Of Birth</label>
-                          <input type="date" id="dob" name="DateOfBirth" class="bs-input-date" required />
+                          <input type="text" id="dob" name="DateOfBirth" class="bs-input-date" placeholder="D MMM YYYY"
+                            data-date-format="dd-MMM-yyyy" required />
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label" for="age">Age</label>
@@ -1360,7 +1069,8 @@
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label" for="issueDate">Identification Issue Date</label>
-                          <input type="date" id="issueDate" name="IDIssueDate" class="bs-input-date" />
+                          <input type="text" id="issueDate" name="IDIssueDate" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" />
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label" for="issuedBy">Issued By</label>
@@ -1368,7 +1078,8 @@
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label" for="expiryDate">Identification Expiry Date</label>
-                          <input type="date" id="expiryDate" name="IDExpiryDate" class="bs-input-date" />
+                          <input type="text" id="expiryDate" name="IDExpiryDate" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" />
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label" for="literacyLevel">Literacy Level</label>
@@ -1423,7 +1134,8 @@
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="openedDate">Opened On</label>
-                          <input type="date" id="openedDate" name="OpenedDate" class="bs-input-date" required />
+                          <input type="text" id="openedDate" name="OpenedDate" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" required />
                         </div>
                       </div>
                     </div>
@@ -1475,8 +1187,8 @@
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="corpRegistrationDate">Date Of Registration</label>
-                          <input type="date" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-date"
-                            data-corporate-field required />
+                          <input type="text" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" data-corporate-field required />
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="corpRegistrationNumber">Identification No.</label>
@@ -1514,8 +1226,8 @@
                         <!-- Row 4: ID Issue Date | Issued By | ID Expiry Date | Country Of Incorporation -->
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="corpIssueDate">Identification Issue Date</label>
-                          <input type="date" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-date"
-                            data-corporate-field required />
+                          <input type="text" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" data-corporate-field required />
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="corpIssuedBy">Issued By</label>
@@ -1524,8 +1236,8 @@
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="corpExpiryDate">Identification Expiry Date</label>
-                          <input type="date" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-date"
-                            data-corporate-field required />
+                          <input type="text" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" data-corporate-field required />
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="corpCountryOfIncorporation">Country Of Incorporation</label>
@@ -1543,8 +1255,8 @@
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label" for="corpVatRegDate">VAT Reg. Date</label>
-                          <input type="date" id="corpVatRegDate" name="VATRegDate" class="bs-input-date"
-                            data-corporate-field />
+                          <input type="text" id="corpVatRegDate" name="VATRegDate" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" data-corporate-field />
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label" for="corpReportingGLAccountID">Reporting GL AccountID</label>
@@ -1602,8 +1314,8 @@
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="corpOpenedOn">Opened On</label>
-                          <input type="date" id="corpOpenedOn" name="OpenedOn" class="bs-input-date"
-                            data-corporate-field required />
+                          <input type="text" id="corpOpenedOn" name="OpenedOn" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" data-corporate-field required />
                         </div>
                         <div class="cbs-field">
                           <!-- Empty cell -->
@@ -1756,27 +1468,26 @@
 
                   <article class="cm-stepper__panel" data-step-panel="employment" data-step-scope="individual,employee"
                     data-client-scope="individual,employee">
-                    <div class="cm-panel-card mb-3">
-                      <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div>
-                          <h4 class="mb-0">Employment Details</h4>
-                          <small class="text-muted">* All figures are monthly based</small>
-                        </div>
-                        <div class="d-flex align-items-center gap-2">
-                          <span class="bs-label mb-0">Income Type</span>
+                    <div class="cm-panel-card">
+                      <!-- Header with Income Type Radio Buttons -->
+                      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <small class="text-muted">* All Figures Are Monthly Based</small>
+                        <div class="d-flex align-items-center gap-4">
                           <div class="form-check form-check-inline mb-0">
                             <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSalaried"
                               value="true" />
-                            <label class="form-check-label" for="incomeSalaried">Salaried</label>
+                            <label class="form-check-label fw-semibold" for="incomeSalaried">Salaried</label>
                           </div>
                           <div class="form-check form-check-inline mb-0">
                             <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSelf"
                               value="false" />
-                            <label class="form-check-label" for="incomeSelf">Self Employed</label>
+                            <label class="form-check-label fw-semibold" for="incomeSelf">Self Employed</label>
                           </div>
                         </div>
                       </div>
-                      <div class="cbs-grid cbs-grid--four cbs-grid--tight">
+
+                      <!-- Main Employment Fields - 4 Column Grid Layout -->
+                      <div class="cm-form-grid">
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="Occupation">Occupation</label>
                           <select id="Occupation" name="Occupation" class="bs-select" data-lookup="occupations"
@@ -1792,39 +1503,29 @@
                           <select id="CompanyType" name="CompanyType" class="bs-select" data-lookup="companyTypes"
                             data-placeholder="--Select--" data-legacy-id="CompanyType" required></select>
                         </div>
-                      </div>
-
-                      <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
-                        <div class="cbs-field" data-employment-for="salaried">
+                        <div class="cbs-field">
+                          <label class="bs-label" for="WorkingSince">Working Since</label>
+                          <input type="text" id="WorkingSince" name="WorkingSince" class="bs-input-date"
+                            placeholder="D MMM YYYY" data-date-format="dd-MMM-yyyy" />
+                        </div>
+                        <div class="cbs-field">
                           <label class="bs-label" for="EmploymentCompanyName">Company Name</label>
                           <input type="text" id="EmploymentCompanyName" name="EmploymentCompanyName"
                             class="bs-input-text" />
                         </div>
-                        <div class="cbs-field" data-employment-for="salaried">
+                        <div class="cbs-field">
                           <label class="bs-label" for="EmploymentCompanyCode">Company Code</label>
                           <input type="text" id="EmploymentCompanyCode" name="EmploymentCompanyCode"
                             class="bs-input-text" />
                         </div>
-                        <div class="cbs-field" data-employment-for="salaried">
+                        <div class="cbs-field">
                           <label class="bs-label" for="WorkPermitNo">Work Permit No</label>
                           <input type="text" id="WorkPermitNo" name="WorkPermitNo" class="bs-input-text" />
                         </div>
                         <div class="cbs-field">
-                          <label class="bs-label" for="WorkingSince">Working Since</label>
-                          <input type="date" id="WorkingSince" name="WorkingSince" class="bs-input-date" />
-                        </div>
-                      </div>
-
-                      <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
-                        <div class="cbs-field">
                           <label class="bs-label-mand" for="MonthlyIncome">Average Monthly Income</label>
                           <input type="number" id="MonthlyIncome" name="MonthlyIncome" class="bs-input-number"
                             data-legacy-id="MonthlyIncome" min="0" step="0.01" />
-                        </div>
-                        <div class="cbs-field">
-                          <label class="bs-label" for="OtherIncome">Other Income</label>
-                          <input type="number" id="OtherIncome" name="OtherIncome" class="bs-input-number" min="0"
-                            step="0.01" />
                         </div>
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="AverageAnnualIncome">Average Annual Income</label>
@@ -1832,24 +1533,26 @@
                             class="bs-input-number" min="0" step="0.01" readonly />
                         </div>
                         <div class="cbs-field">
+                          <label class="bs-label" for="OtherIncome">Other Income</label>
+                          <input type="number" id="OtherIncome" name="OtherIncome" class="bs-input-number" min="0"
+                            step="0.01" />
+                        </div>
+                        <div class="cbs-field">
                           <label class="bs-label" for="TotalIncome">Total Income</label>
                           <input type="number" id="TotalIncome" name="TotalIncome" class="bs-input-number" min="0"
                             step="0.01" readonly />
                         </div>
-                      </div>
-
-                      <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
-                        <div class="cbs-field" data-employment-for="salaried">
+                        <div class="cbs-field">
                           <label class="bs-label" for="RentExpenses">Rent Expenses</label>
                           <input type="number" id="RentExpenses" name="RentExpenses" class="bs-input-number" min="0"
                             step="0.01" />
                         </div>
-                        <div class="cbs-field" data-employment-for="salaried">
+                        <div class="cbs-field">
                           <label class="bs-label" for="OtherExpenses">Other Expenses</label>
                           <input type="number" id="OtherExpenses" name="OtherExpenses" class="bs-input-number" min="0"
                             step="0.01" />
                         </div>
-                        <div class="cbs-field" data-employment-for="salaried">
+                        <div class="cbs-field">
                           <label class="bs-label" for="TotalExpenses">Total Expenses</label>
                           <input type="number" id="TotalExpenses" name="TotalExpenses" class="bs-input-number" min="0"
                             step="0.01" readonly />
@@ -1861,31 +1564,36 @@
                         </div>
                       </div>
 
-                      <div class="cbs-grid cbs-grid--four cbs-grid--tight mt-3">
-                        <div class="cbs-field" data-employment-for="self-employed">
-                          <label class="bs-label-mand" for="BusinessOwnership">Business Ownership</label>
-                          <select id="BusinessOwnership" name="BusinessOwnership" class="bs-select"
-                            data-lookup="businessOwnerships" data-placeholder="--Select--"></select>
-                        </div>
-                        <div class="cbs-field" data-employment-for="self-employed">
-                          <label class="bs-label-mand" for="BusinessStartedYear">Business Started Year</label>
-                          <input type="number" id="BusinessStartedYear" name="BusinessStartedYear"
-                            class="bs-input-number" min="1900" max="9999" />
-                        </div>
-                        <div class="cbs-field" data-employment-for="self-employed">
-                          <label class="bs-label-mand" for="BusinessLine">Business Line</label>
-                          <select id="BusinessLine" name="BusinessLine" class="bs-select" data-lookup="businessLines"
-                            data-placeholder="--Select--"></select>
-                        </div>
-                        <div class="cbs-field" data-employment-for="self-employed">
-                          <label class="bs-label-mand" for="NumberOfEmployees">No Of Employees / Members</label>
-                          <input type="number" id="NumberOfEmployees" name="NumberOfEmployees" class="bs-input-number"
-                            min="0" />
-                        </div>
-                        <div class="cbs-field cbs-full" data-employment-for="self-employed">
-                          <label class="bs-label" for="EmploymentComments">Comments</label>
-                          <textarea id="EmploymentComments" name="EmploymentComments" class="bs-textarea"
-                            rows="2"></textarea>
+                      <!-- Self Employed Section - Only visible when Self Employed is selected -->
+                      <div id="selfEmployedSection" class="mt-3 pt-3 border-top d-none"
+                        data-employment-for="self-employed">
+                        <h6 class="text-muted mb-2">Self Employment Details</h6>
+                        <div class="cm-form-grid">
+                          <div class="cbs-field">
+                            <label class="bs-label-mand" for="BusinessOwnership">Business Ownership</label>
+                            <select id="BusinessOwnership" name="BusinessOwnership" class="bs-select"
+                              data-lookup="businessOwnerships" data-placeholder="--Select--"></select>
+                          </div>
+                          <div class="cbs-field">
+                            <label class="bs-label-mand" for="BusinessLine">Business Line</label>
+                            <select id="BusinessLine" name="BusinessLine" class="bs-select" data-lookup="businessLines"
+                              data-placeholder="--Select--"></select>
+                          </div>
+                          <div class="cbs-field">
+                            <label class="bs-label" for="BusinessStartedYear">Business Started Year</label>
+                            <input type="number" id="BusinessStartedYear" name="BusinessStartedYear"
+                              class="bs-input-number" min="1900" max="9999" />
+                          </div>
+                          <div class="cbs-field">
+                            <label class="bs-label" for="NumberOfEmployees">No Of Employees / Members</label>
+                            <input type="number" id="NumberOfEmployees" name="NumberOfEmployees" class="bs-input-number"
+                              min="0" />
+                          </div>
+                          <div class="cbs-field cbs-field--span-4">
+                            <label class="bs-label" for="EmploymentComments">Comments</label>
+                            <textarea id="EmploymentComments" name="EmploymentComments" class="bs-textarea form-control"
+                              rows="2"></textarea>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1936,137 +1644,143 @@
 
                   <article class="cm-stepper__panel" data-step-panel="kyc" data-client-scope="all">
                     <div class="cm-panel-card">
-                      <h4 class="cm-other-details__title mb-3">Other Details</h4>
+                      <h6 class="text-muted mb-3 pb-2 border-bottom">Other Details</h6>
 
-                      <div class="row g-4 cm-other-details__grid">
-                        <div class="col-lg-6">
-                          <div class="cm-other-details__card">
-                            <div class="cm-other-details__row">
-                              <label class="cm-other-details__label" for="blackList">Black List</label>
-                              <div class="form-check form-switch m-0">
-                                <input class="form-check-input" type="checkbox" id="blackList" name="BlackList" />
-                              </div>
+                      <!-- Main KYC Fields - 4 Column Grid Layout -->
+                      <div class="cm-form-grid">
+                        <div class="cbs-field cbs-field--checkbox">
+                          <label class="bs-label" for="blackList">Black List</label>
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="blackList" name="BlackList" />
+                          </div>
+                        </div>
+                        <div class="cbs-field cbs-field--checkbox">
+                          <label class="bs-label" for="underLawSuit">Under Law suit</label>
+                          <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="underLawSuit" name="UnderLawSuit" />
+                          </div>
+                        </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="clientArea">Client Area</label>
+                          <select id="clientArea" name="ClientArea" class="bs-select" data-lookup="clientAreas"
+                            data-placeholder="--Select--" aria-label="Client Area" title="Client Area"></select>
+                        </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="personalStatus">Personal Status</label>
+                          <select id="personalStatus" name="PersonalStatus" class="bs-select"
+                            data-lookup="personalStatuses" data-placeholder="--Select--" aria-label="Personal Status"
+                            title="Personal Status"></select>
+                        </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="closeLawSuit">Close Law suit</label>
+                          <select id="closeLawSuit" name="CloseLawSuit" class="bs-select" data-lookup="closeLawSuits"
+                            data-placeholder="--Select--" aria-label="Close Law suit" title="Close Law suit"></select>
+                        </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="cnfso">CNFSO</label>
+                          <select id="cnfso" name="CNFSO" class="bs-select" data-lookup="cnfsoStatuses"
+                            data-placeholder="--Select--" aria-label="CNFSO" title="CNFSO"></select>
+                        </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="nbeImportAccount">NBE Import AccountID</label>
+                          <input type="text" id="nbeImportAccount" name="NBEImportAccountID" class="bs-input-text" />
+                        </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="nbeExportAccount">NBE Export AccountID</label>
+                          <input type="text" id="nbeExportAccount" name="NBEExportAccountID" class="bs-input-text" />
+                        </div>
+                        <div class="cbs-field">
+                          <label class="bs-label" for="tradeLicenseNo">Trade License No</label>
+                          <input type="text" id="tradeLicenseNo" name="TradeLicenseNo" class="bs-input-text" />
+                        </div>
+                      </div>
+
+                      <!-- Politically Exposed Person Section -->
+                      <div class="mt-3 pt-3 border-top">
+                        <div class="cbs-field cbs-field--checkbox">
+                          <label class="bs-label">Politically Exposed Person</label>
+                          <div class="d-flex align-items-center gap-3">
+                            <div class="form-check form-check-inline">
+                              <input class="form-check-input" type="radio" name="IsPEP" id="pepYes" value="Y" />
+                              <label class="form-check-label" for="pepYes">Yes</label>
                             </div>
-
-                            <div class="cm-other-details__row">
-                              <label class="cm-other-details__label" for="underLawSuit">Under Law suit</label>
-                              <div class="form-check form-switch m-0">
-                                <input class="form-check-input" type="checkbox" id="underLawSuit" name="UnderLawSuit" />
-                              </div>
-                            </div>
-
-                            <div class="cm-other-details__field">
-                              <label class="bs-label" for="closeLawSuit">Close Law suit</label>
-                              <select id="closeLawSuit" name="CloseLawSuit" class="bs-select"
-                                data-lookup="closeLawSuits" data-placeholder="--Select--" aria-label="Close Law suit"
-                                title="Close Law suit"></select>
-                            </div>
-
-                            <div class="cm-other-details__field">
-                              <label class="bs-label" for="cnfso">CNFSO</label>
-                              <select id="cnfso" name="CNFSO" class="bs-select" data-lookup="cnfsoStatuses"
-                                data-placeholder="--Select--" aria-label="CNFSO" title="CNFSO"></select>
-                            </div>
-
-                            <div class="cm-other-details__field">
-                              <label class="bs-label" for="nbeImportAccount">NBE Import AccountID</label>
-                              <input type="text" id="nbeImportAccount" name="NBEImportAccountID"
-                                class="bs-input-text" />
-                            </div>
-
-                            <div class="cm-other-details__field">
-                              <label class="bs-label" for="tradeLicenseNo">Trade License No</label>
-                              <input type="text" id="tradeLicenseNo" name="TradeLicenseNo" class="bs-input-text" />
+                            <div class="form-check form-check-inline">
+                              <input class="form-check-input" type="radio" name="IsPEP" id="pepNo" value="N" />
+                              <label class="form-check-label" for="pepNo">No</label>
                             </div>
                           </div>
                         </div>
-
-                        <div class="col-lg-6">
-                          <div class="cm-other-details__card">
-                            <div class="cm-other-details__field">
-                              <label class="bs-label" for="clientArea">Client Area</label>
-                              <select id="clientArea" name="ClientArea" class="bs-select" data-lookup="clientAreas"
-                                data-placeholder="--Select--" aria-label="Client Area" title="Client Area"></select>
+                        <div class="d-none" data-kyc-section="pep-details">
+                          <div class="cm-form-grid">
+                            <div class="cbs-field">
+                              <label class="bs-label" for="pepOrg">PEP Organization Name</label>
+                              <input type="text" id="pepOrg" name="PEPOrganization" class="bs-input-text" />
                             </div>
-
-                            <div class="cm-other-details__field">
-                              <label class="bs-label" for="personalStatus">Personal Status</label>
-                              <select id="personalStatus" name="PersonalStatus" class="bs-select"
-                                data-lookup="personalStatuses" data-placeholder="--Select--"
-                                aria-label="Personal Status" title="Personal Status"></select>
+                            <div class="cbs-field">
+                              <label class="bs-label" for="pepPosition">PEP Position</label>
+                              <input type="text" id="pepPosition" name="PEPPosition" class="bs-input-text" />
                             </div>
-
-                            <div class="cm-other-details__field">
-                              <label class="bs-label" for="nbeExportAccount">NBE Export AccountID</label>
-                              <input type="text" id="nbeExportAccount" name="NBEExportAccountID"
-                                class="bs-input-text" />
+                            <div class="cbs-field">
+                              <label class="bs-label" for="pepSpouse">Spouse Name</label>
+                              <input type="text" id="pepSpouse" name="PEPSpouseName" class="bs-input-text" />
                             </div>
-
-                            <div class="cm-other-details__toggle">
-                              <div class="cm-other-details__toggle-label">Politically Exposed Person</div>
-                              <div class="btn-group" role="group" aria-label="Politically Exposed Person">
-                                <input type="radio" class="btn-check" name="IsPEP" id="pepYes" value="Y" />
-                                <label class="btn btn-outline-primary btn-sm" for="pepYes">Yes</label>
-                                <input type="radio" class="btn-check" name="IsPEP" id="pepNo" value="N" />
-                                <label class="btn btn-outline-primary btn-sm" for="pepNo">No</label>
-                              </div>
+                            <div class="cbs-field">
+                              <label class="bs-label" for="pepChild">Pep Childs Name</label>
+                              <input type="text" id="pepChild" name="PEPChildName" class="bs-input-text" />
                             </div>
+                          </div>
+                        </div>
+                      </div>
 
-                            <div class="cm-other-details__inline d-none" data-kyc-section="pep-details"
-                              aria-label="PEP Details">
-                              <div class="cm-other-details__cond-grid">
-                                <label class="cm-other-details__cond-label" for="pepOrg">PEP Organization Name</label>
-                                <input type="text" id="pepOrg" name="PEPOrganization" class="bs-input-text" />
-                                <span class="cm-other-details__cond-spacer"></span>
-                                <span class="cm-other-details__cond-spacer"></span>
-
-                                <label class="cm-other-details__cond-label" for="pepPosition">PEP Position</label>
-                                <input type="text" id="pepPosition" name="PEPPosition" class="bs-input-text" />
-                                <label class="cm-other-details__cond-label" for="pepSpouse">Spouse Name</label>
-                                <input type="text" id="pepSpouse" name="PEPSpouseName" class="bs-input-text" />
-
-                                <label class="cm-other-details__cond-label" for="pepChild">Pep Childs Name</label>
-                                <input type="text" id="pepChild" name="PEPChildName" class="bs-input-text" />
-                                <span class="cm-other-details__cond-spacer"></span>
-                                <span class="cm-other-details__cond-spacer"></span>
-                              </div>
+                      <!-- US Person Section -->
+                      <div class="mt-3 pt-3 border-top">
+                        <div class="cbs-field cbs-field--checkbox">
+                          <label class="bs-label">US Person</label>
+                          <div class="d-flex align-items-center gap-3">
+                            <div class="form-check form-check-inline">
+                              <input class="form-check-input" type="radio" name="IsUSPerson" id="usPersonYes"
+                                value="Y" />
+                              <label class="form-check-label" for="usPersonYes">Yes</label>
                             </div>
-
-                            <div class="cm-other-details__toggle">
-                              <div class="cm-other-details__toggle-label">US Person</div>
-                              <div class="btn-group" role="group" aria-label="US Person">
-                                <input type="radio" class="btn-check" name="IsUSPerson" id="usPersonYes" value="Y" />
-                                <label class="btn btn-outline-primary btn-sm" for="usPersonYes">Yes</label>
-                                <input type="radio" class="btn-check" name="IsUSPerson" id="usPersonNo" value="N" />
-                                <label class="btn btn-outline-primary btn-sm" for="usPersonNo">No</label>
-                              </div>
+                            <div class="form-check form-check-inline">
+                              <input class="form-check-input" type="radio" name="IsUSPerson" id="usPersonNo"
+                                value="N" />
+                              <label class="form-check-label" for="usPersonNo">No</label>
                             </div>
-
-                            <div class="cm-other-details__inline d-none" data-kyc-section="us-details"
-                              aria-label="US Person Details">
-                              <div class="cm-other-details__cond-grid">
-                                <label class="cm-other-details__cond-label" for="ssn">Social Security Number</label>
-                                <input type="text" id="ssn" name="SSN" class="bs-input-text" />
-                                <label class="cm-other-details__cond-label" for="eid">EmployeeID Number</label>
-                                <input type="text" id="eid" name="EID" class="bs-input-text" />
-
-                                <label class="cm-other-details__cond-label" for="ustin">US TIN</label>
-                                <input type="text" id="ustin" name="USTIN" class="bs-input-text" />
-                                <span class="cm-other-details__cond-spacer"></span>
-                                <span class="cm-other-details__cond-spacer"></span>
-                              </div>
+                          </div>
+                        </div>
+                        <div class="d-none" data-kyc-section="us-details">
+                          <div class="cm-form-grid">
+                            <div class="cbs-field">
+                              <label class="bs-label" for="ssn">Social Security Number</label>
+                              <input type="text" id="ssn" name="SSN" class="bs-input-text" />
                             </div>
+                            <div class="cbs-field">
+                              <label class="bs-label" for="eid">EmployeeID Number</label>
+                              <input type="text" id="eid" name="EID" class="bs-input-text" />
+                            </div>
+                            <div class="cbs-field">
+                              <label class="bs-label" for="ustin">US TIN</label>
+                              <input type="text" id="ustin" name="USTIN" class="bs-input-text" />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
 
-                            <div class="cm-other-details__toggle">
-                              <div class="cm-other-details__toggle-label">Data Cleansed</div>
-                              <div class="btn-group" role="group" aria-label="Data Cleansed">
-                                <input type="radio" class="btn-check" name="IsDataCleansed" id="dataCleansedYes"
-                                  value="Y" />
-                                <label class="btn btn-outline-primary btn-sm" for="dataCleansedYes">Yes</label>
-                                <input type="radio" class="btn-check" name="IsDataCleansed" id="dataCleansedNo"
-                                  value="N" />
-                                <label class="btn btn-outline-primary btn-sm" for="dataCleansedNo">No</label>
-                              </div>
+                      <!-- Data Cleansed Section -->
+                      <div class="mt-3 pt-3 border-top">
+                        <div class="cbs-field cbs-field--checkbox">
+                          <label class="bs-label">Data Cleansed</label>
+                          <div class="d-flex align-items-center gap-3">
+                            <div class="form-check form-check-inline">
+                              <input class="form-check-input" type="radio" name="IsDataCleansed" id="dataCleansedYes"
+                                value="Y" />
+                              <label class="form-check-label" for="dataCleansedYes">Yes</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                              <input class="form-check-input" type="radio" name="IsDataCleansed" id="dataCleansedNo"
+                                value="N" />
+                              <label class="form-check-label" for="dataCleansedNo">No</label>
                             </div>
                           </div>
                         </div>
@@ -2376,8 +2090,8 @@
                         <!-- Received Date -->
                         <div class="cbs-field">
                           <label class="bs-label-mand" for="documentReceivedDate">Received Date</label>
-                          <input type="date" id="documentReceivedDate" class="bs-input-date"
-                            data-document-field="ReceivedDate" required />
+                          <input type="text" id="documentReceivedDate" class="bs-input-date" placeholder="D MMM YYYY"
+                            data-date-format="dd-MMM-yyyy" data-document-field="ReceivedDate" required />
                         </div>
                       </div>
 
@@ -2529,37 +2243,13 @@
         </div>
       </section>
 
-      <!-- Submodule Integration Section (Embedded) -->
-      <section class="cm-submodule-host d-none" id="submoduleSection">
-        <div class="submodule-header">
-          <div class="submodule-header__title">
-            <i class="bi bi-gear-fill me-2" id="submoduleIcon"></i>
-            <span id="submoduleTitle">Submodule</span>
-          </div>
-          <div class="submodule-header__toolbar">
-            <button type="button" class="btn-submodule-tool" id="refreshSubmodule" title="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-submodule-tool" id="maximizeSubmodule" title="Maximize">
-              <i class="bi bi-square"></i>
-            </button>
-            <button type="button" class="btn-submodule-tool" id="closeSubmodule" title="Close">
-              <i class="bi bi-x-lg" style="font-size: 14px;"></i>
-            </button>
-          </div>
-        </div>
-        <div class="submodule-body">
-          <iframe id="submoduleIframe" class="submodule-iframe" src="about:blank" title="DataEntry Submodule"></iframe>
-        </div>
-      </section>
-
       <aside class="cm-legacy-actions card-surface">
         <div class="cm-legacy-actions__group">
           <p class="cm-legacy-actions__title">Mode switch</p>
           <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="View"
             data-action-btn="view"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
           <button type="button" class="cm-shell__action cm-shell__action--underline" data-shell-mode="Add"
-            data-action-btn="new" disabled><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>New</button>
+            data-action-btn="new"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>New</button>
           <button type="button" class="cm-shell__action" data-shell-mode="Update" data-action-btn="edit" disabled><i
               class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
         </div>
@@ -2948,49 +2638,15 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="../../assets/js/utils/global-utils.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260130z"></script>
+  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260202r"></script>
 
   <script>
-    // Date formatting and hotkeys for client maintenance form
+    // Date field tooltips (T key handler is defined in <head>)
     document.addEventListener('DOMContentLoaded', function () {
-      // Function to format date as "DD MONTH YYYY"
-      function formatDateDisplay(dateInput) {
-        if (!dateInput.value) return;
-
-        const date = new Date(dateInput.value);
-        if (isNaN(date.getTime())) return;
-
-        const months = ['January', 'February', 'March', 'April', 'May', 'June',
-          'July', 'August', 'September', 'October', 'November', 'December'];
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = months[date.getMonth()];
-        const year = date.getFullYear();
-
-        return `${day} ${month} ${year}`;
-      }
-
-      // Function to get today's date in YYYY-MM-DD format
-      function getTodayDate() {
-        const today = new Date();
-        const year = today.getFullYear();
-        const month = String(today.getMonth() + 1).padStart(2, '0');
-        const day = String(today.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-      }
-
-      // Use event delegation for date input hotkeys - works for all date inputs including hidden ones
-      document.addEventListener('keydown', function (e) {
-        const target = e.target;
-        if (target.type === 'date' && e.key.toLowerCase() === 't') {
-          e.preventDefault();
-          target.value = getTodayDate();
-          target.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      });
-
       // Add title/tooltip to existing date fields
-      const dateInputs = document.querySelectorAll('input[type="date"]');
+      const dateInputs = document.querySelectorAll('.bs-input-date, [data-date-format]');
       dateInputs.forEach(input => {
         input.setAttribute('title', 'Press T for today\'s date');
       });
@@ -3000,11 +2656,11 @@
         mutations.forEach(function (mutation) {
           mutation.addedNodes.forEach(function (node) {
             if (node.nodeType === 1) { // Element node
-              if (node.type === 'date') {
+              if (node.classList?.contains('bs-input-date') || node.hasAttribute?.('data-date-format')) {
                 node.setAttribute('title', 'Press T for today\'s date');
               }
               // Also check children
-              const childDateInputs = node.querySelectorAll?.('input[type="date"]');
+              const childDateInputs = node.querySelectorAll?.('.bs-input-date, [data-date-format]');
               childDateInputs?.forEach(input => {
                 input.setAttribute('title', 'Press T for today\'s date');
               });
@@ -3042,50 +2698,43 @@
       if (searchInput) {
         searchInput.addEventListener('input', function () {
           const searchTerm = this.value.toLowerCase().trim();
-          const navItems = document.querySelectorAll('.sidebar-item--enhanced');
-          const navSections = document.querySelectorAll('.nav-section--card');
+          const navItems = document.querySelectorAll('.cm-legacy-nav__item');
+          const navSections = document.querySelectorAll('.cm-nav-section');
 
           if (!searchTerm) {
-            navItems.forEach(item => item.classList.remove('d-none'));
-            navSections.forEach(section => {
-              section.classList.remove('d-none');
-              const innerItems = section.querySelector('.cm-nav-items');
-              if (innerItems) innerItems.classList.add('is-collapsed');
-              section.classList.remove('is-open');
-            });
+            // Show all items and sections
+            navItems.forEach(item => item.classList.remove('hidden'));
+            navSections.forEach(section => section.classList.remove('hidden'));
             return;
           }
 
-          navSections.forEach(section => {
-            const itemsInSection = section.querySelectorAll('.sidebar-item--enhanced');
-            let hasMatchInSection = false;
+          // Track which sections have visible items
+          const sectionVisibility = new Map();
+          navSections.forEach(section => sectionVisibility.set(section, false));
 
-            itemsInSection.forEach(item => {
-              const title = item.querySelector('.sidebar-item__title')?.textContent.toLowerCase() || '';
-              const desc = item.querySelector('.sidebar-item__description')?.textContent.toLowerCase() || '';
-              const searchMeta = (item.dataset.searchText || '').toLowerCase();
+          // Filter items
+          navItems.forEach(item => {
+            const itemText = item.textContent.toLowerCase();
+            const searchText = (item.dataset.searchText || '').toLowerCase();
+            const matches = itemText.includes(searchTerm) || searchText.includes(searchTerm);
 
-              const matches = title.includes(searchTerm) ||
-                desc.includes(searchTerm) ||
-                searchMeta.includes(searchTerm);
+            item.classList.toggle('hidden', !matches);
 
-              if (matches) {
-                item.classList.remove('d-none');
-                hasMatchInSection = true;
-              } else {
-                item.classList.add('d-none');
+            if (matches) {
+              const parentSection = item.closest('.cm-nav-section');
+              if (parentSection) {
+                sectionVisibility.set(parentSection, true);
+                // Expand section if search matches
+                parentSection.classList.add('is-open');
+                const navItems = parentSection.querySelector('.cm-nav-items');
+                if (navItems) navItems.classList.remove('is-collapsed');
               }
-            });
-
-            if (hasMatchInSection) {
-              section.classList.remove('d-none');
-              // Automatically expand sections that have matches
-              const innerItems = section.querySelector('.cm-nav-items');
-              if (innerItems) innerItems.classList.remove('is-collapsed');
-              section.classList.add('is-open');
-            } else {
-              section.classList.add('d-none');
             }
+          });
+
+          // Hide sections with no visible items
+          sectionVisibility.forEach((hasVisible, section) => {
+            section.classList.toggle('hidden', !hasVisible);
           });
         });
       }

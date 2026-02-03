@@ -129,62 +129,53 @@
         </div>
 
         <!-- Behind The Scene Section -->
-        <div class="section-header">Behind The Scene</div>
+        <header class="cm-step__header" style="background: #517a8e; color: white; padding: 12px 16px; margin: 0 -12px 16px -12px; display: flex; align-items: center; justify-content: space-between;">
+          <h3 class="mb-0" style="font-size: 0.875rem; font-weight: 600; background: none; border: none; box-shadow: none; padding: 0; margin: 0; text-transform: none; letter-spacing: normal;">Behind The Scene</h3>
+          <button type="button" style="background: transparent; border: none; color: white; cursor: pointer; font-size: 18px;" 
+                  onclick="document.getElementById('behindTheSceneContent').classList.toggle('is-collapsed'); this.querySelector('.bi').classList.toggle('bi-chevron-down'); this.querySelector('.bi').classList.toggle('bi-chevron-up');">
+            <i class="bi bi-chevron-up"></i>
+          </button>
+        </header>
 
-        <div class="behind-scene">
-          <div class="form-row two-col">
-            <div class="col">
-              <label>Closed By</label>
-              <input type="text" class="bs-input-text" id="closedByField" readonly />
-            </div>
-            <div class="col">
-              <label>Closed On</label>
-              <input type="text" class="bs-input-text" id="closedOnField" readonly />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <label>Closed Reason</label>
-            <input type="text" class="input-full" id="closedReasonField" readonly />
-          </div>
-        </div>
-
-        <!-- Audit Trail -->
-        <div class="audit-section">
-          <div class="audit-row">
-            <div class="audit-item">
+        <div id="behindTheSceneContent">
+          <!-- Behind The Scene Fields - 4 columns -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px 20px; padding: 0 12px 16px 12px;">
+            <div class="form-row">
               <label>Created By</label>
               <input type="text" class="bs-input-text" id="createdByField" readonly />
             </div>
-            <div class="audit-item">
+            <div class="form-row">
               <label>Modified By</label>
               <input type="text" class="bs-input-text" id="modifiedByField" readonly />
             </div>
-            <div class="audit-item">
+            <div class="form-row">
               <label>Supervised By</label>
               <input type="text" class="bs-input-text" id="supervisedByField" readonly />
             </div>
-          </div>
-          <div class="audit-row">
-            <div class="audit-item">
+            <div class="form-row">
+              <label>Closed By</label>
+              <input type="text" class="bs-input-text" id="closedByField" readonly />
+            </div>
+            <div class="form-row">
               <label>Created On</label>
               <input type="text" class="bs-input-text" id="createdOnField" readonly />
             </div>
-            <div class="audit-item">
+            <div class="form-row">
               <label>Modified On</label>
               <input type="text" class="bs-input-text" id="modifiedOnField" readonly />
             </div>
-            <div class="audit-item">
+            <div class="form-row">
               <label>Supervised On</label>
               <input type="text" class="bs-input-text" id="supervisedOnField" readonly />
             </div>
-          </div>
-        </div>
-
-        <!-- BR.Net Web Banking Section -->
-        <div style="padding: 12px; border-top: 1px solid #e5e7eb;">
-          <div style="background: #5b9fd9; color: white; padding: 8px 12px; border-radius: 0.375rem; font-weight: 600; font-size: 0.85rem;">
-            BR.Net Web Banking
+            <div class="form-row">
+              <label>Closed On</label>
+              <input type="text" class="bs-input-text" id="closedOnField" readonly />
+            </div>
+            <div class="form-row" style="grid-column: 1 / -1;">
+              <label>Closed Reason</label>
+              <input type="text" class="input-full" id="closedReasonField" readonly />
+            </div>
           </div>
         </div>
       </div>
@@ -228,9 +219,9 @@
 <div class="modal fade" id="glSearchModal" tabindex="-1" aria-labelledby="glSearchModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header">
+      <div class="modal-header" style="background: #517a8e; color: white;">
         <h5 class="modal-title" id="glSearchModalLabel">General Ledger</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="glSearchForm" class="mb-2" onsubmit="return false;">
@@ -318,9 +309,9 @@
 <div class="modal fade" id="currencySearchModal" tabindex="-1" aria-labelledby="currencySearchModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header">
+      <div class="modal-header" style="background: #517a8e; color: white;">
         <h5 class="modal-title" id="currencySearchModalLabel">Currency</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form id="currencySearchForm" class="mb-2" onsubmit="return false;">
@@ -596,6 +587,342 @@
         };
       }
     }, 100);
+  };
+  
+  // Main Account ID Search Function
+  window.openMainAccountSearch = function() {
+    // Remove existing modal if any
+    const existingModal = document.getElementById('mainAccountSearchModal');
+    if (existingModal) {
+      existingModal.remove();
+    }
+    
+    // Create modal overlay
+    const overlay = document.createElement('div');
+    overlay.id = 'mainAccountSearchModal';
+    overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10000;';
+    
+    // Create modal content
+    const content = document.createElement('div');
+    content.style.cssText = 'background: white; border-radius: 8px; width: 600px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 4px 24px rgba(0,0,0,0.15);';
+    
+    // Modal header with #517a8e color and controls
+    const header = document.createElement('div');
+    header.style.cssText = 'background: #517a8e; color: white; padding: 12px 16px; border-radius: 8px 8px 0 0; display: flex; align-items: center; justify-content: space-between; cursor: move;';
+    header.innerHTML = `
+      <span style="font-weight: 600; font-size: 14px;">Main Account ID Search</span>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="this.closest('#mainAccountSearchModal').style.display='none'" style="width: 32px; height: 32px; background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; border-radius: 4px; font-size: 18px; font-weight: 300;">−</button>
+        <button onclick="if(this.closest('#mainAccountSearchModal').style.maxWidth=='100%'){this.closest('#mainAccountSearchModal').querySelector('div').style.width='600px';this.closest('#mainAccountSearchModal').style.maxWidth='';} else {this.closest('#mainAccountSearchModal').querySelector('div').style.width='100%';this.closest('#mainAccountSearchModal').style.maxWidth='100%';}" style="width: 32px; height: 32px; background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; border-radius: 4px; font-size: 18px; font-weight: 300;">□</button>
+        <button onclick="document.getElementById('mainAccountSearchModal').remove()" style="width: 32px; height: 32px; background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; border-radius: 4px; font-size: 18px; font-weight: 300;">×</button>
+      </div>
+    `;
+    
+    // Modal body
+    const body = document.createElement('div');
+    body.style.cssText = 'padding: 16px; flex: 1; overflow-y: auto;';
+    body.innerHTML = `
+      <div style="margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end;">
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Account ID</label>
+          <div style="display: flex; gap: 4px;">
+            <select id="mainAccountSearchType" style="padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; height: 32px;">
+              <option value="Like">Like</option>
+              <option value="Equals">Equals</option>
+            </select>
+            <input id="mainAccountSearchId" type="text" placeholder="e.g. 1011" style="flex: 1; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; height: 32px;" />
+          </div>
+        </div>
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Description</label>
+          <div style="display: flex; gap: 4px;">
+            <select id="mainAccountSearchDescType" style="padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; height: 32px;">
+              <option value="Like">Like</option>
+              <option value="Equals">Equals</option>
+            </select>
+            <input id="mainAccountSearchDesc" type="text" placeholder="e.g. Cash" style="flex: 1; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; height: 32px;" />
+          </div>
+        </div>
+        <button onclick="window.performMainAccountSearch()" style="padding: 6px 16px; background: #517a8e; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; height: 32px; font-weight: 600;">Search</button>
+      </div>
+      <div style="max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 4px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+          <thead style="position: sticky; top: 0; background: #f8fafc; z-index: 1;">
+            <tr>
+              <th style="padding: 8px; text-align: left; border-bottom: 2px solid #e2e8f0; font-weight: 600;">Account ID</th>
+              <th style="padding: 8px; text-align: left; border-bottom: 2px solid #e2e8f0; font-weight: 600;">Description</th>
+            </tr>
+          </thead>
+          <tbody id="mainAccountSearchResults">
+            <!-- Results will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    `;
+    
+    // Modal footer with navigation
+    const footer = document.createElement('div');
+    footer.style.cssText = 'padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;';
+    footer.innerHTML = `
+      <button style="padding: 6px 12px; background: white; color: #64748b; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer; font-size: 12px;">◀</button>
+      <button onclick="window.selectMainAccount()" style="padding: 6px 24px; background: #517a8e; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px;">OK</button>
+      <button style="padding: 6px 12px; background: white; color: #64748b; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer; font-size: 12px;">▶</button>
+    `;
+    
+    content.appendChild(header);
+    content.appendChild(body);
+    content.appendChild(footer);
+    overlay.appendChild(content);
+    document.body.appendChild(overlay);
+    
+    // Load data
+    window.performMainAccountSearch();
+    
+    // Click outside to close
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) {
+        overlay.remove();
+      }
+    });
+  };
+  
+  window.performMainAccountSearch = function() {
+    const searchId = document.getElementById('mainAccountSearchId')?.value.toLowerCase() || '';
+    const searchDesc = document.getElementById('mainAccountSearchDesc')?.value.toLowerCase() || '';
+    const searchType = document.getElementById('mainAccountSearchType')?.value || 'Like';
+    const searchDescType = document.getElementById('mainAccountSearchDescType')?.value || 'Like';
+    
+    // Sample data - replace with actual API call
+    const accounts = [
+      { AccountID: "1011", Description: "CASH AT HEAD OFFICE" },
+      { AccountID: "1021", Description: "CASH AT BRANCH" },
+      { AccountID: "1031", Description: "CLEARING ACCOUNT" },
+      { AccountID: "1041", Description: "SUSPENSE ACCOUNT" },
+      { AccountID: "2011", Description: "CURRENT ACCOUNT" },
+      { AccountID: "2021", Description: "SAVINGS ACCOUNT" },
+      { AccountID: "3011", Description: "FIXED DEPOSIT" },
+      { AccountID: "4011", Description: "LOANS AND ADVANCES" }
+    ];
+    
+    const tbody = document.getElementById('mainAccountSearchResults');
+    if (!tbody) return;
+    
+    tbody.innerHTML = '';
+    
+    accounts.forEach(account => {
+      const accountId = account.AccountID.toLowerCase();
+      const description = account.Description.toLowerCase();
+      
+      let matchId = true;
+      let matchDesc = true;
+      
+      if (searchId) {
+        matchId = searchType === 'Like' ? accountId.includes(searchId) : accountId === searchId;
+      }
+      if (searchDesc) {
+        matchDesc = searchDescType === 'Like' ? description.includes(searchDesc) : description === searchDesc;
+      }
+      
+      if (matchId && matchDesc) {
+        const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        tr.innerHTML = `
+          <td style="padding: 8px; border-bottom: 1px solid #f1f5f9;">${account.AccountID}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #f1f5f9;">${account.Description}</td>
+        `;
+        
+        tr.addEventListener('click', function() {
+          tbody.querySelectorAll('tr').forEach(r => r.style.background = '');
+          this.style.background = '#e0e7ff';
+        });
+        
+        tr.addEventListener('dblclick', function() {
+          document.getElementById('mainAccountIdField').value = account.AccountID;
+          document.getElementById('mainAccountSearchModal').remove();
+        });
+        
+        tbody.appendChild(tr);
+      }
+    });
+  };
+  
+  window.selectMainAccount = function() {
+    const selectedRow = document.querySelector('#mainAccountSearchResults tr[style*="e0e7ff"]');
+    if (selectedRow) {
+      const accountId = selectedRow.cells[0].textContent;
+      document.getElementById('mainAccountIdField').value = accountId;
+      document.getElementById('mainAccountSearchModal').remove();
+    } else {
+      alert('Please select an account first');
+    }
+  };
+  
+  // Contra Account ID Search Function
+  window.openContraAccountSearch = function() {
+    // Remove existing modal if any
+    const existingModal = document.getElementById('contraAccountSearchModal');
+    if (existingModal) {
+      existingModal.remove();
+    }
+    
+    // Create modal overlay
+    const overlay = document.createElement('div');
+    overlay.id = 'contraAccountSearchModal';
+    overlay.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 10000;';
+    
+    // Create modal content
+    const content = document.createElement('div');
+    content.style.cssText = 'background: white; border-radius: 8px; width: 600px; max-height: 80vh; display: flex; flex-direction: column; box-shadow: 0 4px 24px rgba(0,0,0,0.15);';
+    
+    // Modal header with #517a8e color and controls
+    const header = document.createElement('div');
+    header.style.cssText = 'background: #517a8e; color: white; padding: 12px 16px; border-radius: 8px 8px 0 0; display: flex; align-items: center; justify-content: space-between; cursor: move;';
+    header.innerHTML = `
+      <span style="font-weight: 600; font-size: 14px;">Contra Account ID Search</span>
+      <div style="display: flex; gap: 8px;">
+        <button onclick="this.closest('#contraAccountSearchModal').style.display='none'" style="width: 32px; height: 32px; background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; border-radius: 4px; font-size: 18px; font-weight: 300;">−</button>
+        <button onclick="if(this.closest('#contraAccountSearchModal').style.maxWidth=='100%'){this.closest('#contraAccountSearchModal').querySelector('div').style.width='600px';this.closest('#contraAccountSearchModal').style.maxWidth='';} else {this.closest('#contraAccountSearchModal').querySelector('div').style.width='100%';this.closest('#contraAccountSearchModal').style.maxWidth='100%';}" style="width: 32px; height: 32px; background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; border-radius: 4px; font-size: 18px; font-weight: 300;">□</button>
+        <button onclick="document.getElementById('contraAccountSearchModal').remove()" style="width: 32px; height: 32px; background: rgba(255,255,255,0.1); border: none; color: white; cursor: pointer; border-radius: 4px; font-size: 18px; font-weight: 300;">×</button>
+      </div>
+    `;
+    
+    // Modal body
+    const body = document.createElement('div');
+    body.style.cssText = 'padding: 16px; flex: 1; overflow-y: auto;';
+    body.innerHTML = `
+      <div style="margin-bottom: 12px; display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end;">
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Account ID</label>
+          <div style="display: flex; gap: 4px;">
+            <select id="contraAccountSearchType" style="padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; height: 32px;">
+              <option value="Like">Like</option>
+              <option value="Equals">Equals</option>
+            </select>
+            <input id="contraAccountSearchId" type="text" placeholder="e.g. 1011" style="flex: 1; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; height: 32px;" />
+          </div>
+        </div>
+        <div>
+          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px;">Description</label>
+          <div style="display: flex; gap: 4px;">
+            <select id="contraAccountSearchDescType" style="padding: 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; height: 32px;">
+              <option value="Like">Like</option>
+              <option value="Equals">Equals</option>
+            </select>
+            <input id="contraAccountSearchDesc" type="text" placeholder="e.g. Cash" style="flex: 1; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px; height: 32px;" />
+          </div>
+        </div>
+        <button onclick="window.performContraAccountSearch()" style="padding: 6px 16px; background: #517a8e; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 12px; height: 32px; font-weight: 600;">Search</button>
+      </div>
+      <div style="max-height: 300px; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 4px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+          <thead style="position: sticky; top: 0; background: #f8fafc; z-index: 1;">
+            <tr>
+              <th style="padding: 8px; text-align: left; border-bottom: 2px solid #e2e8f0; font-weight: 600;">Account ID</th>
+              <th style="padding: 8px; text-align: left; border-bottom: 2px solid #e2e8f0; font-weight: 600;">Description</th>
+            </tr>
+          </thead>
+          <tbody id="contraAccountSearchResults">
+            <!-- Results will be populated here -->
+          </tbody>
+        </table>
+      </div>
+    `;
+    
+    // Modal footer with navigation
+    const footer = document.createElement('div');
+    footer.style.cssText = 'padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;';
+    footer.innerHTML = `
+      <button style="padding: 6px 12px; background: white; color: #64748b; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer; font-size: 12px;">◀</button>
+      <button onclick="window.selectContraAccount()" style="padding: 6px 24px; background: #517a8e; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; font-size: 12px;">OK</button>
+      <button style="padding: 6px 12px; background: white; color: #64748b; border: 1px solid #d1d5db; border-radius: 4px; cursor: pointer; font-size: 12px;">▶</button>
+    `;
+    
+    content.appendChild(header);
+    content.appendChild(body);
+    content.appendChild(footer);
+    overlay.appendChild(content);
+    document.body.appendChild(overlay);
+    
+    // Load data
+    window.performContraAccountSearch();
+    
+    // Click outside to close
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) {
+        overlay.remove();
+      }
+    });
+  };
+  
+  window.performContraAccountSearch = function() {
+    const searchId = document.getElementById('contraAccountSearchId')?.value.toLowerCase() || '';
+    const searchDesc = document.getElementById('contraAccountSearchDesc')?.value.toLowerCase() || '';
+    const searchType = document.getElementById('contraAccountSearchType')?.value || 'Like';
+    const searchDescType = document.getElementById('contraAccountSearchDescType')?.value || 'Like';
+    
+    // Sample data - replace with actual API call
+    const accounts = [
+      { AccountID: "1011", Description: "CASH AT HEAD OFFICE" },
+      { AccountID: "1021", Description: "CASH AT BRANCH" },
+      { AccountID: "1031", Description: "CLEARING ACCOUNT" },
+      { AccountID: "1041", Description: "SUSPENSE ACCOUNT" },
+      { AccountID: "2011", Description: "CURRENT ACCOUNT" },
+      { AccountID: "2021", Description: "SAVINGS ACCOUNT" },
+      { AccountID: "3011", Description: "FIXED DEPOSIT" },
+      { AccountID: "4011", Description: "LOANS AND ADVANCES" }
+    ];
+    
+    const tbody = document.getElementById('contraAccountSearchResults');
+    if (!tbody) return;
+    
+    tbody.innerHTML = '';
+    
+    accounts.forEach(account => {
+      const accountId = account.AccountID.toLowerCase();
+      const description = account.Description.toLowerCase();
+      
+      let matchId = true;
+      let matchDesc = true;
+      
+      if (searchId) {
+        matchId = searchType === 'Like' ? accountId.includes(searchId) : accountId === searchId;
+      }
+      if (searchDesc) {
+        matchDesc = searchDescType === 'Like' ? description.includes(searchDesc) : description === searchDesc;
+      }
+      
+      if (matchId && matchDesc) {
+        const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        tr.innerHTML = `
+          <td style="padding: 8px; border-bottom: 1px solid #f1f5f9;">${account.AccountID}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #f1f5f9;">${account.Description}</td>
+        `;
+        
+        tr.addEventListener('click', function() {
+          tbody.querySelectorAll('tr').forEach(r => r.style.background = '');
+          this.style.background = '#e0e7ff';
+        });
+        
+        tr.addEventListener('dblclick', function() {
+          document.getElementById('contraAccountIdField').value = account.AccountID;
+          document.getElementById('contraAccountSearchModal').remove();
+        });
+        
+        tbody.appendChild(tr);
+      }
+    });
+  };
+  
+  window.selectContraAccount = function() {
+    const selectedRow = document.querySelector('#contraAccountSearchResults tr[style*="e0e7ff"]');
+    if (selectedRow) {
+      const accountId = selectedRow.cells[0].textContent;
+      document.getElementById('contraAccountIdField').value = accountId;
+      document.getElementById('contraAccountSearchModal').remove();
+    } else {
+      alert('Please select an account first');
+    }
   };
   
   // Populate GL Sub Type Group dropdown on page load

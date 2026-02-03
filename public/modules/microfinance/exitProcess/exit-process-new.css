@@ -15,6 +15,11 @@
     --radius: 3px;
     --shadow-sm: 0 6px 16px rgba(44, 62, 80, 0.06);
     --transition: all 0.2s ease;
+
+    /* Attached-forms (Exit Types / Bank Account Maintenance) label + field feel */
+    --cm-primary-900: #0f172a;
+    --cm-primary-500: #5b9fd9;
+    --cm-border: rgba(91, 159, 217, 0.18);
 }
 
 * {
@@ -35,7 +40,7 @@ body {
 
 .module-layout {
     display: grid;
-    grid-template-columns: 1fr 120px;
+    grid-template-columns: 1fr 160px;
     min-height: 100vh;
     background: rgba(255, 255, 255, 0.85);
     align-items: flex-start;
@@ -45,6 +50,201 @@ body {
     flex: 1;
     padding: 10px;
     overflow: auto;
+}
+
+/* --------------------------------------------------------------------------
+   Middle content theme (labels + controls)
+   - Scoped to .exit-process-surface so right action controls stay unchanged.
+----------------------------------------------------------------------------*/
+
+.exit-process-surface {
+    padding: 0;
+}
+
+.exit-process-surface .card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.exit-process-surface .card-body {
+    padding: 10px;
+}
+
+.exit-process-surface .card-header {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: var(--white);
+    padding: 4px 8px;
+    font-weight: 700;
+    font-size: 10.5px;
+    text-transform: none;
+    letter-spacing: 0;
+    border: 1px solid var(--primary-dark);
+    border-radius: 4px 4px 0 0;
+    box-shadow: none;
+    margin: 0;
+}
+
+.exit-process-surface .card-header.legacy-bar {
+    background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
+    border: 1px solid var(--primary-dark);
+    border-radius: 4px 4px 0 0;
+}
+
+.exit-process-surface .card-header i {
+    font-size: 12px;
+    color: inherit;
+}
+
+.exit-process-surface .form-grid {
+    row-gap: 12px;
+    column-gap: 18px;
+}
+
+.exit-process-surface .form-grid.two-col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.exit-process-surface .form-grid.three-col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Top-label presentation like attached forms */
+.exit-process-surface .form-control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+}
+
+/* Override the legacy "label-left" alignment for Exit Details */
+.exit-process-surface .exit-details-grid .form-control-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.exit-process-surface .form-label {
+    margin: 0;
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #374151;
+    text-align: left;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.exit-process-surface .form-label i {
+    display: none;
+}
+
+.exit-process-surface .form-control,
+.exit-process-surface select.form-control,
+.exit-process-surface input.form-control {
+    min-height: 1.85rem;
+    height: auto;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 0.25rem;
+    border: 1px solid var(--cm-border);
+    background: #ffffff;
+    color: var(--cm-primary-900);
+    box-shadow: none;
+}
+
+/* Placeholders should be subtle (labels remain primary) */
+.exit-process-surface .form-control::placeholder,
+.exit-process-surface input.form-control::placeholder,
+.exit-process-surface textarea.form-control::placeholder,
+.exit-process-surface select.form-control::placeholder {
+    color: rgba(55, 65, 81, 0.55);
+}
+
+.exit-process-surface .segmented-input input::placeholder {
+    color: rgba(55, 65, 81, 0.55);
+}
+
+.exit-process-surface .form-control:focus,
+.exit-process-surface select.form-control:focus,
+.exit-process-surface textarea.form-control:focus {
+    outline: none;
+    border-color: var(--cm-primary-500);
+    box-shadow: 0 0 0 3px rgba(91, 159, 217, 0.18);
+}
+
+.exit-process-surface .form-control:disabled,
+.exit-process-surface select.form-control:disabled {
+    background: #ffffff;
+    color: var(--cm-primary-900);
+    opacity: 0.75;
+}
+
+/* Make segmented inputs match the same field chrome */
+.exit-process-surface .segmented-input {
+    border-radius: 0.25rem;
+    border-color: var(--cm-border);
+}
+
+.exit-process-surface .segmented-input:focus-within {
+    border-color: var(--cm-primary-500);
+    box-shadow: 0 0 0 3px rgba(91, 159, 217, 0.18);
+}
+
+.exit-process-surface .segmented-input input {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--cm-primary-900);
+}
+
+.exit-process-surface .segmented-input .description-part {
+    background: rgba(245, 247, 250, 0.65);
+}
+
+.exit-process-surface .segmented-input .search-btn {
+    color: var(--cm-primary-500);
+}
+
+/* Tabs inside the middle surface: cleaner and more compact */
+.exit-process-surface .tabs {
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--cm-border);
+}
+
+.exit-process-surface .tab-button {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    color: #374151;
+}
+
+.exit-process-surface .tab-button.active {
+    color: var(--cm-primary-500);
+    border-bottom-color: var(--cm-primary-500);
+}
+
+/* Tables in the middle surface */
+.exit-process-surface .table-wrapper-legacy {
+    background: #ffffff;
+    border-color: var(--cm-border);
+}
+
+.exit-process-surface .table-legacy {
+    border-color: var(--cm-border);
+}
+
+.exit-process-surface .table-legacy thead {
+    background: rgba(245, 247, 250, 0.75);
+}
+
+.exit-process-surface .table-legacy th,
+.exit-process-surface .table-legacy td {
+    border-bottom-color: var(--cm-border);
 }
 
 /* Status Messages */
@@ -130,6 +330,24 @@ body {
     gap: 6px;
 }
 
+.card.card-legacy {
+    border-radius: 0;
+}
+
+.card-header.legacy-bar {
+    background: #1f79c7;
+    color: var(--white);
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.card-body.card-body-tight {
+    padding: 0;
+}
+
 .card-header i {
     font-size: 12px;
 }
@@ -174,6 +392,36 @@ body {
     display: block;
 }
 
+/* Legacy sub-header inside tab panels */
+.legacy-subheader {
+    background: #1f79c7;
+    color: var(--white);
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid #9bbce0;
+    border-bottom: none;
+    margin: 0;
+}
+
+.legacy-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 10px 0 0;
+}
+
+.legacy-total-label {
+    font-size: 11px;
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+.legacy-total-input {
+    max-width: 180px;
+}
+
 /* Form Grid Layouts */
 .form-grid {
     display: grid;
@@ -198,6 +446,18 @@ body {
     flex-direction: row;
     align-items: center;
     gap: 8px;
+}
+
+/* Perfect alignment for Exit Details tab inputs */
+.exit-details-grid .form-control-group {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    align-items: center;
+    column-gap: 10px;
+}
+
+.exit-details-grid .form-label {
+    min-width: 0;
 }
 
 .form-label {
@@ -388,23 +648,41 @@ textarea.form-control {
 
 /* Action Panel */
 .action-panel {
-    width: 120px;
-    background: #E9ECF2;
-    padding: 10px;
+    width: 160px;
+    background: var(--secondary);
+    padding: 8px 6px;
     display: flex;
     flex-direction: column;
     border-left: 1px solid var(--border);
     height: 100vh;
     position: sticky;
     top: 0;
-    overflow: hidden;
+    overflow-y: auto;
 }
 
-.action-buttons {
+.action-panel-top {
+    display: flex;
+    justify-content: center;
+    padding: 0;
+    background: transparent;
+    border: none;
+    min-height: auto;
+    align-items: center;
+}
+
+.action-panel-bottom {
+    margin-top: auto;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin-top: auto;
+    padding-top: 10px;
+}
+
+/* Nudge action buttons up slightly (about one button height) */
+@media (min-width: 769px) {
+    .action-panel-bottom {
+        transform: translateY(-32px);
+    }
 }
 
 .btn-action {
@@ -417,10 +695,10 @@ textarea.form-control {
     font-size: 11px;
     font-family: inherit;
     transition: var(--transition);
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 0;
 }
 
 .btn-action:hover:not(:disabled) {
@@ -438,57 +716,43 @@ textarea.form-control {
     box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.16);
 }
 
-.btn-action i {
-    font-size: 13px;
-}
-
-/* Action button color mapping */
-.action-buttons .btn-action:nth-child(1) {
+/* Action button color mapping (Bank Account Maintenance theme) */
+.action-panel #btnView.btn-action {
     border-color: var(--info);
     color: var(--info);
 }
 
-.action-buttons .btn-action:nth-child(1):hover:not(:disabled) {
+.action-panel #btnView.btn-action:hover:not(:disabled) {
     background: var(--info);
     color: var(--white);
 }
 
-.action-buttons .btn-action:nth-child(2) {
+.action-panel #btnAdd.btn-action {
     border-color: var(--success);
     color: var(--success);
 }
 
-.action-buttons .btn-action:nth-child(2):hover:not(:disabled) {
+.action-panel #btnAdd.btn-action:hover:not(:disabled) {
     background: var(--success);
     color: var(--white);
 }
 
-.action-buttons .btn-action:nth-child(3) {
-    border-color: var(--warning);
-    color: var(--warning);
+.action-panel #btnSave.btn-action {
+    border-color: var(--success);
+    color: var(--success);
 }
 
-.action-buttons .btn-action:nth-child(3):hover:not(:disabled) {
-    background: var(--warning);
+.action-panel #btnSave.btn-action:hover:not(:disabled) {
+    background: var(--success);
     color: var(--white);
 }
 
-.action-buttons .btn-action:nth-child(4) {
-    border-color: var(--danger);
-    color: var(--danger);
-}
-
-.action-buttons .btn-action:nth-child(4):hover:not(:disabled) {
-    background: var(--danger);
-    color: var(--white);
-}
-
-.action-buttons .btn-action:nth-child(5) {
+.action-panel #btnPrint.btn-action {
     border-color: var(--primary);
     color: var(--primary);
 }
 
-.action-buttons .btn-action:nth-child(5):hover:not(:disabled) {
+.action-panel #btnPrint.btn-action:hover:not(:disabled) {
     background: var(--primary);
     color: var(--white);
 }
@@ -499,28 +763,85 @@ textarea.form-control {
     margin-top: 10px;
 }
 
-table {
+.table-wrapper-legacy {
+    margin-top: 0;
+    border-top: 1px solid #9bbce0;
+    border-bottom: 1px solid #9bbce0;
+    background: #edf5ff;
+}
+
+.table-legacy {
+    border-left: 1px solid #9bbce0;
+    border-right: 1px solid #9bbce0;
+}
+
+.table-legacy thead {
+    background: #dbeaf9;
+}
+
+.table-legacy th,
+.table-legacy td {
+    border-bottom: 1px solid #9bbce0;
+}
+
+.table-legacy td.empty-row {
+    padding: 10px 8px;
+    color: #2f3b4a;
+}
+
+/* Portfolio layout to mimic legacy grouping */
+.portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.portfolio-col {
+    display: grid;
+    gap: 8px;
+}
+
+/* Labels are top-aligned now; avoid forcing legacy fixed label widths */
+.portfolio-grid .form-label {
+    min-width: 0;
+}
+
+.exit-process-surface table {
     width: 100%;
     border-collapse: collapse;
     font-size: 11px;
     background: var(--white);
 }
 
-table th,
-table td {
+.exit-process-surface table th,
+.exit-process-surface table td {
     padding: 6px 8px;
     text-align: left;
     border-bottom: 1px solid var(--border);
+
 }
 
-table thead {
+/* Lookup modal (Center search) */
+.lookup-modal .modal-dialog {
+    max-width: 820px;
+}
+
+.lookup-modal .table tbody tr {
+    cursor: pointer;
+}
+
+.lookup-modal .table tbody tr:hover {
+    background: #f2f7ff;
+}
+
+.exit-process-surface table thead {
     background: var(--secondary);
     position: sticky;
     top: 0;
     z-index: 1;
 }
 
-table th {
+.exit-process-surface table th {
     font-weight: 600;
     color: var(--text-dark);
     text-transform: uppercase;
@@ -528,19 +849,19 @@ table th {
     letter-spacing: 0.3px;
 }
 
-table td {
+.exit-process-surface table td {
     color: var(--text-gray);
 }
 
-table tbody tr {
+.exit-process-surface table tbody tr {
     transition: var(--transition);
 }
 
-table tbody tr:hover {
+.exit-process-surface table tbody tr:hover {
     background: var(--secondary);
 }
 
-table tbody tr.selected {
+.exit-process-surface table tbody tr.selected {
     background: #E3F2FD;
 }
 
@@ -555,21 +876,26 @@ input[type="checkbox"] {
 /* Responsive Design */
 @media (max-width: 1200px) {
     .module-layout {
-        grid-template-columns: 1fr 100px;
+        grid-template-columns: 1fr 140px;
     }
 
     .action-panel {
-        width: 100px;
+        width: 140px;
     }
 }
 
 @media (max-width: 992px) {
     .module-layout {
-        grid-template-columns: 1fr 100px;
+        grid-template-columns: 1fr 140px;
     }
 
     .form-grid.three-col {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .portfolio-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
     }
 }
 
@@ -587,6 +913,24 @@ input[type="checkbox"] {
         border-top: 1px solid var(--border);
     }
 
+    .action-panel-top {
+        min-height: auto;
+        width: 100%;
+        margin-bottom: 8px;
+    }
+
+    .action-panel-bottom {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+        margin-top: 0;
+        padding-top: 0;
+    }
+
+    .action-panel-bottom .btn-action {
+        flex: 1 1 calc(33.333% - 6px);
+    }
+
     .action-buttons .btn-action {
         flex: 1 1 calc(50% - 6px);
         min-width: 100px;
@@ -597,9 +941,19 @@ input[type="checkbox"] {
         grid-template-columns: 1fr;
     }
 
+    .portfolio-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
     .form-control-group {
         flex-direction: column;
         align-items: flex-start;
+    }
+
+    .exit-details-grid .form-control-group {
+        grid-template-columns: 1fr;
+        align-items: stretch;
     }
 
     .form-label {

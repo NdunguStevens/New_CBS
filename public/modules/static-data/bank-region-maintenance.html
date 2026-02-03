@@ -6,10 +6,7 @@
   <title>Region Maintenance - Static Data</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="../../assets/css/styles.css">
-  <link rel="stylesheet" href="../../assets/css/maincss.css">
-  <link rel="stylesheet" href="bank-region-maintenance.css">
+  <link rel="stylesheet" href="../../assets/css/styles.css">>
 </head>
 <body data-page="bank-region-maintenance">
   <!-- Toast Container -->
@@ -17,8 +14,8 @@
 
   <div class="window">
     <!-- Main Container -->
-    <div class="main-container">
-      <!-- Form Content (No sidebar for this simple form) -->
+    <div class="main-container main-container--no-sidebar">
+      <!-- Form Content -->
       <div class="form-content">
         <div class="form-card" data-main-form>
           <!-- Region Search Section -->
@@ -52,18 +49,18 @@
               </button>
             </div>
             <div class="section-content" data-section-content>
-              <div class="branches-table-container">
-                <table class="branches-table">
-                  <thead>
+              <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover">
+                  <thead class="table-light">
                     <tr>
-                      <th class="col-checkbox"><input type="checkbox" id="selectAllBranches" class="bs-checkbox" aria-label="Select All"></th>
-                      <th class="col-branch-id">Branch ID</th>
-                      <th class="col-branch-name">Branch Name</th>
+                      <th style="width: 40px;"><input type="checkbox" id="selectAllBranches" class="form-check-input" aria-label="Select All"></th>
+                      <th>Branch ID</th>
+                      <th>Branch Name</th>
                     </tr>
                   </thead>
                   <tbody id="branches-tbody">
                     <tr>
-                      <td colspan="3" class="no-records">No records to display. Please select a region.</td>
+                      <td colspan="3" class="text-center text-muted">No records to display. Please select a region.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -110,16 +107,17 @@
       <!-- Right Action Panel -->
       <div class="action-panel">
         <div class="action-buttons">
-          <button class="btn-action" type="button" data-action="view"><i class="fas fa-eye"></i><span>View</span></button>
-          <button class="btn-action" type="button" data-action="edit"><i class="fas fa-pencil-alt"></i><span>Edit</span></button>
-          <button class="btn-action" type="button" data-action="save"><i class="fas fa-check"></i><span>Save</span></button>
-          <button class="btn-action btn-cancel" type="button" data-action="cancel"><i class="fas fa-times-circle"></i><span>Cancel</span></button>
+          <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil"></i><span>Edit</span></button>
+          <button class="btn-action btn-action--success" type="button" data-action="save"><i class="bi bi-check-circle"></i><span>Save</span></button>
+          <button class="btn-action" type="button" data-action="cancel"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
         </div>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../assets/js/common/form-init.js"></script>
   <!-- Core Services -->
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/services/shared/coreApi.js"></script>

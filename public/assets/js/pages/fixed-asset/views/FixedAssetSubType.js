@@ -50,19 +50,18 @@
     let currentRecord = null;
     let currentUpdateCount = 0; // Track UpdateCount from fetched record
 
-    const getActionButton = (label) => {
-        const desired = String(label || '').trim().toLowerCase();
-        return Array.from(document.querySelectorAll('.cm-legacy-actions__group .cm-shell__action')).find(
-            (btn) => (btn.textContent || '').trim().toLowerCase() === desired
-        );
+    const isActionButton = (target) => {
+        const btn = target?.closest('.cm-shell__action');
+        if (!btn) return null;
+        if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
+        if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
+        if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };
+        if (btn.classList.contains('btn-delete')) return { btn, text: 'delete' };
+        if (btn.classList.contains('btn-save')) return { btn, text: 'save' };
+        if (btn.classList.contains('btn-cancel')) return { btn, text: 'cancel' };
+        const text = (btn.textContent || '').trim().toLowerCase();
+        return { btn, text };
     };
-
-    const viewBtn = getActionButton('View');
-    const addBtn = getActionButton('Add');
-    const editBtn = getActionButton('Edit');
-    const deleteBtn = getActionButton('Delete');
-    const saveBtn = getActionButton('Save');
-    const cancelBtn = getActionButton('Cancel');
 
     const setValue = (el, value) => {
         if (!el) return;
@@ -83,10 +82,9 @@
             console.log(`[FixedAssetSubType] Toast (${variant}): ${message}`);
             return;
         }
-        toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-        toast.classList.add(`alert-${variant}`);
         toast.textContent = message;
-        window.setTimeout(() => toast.classList.add("d-none"), 3000);
+        toast.className = `fa-alert show ${variant}`;
+        window.setTimeout(() => toast.classList.remove("show"), 5000);
     }
 
     const setButtonDisabled = (btn, disabled) => {
@@ -114,12 +112,19 @@
     const updateActionState = () => {
         const hasRecord = Boolean(currentRecord);
 
+        const viewBtn = document.querySelector('.btn-view');
+        const addBtn = document.querySelector('.btn-add');
+        const editBtn = document.querySelector('.btn-edit');
+        const deleteBtn = document.querySelector('.btn-delete');
+        const saveBtn = document.querySelector('.btn-save');
+        const cancelBtn = document.querySelector('.btn-cancel');
+
         if (mode === MODES.ADD) {
             setFormDisabled(false);
             setButtonDisabled(viewBtn, false);
             setButtonDisabled(addBtn, false);
-            setButtonDisabled(editBtn, false);
-            setButtonDisabled(deleteBtn, false);
+            setButtonDisabled(editBtn, true);
+            setButtonDisabled(deleteBtn, true);
             setButtonDisabled(saveBtn, false);
             setButtonDisabled(cancelBtn, false);
             return;
@@ -510,13 +515,38 @@
     const init = async () => {
         await loadAssetTypes();
 
-        // Bind action buttons
-        if (viewBtn) viewBtn.addEventListener('click', handleView);
-        if (addBtn) addBtn.addEventListener('click', handleAdd);
-        if (editBtn) editBtn.addEventListener('click', handleEdit);
-        if (saveBtn) saveBtn.addEventListener('click', handleSave);
-        if (deleteBtn) deleteBtn.addEventListener('click', handleDelete);
-        if (cancelBtn) cancelBtn.addEventListener('click', handleCancel);
+        // Centralized Click Handler
+        document.addEventListener('click', async (e) => {
+            const action = isActionButton(e.target);
+            if (!action) return;
+            if (action.btn.disabled) return;
+            e.preventDefault();
+
+            if (action.text === 'view') {
+                handleView(e);
+                return;
+            }
+            if (action.text === 'add') {
+                handleAdd(e);
+                return;
+            }
+            if (action.text === 'edit' || action.text === 'update') {
+                handleEdit(e);
+                return;
+            }
+            if (action.text === 'save') {
+                handleSave(e);
+                return;
+            }
+            if (action.text === 'cancel') {
+                handleCancel(e);
+                return;
+            }
+            if (action.text === 'delete') {
+                handleDelete(e);
+                return;
+            }
+        });
 
         // Set initial state
         updateActionState();

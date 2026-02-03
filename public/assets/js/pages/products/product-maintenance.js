@@ -317,7 +317,7 @@ function initializeProductMaintenancePage() {
             if (Array.isArray(accountingRuleData)) {
               select.innerHTML = '<option value="">--Select--</option>';
               for (const row of accountingRuleData) {
-                const value = row.SubCodeID ?? row.AccountingRuleID ?? row.Code ?? row.Value ?? row.ProductID;
+                const value = row.AccountingRuleID ?? row.SubCodeID ?? row.Code ?? row.Value ?? row.ProductID;
                 const label = row.CodeDescription ?? row.AccountingRuleName ?? row.Description ?? row.Label ?? value;
                 if (!value) continue;
 
@@ -352,7 +352,7 @@ function initializeProductMaintenancePage() {
             if (Array.isArray(accountClassData)) {
               select.innerHTML = '<option value="">--Select--</option>';
               for (const row of accountClassData) {
-                const value = row.SubCodeID ?? row.AccountClassID ?? row.Code ?? row.Value ?? row.ProductID;
+                const value = row.ProductClassID ?? row.AccountClassID ?? row.SubCodeID ?? row.Code ?? row.Value ?? row.ProductID;
                 const label = row.CodeDescription ?? row.AccountClassName ?? row.Description ?? row.Label ?? value;
                 if (!value) continue;
 
@@ -428,7 +428,7 @@ function initializeProductMaintenancePage() {
         if (!select) return;
 
         try {
-          const options = await LookupService.getSystemCodeOptions('CustomerRestrictionID');
+          const options = await LookupService.getSystemCodeOptions('ClientTypeID');
           if (Array.isArray(options)) {
             select.innerHTML = '<option value="">--Select--</option>';
             for (const opt of options) {
@@ -441,6 +441,7 @@ function initializeProductMaintenancePage() {
               optionEl.textContent = String(label);
               select.appendChild(optionEl);
             }
+            console.log(`  ✓ CustomerRestriction dropdown populated with ${options.length} options from ClientTypeID`);
           }
         } catch (error) {
           console.warn('⚠ Could not load CustomerRestrictions:', error.message);
@@ -612,6 +613,31 @@ function initializeProductMaintenancePage() {
         });
       }
 
+      function showToast(message, type = 'success') {
+        // Remove any existing toast
+        const existingToast = document.querySelector('.toast-notification');
+        if (existingToast) {
+          existingToast.remove();
+        }
+
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = `toast-notification toast-${type}`;
+        toast.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i> ${message}`;
+        
+        // Add to body
+        document.body.appendChild(toast);
+        
+        // Show toast with animation
+        setTimeout(() => toast.classList.add('show'), 10);
+        
+        // Hide and remove after 4 seconds
+        setTimeout(() => {
+          toast.classList.remove('show');
+          setTimeout(() => toast.remove(), 300);
+        }, 4000);
+      }
+
       async function handleView() {
         console.log('🔍 View button clicked');
         const productIDRaw = document.getElementById('ProductID').value;
@@ -637,24 +663,30 @@ function initializeProductMaintenancePage() {
           console.log('  Data:', result.data);
           console.log('  Message:', result.message);
 
-          // Check if product data exists
-          const hasData = result.data && (
-            (Array.isArray(result.data) && result.data.length > 0) ||
-            (result.data.Details01 && Array.isArray(result.data.Details01) && result.data.Details01.length > 0) ||
-            (result.data.Details && Array.isArray(result.data.Details) && result.data.Details.length > 0) ||
-            (result.data.ProductID && result.data.ProductID.trim() !== '')
-          );
+          // Check if product data exists - Details01 is the primary indicator
+          const hasData = result.data && 
+            result.data.Details01 && 
+            Array.isArray(result.data.Details01) && 
+            result.data.Details01.length > 0;
+
+          console.log('  Has Data (Details01 check):', hasData);
+          console.log('  Details01 length:', result.data?.Details01?.length);
 
           if (result.success && hasData) {
             currentProduct = result.data;
             displayProductDetails(result.data);
             enableFormFields(false);
             isEditMode = false;
+            
+            // Enable Edit button after successful view
+            const editBtn = document.querySelector('[data-shell-mode="Update"]');
+            if (editBtn) editBtn.disabled = false;
+            
             console.log('✓ Product loaded successfully');
           } else {
-            // Product does not exist
-            console.warn('⚠ Product does not exist');
-            alert(`Product ID "${productID}" does not exist. Please add a new product.`);
+            // Product does not exist or no details found
+            console.warn('⚠ Product does not exist or has no details');
+            showToast('No details found for that product', 'error');
             clearForm();
             currentProduct = null;
             document.getElementById('ProductID').value = productID; // Keep the typed ID
@@ -672,7 +704,7 @@ function initializeProductMaintenancePage() {
           console.error("Error loading product:", error);
           console.error("  Error message:", error.message);
           console.error("  Error stack:", error.stack);
-          alert("Error loading product details: " + error.message);
+          showToast("Error loading product details: " + error.message, 'error');
         }
       }
 
@@ -752,6 +784,20 @@ function initializeProductMaintenancePage() {
           return;
         }
 
+        // Validate Valid From and Valid To
+        const validFrom = document.getElementById('ValidFrom')?.value;
+        const validTo = document.getElementById('ValidTo')?.value;
+
+        if (!validFrom) {
+          showToast('Please enter Valid From', 'error');
+          return;
+        }
+
+        if (!validTo) {
+          showToast('Please enter Valid To', 'error');
+          return;
+        }
+
         const formData = getFormData();
         console.log('  Saving in', isEditMode ? 'UPDATE' : 'CREATE', 'mode');
         console.log('  Form data:', formData);
@@ -764,15 +810,15 @@ function initializeProductMaintenancePage() {
           console.log('  📦 Save response:', result);
 
           if (result.success) {
-            const message = isEditMode ? "Product updated successfully!" : "Product created successfully!";
+            const message = isEditMode ? "Data saved successfully" : "Product created successfully!";
             
-            // Show green success notification
-            showNotification(message, 'success');
+            // Show toast notification
+            showToast(message, 'success');
             
             console.log('  ✓', message);
             
-            // If we just created a product, load it to display
-            if (!isEditMode && productID) {
+            // Reload product data to reflect saved changes
+            if (productID) {
               try {
                 const viewResult = await ProductSBCACSService.getProductSB({
                   BankID: "00",
@@ -787,7 +833,7 @@ function initializeProductMaintenancePage() {
                   displayProductDetails(viewResult.data);
                 }
               } catch (err) {
-                console.warn('Could not reload product after creation:', err);
+                console.warn('Could not reload product after save:', err);
               }
             }
             
@@ -935,9 +981,56 @@ function initializeProductMaintenancePage() {
         const acctClassEl = document.getElementById('AccountClassID');
         const isCardAllowedEl = document.getElementById('isCardAllowed');
 
-        if (custRestrictionEl) custRestrictionEl.value = productData.CustomerRestriction || productData.customerRestriction || "";
-        if (acctRuleEl) acctRuleEl.value = productData.AccountingRule || productData.accountingRule || "";
-        if (acctClassEl) acctClassEl.value = productData.AccountClassID || productData.accountClassID || "";
+        if (custRestrictionEl) {
+          const custRestrValue = productData.CustomerRestriction || productData.customerRestriction || productData.ClientTypeID || "";
+          custRestrictionEl.value = custRestrValue;
+          console.log('🔍 CustomerRestriction set to:', custRestrValue, 'Found in dropdown:', custRestrictionEl.value === custRestrValue);
+        }
+        if (acctRuleEl) {
+          const acctRuleValue = productData.AccountingRuleID || "";
+          console.log('🔍 AccountingRule - Attempting to set value:', acctRuleValue);
+          console.log('🔍 AccountingRule - Available options:', Array.from(acctRuleEl.options).map(o => ({value: o.value, text: o.textContent})));
+          
+          if (acctRuleValue) {
+            // Find the description from comboData
+            let description = acctRuleValue; // Default to value if description not found
+            if (comboData && comboData.Details) {
+              const matchingRow = comboData.Details.find(row => 
+                row.AccountingRuleID === acctRuleValue || 
+                row.SubCodeID === acctRuleValue || 
+                row.Code === acctRuleValue
+              );
+              if (matchingRow) {
+                description = matchingRow.CodeDescription || matchingRow.AccountingRuleName || matchingRow.Description || matchingRow.Label || acctRuleValue;
+                console.log('✓ Found description for', acctRuleValue, ':', description);
+              }
+            }
+            
+            // Check if option exists
+            let existingOption = Array.from(acctRuleEl.options).find(opt => opt.value === acctRuleValue);
+            
+            if (existingOption) {
+              // Option exists - force update its text to show description
+              console.log('✓ Updating existing option text from', existingOption.textContent, 'to', description);
+              existingOption.textContent = description;
+            } else {
+              // Option doesn't exist - create it with description
+              console.warn('⚠️ AccountingRule option not found in dropdown, creating it:', acctRuleValue);
+              const newOption = document.createElement('option');
+              newOption.value = acctRuleValue;
+              newOption.textContent = description;
+              acctRuleEl.appendChild(newOption);
+            }
+            
+            acctRuleEl.value = acctRuleValue;
+            console.log('🔍 AccountingRule - Value after set:', acctRuleEl.value, 'Display text:', acctRuleEl.selectedOptions[0]?.textContent);
+          }
+        }
+        if (acctClassEl) {
+          const acctClassValue = productData.AccountClassID || productData.accountClassID || productData.ProductClassID || productData.AccountClass || "";
+          acctClassEl.value = acctClassValue;
+          console.log('🔍 AccountClassID set to:', acctClassValue, 'Found in dropdown:', acctClassEl.value === acctClassValue);
+        }
         if (isCardAllowedEl) isCardAllowedEl.checked = Boolean(productData.IsCardAllowed || productData.isCardAllowed);
 
         // Credit Interest Procedure

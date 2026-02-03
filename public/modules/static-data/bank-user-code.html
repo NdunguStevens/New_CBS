@@ -4,222 +4,155 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bank User Code</title>
+  <title>Bank User Code · Static Data</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.min.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
-  <style>
-    /* Layout adjustments */
-    body {
-      background-color: #f3f4f6; /* Match client maintenance bg */
-      padding: 1rem;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    .workspace-container {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 1rem;
-      height: 100%;
-    }
-
-    .main-panel {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        height: 100%;
-    }
-
-    .sidebar-panel {
-        width: 120px;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-    }
-
-    .form-header {
-      background: white;
-      border-radius: 0.5rem;
-      padding: 1rem;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-
-    .grid-container {
-        flex-grow: 1;
-        background: white;
-        border-radius: 0.5rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .footer-panel {
-        background: white;
-        border-radius: 0.5rem;
-        padding: 1rem;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 120px 1fr;
-      align-items: center;
-      margin-bottom: 0.5rem;
-    }
-
-    .form-row label {
-      font-weight: 600;
-      color: #374151;
-      font-size: 0.8rem;
-    }
-
-    .form-row label.required {
-        color: #0066cc;
-    }
-
-    .form-row label.required::after {
-        content: "*";
-        margin-left: 2px;
-    }
-
-    .action-bar {
-        background: #e5e7eb;
-        padding: 0.5rem;
-        display: flex;
-        gap: 0.5rem;
-        justify-content: center;
-        border-bottom: 1px solid #d1d5db;
-    }
-
-    .section-header {
-      background-color: #0066cc;
-      color: white;
-      padding: 0.5rem 1rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      border-radius: 0.5rem 0.5rem 0 0;
-    }
-
-    .legacy-btn {
-        width: 100%;
-        margin-bottom: 0.5rem;
-    }
-
-    /* Table styles */
-    .table thead th {
-        background-color: #f8f9fa;
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #4b5563;
-    }
-    .table tbody td {
-        font-size: 0.85rem;
-    }
-  </style>
 </head>
 
-<body class="client-maintenance copilot-theme" data-page="bank-user-code">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
+<body class="bank-user-code copilot-theme" data-page="static-data-bank-user-code">
+  <div class="window">
+    <form id="bank-user-code-form" autocomplete="off" novalidate>
+      <div class="main-container">
+        <!-- Sidebar purposefully omitted -->
+
+        <section class="form-content" aria-label="Bank User Code Content">
+          <div class="form-card">
+            <!-- Bank User Code Section -->
+            <div class="form-section" data-section="bank-user-code">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-key"></i>Bank User Code Search</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Bank User Code" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
+
+              <div class="section-content" data-section-content>
+                <div class="form-row">
+  <label class="label-blue" for="CodeID">Code ID</label>
+  <div class="kairo-user-control" data-kairo-lookup-control>
+    <input type="text" class="kairo-user-control__id" id="CodeID" name="CodeID" aria-label="Code ID" data-always-enabled />
+    <input type="text" class="kairo-user-control__name" id="CodeName" name="CodeName" aria-label="Code Name" placeholder="Code Name" readonly style="background-color: #f8f9fa;" />
+    <button type="button" class="btn-lookup kairo-user-control__lookup" aria-label="Search Code" data-always-enabled>
+      <i class="bi bi-search"></i>
+    </button>
   </div>
-  <div class="workspace-container">
-
-    <!-- Main Content -->
-    <div class="main-panel">
-
-      <!-- Top Form -->
-      <div class="form-header">
-         <div class="form-row">
-            <label class="required" for="CodeID">ID</label>
-            <div class="input-group input-group-sm">
-                <input type="text" class="form-control" id="CodeID">
-                <button class="btn btn-outline-primary" type="button"><i class="bi bi-search"></i></button>
+</div>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="SubCode">Sub Code</label>
+                    <input type="text" class="bs-input-text" id="SubCode" name="SubCode" />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="Description">Description</label>
+                    <input type="text" class="bs-input-text" id="Description" name="Description" />
+                  </div>
+                </div>
+              </div>
             </div>
-         </div>
-         <div class="form-row">
-            <label for="SubCode">Sub Code</label>
-            <input type="text" class="form-control form-control-sm" id="SubCode">
-         </div>
-         <div class="form-row">
-            <label class="required" for="Description">Description</label>
-            <input type="text" class="form-control form-control-sm" id="Description">
-         </div>
 
-         <div class="d-flex justify-content-center gap-2 mt-3 pt-3 border-top">
-            <button class="btn btn-light border btn-sm px-3">New</button>
-            <button class="btn btn-light border btn-sm px-3">Alter</button>
-            <button class="btn btn-light border btn-sm px-3">Remove</button>
-            <button class="btn btn-light border btn-sm px-3">Update</button>
-            <button class="btn btn-light border btn-sm px-3">Clear</button>
-         </div>
-      </div>
+            <!-- Sub Code Details Section -->
+            <div class="form-section" data-section="sub-code-details">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-table"></i> Sub Code Details</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Sub Code Details" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
 
-      <!-- Grid -->
-      <div class="grid-container">
-        <div class="table-responsive h-100">
-           <table class="table table-hover mb-0">
-             <thead class="table-light sticky-top">
-               <tr>
-                 <th>Sub Code ID</th>
-                 <th>Description</th>
-               </tr>
-             </thead>
-             <tbody>
-               <tr>
-                 <td colspan="2" class="text-center text-muted py-4">No records to display.</td>
-               </tr>
-             </tbody>
-           </table>
-        </div>
-      </div>
-
-      <!-- Footer "Behind The Scene" -->
-      <div class="footer-panel">
-        <h6 class="text-primary mb-3 small fw-bold text-uppercase border-bottom pb-2">Behind The Scene</h6>
-        <div class="row g-2">
-            <div class="col-md-6">
-                <div class="form-row">
-                    <label>Created By</label>
-                    <input type="text" class="form-control form-control-sm" readonly aria-label="Created By">
+              <div class="section-content" data-section-content>
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0">
+                    <thead style="background: #f8f9fa;">
+                      <tr>
+                        <th scope="col">Sub Code ID</th>
+                        <th scope="col">Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="2" class="text-center text-muted py-4">No records to display.</td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
-                <div class="form-row">
-                    <label>Created On</label>
-                    <input type="text" class="form-control form-control-sm" readonly aria-label="Created On">
-                </div>
+              </div>
             </div>
-            <div class="col-md-6">
-                <div class="form-row">
-                    <label>Supervised By</label>
-                    <input type="text" class="form-control form-control-sm" readonly aria-label="Supervised By">
+
+            <!-- Behind The Scene Section -->
+            <div class="form-section" data-section="behind-scene">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-clock-history"></i> Behind The Scene</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
+
+              <div class="section-content" data-section-content>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="CreatedBy">Created By</label>
+                    <input type="text" class="bs-input-text" id="CreatedBy" name="CreatedBy" readonly />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="CreatedOn">Created On</label>
+                    <input type="text" class="bs-input-text" id="CreatedOn" name="CreatedOn" readonly />
+                  </div>
                 </div>
-                <div class="form-row">
-                    <label>Supervised On</label>
-                    <input type="text" class="form-control form-control-sm" readonly aria-label="Supervised On">
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="SupervisedBy">Supervised By</label>
+                    <input type="text" class="bs-input-text" id="SupervisedBy" name="SupervisedBy" readonly />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="SupervisedOn">Supervised On</label>
+                    <input type="text" class="bs-input-text" id="SupervisedOn" name="SupervisedOn" readonly />
+                  </div>
                 </div>
+              </div>
             </div>
-        </div>
+          </div>
+        </section>
+
+        <!-- Action Panel -->
+        <aside class="action-panel" aria-label="Actions">
+          <div class="action-buttons">
+            <button type="button" class="btn-action" data-buc-action="view"><i class="bi bi-eye me-1"></i>View</button>
+            <button type="button" class="btn-action" data-buc-action="add"><i class="bi bi-plus me-1"></i>Add</button>
+            <button type="button" class="btn-action" data-buc-action="edit"><i class="bi bi-pencil me-1"></i>Edit</button>
+            <button type="button" class="btn-action" data-buc-action="save" disabled><i class="bi bi-check me-1"></i>Save</button>
+            <button type="button" class="btn-action" data-buc-action="cancel" disabled><i class="bi bi-x me-1"></i>Cancel</button>
+          </div>
+        </aside>
       </div>
-
-      <div class="small text-muted border-top pt-1 text-end">BR.Net Web Banking</div>
-
-    </div>
-
-    <!-- Right Sidebar -->
-    <div class="sidebar-panel">
-      <button class="btn btn-secondary w-100 mb-2">View</button>
-      <button class="btn btn-secondary w-100 mb-2">Add</button>
-      <button class="btn btn-secondary w-100 mb-2">Edit</button>
-      <button class="btn btn-secondary w-100 mb-2">Save</button>
-      <button class="btn btn-secondary w-100">Cancel</button>
-    </div>
-
+    </form>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Section toggle functionality for collapsible sections
+      document.querySelectorAll('[data-section-toggle]').forEach(header => {
+        header.addEventListener('click', function(e) {
+          e.preventDefault();
+          const btn = header.querySelector('.section-toggle-btn');
+          const section = header.closest('[data-section]');
+          const content = section ? section.querySelector('[data-section-content]') : null;
+          
+          if (btn && content) {
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', !isExpanded);
+            content.hidden = isExpanded;
+            btn.querySelector('i').classList.toggle('bi-chevron-up');
+            btn.querySelector('i').classList.toggle('bi-chevron-down');
+          }
+        });
+      });
+    });
+  </script>
 </body>
 
 </html>

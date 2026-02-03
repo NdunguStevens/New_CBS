@@ -1,115 +1,390 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+<<<<<<< HEAD
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Center Attendance · MicroFinance</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201">
+</head>
+<body>
+    <!-- Toast Container -->
+    <div class="kairo-toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="window">
+        <!-- Main Container -->
+        <div class="main-container no-sidebar">
+
+            <!-- Form Content -->
+            <div class="form-content">
+                <div class="form-card" data-main-form>
+                    <!-- Attendance Details Section - Collapsible -->
+                    <div class="form-section" data-section="attendance-details">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-ui-checks-grid"></i>Attendance Details</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Attendance Details" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <form id="center-attendance-form" autocomplete="off" novalidate>
+                                <!-- Row 1: CenterID, Meeting Date -->
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Center ID</label>
+                                        <div class="kairo-control" data-kairo-control>
+                                            <input type="text" id="CenterId" class="kairo-control__id" aria-label="Center ID">
+                                            <input type="text" id="CenterName" class="kairo-control__name" aria-label="Center Name" readonly>
+                                            <button type="button" class="btn-lookup kairo-control__lookup" data-ca-lookup="center" aria-label="Lookup center"><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Meeting Date</label>
+                                        <div class="kairo-control" data-kairo-control>
+                                            <input type="text" id="MeetingDate" class="kairo-control__id" style="flex: 1;" aria-label="Meeting Date">
+                                            <button type="button" class="btn-lookup kairo-control__lookup" data-ca-lookup="meeting-date" aria-label="Lookup meeting date"><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Row 2: Officer ID, Meeting Place -->
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Officer ID</label>
+                                        <div class="kairo-user-control" data-kairo-user-control>
+                                            <input type="text" id="OfficerId" class="kairo-user-control__id" aria-label="Officer ID">
+                                            <input type="text" id="OfficerName" class="kairo-user-control__name" aria-label="Officer Name" readonly>
+                                            <button type="button" class="btn-lookup kairo-user-control__lookup" data-ca-lookup="officer" aria-label="Lookup officer"><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label>Meeting Place</label>
+                                        <input type="text" id="MeetingPlace" class="bs-input-text" aria-label="Meeting Place">
+                                    </div>
+                                </div>
+
+                                <!-- Row 3: Remarks -->
+                                <div class="form-row">
+                                    <label>Remarks</label>
+                                    <textarea id="Remarks" class="bs-textarea" aria-label="Remarks" rows="3"></textarea>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Attendance List Section - Collapsible -->
+                    <div class="form-section" data-section="attendance-list">
+                        <div class="section-header" data-section-toggle>
+                            <span class="section-header__title"><i class="bi bi-table"></i>Attendance List</span>
+                            <button type="button" class="section-toggle-btn" aria-label="Toggle Attendance List" aria-expanded="true">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div class="section-content" data-section-content>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Client ID</th>
+                                            <th>Client Name</th>
+                                            <th>Attendance Status</th>
+                                            <th>Payment Type Description</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendanceTableBody">
+                                        <tr>
+                                            <td colspan="4" class="text-center text-muted">No records to display</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <div class="nav-group">
+                    <button class="btn-nav green" aria-label="Previous Center"><i class="bi bi-chevron-left"></i></button>
+                    <span>Center</span>
+                    <button class="btn-nav green" aria-label="Next Center"><i class="bi bi-chevron-right"></i></button>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-action btn-view" type="button" onclick="handleView()" data-ca-action="view" title="View"><i class="bi bi-eye me-1"></i>View</button>
+                    <button class="btn-action" type="button" onclick="handleEdit()" data-ca-action="edit" title="Edit" disabled><i class="bi bi-pencil-square me-1"></i>Edit</button>
+                    <button class="btn-action" type="button" onclick="handleDelete()" data-ca-action="delete" title="Delete" disabled><i class="bi bi-trash me-1"></i>Delete</button>
+                    <button class="btn-action" type="button" onclick="handleSave()" data-ca-action="save" data-action="save" title="Save" disabled><i class="bi bi-check-lg me-1"></i>Save</button>
+                    <button class="btn-action btn-cancel" type="button" onclick="handleCancel()" data-ca-action="cancel" data-action="cancel" title="Cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../../assets/js/environment.js"></script>
+    <script src="../../../assets/js/auth/auth.config.js"></script>
+    <script src="../../../assets/js/auth/auth.service.js"></script>
+    <script src="../../../assets/js/services/shared/coreApi.js"></script>
+    <script src="../../../assets/js/services/shared/lookupService.js"></script>
+    <script src="../../../assets/js/services/microfinance/microfinanceService.js"></script>
+    <script src="../../../assets/js/app.js"></script>
+    <script src="center-attendance-new.js"></script>
+    <script>
+        // Initialize sidebar toggle and section interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Sidebar toggle
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('main-sidebar');
+            
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('collapsed');
+                    const isExpanded = !sidebar.classList.contains('collapsed');
+                    sidebarToggle.setAttribute('aria-expanded', isExpanded);
+                });
+            }
+
+            // Nav section toggles
+            document.querySelectorAll('.nav-arrow--card').forEach(arrow => {
+                arrow.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const section = this.closest('.nav-section');
+                    const items = section.querySelector('.nav-items--card');
+                    const isOpen = section.classList.toggle('is-open');
+                    
+                    this.setAttribute('aria-expanded', isOpen);
+                    items.hidden = !isOpen;
+                    
+                    const icon = this.querySelector('i');
+                    icon.className = isOpen ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+                });
+            });
+
+            // Section toggles for form sections
+            document.querySelectorAll('[data-section-toggle]').forEach(header => {
+                header.addEventListener('click', function() {
+                    const section = this.closest('.form-section');
+                    const content = section.querySelector('[data-section-content]');
+                    const btn = this.querySelector('.section-toggle-btn');
+                    const icon = btn.querySelector('i');
+                    const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+                    
+                    btn.setAttribute('aria-expanded', !isExpanded);
+                    content.hidden = isExpanded;
+                    icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+                });
+            });
+
+            // Sidebar item click handlers
+            document.querySelectorAll('.sidebar-item[data-dataentry]').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+=======
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Center Attendance · MicroFinance</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="center-attendance-new.css" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+
+  <style>
+    /* Center Attendance: remove the blue window/title background */
+    body[data-page="center-attendance"] .window {
+      background: #ffffff;
+    }
+
+    body[data-page="center-attendance"] .title-bar {
+      background: #ffffff;
+      color: #0f172a;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+    }
+
+    body[data-page="center-attendance"] .title-btn {
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #0f172a;
+    }
+
+    body[data-page="center-attendance"] .title-btn:hover {
+      background: rgba(15, 23, 42, 0.1);
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+
+    /* Center Attendance: lookup modal styling (EXACT SearchModal colors used by Account Maintenance SearchService) */
+    body[data-page="center-attendance"] {
+      --ca-searchmodal-bar-bg: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);
+      --ca-searchmodal-grid-head-bg: linear-gradient(to bottom, #4a90e2, #357abd);
+      --ca-searchmodal-grid-head-border: #2868ab;
+      --ca-searchmodal-row-even: #e8f4ff;
+      --ca-searchmodal-row-hover: #d0e8ff;
+      --ca-searchmodal-btn-bg: #e0e0e0;
+      --ca-searchmodal-btn-border: #999;
+    }
+
+    body[data-page="center-attendance"] #caCenterLookupModal .modal-header.bg-primary,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .modal-header.bg-primary,
+    body[data-page="center-attendance"] #caOfficerLookupModal .modal-header.bg-primary,
+    body[data-page="center-attendance"] #caCenterLookupModal .modal-footer.bg-primary,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .modal-footer.bg-primary,
+    body[data-page="center-attendance"] #caOfficerLookupModal .modal-footer.bg-primary {
+      background: var(--ca-searchmodal-bar-bg) !important;
+      border-color: #e0e0e0 !important;
+      color: #ffffff !important;
+    }
+
+    body[data-page="center-attendance"] #caCenterLookupModal .cm-lookup__table thead tr,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .cm-lookup__table thead tr,
+    body[data-page="center-attendance"] #caOfficerLookupModal .cm-lookup__table thead tr {
+      background: var(--ca-searchmodal-grid-head-bg) !important;
+      color: #ffffff !important;
+    }
+
+    body[data-page="center-attendance"] #caCenterLookupModal .cm-lookup__table thead th,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .cm-lookup__table thead th,
+    body[data-page="center-attendance"] #caOfficerLookupModal .cm-lookup__table thead th {
+      background: transparent !important;
+      color: #ffffff !important;
+      border-color: var(--ca-searchmodal-grid-head-border) !important;
+      font-weight: 600;
+    }
+
+    body[data-page="center-attendance"] #caCenterLookupModal .cm-lookup__table thead th:first-child,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .cm-lookup__table thead th:first-child,
+    body[data-page="center-attendance"] #caOfficerLookupModal .cm-lookup__table thead th:first-child {
+      width: 40px;
+      text-align: center;
+    }
+
+    body[data-page="center-attendance"] #caCenterLookupModal .cm-lookup__table tbody td:first-child,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .cm-lookup__table tbody td:first-child,
+    body[data-page="center-attendance"] #caOfficerLookupModal .cm-lookup__table tbody td:first-child {
+      text-align: center;
+      font-weight: 600;
+      color: #111827;
+    }
+
+    /* Zebra striping: 1st row white, 2nd row blueish (match SearchModal) */
+    body[data-page="center-attendance"] #caCenterLookupModal .cm-lookup__table.table-striped > tbody > tr:nth-of-type(odd) > *,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .cm-lookup__table.table-striped > tbody > tr:nth-of-type(odd) > *,
+    body[data-page="center-attendance"] #caOfficerLookupModal .cm-lookup__table.table-striped > tbody > tr:nth-of-type(odd) > * {
+      background-color: #ffffff !important;
+    }
+
+    body[data-page="center-attendance"] #caCenterLookupModal .cm-lookup__table.table-striped > tbody > tr:nth-of-type(even) > *,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .cm-lookup__table.table-striped > tbody > tr:nth-of-type(even) > *,
+    body[data-page="center-attendance"] #caOfficerLookupModal .cm-lookup__table.table-striped > tbody > tr:nth-of-type(even) > * {
+      background-color: var(--ca-searchmodal-row-even) !important;
+    }
+
+    body[data-page="center-attendance"] #caCenterLookupModal .cm-lookup__table tbody tr:hover > *,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .cm-lookup__table tbody tr:hover > *,
+    body[data-page="center-attendance"] #caOfficerLookupModal .cm-lookup__table tbody tr:hover > * {
+      background-color: var(--ca-searchmodal-row-hover) !important;
+    }
+
+    /* Match SearchModal grey buttons (Search + OK) */
+    body[data-page="center-attendance"] #caCenterLookupModal [data-ca-center-action="search"],
+    body[data-page="center-attendance"] #caMeetingDateLookupModal [data-ca-meetingdate-action="search"],
+    body[data-page="center-attendance"] #caOfficerLookupModal [data-ca-officer-action="search"],
+    body[data-page="center-attendance"] #caCenterLookupModal .modal-footer.bg-primary .btn,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal .modal-footer.bg-primary .btn,
+    body[data-page="center-attendance"] #caOfficerLookupModal .modal-footer.bg-primary .btn {
+      padding: 6px 28px !important;
+      background: var(--ca-searchmodal-btn-bg) !important;
+      border: 1px solid var(--ca-searchmodal-btn-border) !important;
+      border-radius: 3px !important;
+      cursor: pointer;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      color: #111827 !important;
+      box-shadow: none !important;
+    }
+
+    body[data-page="center-attendance"] #caCenterLookupModal [data-ca-center-action="search"]:hover,
+    body[data-page="center-attendance"] #caMeetingDateLookupModal [data-ca-meetingdate-action="search"]:hover,
+    body[data-page="center-attendance"] #caOfficerLookupModal [data-ca-officer-action="search"]:hover {
+      background: #d5d5d5 !important;
+    }
+  </style>
 </head>
 
-<body>
-  <div class="module-shell">
-    <div class="module-layout">
-      <!-- Sidebar Menu -->
-      <aside class="sidebar-menu">
-        <div class="menu-section">
-          <div class="menu-toggle">
-            <span class="menu-label"><i class="bi bi-pencil-square me-2"></i> DataEntry</span>
-            <button type="button" class="menu-arrow" aria-label="Toggle DataEntry" aria-expanded="true" aria-controls="menu-dataentry"><i class="bi bi-chevron-up"></i></button>
-          </div>
-          <div class="menu-items" id="menu-dataentry">
-            <div class="menu-item" data-dataentry="center-attendance">
-              <i class="bi bi-ui-checks-grid me-2"></i>Center Attendance
-            </div>
-          </div>
-        </div>
+<body class="copilot-theme" data-page="center-attendance">
+  <div class="window" aria-label="Center Attendance">
+    <!-- Opaque overlay to fully hide the global glassmorphism (::before) effect on this screen -->
+    <div class="position-absolute top-0 bottom-0 start-0 end-0 bg-body-tertiary z-1" aria-hidden="true"></div>
 
-        <div class="menu-section">
-          <div class="menu-toggle">
-            <span class="menu-label"><i class="bi bi-clock-history me-2"></i> Recent Activities</span>
-            <button type="button" class="menu-arrow" aria-label="Toggle Recent Activities" aria-expanded="false" aria-controls="menu-recent"><i class="bi bi-chevron-down"></i></button>
+    <div class="title-bar position-relative z-2" role="banner" aria-label="Window title bar">
+    
+
+    <main class="main-container position-relative z-2 bg-body-tertiary p-0" aria-label="Center Attendance">
+      <div class="form-content pt-0 bg-body-tertiary" role="region" aria-label="Center Attendance form">
+        <div class="form-card" data-main-form>
+          <div id="statusMessage" class="alert alert-info d-none" role="alert" aria-live="polite" aria-atomic="true">
+            <i class="bi bi-info-circle me-2" aria-hidden="true"></i>
+            <span class="status-text">Status message appears here</span>
+            <button type="button" class="btn-close ms-auto" aria-label="Close"></button>
           </div>
-          <div class="menu-items" id="menu-recent" hidden></div>
-        </div>
-      </aside>
 
-      <div class="content">
-        <!-- Status Message -->
-        <div id="statusMessage" class="status hidden" role="alert">
-          <i class="bi bi-info-circle" aria-hidden="true"></i>
-          <span class="status-text">Status message appears here</span>
-          <button type="button" class="status-close" aria-label="Close">
-            <i class="bi bi-x"></i>
-          </button>
-        </div>
-
-        <form id="center-attendance-form" autocomplete="off" novalidate>
-          <!-- Attendance Details -->
-          <div class="card">
-            <div class="card-header">
-              <i class="bi bi-ui-checks-grid"></i>
-              Attendance Details
-            </div>
-            <div class="card-body">
-              <div class="container-fluid">
-                <!-- Row 1: CenterID, Meeting Date, and OfficerID (3 columns with search) -->
-                <div class="row g-3 mb-3">
+          <form id="center-attendance-form" autocomplete="off" novalidate>
+            <div class="form-section" data-section="attendance-details">
+              <div class="section-header" data-section-toggle aria-expanded="true">
+                <span class="section-header__title"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i>Attendance Details</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Attendance Details" aria-expanded="true">
+                  <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+                <div class="row g-1">
                   <div class="col-12 col-lg-4">
-                    <label for="CenterId" class="form-label required">Center ID</label>
-                    <div class="segmented-input">
-                      <div class="id-part">
-                        <input type="text" id="CenterId" name="CenterId" placeholder="ID">
-                      </div>
-                      <div class="divider"></div>
-                      <div class="description-part">
-                        <input type="text" id="CenterName" name="CenterName" placeholder="Center Name">
-                      </div>
-                      <button type="button" class="search-btn" data-ca-lookup="center" aria-label="Lookup center">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-                  
-                  <div class="col-12 col-lg-4">
-                    <label for="MeetingDate" class="form-label required">Meeting Date</label>
-                    <div class="input-with-action">
-                      <input type="text" id="MeetingDate" name="MeetingDate" class="form-control" placeholder="dd-Mmm-yyyy">
-                      <button type="button" class="btn-inline-search" data-ca-lookup="meeting-date" aria-label="Lookup meeting date">
-                        <i class="bi bi-search"></i>
+                    <label for="CenterId" class="form-label label-blue">Center ID <span class="text-danger">*</span></label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input type="text" id="CenterId" name="CenterId" class="kairo-control__id" aria-label="Center ID" placeholder="ID" />
+                      <input type="text" id="CenterName" name="CenterName" class="kairo-control__name" aria-label="Center Name" placeholder="Center Name" />
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-ca-lookup="center" aria-label="Lookup center">
+                        <i class="bi bi-search" aria-hidden="true"></i>
                       </button>
                     </div>
                   </div>
 
                   <div class="col-12 col-lg-4">
-                    <label for="OfficerId" class="form-label required">Officer ID</label>
-                    <div class="segmented-input">
-                      <div class="id-part">
-                        <input type="text" id="OfficerId" name="OfficerId" placeholder="ID">
-                      </div>
-                      <div class="divider"></div>
-                      <div class="description-part">
-                        <input type="text" id="OfficerName" name="OfficerName" placeholder="Officer Name">
-                      </div>
-                      <button type="button" class="search-btn" data-ca-lookup="officer" aria-label="Lookup officer">
-                        <i class="bi bi-search"></i>
+                    <label for="MeetingDate" class="form-label label-blue">Meeting Date <span class="text-danger">*</span></label>
+                    <div class="input-with-lookup">
+                      <input type="text" id="MeetingDate" name="MeetingDate" class="form-control" placeholder="dd-Mmm-yyyy" />
+                      <button type="button" class="btn-lookup" data-ca-lookup="meeting-date" aria-label="Lookup meeting date">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="col-12 col-lg-4">
+                    <label for="OfficerId" class="form-label label-blue">Officer ID <span class="text-danger">*</span></label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input type="text" id="OfficerId" name="OfficerId" class="kairo-control__id" aria-label="Officer ID" placeholder="ID" />
+                      <input type="text" id="OfficerName" name="OfficerName" class="kairo-control__name" aria-label="Officer Name" placeholder="Officer Name" />
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-ca-lookup="officer" aria-label="Lookup officer">
+                        <i class="bi bi-search" aria-hidden="true"></i>
                       </button>
                     </div>
                   </div>
                 </div>
 
-                <!-- Row 2: Meeting Place (1 column - 50% width) -->
-                <div class="row g-3 mb-3">
-                  <div class="col-12 col-md-6">
+                <div class="row g-1">
+                  <div class="col-12 col-lg-6">
                     <label for="MeetingPlace" class="form-label">Meeting Place</label>
-                    <input type="text" id="MeetingPlace" name="MeetingPlace" class="form-control" placeholder="Enter meeting place">
+                    <input type="text" id="MeetingPlace" name="MeetingPlace" class="form-control" placeholder="Enter meeting place" />
                   </div>
                 </div>
 
-                <!-- Row 3: Remarks (full width) -->
-                <div class="row g-3">
+                <div class="row g-1">
                   <div class="col-12">
                     <label for="Remarks" class="form-label">Remarks</label>
                     <textarea id="Remarks" name="Remarks" class="form-control" placeholder="Enter remarks" rows="3"></textarea>
@@ -117,48 +392,48 @@
                 </div>
               </div>
             </div>
-          </div>
 
-          <!-- Attendance List -->
-          <div class="card">
-            <div class="card-header">
-              <i class="bi bi-table"></i>
-              Attendance List
-            </div>
-            <div class="card-body">
-              <div class="table-container">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Client ID</th>
-                      <th>Client Name</th>
-                      <th>Attendance Status</th>
-                      <th>Payment Type Description</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td colspan="4" style="text-align:center;color:var(--text-gray);">No records to display</td>
-                    </tr>
-                  </tbody>
-                </table>
+            <div class="form-section" data-section="attendance-list">
+              <div class="section-header" data-section-toggle aria-expanded="true">
+                <span class="section-header__title"><i class="bi bi-table" aria-hidden="true"></i>Attendance List</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Attendance List" aria-expanded="true">
+                  <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+                <div class="table-responsive">
+                  <table class="table table-sm data-table" aria-label="Attendance List">
+                    <thead>
+                      <tr>
+                        <th scope="col">Client ID</th>
+                        <th scope="col">Client Name</th>
+                        <th scope="col">Attendance Status</th>
+                        <th scope="col">Payment Type Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td colspan="4" class="text-center text-muted">No records to display</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
-          </div>
-        </form>
-      </div>
-
-      <!-- Action Panel -->
-      <div class="action-panel">
-        <div class="action-buttons">
-          <button class="btn-action underline" data-ca-action="view"><i class="bi bi-eye me-2"></i>View</button>
-          <button class="btn-action underline" data-ca-action="edit" disabled><i class="bi bi-pencil-square me-2"></i>Edit</button>
-          <button class="btn-action" data-ca-action="delete" disabled><i class="bi bi-trash me-2"></i>Delete</button>
-          <button class="btn-action" data-ca-action="save" disabled><i class="bi bi-check-circle me-2"></i>Save</button>
-          <button class="btn-action" data-ca-action="cancel"><i class="bi bi-x-circle me-2"></i>Cancel</button>
+          </form>
         </div>
       </div>
-    </div>
+
+      <aside class="action-panel" aria-label="Actions">
+        <div class="action-buttons">
+          <button type="button" class="btn-action btn-view" data-ca-action="view"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
+          <button type="button" class="btn-action" data-ca-action="edit" disabled><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</button>
+          <button type="button" class="btn-action btn-delete" data-ca-action="delete" disabled><i class="bi bi-trash me-1" aria-hidden="true"></i>Delete</button>
+          <button type="button" class="btn-action btn-save" data-ca-action="save" disabled><i class="bi bi-check-circle me-1" aria-hidden="true"></i>Save</button>
+          <button type="button" class="btn-action btn-cancel" data-ca-action="cancel"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button>
+        </div>
+      </aside>
+    </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -170,38 +445,33 @@
   <script src="../../../assets/js/services/microfinance/microfinanceService.js"></script>
   <script src="../../../assets/js/app.js"></script>
   <script src="center-attendance-new.js"></script>
-  <script>
-    (function () {
-      // Menu toggle functionality
-      document.querySelectorAll('.menu-arrow').forEach((arrow) => {
-        arrow.addEventListener('click', (e) => {
-          const toggle = e.target.closest('.menu-toggle');
-          const menuItems = toggle.nextElementSibling;
-          const isExpanded = arrow.getAttribute('aria-expanded') === 'true';
+	<script>
+		(function () {
+			// Section collapse behavior (matches other standardized maintenance screens)
+			document.querySelectorAll('[data-section-toggle]').forEach((header) => {
+				header.addEventListener('click', (e) => {
+					const toggleBtn = e.target?.closest?.('.section-toggle-btn');
+					const clickedHeader = e.target?.closest?.('[data-section-toggle]');
+					if (!clickedHeader) return;
+					if (toggleBtn === null && e.target !== header && !header.contains(e.target)) return;
 
-          if (isExpanded) {
-            arrow.setAttribute('aria-expanded', 'false');
-            arrow.innerHTML = '<i class="bi bi-chevron-down"></i>';
-            menuItems.setAttribute('hidden', '');
-          } else {
-            arrow.setAttribute('aria-expanded', 'true');
-            arrow.innerHTML = '<i class="bi bi-chevron-up"></i>';
-            menuItems.removeAttribute('hidden');
-          }
-        });
-      });
+					const section = clickedHeader.closest('.form-section');
+					if (!section) return;
 
-      // Menu item click handlers
-      document.querySelectorAll('.menu-item').forEach((item) => {
-        item.addEventListener('click', () => {
-          // Remove active class from all items
-          document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
-          // Add active class to clicked item
-          item.classList.add('active');
-        });
-      });
-    })();
-  </script>
+					const isCollapsed = section.classList.toggle('collapsed');
+					clickedHeader.setAttribute('aria-expanded', String(!isCollapsed));
+					const btn = clickedHeader.querySelector('.section-toggle-btn');
+					if (btn) btn.setAttribute('aria-expanded', String(!isCollapsed));
+				});
+			});
+
+			// Status close button
+			const statusEl = document.getElementById('statusMessage');
+			statusEl?.querySelector('.btn-close')?.addEventListener('click', () => {
+				statusEl.classList.add('d-none');
+			});
+		})();
+	</script>
+>>>>>>> 4ab48a47fd24e91fa3d0a362855c52a95f81c550
 </body>
-
 </html>

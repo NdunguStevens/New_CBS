@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const windowEl = document.querySelector('.anm-window');
-  const form = document.querySelector('.anm-form');
+  const windowEl = document.querySelector('.de-window');
+  const form = document.querySelector('.de-form-shell');
   if (!form) return;
 
   const messageHost = document.querySelector('.de-message-bar');
@@ -22,7 +22,7 @@
   };
 
   // Title bar
-  document.querySelectorAll('.anm-title-btn').forEach((btn) => {
+  document.querySelectorAll('.de-title-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const action = btn.getAttribute('data-action');
       if (action === 'refresh') window.location.reload();
@@ -96,23 +96,25 @@
     delete: document.querySelector('[data-action="delete"]'),
     save: document.querySelector('[data-action="save"]'),
     cancel: document.querySelector('[data-action="cancel"]'),
-    close: document.querySelector('[data-action="close"]'),
-    back: document.querySelector('[data-action="back"]')
+    close: document.querySelector('[data-action="close"]')
   };
 
-  // Hide back button as requested
-  if (buttons.back) buttons.back.style.display = 'none';
+  // Hide back button (not present) and disable edit/delete at load
+  document.querySelector('[data-action="back"]')?.remove();
 
   const setMode = (mode) => {
     state.mode = mode;
     const isEditing = mode === 'ADD' || mode === 'EDIT';
-    const editableSelector = '.anm-input:not([readonly]):not([disabled]), .anm-select';
-    form.querySelectorAll(editableSelector).forEach((el) => {
-      el.disabled = !isEditing;
+    form.querySelectorAll('input, textarea, select').forEach((el) => {
+      if (el.id === 'nomineeName') return; // stays readonly
+      if (el.type === 'checkbox') {
+        el.disabled = !isEditing;
+      } else {
+        el.disabled = !isEditing;
+      }
     });
-    document.getElementById('isDependent')?.toggleAttribute('disabled', !isEditing);
-    document.getElementById('isNominationRollover')?.toggleAttribute('disabled', !isEditing);
 
+    // Action buttons: only View/Add active on load; Save/Cancel only in edit
     buttons.view && (buttons.view.disabled = isEditing);
     buttons.add && (buttons.add.disabled = isEditing);
     buttons.edit && (buttons.edit.disabled = true);
@@ -152,8 +154,9 @@
     state.searchModal.open({
       searchId,
       onSelect: (record) => {
-        const nomineeId = record.ClientID || record.SignatoryID || record.AccountNomineeID || record.NomineeID || '';
-        const nomineeName = record.ClientName || record.SignatoryName || record.Name || '';
+        // Prefer AccountNomineeID as the table id
+        const nomineeId = record.AccountNomineeID || record.ClientID || record.SignatoryID || record.NomineeID || '';
+        const nomineeName = record.ClientName || record.SignatoryName || record.Name || record.AccountNomineeName || '';
         const idInput = document.getElementById('nomineeId');
         const nameInput = document.getElementById('nomineeName');
         if (idInput) idInput.value = nomineeId;
@@ -162,7 +165,7 @@
     });
   };
 
-  document.querySelectorAll('.anm-btn-lookup').forEach((btn) => {
+  document.querySelectorAll('.de-btn-lookup').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       openSearch();
@@ -246,7 +249,7 @@
   const init = () => {
     pullContext();
     initSearchModal();
-    setMode('VIEW'); // Only View/Add active initially
+    setMode('VIEW'); // On load only View/Add active
     wireButtons();
   };
 

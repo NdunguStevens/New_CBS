@@ -25,16 +25,112 @@
     },
 
     /**
+     * Get Product Accounting Rule details.
+     * Stored procedure: dbo.p_GetProductAcRule
+     * @param {object} requestData - { BankID, OurBranchID, AcRuleID, OperatorID }
+     */
+    getProductAcRule(requestData) {
+      const formId = "dbo.p_GetProductAcRule";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Treasury product combo data.
+     * Stored procedure: dbo.p_GetProductTreasuryCombo
+     * @param {object} requestData - { BankID, LanguageID }
+     */
+    getProductTreasuryCombo(requestData) {
+      const formId = "dbo.p_GetProductTreasuryCombo";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] getProductTreasuryCombo");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with legacy request contract expected by OldAPI
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
      * Get product branch details.
      * Stored procedure: dbo.p_GetProductBranchDetail
      * @param {object} requestData - { OurBranchID, ProductID, OperatorID, Direction }
      */
     getProductBranchDetail(requestData) {
       const formId = "dbo.p_GetProductBranchDetail";
-      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] getProductBranchDetail");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with required OldAPI request contract
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     },
 
+    /**
+     * Add or Edit Product Accounting Rule.
+     * Stored procedure: dbo.p_AddEditProductAcRule
+     * @param {object} requestData - { BankID, AcRuleID, Description, ProductTypeID, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, UpdateCount }
+     */
+    addEditProductAcRule(requestData) {
+      const formId = "dbo.p_AddEditProductAcRule";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
 
     /**
      * Add or Edit Product Branch Detail.
@@ -70,6 +166,17 @@
     },
 
     /**
+     * Get Product Type system codes.
+     * Stored procedure: p_v1_GetSystemCodes
+     * @param {object} requestData - { CodeID: "ProductTypeID" }
+     */
+    getProductTypes(requestData) {
+      const formId = "p_v1_GetSystemCodes";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
      * Get GL Interface data.
      * Stored procedure: dbo.p_GetGLInterface
      * @param {object} requestData - { OurBranchID, BankID, RelevantID, ModuleID, OperatorID }
@@ -81,12 +188,34 @@
     },
 
     /**
+     * Delete Product Accounting Rule.
+     * Stored procedure: dbo.p_DeleteProductAcRule
+     * @param {object} requestData - { BankID, AcRuleID, UpdateCount }
+     */
+    deleteProductAcRule(requestData) {
+      const formId = "dbo.p_DeleteProductAcRule";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
      * Get Product Documents.
      * Stored procedure: dbo.p_GetProductDocuments
      * @param {object} requestData - { BankID, OurBranchID, ProductID, OperatorID }
      */
     getProductDocuments(requestData) {
       const formId = "dbo.p_GetProductDocuments";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Product Accounting Rule Details.
+     * Stored procedure: dbo.p_GetProductAcRuleDetail
+     * @param {object} requestData - { BankID, AcRuleID, SysEventID, OurBranchID, OperatorID }
+     */
+    getProductAcRuleDetail(requestData) {
+      const formId = "dbo.p_GetProductAcRuleDetail";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     },
@@ -268,6 +397,60 @@
      */
     getSearchResult(requestData) {
       const formId = "dbo.p_GetSearchResult";
+
+      const formatLegacyRequestTime = (d = new Date()) => {
+        const pad2 = (n) => String(n).padStart(2, "0");
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const yyyy = d.getFullYear();
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+      };
+
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, Environment.appName || "PROJECT_KAIRO");
+
+      try {
+        const debug = global.__CORE_API_DEBUG__ === true || global.localStorage?.getItem?.("coreApiDebug") === "1";
+        if (debug) {
+          console.groupCollapsed("[ProductLgLcService] getSearchResult");
+          console.info("Endpoint", PRODUCT_ENDPOINT);
+          console.info("RequestData", requestData);
+          console.info("Envelope", envelope);
+          console.groupEnd();
+        }
+      } catch {
+        // ignore logging errors
+      }
+
+      // Align with required OldAPI search contract
+      envelope.RequestID = formId;
+      envelope.FormID = formId;
+      envelope.FormId = formId;
+      envelope.RequestTime = formatLegacyRequestTime();
+
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or Edit Product Accounting Rule Details (with XML).
+     * Stored procedure: dbo.p_AddEditProductAcRuleDetail
+     * @param {object} requestData - { BankID, AcRuleID, EventID, OperatedBy, OperatedOn, SupervisedBy, UpdateCount, DetailRecords (XML) }
+     */
+    addEditProductAcRuleDetail(requestData) {
+      const formId = "dbo.p_AddEditProductAcRuleDetail";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(PRODUCT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get Product Accounting Rule Transaction Details.
+     * Stored procedure: dbo.p_GetProductAcRuleTrx
+     * @param {object} requestData - { BankID, ProductID, EventID, Module }
+     */
+    getProductAcRuleTrx(requestData) {
+      const formId = "dbo.p_GetProductAcRuleTrx";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(PRODUCT_ENDPOINT, envelope);
     },
