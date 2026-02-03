@@ -170,7 +170,7 @@
 
     function wireSidebar() {
         console.warn('[Product Maintenance] Wiring sidebar items');
-        document.querySelectorAll('.sidebar-item[data-child-form]').forEach(item => {
+        document.querySelectorAll('.cm-legacy-nav__item[data-child-form], .sidebar-item[data-child-form]').forEach(item => {
             item.addEventListener('click', () => {
                 const formKey = item.getAttribute('data-child-form');
                 console.warn('[Product Maintenance] Sidebar item clicked:', formKey);
@@ -197,6 +197,29 @@
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeChildForm();
+        });
+    }
+
+    // Sidebar Toggle Functions
+    function wireSidebarToggle() {
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const sidebar = document.querySelector('.sidebar');
+        const mainContainer = document.querySelector('.main-container');
+
+        if (!toggleBtn || !sidebar) return;
+
+        toggleBtn.addEventListener('click', function () {
+            sidebar.classList.toggle('collapsed');
+            if (mainContainer) {
+                mainContainer.classList.toggle('sidebar-collapsed');
+            }
+
+            // Toggle chevron icon direction
+            const icon = toggleBtn.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('bi-chevron-left');
+                icon.classList.toggle('bi-chevron-right');
+            }
         });
     }
 
@@ -403,6 +426,7 @@
         console.warn('[Product Maintenance] Initializing...');
         wireNavSections();
         wireSidebar();
+        wireSidebarToggle();
         wireOverlayClose();
         wireProductSearchPanel();
         wireLookupButtons();

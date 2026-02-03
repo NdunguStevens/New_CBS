@@ -141,10 +141,111 @@
       const formId = "dbo.p_GetSignatoryImage";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account sweeping configuration
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID }
+     * @returns {Promise} API response with sweeping records
+     */
+    getAccountSweeping(requestData) {
+      const formId = "dbo.p_GetAccountSweeping";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or edit account sweeping configuration
+     * @param {Object} requestData - Sweeping configuration data
+     * @returns {Promise} API response
+     */
+    addEditAccountSweeping(requestData) {
+      const formId = "dbo.p_AddEditAccountSweeping";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Add or edit account nominee
+     * @param {Object} requestData - Nominee data payload
+     * @returns {Promise} API response
+     */
+    addEditAccountNominee(requestData) {
+      const formId = "dbo.p_AddEditAccountNominee";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account notes
+     * @param {Object} requestData - { OurBranchID, ModuleID, SearchID }
+     * @returns {Promise} API response with notes content
+     */
+    getAccountNotes(requestData) {
+      const formId = "dbo.p_GetNotes";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Update account notes
+     * @param {Object} requestData - { OurBranchID, ModuleID, Searchkey, Notes, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, SupervisedOn, UpdateCount }
+     * @returns {Promise} API response
+     */
+    updateAccountNotes(requestData) {
+      const formId = "dbo.p_UpdateNotes";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Edit account product notifications
+     * @param {Object} requestData - { XMLData, OperatorID, ProductID, BranchID, AccountID }
+     * @returns {Promise} API response
+     */
+    editAccountProductNotification(requestData) {
+      const formId = "dbo.p_EditAccountProductNotification";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account special conditions
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID }
+     * @returns {Promise} API response
+     */
+    getAccountSpecialConditions(requestData) {
+      const formId = "dbo.p_GetAccountSpecialConditions";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Edit account special conditions
+     * @param {Object} requestData - { OurBranchID, AccountID, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, SupervisedOn, UpdateCount, DetailRecords }
+     * @returns {Promise} API response
+     */
+    editAccountSpecialConditions(requestData) {
+      const formId = "dbo.p_EditAccountSpecialConditions";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account closing details
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID, InsertYN }
+     * @returns {Promise} API response
+     */
+    getAccountClosingDetails(requestData) {
+      const formId = "dbo.P_GetAcClosingDetails";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 
   global.AccountService = AccountService;
+  // Preserve legacy lowercase accessor
+  global.accountservice = AccountService;
 })
 (window);
 

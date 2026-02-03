@@ -72,6 +72,32 @@
         });
     }
 
+    function wireLookupButtons() {
+        document.querySelectorAll('[data-lookup]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                // If form is disabled (View mode), lookups should likely be disabled too, 
+                // UNLESS it's purely informational like 'signature'. 
+                // However, standard pattern: if inputs are disabled, lookups usually are too 
+                // (except maybe signature).
+                // Let's allow signature always, but block others if mode is VIEW.
+
+                const lookupType = btn.dataset.lookup;
+                if (!lookupType) return;
+
+                if (currentMode === 'VIEW' && lookupType !== 'signature') {
+                    // Ideally these buttons should be visually disabled in VIEW mode, 
+                    // but as a safeguard we return here.
+                    // console.log('Lookup ignored in VIEW mode:', lookupType);
+                    return;
+                }
+
+                console.log(`Lookup requested: ${lookupType}`);
+                notifyParent(`lookup-${lookupType}`);
+            });
+        });
+    }
+
     function notifyParent(action) {
         if (!action) return;
         if (window.parent === window) return;
@@ -89,10 +115,28 @@
     // BASIC WIRING ONLY: Action button handlers
     function onViewClick() {
         console.log('View button clicked');
-        currentMode = 'VIEW';
-        disableFormControls();
-        updateActionButtonsState('View');
-        notifyParent('view');
+        // If we have a Serial ID, treat this as a "Fetch" request
+        const serialId = document.getElementById('serialId').value;
+        if (serialId) {
+            fetchTransaction();
+        } else {
+            currentMode = 'VIEW';
+            disableFormControls();
+            updateActionButtonsState('View');
+            notifyParent('view');
+        }
+    }
+
+    function wireSerialIdSearch() {
+        const serialInput = document.getElementById('serialId');
+        if (serialInput) {
+            serialInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    fetchTransaction();
+                }
+            });
+        }
     }
 
     function onAddClick() {
@@ -240,16 +284,117 @@
         setStatus('Ready to add new Cash Transaction', 'text-info');
     }
 
-    function performSave() {
-        if (!validateForm()) return;
+    async function fetchTransaction() {
+        // Validation for search only requires Serial ID usually, but sticking to basics
+        const serialId = document.getElementById('serialId').value;
+        if (!serialId) {
+            showToast('Please enter a Serial ID to search.', 'warning');
+            return;
+        }
 
-        setStatus('Saving...', 'text-primary');
-        setTimeout(() => {
-            setStatus('Transaction saved successfully', 'text-success');
-            currentMode = 'VIEW';
-            disableFormControls();
-            updateActionButtonsState('View');
-        }, 800);
+        setStatus('Fetching transaction...', 'text-primary');
+
+        try {
+            const requestData = {
+                "TrxBranchID": "0101",
+                "OurBranchID": "0101",
+                "SerialID": serialId,
+                "OperatorID": "OperatorID",
+                "ModuleID": "3000"
+            };
+
+            const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetCashTrx", requestData);
+            // Fallback to the specific backend IP provided by user if Environment is missing
+            const BASE_URL = (window.Environment?.baseUrlCommon || "http://172.16.2.31:3306").replace(/\/+$/, "");
+            const SEARCH_ENDPOINT = `${BASE_URL}/api/OldAPI`;
+
+            console.log('Fetching from:', SEARCH_ENDPOINT); // Debug log for user
+
+            const response = await CoreApi.post(SEARCH_ENDPOINT, envelope);
+
+            if (response.success) {
+                setStatus('Transaction fetched successfully', 'text-success');
+
+                if (response.Details && response.Details.length > 0) {
+                    const detail = response.Details[0];
+                    if (detail.BranchName) document.getElementById('branchName').value = detail.BranchName;
+                    if (detail.AccountName) document.getElementById('accountName').value = detail.AccountName;
+
+                    if (detail.ClearBalance !== undefined) document.getElementById('clearBalance').value = formatMoney(detail.ClearBalance);
+                    if (detail.UnclearBalance !== undefined) document.getElementById('unclearBalance').value = formatMoney(detail.UnclearBalance);
+                    if (detail.DrawingPower !== undefined) document.getElementById('drawingPower').value = formatMoney(detail.DrawingPower);
+                    if (detail.FreezedAmount !== undefined) document.getElementById('freezedAmount').value = formatMoney(detail.FreezedAmount);
+                    if (detail.MinimumBalance !== undefined) document.getElementById('minimumBalance').value = formatMoney(detail.MinimumBalance);
+                    if (detail.AvailableBalance !== undefined) document.getElementById('availableBalance').value = formatMoney(detail.AvailableBalance);
+                    if (detail.DepositBalance !== undefined) document.getElementById('depositBalance').value = formatMoney(detail.DepositBalance);
+                    if (detail.TotalBalance !== undefined) document.getElementById('totalBalance').value = formatMoney(detail.TotalBalance);
+
+                    if (detail.CurrencyID) document.getElementById('accCurrencyId').value = detail.CurrencyID;
+                    if (detail.ProductID) document.getElementById('accProductId').value = detail.ProductID;
+
+                    if (detail.UnSupervisedCredits !== undefined) document.getElementById('unsupervisedCr').value = formatMoney(detail.UnSupervisedCredits);
+                    if (detail.UnSupervisedDebits !== undefined) document.getElementById('unsupervisedDr').value = formatMoney(detail.UnSupervisedDebits);
+                }
+
+                if (response.Details01 && response.Details01.length > 0) {
+                    const trx = response.Details01[0];
+                    if (trx.TrxTypeID) setSelectValue('transactionType', trx.TrxTypeID);
+                    if (trx.InstrumentTypeID) setSelectValue('instrumentType', trx.InstrumentTypeID);
+                    if (trx.Amount !== undefined) document.getElementById('transactionAmount').value = formatMoney(trx.Amount);
+                    if (trx.TrxCurrencyID) {
+                        document.getElementById('transactionCurrencyId').value = trx.TrxCurrencyID;
+                        document.getElementById('transactionCurrencyName').value = trx.CurrencyName || '';
+                    }
+                    if (trx.TrxDescription) document.getElementById('narration').value = trx.TrxDescription;
+                    if (trx.ReferenceNo) document.getElementById('referenceNo').value = trx.ReferenceNo;
+                    if (trx.TrxBatchID) document.getElementById('transactionId').value = trx.TrxBatchID;
+                    if (trx.ExchangeRate) document.getElementById('exchangeRate').value = formatMoney(trx.ExchangeRate);
+                }
+
+                currentMode = 'VIEW';
+                disableFormControls();
+                updateActionButtonsState('View');
+
+                // Allow specific fields to be editable if we just fetched? 
+                // Usually for 'View' we keep it disabled.
+            } else {
+                setStatus('Error: ' + (response.message || 'Unknown error'), 'text-danger');
+            }
+
+        } catch (err) {
+            console.error(err);
+            setStatus('System Error: ' + err.message, 'text-danger');
+        }
+    }
+
+    // Placeholder for actual save (Insert/Update)
+    function performSave() {
+        showToast('Save functionality not yet implemented (waiting for SP details)', 'info');
+    }
+
+    // Helper to safely set select values even if the option doesn't exist yet (creates it temporarily)
+    function setSelectValue(id, value) {
+        const select = document.getElementById(id);
+        if (!select) return;
+
+        // Check if option exists
+        let exists = false;
+        for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value == value) {
+                select.selectedIndex = i;
+                exists = true;
+                break;
+            }
+        }
+
+        // If not exists, add it temporarily so data is visible
+        if (!exists && value) {
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.text = value; // Ideally we'd have the description, but ID is better than nothing
+            opt.selected = true;
+            select.add(opt);
+        }
     }
 
     function validateForm() {
@@ -284,6 +429,58 @@
         document.getElementById('accountType').value = 'Customer';
         document.getElementById('systemDate').value = '29/Aug/2025';
         document.getElementById('dayStatus').value = 'Open';
+    }
+
+    async function populateDropdowns() {
+        try {
+            // These would typically be fetched from specific lookup endpoints.
+            // Using placeholder logic or generic lookup service calls here.
+
+            // Transaction Types
+            const trxTypes = [
+                { id: 'Cash Deposit', text: 'Cash Deposit' },
+                { id: 'Cash Withdrawal', text: 'Cash Withdrawal' },
+                { id: 'Cheque Deposit', text: 'Cheque Deposit' }
+            ];
+            const trxSelect = document.getElementById('transactionType');
+            trxTypes.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.text = t.text;
+                trxSelect.add(opt);
+            });
+
+            // Instrument Types
+            const instTypes = [
+                { id: 'Cash', text: 'Cash' },
+                { id: 'Cheque', text: 'Cheque' },
+                { id: 'Slip', text: 'Slip' }
+            ];
+            const instSelect = document.getElementById('instrumentType');
+            instTypes.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.text = t.text;
+                instSelect.add(opt);
+            });
+
+            // Liquidation Option
+            const liqOptions = [
+                { id: 'Auto', text: 'Auto Liquidation' },
+                { id: 'Manual', text: 'Manual' }
+            ];
+            const liqSelect = document.getElementById('liquidationOption');
+            liqOptions.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.text = t.text;
+                liqSelect.add(opt);
+            });
+
+
+        } catch (error) {
+            console.error('Failed to populate dropdowns', error);
+        }
     }
 
     function disableFormControls() {
@@ -331,14 +528,24 @@
     }
 
     // Initialization
-    document.addEventListener('DOMContentLoaded', function () {
+    function init() {
+        console.log('Cash Transaction: Init called');
         wireActionButtons();
         wireMoneyFields();
         wireDatePickerButtons();
+        wireLookupButtons();
+        wireSerialIdSearch();
+        populateDropdowns();
 
         // Default state: View mode (Save/Cancel disabled).
         disableFormControls();
         updateActionButtonsState('View');
         console.log('Cash Transaction - Basic Wiring Initialized');
-    });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
 })();

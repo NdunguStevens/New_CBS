@@ -204,7 +204,81 @@
         'loan-repayment-details', 'debit-interest-worksheet', 'credit-interest-worksheet'
     ];
 
+    // Track active submodule
+    let activeSubmodule = null;
+    let submoduleBlockingEnabled = true;
+
+    // Apply blur to sidebar only
+    function applyParentBlur() {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) {
+            sidebar.style.filter = 'blur(3px)';
+            sidebar.style.pointerEvents = 'none';
+        }
+    }
+
+    // Remove blur from sidebar
+    function removeParentBlur() {
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar) {
+            sidebar.style.filter = 'none';
+            sidebar.style.pointerEvents = 'auto';
+        }
+    }
+
+    // Reset blur state to original loading state
+    function resetBlurState() {
+        activeSubmodule = null;
+        removeParentBlur();
+    }
+
+    // Listen for messages from child forms (submodules)
+    window.addEventListener('message', function(event) {
+        if (!event.data) return;
+        
+        if (event.data.action === 'submoduleOpened') {
+            // A submodule has opened - blur the parent
+            activeSubmodule = event.data.source;
+            applyParentBlur();
+            console.log('Submodule opened:', activeSubmodule);
+        } else if (event.data.action === 'blockSubmoduleOpen') {
+            // A submodule is blocking another from opening
+            console.log('Cannot open ' + event.data.blockedModule + ': ' + event.data.reason);
+            showSystemToast('Please close \'' + event.data.source + '\' first');
+        } else if (event.data.action === 'submoduleClosed') {
+            // A submodule has closed - remove blur
+            if (activeSubmodule === event.data.source) {
+                activeSubmodule = null;
+                removeParentBlur();
+                console.log('Submodule closed:', event.data.source);
+            }
+        } else if (event.data.action === 'toggleSidebarForMaximize') {
+            // Handle sidebar collapse/expand for maximize button
+            const sidebar = document.querySelector('.sidebar');
+            const mainContainer = document.querySelector('.main-container');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            
+            if (event.data.maximize) {
+                // Collapse sidebar when maximizing
+                if (sidebar) sidebar.classList.add('collapsed');
+                if (mainContainer) mainContainer.classList.add('sidebar-collapsed');
+                if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'false');
+            } else {
+                // Expand sidebar when restoring
+                if (sidebar) sidebar.classList.remove('collapsed');
+                if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+                if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'true');
+            }
+        }
+    });
+
     function openChildForm(childKey) {
+        // Check if another submodule is already active
+        if (activeSubmodule) {
+            showSystemToast('Please close \'' + activeSubmodule + '\' first');
+            return;
+        }
+        
         const path = CHILD_FORMS[childKey];
         const { iframe } = getOverlayEls();
         if (!path || !iframe) return;
@@ -467,10 +541,18 @@
 
     function wireSubmoduleSearch() {
         const searchInput = document.getElementById('submoduleSearch');
+        const clearButton = document.getElementById('submoduleSearchClear');
         if (!searchInput) return;
 
-        searchInput.addEventListener('input', function () {
-            const searchTerm = this.value.toLowerCase().trim();
+        const toggleClearVisibility = () => {
+            if (!clearButton) return;
+            const hasValue = Boolean(searchInput.value.trim());
+            clearButton.classList.toggle('is-visible', hasValue);
+            clearButton.setAttribute('aria-hidden', hasValue ? 'false' : 'true');
+        };
+
+        const applySubmoduleFilter = () => {
+            const searchTerm = searchInput.value.toLowerCase().trim();
             const allItems = document.querySelectorAll('.sidebar-item--enhanced[data-child-form]');
             const sections = document.querySelectorAll('.nav-section--card');
 
@@ -509,7 +591,21 @@
                     section.classList.remove('expanded');
                 }
             });
-        });
+
+            toggleClearVisibility();
+        };
+
+        searchInput.addEventListener('input', applySubmoduleFilter);
+
+        if (clearButton) {
+            clearButton.addEventListener('click', () => {
+                if (!searchInput.value) return;
+                searchInput.value = '';
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+                searchInput.focus();
+            });
+            toggleClearVisibility();
+        }
     }
 
     function updateBadgeCounts() {
@@ -834,6 +930,45 @@
         });
     }
 
+    let isAutoViewLoading = false;
+    let suppressBlurAutoView = false;
+
+    async function autoViewAccountFromId() {
+        if (isAutoViewLoading) return;
+
+        const accountIdInput = document.getElementById('AccountID');
+        const accountNameInput = document.getElementById('AccountName');
+        if (!accountIdInput || !accountNameInput) return;
+
+        const accountIdVal = accountIdInput.value.trim();
+        if (!accountIdVal) return;
+
+        // Skip if in ADD mode
+        if (currentMode === 'ADD') return;
+
+        currentMode = 'VIEW';
+        clearAllFieldErrors();
+
+        const result = validateViewAction();
+        if (!result.ok) {
+            displayValidationErrors(result);
+            return;
+        }
+
+        isAutoViewLoading = true;
+        showPageLoader(true, 'Loading account...');
+
+        try {
+            await tryGetAccount(0);
+        } catch (error) {
+            console.error('[AccountMaintenance] Auto-view failed on AccountID input:', error);
+        } finally {
+            isAutoViewLoading = false;
+            suppressBlurAutoView = false;
+            showPageLoader(false);
+        }
+    }
+
     function wireAccountControl() {
         const accountIdInput = document.getElementById('AccountID');
         const accountNameInput = document.getElementById('AccountName');
@@ -843,33 +978,18 @@
             if (!accountIdInput.value.trim()) accountNameInput.value = '';
         });
         
+        // Trigger View when user tabs away with AccountID filled
+        accountIdInput.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab') return;
+            if (!accountIdInput.value.trim()) return;
+            suppressBlurAutoView = true; // prevent double-trigger from blur
+            autoViewAccountFromId();
+        });
+
         // Trigger View when user pastes AccountID and tabs away (blur)
-        accountIdInput.addEventListener('blur', async () => {
-            const accountIdVal = accountIdInput.value.trim();
-            if (!accountIdVal) return;
-            
-            // Skip if account name is already populated (meaning already loaded)
-            if (accountNameInput.value.trim()) return;
-            
-            // Skip if in ADD mode
-            if (currentMode === 'ADD') return;
-            
-            // Auto-trigger View
-            // console.log('[AccountMaintenance] AccountID blur - triggering auto-view for:', accountIdVal);
-            currentMode = 'VIEW';
-            clearAllFieldErrors();
-            
-            const result = validateViewAction();
-            if (!result.ok) {
-                displayValidationErrors(result);
-                return;
-            }
-            
-            try {
-                await tryGetAccount(0);
-            } catch (error) {
-                console.error('[AccountMaintenance] Auto-view failed on AccountID blur:', error);
-            }
+        accountIdInput.addEventListener('blur', () => {
+            if (suppressBlurAutoView) return;
+            autoViewAccountFromId();
         });
     }
 
@@ -947,35 +1067,14 @@
         });
     }
 
+    /**
+     * Format date using global utility function
+     * @deprecated Use GlobalUtils.formatDate() instead
+     */
     function formatDate(value) {
-        if (!value || value === '') return '';
-
-        // Try to parse the date - handle various formats
-        let date;
-
-        // Handle ISO format (YYYY-MM-DD or YYYY-MM-DDTHH:mm:ss)
-        if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
-            date = new Date(value);
-        }
-        // Handle slash format (DD/MM/YYYY or MM/DD/YYYY)
-        else if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(value)) {
-            const parts = value.split('/');
-            // Assume DD/MM/YYYY format (common in banking)
-            date = new Date(parts[2], parts[1] - 1, parts[0]);
-        }
-        // Handle other formats
-        else {
-            date = new Date(value);
-        }
-
-        if (isNaN(date.getTime())) return value;
-
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const day = date.getDate();
-        const month = months[date.getMonth()];
-        const year = date.getFullYear();
-
-        return `${day} ${month} ${year}`;
+        return window.GlobalUtils && window.GlobalUtils.formatDate 
+            ? window.GlobalUtils.formatDate(value) 
+            : value;
     }
 
     function parseDateInput(value) {
@@ -3226,25 +3325,10 @@
         toast.setAttribute('role', 'alert');
         toast.setAttribute('aria-atomic', 'true');
 
-        const header = document.createElement('div');
-        header.className = 'kairo-toast__title';
-
-        const titleEl = document.createElement('div');
-        titleEl.textContent = title;
-
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'kairo-toast__close';
-        closeBtn.setAttribute('aria-label', 'Close');
-        closeBtn.textContent = 'Ã—';
-
         const body = document.createElement('div');
         body.className = 'kairo-toast__body';
         body.textContent = String(message || '');
 
-        header.appendChild(titleEl);
-        header.appendChild(closeBtn);
-        toast.appendChild(header);
         toast.appendChild(body);
         container.appendChild(toast);
 
@@ -3257,7 +3341,6 @@
             }
         };
 
-        closeBtn.addEventListener('click', remove);
         setTimeout(() => toast.classList.add('is-show'), 0);
         if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
     }
@@ -4068,7 +4151,8 @@
         if (!hasData) {
             console.warn('[AccountMaintenance] Account not found - empty response', result);
             showPageLoader(false);
-            showSystemToast(`Account '${payload.AccountID}' not found. Please verify the Account ID and try again.`, { title: 'Account Not Found', variant: 'warning' });
+            showErrorMessage(`Account '${payload.AccountID}' not found. Please verify the Account ID and try again.`);
+            window.AccountMaintenanceState.isAccountLoaded = false;
             return;
         }
 
@@ -4141,6 +4225,47 @@
         
         // Show success message in the validation summary area with Account ID
         showSuccessMessage(`Account details loaded successfully. Account ID: ${loadedAccountID}`);
+    }
+
+    /**
+     * Reset all form controls to empty/default state
+     */
+    function resetAllFormControls() {
+        // Store current BranchID to preserve it
+        const branchIdInput = document.getElementById('BranchID');
+        const preservedBranchId = branchIdInput ? branchIdInput.value : '';
+        
+        // Clear all text inputs (except BranchID)
+        document.querySelectorAll('input[type="text"], input[type="email"], input[type="number"], textarea').forEach(input => {
+            if (input.id !== 'BranchID') {
+                input.value = '';
+            }
+        });
+        
+        // Reset all selects
+        document.querySelectorAll('select').forEach(select => {
+            select.value = '';
+        });
+        
+        // Uncheck all checkboxes
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.checked = false;
+        });
+        
+        // Restore BranchID if it had a value
+        if (branchIdInput && preservedBranchId) {
+            branchIdInput.value = preservedBranchId;
+        }
+        
+        // Reset behind-the-scene values to dashes
+        document.querySelectorAll('.behind-scene-value').forEach(span => {
+            span.textContent = '-';
+        });
+        
+        // Reset audit trail values to dashes
+        document.querySelectorAll('.audit-value').forEach(span => {
+            span.textContent = '-';
+        });
     }
 
     /**
@@ -4816,6 +4941,15 @@
         });
     }
     document.addEventListener('DOMContentLoaded', function () {
+        // Show loader during initialization
+        showPageLoader(true, 'Initializing form...');
+        
+        // Reset blur state on page load
+        resetBlurState();
+        
+        // Reset all form controls to empty/clean state
+        resetAllFormControls();
+        
         // Initialize Behind the Scene and Audit Trail fields with dashes
         document.querySelectorAll('.behind-scene-value, .audit-value').forEach(span => {
             if (!span.textContent || span.textContent.trim() === '') {
@@ -4902,6 +5036,9 @@
         } catch {
             // ignore
         }
+        
+        // Hide loader after all initialization is complete
+        showPageLoader(false);
     });
     
     // =========================================================================

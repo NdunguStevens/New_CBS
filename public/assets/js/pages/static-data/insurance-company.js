@@ -300,12 +300,31 @@
     if (!Array.isArray(rows) || rows.length === 0) return null;
 
     // Prefer rows that look like insurance-company payload.
-    const looksLikeInsurance = (r) =>
-      r &&
-      typeof r === "object" &&
-      (r.InsuranceID != null || r.Company != null || r.Address1 != null || r.ContactPerson != null);
+    // Check for key insurance-related fields or any row with substantial data.
+    const looksLikeInsurance = (r) => {
+      if (!r || typeof r !== "object") return false;
+      
+      // Check for any of the expected insurance fields
+      const hasInsuranceField = 
+        r.InsuranceID != null || 
+        r.insuranceID != null ||
+        r.Company != null || 
+        r.company != null ||
+        r.Address1 != null || 
+        r.address1 != null ||
+        r.ContactPerson != null || 
+        r.contactPerson != null ||
+        r.Name != null ||
+        r.name != null;
+      
+      if (hasInsuranceField) return true;
+      
+      // If no specific field found, accept if it's an object with at least 2 properties
+      // (more likely to be real data than a wrapper object)
+      return Object.keys(r).length >= 2;
+    };
 
-    return rows.find(looksLikeInsurance) || null;
+    return rows.find(looksLikeInsurance) || (rows.length > 0 ? rows[0] : null);
   }
 
   function getOperatorId() {
@@ -1017,7 +1036,8 @@
           if (errorMsg.includes("already done") || 
               errorMsg.includes("another user") || 
               errorMsg.includes("concurrent") ||
-              errorMsg.includes("optimistic")) {
+              errorMsg.includes("optimistic") ||
+              errorMsg.includes("Edit already done")) {
             
             // Offer to refresh and try again
             if (window.Swal) {
@@ -1110,17 +1130,22 @@
 
       const { bankId } = getLegacyContextIds();
 
-      // Try different payload formats for the delete procedure
-      // Based on the error, the procedure likely expects fewer parameters
-      let payload = {};
-      
-      // First try minimal parameters (most common pattern)
-      payload = {
+      // Refresh UpdateCount from database before delete
+      await refreshUpdateCountBeforeEdit();
+
+      // Based on the error message, the delete procedure expects:
+      // 1. BankID
+      // 2. InsuranceID  
+      // 3. NewRecord (probably 0 for delete)
+      // 4. UpdateCount (for optimistic locking)
+      const payload = {
         BankID: bankId,
-        InsuranceID: insuranceID
+        InsuranceID: insuranceID,
+        NewRecord: 0, // This is the critical missing parameter!
+        UpdateCount: state.loadedUpdateCount || 0
       };
 
-      console.log("[InsuranceCompany] Delete payload (minimal):", payload);
+      console.log("[InsuranceCompany] Delete payload:", payload);
 
       try {
         state.isBusy = true;
@@ -1131,26 +1156,8 @@
           return;
         }
 
-        let result = await svcWin.StaticDataService.deleteInsurance(payload);
+        const result = await svcWin.StaticDataService.deleteInsurance(payload);
         
-        // If minimal fails, try with UpdateCount
-        if (!result?.success && result?.message?.includes("too many arguments")) {
-          console.log("[InsuranceCompany] Trying alternative delete payload...");
-          
-          // Refresh UpdateCount first
-          await refreshUpdateCountBeforeEdit();
-          
-          // Try with UpdateCount but without NewRecord
-          payload = {
-            BankID: bankId,
-            InsuranceID: insuranceID,
-            UpdateCount: state.loadedUpdateCount || 0
-          };
-          
-          console.log("[InsuranceCompany] Delete payload (with UpdateCount):", payload);
-          result = await svcWin.StaticDataService.deleteInsurance(payload);
-        }
-
         if (result?.success) {
           setToast("Insurance company deleted successfully.", "success");
           clearCompanyForm({ keepId: false });
@@ -1162,13 +1169,7 @@
         } else {
           const errorMsg = result?.message || "Delete failed.";
           console.error("[InsuranceCompany] Delete failed:", errorMsg);
-          
-          // If still failing, show specific message about parameter mismatch
-          if (errorMsg.includes("too many arguments")) {
-            setToast("Delete failed: Procedure parameter mismatch. Contact administrator.", "danger");
-          } else {
-            setToast(errorMsg, "danger");
-          }
+          setToast(errorMsg, "danger");
         }
       } catch (error) {
         console.error("[InsuranceCompany] Delete failed", error);
