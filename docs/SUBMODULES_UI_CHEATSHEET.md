@@ -879,6 +879,136 @@ select:disabled {
 - Indicates it's the default action
 - Enter key triggers View button
 
+### Window Control Behaviors
+
+#### Maximize Button Behavior
+```javascript
+// Maximize toggles form to full screen and collapses sidebar
+case 'maximize':
+  const windowEl = document.querySelector('.window');
+  const isMaximized = windowEl.classList.toggle('maximized');
+  
+  // Update button icon
+  const icon = btn.querySelector('i');
+  icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+  btn.title = isMaximized ? 'Restore' : 'Maximize';
+  
+  // Notify parent to collapse/expand sidebar
+  window.parent.postMessage({ 
+    action: 'toggleSidebarForMaximize',
+    maximize: isMaximized
+  }, '*');
+```
+
+**Visual Effects**:
+- Form expands to fill available space
+- Sidebar collapses (`.collapsed` class added)
+- Main container adjusts (`.sidebar-collapsed` class added)
+- Icon changes from square to fullscreen-exit
+- Restoring reverses all actions
+
+#### Refresh Button Behavior
+```javascript
+case 'refresh':
+  // Clear validation errors
+  document.querySelectorAll('[class*="invalid"]').forEach(el => {
+    el.classList.remove(...validationClasses);
+  });
+  // Reload page
+  window.location.reload();
+```
+
+**Behavior**: Clears form state and reloads data
+
+#### Close Button Behavior
+```javascript
+case 'close':
+  // Notify parent that submodule is closing
+  window.parent.postMessage({ 
+    action: 'submoduleClosed',
+    source: 'Account Documents'  // or module name
+  }, '*');
+  // Parent removes blur and allows other forms to open
+```
+
+### Parent/Child Interaction (Blur & Modal Behavior)
+
+#### When Submodule Opens
+1. **Child Form sends message**:
+   ```javascript
+   window.parent.postMessage({ 
+     action: 'submoduleOpened',
+     source: 'Account Documents'
+   }, '*');
+   ```
+
+2. **Parent receives message and**:
+   - Applies blur filter to sidebar: `filter: blur(3px)`
+   - Disables sidebar interaction: `pointerEvents: none`
+   - Stores active submodule reference
+   - Blocks opening other submodules with toast message
+
+3. **Visual Result**:
+   - Sidebar becomes blurred and unclickable
+   - User must interact only with child form
+   - Enforces single-submodule-open pattern
+
+#### When Submodule Closes
+1. **Child Form sends message**:
+   ```javascript
+   window.parent.postMessage({ 
+     action: 'submoduleClosed',
+     source: 'Account Documents'
+   }, '*');
+   ```
+
+2. **Parent receives message and**:
+   - Removes blur filter from sidebar: `filter: none`
+   - Re-enables sidebar interaction: `pointerEvents: auto`
+   - Clears active submodule reference
+   - Allows opening other submodules again
+
+3. **Visual Result**:
+   - Sidebar returns to normal clarity
+   - Sidebar becomes clickable
+   - User can navigate to other submodules
+
+#### When Maximize is Clicked
+1. **Child Form sends message**:
+   ```javascript
+   window.parent.postMessage({ 
+     action: 'toggleSidebarForMaximize',
+     maximize: true  // or false on restore
+   }, '*');
+   ```
+
+2. **Parent receives message and**:
+   - If maximizing:
+     - Adds `.collapsed` class to sidebar
+     - Adds `.sidebar-collapsed` class to main container
+     - Sets aria-expanded to "false"
+   - If restoring:
+     - Removes `.collapsed` class from sidebar
+     - Removes `.sidebar-collapsed` class from main container
+     - Sets aria-expanded to "true"
+
+3. **CSS Effects**:
+   ```css
+   .window.maximized {
+     /* Form takes full window space */
+   }
+   
+   .sidebar.collapsed {
+     width: var(--sidebar-collapsed-width); /* ~60px */
+     /* Items hidden, only icons visible */
+   }
+   
+   .main-container.sidebar-collapsed {
+     /* Flex basis adjusts to fill space */
+     flex: 1 1 auto;
+   }
+   ```
+
 ### Read-Only vs Editable
 
 | Aspect | Read-Only | Editable |
