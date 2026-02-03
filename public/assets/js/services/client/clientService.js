@@ -283,6 +283,27 @@
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     },
 
+    getClientMaintenanceRelation(requestData) {
+      const formId = "dbo.p_GetClientRelations";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    addEditClientRelation(requestData) {
+      const formId = "dbo.p_AddEditClientRelations";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    deleteClientRelation(requestData) {
+      const formId = "dbo.p_DeleteClientRelation";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      const BASE_URL = "http://172.16.2.31:3306";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
     saveClientBankAccount(requestData) {
       console.log("requestData", requestData);
       const formId = "dbo.p_AddEditClientBankAccounts";
