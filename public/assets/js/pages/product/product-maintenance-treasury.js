@@ -10,10 +10,10 @@
 
   // Child form paths for inline overlay
   const CHILD_FORMS = {
-    'product-gl-interface': 'DataEntry/product-gl-interface.html',
-    'product-documents': 'DataEntry/product-documents.html',
-    'user-defined-fields': 'DataEntry/user-defined-fields.html',
-    'product-charges': 'DataEntry/product-charges.html'
+    'product-gl-interface': 'product-gl-interface.html',
+    'product-documents': 'product-documents.html',
+    'user-defined-fields': 'user-defined-fields.html',
+    'product-charges': 'product-charges.html'
   };
 
   // Forms that require a loaded product before navigation
@@ -89,8 +89,8 @@
     if (PRODUCT_REQUIRED_FORMS.includes(childKey)) {
       const productId = (qs('#Product')?.value || '').trim();
       if (!productId) {
-        setToast('Please load a product first before opening this form.', 'warning');
-        return;
+        // Let users proceed but make it clear a product should be selected first
+        setToast('Product not selected. Opening form anyway.', 'warning');
       }
     }
 
@@ -116,6 +116,160 @@
     toast.classList.add(`alert-${variant}`);
     toast.textContent = message;
     window.setTimeout(() => toast.classList.add("d-none"), 2200);
+  }
+
+  // =========================================================================
+  // LOAD PRODUCT TREASURY COMBO DATA ON PAGE LOAD
+  // =========================================================================
+  function formatRequestTime(d = new Date()) {
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const mm = pad2(d.getMonth() + 1);
+    const dd = pad2(d.getDate());
+    const yyyy = d.getFullYear();
+    const hh = pad2(d.getHours());
+    const mi = pad2(d.getMinutes());
+    const ss = pad2(d.getSeconds());
+    return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+  }
+
+  async function loadProductTreasuryCombo() {
+    const CoreApi = window.CoreApi;
+    const Environment = window.Environment || {};
+
+    if (!CoreApi) {
+      console.error("[ProductMaintenanceTreasury] CoreApi not available");
+      return;
+    }
+
+    const baseUrl = (Environment.baseUrlCommon || "http://localhost:5059").replace(/\/+$/, "");
+    const endpoint = `${baseUrl}/api/OldAPI`;
+
+    const formId = "dbo.p_GetProductTreasuryCombo";
+    const requestData = {
+      // BankID: Environment.bankId || "BankID",
+      // LanguageID: Environment.languageId || "varchar"
+      BankID: '00',
+      LanguageID: 'en'
+    };
+
+    const envelope = {
+      RequestID: formId,
+      FormId: formId,
+      RequestData: requestData,
+      RequestTime: formatRequestTime(),
+      AppName: "PROJECT_KAIRO",
+      Checksum: ""
+    };
+
+    try {
+      console.log("[ProductMaintenanceTreasury] Loading product treasury combo data...", envelope);
+      const response = await CoreApi.post(endpoint, envelope);
+      console.log("[ProductMaintenanceTreasury] Product treasury combo response:", response);
+
+      if (response?.success && response?.data) {
+        populateDropdowns(response.data);
+        setToast("Product combo data loaded successfully", "success");
+        console.log("[ProductMaintenanceTreasury] ✅ Product combo data loaded");
+      } else {
+        console.warn("[ProductMaintenanceTreasury] No data returned from product treasury combo API");
+      }
+    } catch (error) {
+      console.error("[ProductMaintenanceTreasury] Error loading product treasury combo:", error);
+    }
+  }
+
+  function populateDropdowns(data) {
+    console.log("[ProductMaintenanceTreasury] Populating dropdowns with data:", data);
+
+    // API Response Format:
+    // Details - Accounting Class (SubCodeID, ProductTypeID, Description)
+    // Details01 - Accounting Rule (ID, ProductTypeID, Description)
+    // Details02 - Treasury Product Type (SubCodeID, Description)
+    // Details03 - Tax Rule (SubCodeID, Description)
+
+    // Populate Account Class ID dropdown from Details
+    const accountClassSelect = qs("#AccountClassId");
+    if (accountClassSelect && data.Details) {
+      populateSelect(accountClassSelect, data.Details, ["SubCodeID", "ID"], ["Description", "Name"]);
+      console.log("[ProductMaintenanceTreasury] ✅ Account Class ID dropdown populated with", data.Details.length, "items");
+    }
+
+    // Populate Treasury Product Type dropdown from Details02
+    const treasuryProductTypeSelect = qs("#TreasuryProductType");
+    if (treasuryProductTypeSelect && data.Details02) {
+      populateSelect(treasuryProductTypeSelect, data.Details02, ["SubCodeID", "ID"], ["Description", "Name"]);
+      console.log("[ProductMaintenanceTreasury] ✅ Treasury Product Type dropdown populated with", data.Details02.length, "items");
+    }
+
+    // Populate Accounting Rule dropdown from Details01
+    const accountingRuleSelect = qs("#AccountingRule");
+    if (accountingRuleSelect && data.Details01) {
+      populateSelect(accountingRuleSelect, data.Details01, ["ID", "SubCodeID"], ["Description", "Name"]);
+      console.log("[ProductMaintenanceTreasury] ✅ Accounting Rule dropdown populated with", data.Details01.length, "items");
+    }
+
+    // Populate Credit Tax Rule dropdown from Details03
+    const creditTaxRuleSelect = qs("#CreditTaxRule");
+    if (creditTaxRuleSelect && data.Details03) {
+      populateSelect(creditTaxRuleSelect, data.Details03, ["SubCodeID", "ID"], ["Description", "Name"]);
+      console.log("[ProductMaintenanceTreasury] ✅ Credit Tax Rule dropdown populated with", data.Details03.length, "items");
+    }
+
+    // Populate Debit Tax Rule dropdown from Details03
+    const debitTaxRuleSelect = qs("#DebitTaxRule");
+    if (debitTaxRuleSelect && data.Details03) {
+      populateSelect(debitTaxRuleSelect, data.Details03, ["SubCodeID", "ID"], ["Description", "Name"]);
+      console.log("[ProductMaintenanceTreasury] ✅ Debit Tax Rule dropdown populated with", data.Details03.length, "items");
+    }
+
+    // Populate Product Category dropdown if available
+    const productCategorySelect = qs("#ProductCategory");
+    if (productCategorySelect && data.ProductCategory) {
+      populateSelect(productCategorySelect, data.ProductCategory, ["CategoryID", "ID", "SubCodeID"], ["CategoryName", "Description", "Name"]);
+    }
+
+    // Populate Customer Restriction dropdown if available
+    const customerRestrictionSelect = qs("#CustomerRestriction");
+    if (customerRestrictionSelect && data.CustomerRestriction) {
+      populateSelect(customerRestrictionSelect, data.CustomerRestriction, ["RestrictionID", "ID", "SubCodeID"], ["RestrictionName", "Description", "Name"]);
+    }
+  }
+
+  function populateSelect(selectElement, items, valueKeys, textKeys) {
+    if (!selectElement || !Array.isArray(items)) return;
+
+    // Keep the first default option
+    const defaultOption = selectElement.querySelector("option");
+    selectElement.innerHTML = "";
+    if (defaultOption) {
+      selectElement.appendChild(defaultOption);
+    }
+
+    items.forEach((item) => {
+      const option = document.createElement("option");
+      
+      // Find the first matching value key
+      let value = "";
+      for (const key of valueKeys) {
+        if (item[key] !== undefined && item[key] !== null) {
+          value = item[key];
+          break;
+        }
+      }
+      
+      // Find the first matching text key
+      let text = "";
+      for (const key of textKeys) {
+        if (item[key] !== undefined && item[key] !== null) {
+          text = item[key];
+          break;
+        }
+      }
+      
+      option.value = value;
+      option.textContent = text || value;
+      selectElement.appendChild(option);
+    });
   }
 
   function loadRecent() {
@@ -208,6 +362,11 @@
         const mode = MODES[next.toUpperCase()];
         if (!mode) return;
         setMode(mode);
+
+        // When View button is clicked, load the product treasury combo data
+        if (mode === MODES.VIEW) {
+          loadProductTreasuryCombo();
+        }
       });
     });
   }
@@ -252,6 +411,11 @@
     const saveBtn = qs('[data-pmt-action="save"]');
     const cancelBtn = qs('[data-pmt-action="cancel"]');
     const deleteBtn = qs('[data-pmt-action="delete"]');
+    const viewBtn = qs('[data-pmt-action="view"]');
+
+    viewBtn?.addEventListener("click", () => {
+      setMode(MODES.VIEW);
+    });
 
     saveBtn?.addEventListener("click", () => {
       if (state.mode === MODES.VIEW) {
@@ -513,5 +677,8 @@
     bindActions();
     renderRecent();
     setMode(MODES.VIEW);
+
+    // Load product treasury combo data on page load to activate View functionality
+    loadProductTreasuryCombo();
   });
 })();
