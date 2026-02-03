@@ -66,13 +66,13 @@ document.addEventListener('DOMContentLoaded', function () {
         clear: document.querySelector('.btn-clear')
       };
 
-      // On page load, only Edit, Delete, and Cancel should be enabled
+      // On page load, only Edit, Delete, Cancel and Back should be enabled
       if (buttons.add) buttons.add.disabled = true;
       if (buttons.edit) buttons.edit.disabled = false;
       if (buttons.delete) buttons.delete.disabled = false;
       if (buttons.save) buttons.save.disabled = true;
       if (buttons.cancel) buttons.cancel.disabled = false;
-      if (buttons.back) buttons.back.disabled = true;
+      if (buttons.back) buttons.back.disabled = false;
       if (buttons.close) buttons.close.disabled = true;
       
       // Disable grid toolbar buttons
@@ -510,10 +510,10 @@ document.addEventListener('DOMContentLoaded', function () {
           return;
         }
 
-        // Clear existing rows
-        tableBody.innerHTML = '';
-
+        // Only clear existing rows if we have data to populate
+        // This preserves the static HTML data until API data arrives
         if (data && Array.isArray(data) && data.length > 0) {
+          tableBody.innerHTML = '';
           console.log('[GL Interface] Grid data sample:', data[0]);
           data.forEach(item => {
             const row = document.createElement('tr');
@@ -568,12 +568,16 @@ document.addEventListener('DOMContentLoaded', function () {
             tableBody.appendChild(row);
           });
           console.log(`[GL Interface] Populated grid with ${data.length} rows`);
-        } else {
-          // Show empty state
+        } else if (data && Array.isArray(data) && data.length === 0) {
+          // Only show empty state if we explicitly received empty array
+          tableBody.innerHTML = '';
           const emptyRow = document.createElement('tr');
           emptyRow.innerHTML = '<td colspan="3" style="text-align: center; color: var(--text-gray); padding: 20px;">No data available</td>';
           tableBody.appendChild(emptyRow);
           console.log('[GL Interface] No data to display in grid');
+        } else {
+          // Keep existing static data from HTML
+          console.log('[GL Interface] No data provided, keeping static HTML data');
         }
       }
 

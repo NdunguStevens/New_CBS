@@ -421,6 +421,68 @@
         });
     }
 
+    // Initialize multi-select dropdown for Customer Restriction
+    function initCustomerRestrictionDropdown() {
+        const trigger = document.getElementById('customerRestrictionTrigger');
+        const optionsContainer = document.getElementById('customerRestrictionOptions');
+        const textDisplay = trigger?.querySelector('.multi-select-text');
+        const hiddenInput = document.getElementById('CustomerRestriction');
+        const checkboxes = document.querySelectorAll('.customer-restriction-checkbox');
+
+        if (!trigger || !optionsContainer || !textDisplay || !hiddenInput) {
+            console.warn('[Product Maintenance] Customer Restriction dropdown elements not found');
+            return;
+        }
+
+        // Toggle dropdown on trigger click
+        trigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isVisible = optionsContainer.style.display === 'block';
+            optionsContainer.style.display = isVisible ? 'none' : 'block';
+            trigger.classList.toggle('active', !isVisible);
+        });
+
+        // Update display text and hidden input when checkboxes change
+        function updateSelection() {
+            const selected = Array.from(checkboxes)
+                .filter(cb => cb.checked)
+                .map(cb => cb.value);
+
+            if (selected.length === 0) {
+                textDisplay.textContent = '--Select--';
+                hiddenInput.value = '';
+            } else if (selected.length === 1) {
+                textDisplay.textContent = selected[0];
+                hiddenInput.value = selected.join(',');
+            } else {
+                textDisplay.textContent = `${selected.length} selected`;
+                hiddenInput.value = selected.join(',');
+            }
+
+            console.log('[Product Maintenance] Customer Restriction updated:', selected);
+        }
+
+        // Attach change event to all checkboxes
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateSelection);
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!trigger.contains(e.target) && !optionsContainer.contains(e.target)) {
+                optionsContainer.style.display = 'none';
+                trigger.classList.remove('active');
+            }
+        });
+
+        // Prevent dropdown from closing when clicking inside options
+        optionsContainer.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+
+        console.log('[Product Maintenance] Customer Restriction dropdown initialized');
+    }
+
     // Initialize on DOM ready
     document.addEventListener('DOMContentLoaded', function () {
         console.warn('[Product Maintenance] Initializing...');
@@ -430,6 +492,7 @@
         wireOverlayClose();
         wireProductSearchPanel();
         wireLookupButtons();
+        initCustomerRestrictionDropdown();
         console.warn('[Product Maintenance] Initialization complete');
         // Action buttons handled by assets/js/pages/products/product-maintenance.js
     });
