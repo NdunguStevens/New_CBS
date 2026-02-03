@@ -591,6 +591,15 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load Application Client Limits service
+   * @returns {Promise} Resolves when ApplicationClientLimitsService is loaded
+   */
+  async function loadApplicationClientLimitsService() {
+    await loadCore();
+    await loadScript('/assets/js/services/limits-collateral/applicationClientLimitsService.js');
+  }
+
+  /**
    * Load System Auditing: Customer Balance service
    * @returns {Promise} Resolves when CustomerBalanceService is loaded
    */
@@ -721,6 +730,7 @@ async function loadBaseRatesService() {
     loadSystemBranchesService,
     loadBranchesService,
     loadLimitsCollateralService,
+    loadApplicationClientLimitsService,
     loadUnlockSystemRecordLocksService,
     loadUnsupervisedDataViewService,
     loadLoanApplicationService,
