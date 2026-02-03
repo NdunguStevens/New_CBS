@@ -12,6 +12,16 @@
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
     
+    <!-- Page Loading Overlay -->
+    <div id="pageLoadingOverlay" class="page-loading-overlay" hidden>
+        <div class="page-loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <div id="pageLoadingText" class="page-loading-text">Loading...</div>
+        </div>
+    </div>
+    
     <div class="window">
         <!-- Main Container -->
         <div class="main-container">
@@ -1021,6 +1031,18 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/config.js"></script>
+    <script src="../../assets/js/utils/global-utils.js"></script>
+    <script>
+        // Show loader immediately when page starts loading
+        (function() {
+            const overlay = document.getElementById('pageLoadingOverlay');
+            const textEl = document.getElementById('pageLoadingText');
+            if (overlay) {
+                overlay.hidden = false;
+                if (textEl) textEl.textContent = 'Loading...';
+            }
+        })();
+    </script>
     <script src="../../assets/js/environment.js"></script>
     <script src="../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../assets/js/services/shared/lookupService.js"></script>

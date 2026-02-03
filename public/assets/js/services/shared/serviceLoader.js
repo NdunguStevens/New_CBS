@@ -327,6 +327,15 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load exit process service
+   * @returns {Promise} Resolves when exit process service is loaded
+   */
+  async function loadExitProcessService() {
+    await loadCore();
+    await loadScript(assetUrl('services/microfinance/exitProcessService.js'));
+  }
+
+  /**
    * Load unlock system record locks service
    * @returns {Promise} Resolves when unlock service is loaded
    */
@@ -751,6 +760,8 @@ async function loadBaseRatesService() {
     loadTreasuryService,
     loadProductLgLcService,
     loadExitTypeService,
+    loadExitProcessService,
+    
     loadCommonServices,
     loadUIComponents,
     isServiceLoaded,

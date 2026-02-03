@@ -42,6 +42,56 @@
     return Array.from(root.querySelectorAll(sel));
   }
 
+  function initSectionToggles() {
+    const headers = qsa('[data-section-toggle]');
+
+    function setCollapsed(section, collapsed) {
+      if (!section) return;
+      const content = qs('[data-section-content]', section);
+      if (!content) return;
+
+      if (collapsed) content.setAttribute('hidden', '');
+      else content.removeAttribute('hidden');
+
+      const header = qs('[data-section-toggle]', section);
+      const toggleBtn = header ? qs('.section-toggle-btn', header) : null;
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+
+      const icon = toggleBtn ? qs('i.bi', toggleBtn) : null;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', !collapsed);
+        icon.classList.toggle('bi-chevron-down', collapsed);
+      }
+    }
+
+    headers.forEach((header) => {
+      if (header.dataset.kairoSectionToggleBound === '1') return;
+      header.dataset.kairoSectionToggleBound = '1';
+
+      const section = header.closest('.form-section');
+      if (!section) return;
+
+      const content = qs('[data-section-content]', section);
+      setCollapsed(section, !!content?.hasAttribute('hidden'));
+
+      const toggle = (e) => {
+        e?.preventDefault?.();
+        const isCollapsed = !!qs('[data-section-content]', section)?.hasAttribute('hidden');
+        setCollapsed(section, !isCollapsed);
+      };
+
+      header.addEventListener('click', toggle);
+
+      const toggleBtn = qs('.section-toggle-btn', header);
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggle(e);
+        });
+      }
+    });
+  }
+
   function setLookupFieldLabels(idLabel, nameLabel) {
     const modal = qs("#branchLookupModal");
     const idEl = modal?.querySelector('label[for="branchSearchId"]');
@@ -50,35 +100,126 @@
     if (nameEl) nameEl.textContent = nameLabel;
   }
 
-  function setToast(message, variant = "success") {
-    if (window.Swal) {
-      const icon =
-        variant === "success"
-          ? "success"
-          : variant === "danger"
-            ? "error"
-            : variant === "warning"
-              ? "warning"
-              : "info";
+  function ensureToastContainer() {
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+  }
 
-      window.Swal.fire({
-        icon,
-        title: message,
-        timer: 2500,
-        showConfirmButton: false,
-        position: "top-end",
-        toast: true,
-        timerProgressBar: true,
-      });
+  function showToast(message, { title = 'Message', variant = 'info', timeoutMs = 4500 } = {}) {
+    const container = ensureToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast${variant ? ` kairo-toast--${variant}` : ''}`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const header = document.createElement('div');
+    header.className = 'kairo-toast__title';
+
+    const titleEl = document.createElement('div');
+    titleEl.textContent = title;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'kairo-toast__close';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+
+    const body = document.createElement('div');
+    body.className = 'kairo-toast__body';
+    body.textContent = String(message || '');
+
+    header.appendChild(titleEl);
+    header.appendChild(closeBtn);
+    toast.appendChild(header);
+    toast.appendChild(body);
+    container.appendChild(toast);
+
+    const remove = () => {
+      try {
+        toast.classList.remove('is-show');
+        setTimeout(() => toast.remove(), 160);
+      } catch {
+        // ignore
+      }
+    };
+
+    closeBtn.addEventListener('click', remove);
+    setTimeout(() => toast.classList.add('is-show'), 0);
+    if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+  }
+
+  function setToast(message, variant = "success") {
+    const inline = qs('[data-device-maintenance-alert]');
+    const inlineText = qs('[data-device-maintenance-alert-text]', inline || undefined);
+    const inlineClose = qs('[data-device-maintenance-alert-close]', inline || undefined);
+
+    const msg = String(message ?? '').trim();
+    const normalized = String(variant || '').toLowerCase();
+
+    const toastVariant =
+      normalized === 'success'
+        ? 'success'
+        : normalized === 'warning'
+          ? 'warning'
+          : normalized === 'danger'
+            ? 'danger'
+            : 'info';
+
+    const alertClass =
+      toastVariant === 'success'
+        ? 'alert-success'
+        : toastVariant === 'warning'
+          ? 'alert-warning'
+          : toastVariant === 'info'
+            ? 'alert-info'
+            : 'alert-danger';
+
+    // Prefer on-page banner at the top of the form (matches Account Maintenance-style on-page feedback)
+    if (inline && inlineText) {
+      if (!msg) {
+        inline.classList.add('d-none');
+        inline.setAttribute('hidden', '');
+        return;
+      }
+
+      inline.classList.remove('alert-success', 'alert-danger', 'alert-warning', 'alert-info');
+      inline.classList.add(alertClass);
+      inlineText.textContent = msg;
+      inline.classList.remove('d-none');
+      inline.removeAttribute('hidden');
+
+      if (inlineClose && inlineClose.dataset.bound !== '1') {
+        inlineClose.dataset.bound = '1';
+        inlineClose.addEventListener('click', () => {
+          inline.classList.add('d-none');
+          inline.setAttribute('hidden', '');
+        });
+      }
       return;
     }
 
-    const toast = qs("#dmToast");
-    if (!toast) return;
-    toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-    toast.classList.add(`alert-${variant === "danger" ? "danger" : variant}`);
-    toast.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2200);
+    // Fallback: floating top toasts
+    if (!msg) return;
+    showToast(msg, {
+      title:
+        toastVariant === 'danger'
+          ? 'Error'
+          : toastVariant === 'warning'
+            ? 'Warning'
+            : toastVariant === 'success'
+              ? 'Success'
+              : 'Info',
+      variant: toastVariant,
+      timeoutMs: toastVariant === 'danger' ? 6000 : 4500,
+    });
   }
 
   async function ensureServicesLoaded() {
@@ -1452,6 +1593,7 @@
   }
 
   window.addEventListener("load", () => {
+    initSectionToggles();
     bindActions();
     renderGrid();
     setMode(MODES.VIEW);
