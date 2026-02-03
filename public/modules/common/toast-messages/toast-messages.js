@@ -1,8 +1,11 @@
 (function (global) {
     'use strict';
 
+    // Prevent duplicate initialization
+    if (global.ToastMessages) return;
+
     // Toast configuration
-    const TOAST_DURATION = 4000; // 4 seconds
+    const TOAST_DURATION = 8000; // 8 seconds - plenty of time to read
     const TOAST_ICONS = {
         success: 'bi-check-circle-fill',
         error: 'bi-x-circle-fill',
@@ -23,13 +26,25 @@
      * Initialize toast container if not exists
      */
     function initToastContainer() {
-        if (!toastContainer) {
+        // Remove any existing toast containers to prevent duplicates
+        const existingContainers = document.querySelectorAll('.kairo-toast-container, .toast-container');
+        existingContainers.forEach(c => {
+            if (c !== toastContainer) c.remove();
+        });
+        
+        if (!toastContainer || !document.body.contains(toastContainer)) {
             toastContainer = document.createElement('div');
-            toastContainer.className = 'toast-container';
+            toastContainer.className = 'kairo-toast-container';
+            // Force top-left position with inline styles - very specific positioning
+            toastContainer.style.cssText = 'position: fixed !important; top: 20px !important; left: 20px !important; right: auto !important; bottom: auto !important; z-index: 99999 !important; display: flex; flex-direction: column; gap: 10px; pointer-events: none;';
             document.body.appendChild(toastContainer);
         }
         return toastContainer;
     }
+
+    // Track last toast to prevent duplicates
+    let lastToastKey = '';
+    let lastToastTime = 0;
 
     /**
      * Create and show a toast notification
@@ -42,11 +57,21 @@
      */
     function showToast(type, message, options) {
         options = options || {};
+        
+        // Prevent duplicate toasts within 2 seconds
+        const toastKey = type + ':' + message;
+        const now = Date.now();
+        if (toastKey === lastToastKey && (now - lastToastTime) < 2000) {
+            return null;
+        }
+        lastToastKey = toastKey;
+        lastToastTime = now;
+        
         const container = initToastContainer();
 
         // Create toast element
         const toast = document.createElement('div');
-        toast.className = `toast ${type}`;
+        toast.className = `kairo-toast ${type}`;
 
         // Icon
         const icon = document.createElement('i');
