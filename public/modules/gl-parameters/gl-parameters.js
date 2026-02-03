@@ -73,16 +73,360 @@
         setupTableInteractions();
 
         // Alter/Update/Clear buttons
-        const alterBtn = document.querySelector('.btn-action:nth-child(1)');
-        const updateBtn = document.querySelector('.btn-action:nth-child(2)');
-        const clearBtn = document.querySelector('.btn-action:nth-child(3)');
-        if (alterBtn) alterBtn.addEventListener('click', handleAlter);
-        if (updateBtn) updateBtn.addEventListener('click', handleUpdate);
-        if (clearBtn) clearBtn.addEventListener('click', clearForm);
+        const buttons = document.querySelectorAll('button');
+        buttons.forEach(btn => {
+            const text = btn.textContent.trim();
+            if (text === 'Alter') btn.addEventListener('click', handleAlter);
+            if (text === 'Update') btn.addEventListener('click', handleUpdate);
+            if (text === 'Clear') btn.addEventListener('click', clearForm);
+        });
 
-        // GL ID search button (lookup)
-        const glIdLookupBtn = document.querySelector('.form-row input#glAccountId + .btn-lookup');
-        if (glIdLookupBtn) glIdLookupBtn.addEventListener('click', handleGLIdSearch);
+        // GL ID search button (lookup) - find button next to glAccountId
+        const glAccountIdInput = document.getElementById('glAccountId');
+        if (glAccountIdInput) {
+            const glIdLookupBtn = glAccountIdInput.nextElementSibling;
+            if (glIdLookupBtn && glIdLookupBtn.classList.contains('btn-lookup')) {
+                glIdLookupBtn.addEventListener('click', handleGLIdSearch);
+                console.log('🔍 GL ID lookup button attached');
+            }
+        }
+
+        // Branch ID search button (lookup) - find button next to branchName
+        const branchNameInput = document.getElementById('branchName');
+        if (branchNameInput) {
+            const branchLookupBtn = branchNameInput.nextElementSibling;
+            if (branchLookupBtn && branchLookupBtn.classList.contains('btn-lookup')) {
+                branchLookupBtn.addEventListener('click', handleBranchSearch);
+                console.log('🔍 Branch lookup button attached');
+            }
+        }
+
+        /**
+         * Handle Branch ID search button click
+         */
+        async function handleBranchSearch() {
+            console.log('🏢 Branch search clicked');
+            
+            // Remove any existing modal
+            const oldModal = document.getElementById('branchSearchModal');
+            if (oldModal) oldModal.remove();
+            
+            // Create modal overlay
+            const modal = document.createElement('div');
+            modal.id = 'branchSearchModal';
+            modal.style.position = 'fixed';
+            modal.style.top = '0';
+            modal.style.left = '0';
+            modal.style.width = '100vw';
+            modal.style.height = '100vh';
+            modal.style.background = 'rgba(0,0,0,0.4)';
+            modal.style.zIndex = '9999';
+            modal.style.display = 'flex';
+            modal.style.alignItems = 'center';
+            modal.style.justifyContent = 'center';
+            
+            // Modal content
+            const content = document.createElement('div');
+            content.style.background = '#fff';
+            content.style.borderRadius = '8px';
+            content.style.minWidth = '600px';
+            content.style.maxWidth = '90vw';
+            content.style.maxHeight = '80vh';
+            content.style.overflow = 'hidden';
+            content.style.display = 'flex';
+            content.style.flexDirection = 'column';
+            
+            // Modal header
+            const header = document.createElement('div');
+            header.style.background = '#517a8e';
+            header.style.color = 'white';
+            header.style.padding = '12px 20px';
+            header.style.display = 'flex';
+            header.style.justifyContent = 'space-between';
+            header.style.alignItems = 'center';
+            header.style.borderRadius = '8px 8px 0 0';
+            
+            const headerTitle = document.createElement('h3');
+            headerTitle.textContent = 'Branch Search';
+            headerTitle.style.margin = '0';
+            headerTitle.style.fontSize = '15px';
+            headerTitle.style.fontWeight = '600';
+            
+            const headerButtons = document.createElement('div');
+            headerButtons.style.display = 'flex';
+            headerButtons.style.gap = '8px';
+            
+            const minimizeBtn = document.createElement('button');
+            minimizeBtn.innerHTML = '−';
+            minimizeBtn.style.background = 'rgba(255,255,255,0.1)';
+            minimizeBtn.style.border = 'none';
+            minimizeBtn.style.color = 'white';
+            minimizeBtn.style.width = '32px';
+            minimizeBtn.style.height = '32px';
+            minimizeBtn.style.borderRadius = '4px';
+            minimizeBtn.style.cursor = 'pointer';
+            minimizeBtn.style.fontSize = '18px';
+            minimizeBtn.onclick = function() {
+                body.style.display = body.style.display === 'none' ? 'block' : 'none';
+            };
+            
+            const maximizeBtn = document.createElement('button');
+            maximizeBtn.innerHTML = '□';
+            maximizeBtn.style.background = 'rgba(255,255,255,0.1)';
+            maximizeBtn.style.border = 'none';
+            maximizeBtn.style.color = 'white';
+            maximizeBtn.style.width = '32px';
+            maximizeBtn.style.height = '32px';
+            maximizeBtn.style.borderRadius = '4px';
+            maximizeBtn.style.cursor = 'pointer';
+            maximizeBtn.style.fontSize = '18px';
+            let isMaximized = false;
+            maximizeBtn.onclick = function() {
+                if (!isMaximized) {
+                    content.style.minWidth = '95vw';
+                    content.style.maxHeight = '95vh';
+                    isMaximized = true;
+                } else {
+                    content.style.minWidth = '600px';
+                    content.style.maxHeight = '80vh';
+                    isMaximized = false;
+                }
+            };
+            
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.style.background = 'rgba(255,255,255,0.1)';
+            closeBtn.style.border = 'none';
+            closeBtn.style.color = 'white';
+            closeBtn.style.width = '32px';
+            closeBtn.style.height = '32px';
+            closeBtn.style.borderRadius = '4px';
+            closeBtn.style.cursor = 'pointer';
+            closeBtn.style.fontSize = '24px';
+            closeBtn.onclick = function() { modal.remove(); };
+            
+            headerButtons.appendChild(minimizeBtn);
+            headerButtons.appendChild(maximizeBtn);
+            headerButtons.appendChild(closeBtn);
+            header.appendChild(headerTitle);
+            header.appendChild(headerButtons);
+            content.appendChild(header);
+            
+            // Modal body
+            const body = document.createElement('div');
+            body.style.padding = '24px';
+            body.style.overflowY = 'auto';
+            body.style.flex = '1';
+            
+            // Filter row
+            const filterRow = document.createElement('div');
+            filterRow.style.display = 'flex';
+            filterRow.style.gap = '8px';
+            filterRow.style.marginBottom = '16px';
+            filterRow.style.alignItems = 'center';
+            
+            const idLabel = document.createElement('label');
+            idLabel.textContent = 'Branch ID';
+            idLabel.style.fontSize = '12px';
+            idLabel.style.fontWeight = '500';
+            
+            const idType = document.createElement('select');
+            idType.innerHTML = '<option value="Like">Like</option><option value="Equals">Equals</option>';
+            idType.style.height = '32px';
+            idType.style.fontSize = '12px';
+            idType.style.borderRadius = '4px';
+            idType.style.border = '1px solid #d1d5db';
+            
+            const idInput = document.createElement('input');
+            idInput.type = 'text';
+            idInput.style.width = '140px';
+            idInput.style.height = '32px';
+            idInput.style.fontSize = '12px';
+            idInput.style.padding = '6px 10px';
+            idInput.style.borderRadius = '4px';
+            idInput.style.border = '1px solid #d1d5db';
+            
+            const nameLabel = document.createElement('label');
+            nameLabel.textContent = 'Branch Name';
+            nameLabel.style.fontSize = '12px';
+            nameLabel.style.fontWeight = '500';
+            nameLabel.style.marginLeft = '16px';
+            
+            const nameType = document.createElement('select');
+            nameType.innerHTML = '<option value="Like">Like</option><option value="Equals">Equals</option>';
+            nameType.style.height = '32px';
+            nameType.style.fontSize = '12px';
+            nameType.style.borderRadius = '4px';
+            nameType.style.border = '1px solid #d1d5db';
+            
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.style.width = '140px';
+            nameInput.style.height = '32px';
+            nameInput.style.fontSize = '12px';
+            nameInput.style.padding = '6px 10px';
+            nameInput.style.borderRadius = '4px';
+            nameInput.style.border = '1px solid #d1d5db';
+            
+            const searchBtn = document.createElement('button');
+            searchBtn.textContent = 'Search';
+            searchBtn.style.marginLeft = '16px';
+            searchBtn.style.height = '32px';
+            searchBtn.style.padding = '0 16px';
+            searchBtn.style.fontSize = '12px';
+            searchBtn.style.fontWeight = '500';
+            searchBtn.style.background = '#517a8e';
+            searchBtn.style.color = 'white';
+            searchBtn.style.border = 'none';
+            searchBtn.style.borderRadius = '4px';
+            searchBtn.style.cursor = 'pointer';
+            
+            filterRow.appendChild(idLabel);
+            filterRow.appendChild(idType);
+            filterRow.appendChild(idInput);
+            filterRow.appendChild(nameLabel);
+            filterRow.appendChild(nameType);
+            filterRow.appendChild(nameInput);
+            filterRow.appendChild(searchBtn);
+            body.appendChild(filterRow);
+            
+            // Results header
+            const resultsHeader = document.createElement('div');
+            resultsHeader.textContent = 'Search Results';
+            resultsHeader.style.fontSize = '13px';
+            resultsHeader.style.fontWeight = '600';
+            resultsHeader.style.margin = '16px 0 8px 0';
+            resultsHeader.style.paddingBottom = '8px';
+            resultsHeader.style.borderBottom = '2px solid #f9b233';
+            body.appendChild(resultsHeader);
+            
+            // Results table
+            const table = document.createElement('table');
+            table.style.width = '100%';
+            table.style.borderCollapse = 'collapse';
+            table.style.fontSize = '12px';
+            table.innerHTML = `
+                <thead>
+                    <tr style="background:#517a8e;color:#fff;">
+                        <th style="padding: 8px 12px; text-align: left;">Branch ID</th>
+                        <th style="padding: 8px 12px; text-align: left;">Branch Name</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+            body.appendChild(table);
+            
+            // Navigation row
+            const navRow = document.createElement('div');
+            navRow.style.display = 'flex';
+            navRow.style.justifyContent = 'center';
+            navRow.style.gap = '16px';
+            navRow.style.marginTop = '16px';
+            
+            const okBtn = document.createElement('button');
+            okBtn.textContent = 'OK';
+            okBtn.style.height = '32px';
+            okBtn.style.padding = '0 24px';
+            okBtn.style.fontSize = '12px';
+            okBtn.style.fontWeight = '500';
+            okBtn.style.background = '#22c55e';
+            okBtn.style.color = 'white';
+            okBtn.style.border = 'none';
+            okBtn.style.borderRadius = '4px';
+            okBtn.style.cursor = 'pointer';
+            okBtn.onclick = function() {
+                const selectedRow = table.querySelector('tbody tr.selected');
+                if (selectedRow) {
+                    const branchId = selectedRow.cells[0].textContent;
+                    const branchName = selectedRow.cells[1].textContent;
+                    document.getElementById('branchId').value = branchId;
+                    document.getElementById('branchName').value = branchName;
+                    modal.remove();
+                } else {
+                    showNotification('Please select a branch', 'warning');
+                }
+            };
+            
+            navRow.appendChild(okBtn);
+            body.appendChild(navRow);
+            
+            content.appendChild(body);
+            modal.appendChild(content);
+            document.body.appendChild(modal);
+            
+            // Load branch data
+            const tableBody = table.querySelector('tbody');
+            tableBody.innerHTML = '<tr><td colspan="2" style="text-align:center;padding:20px;">Loading...</td></tr>';
+            
+            // Mock branch data (similar to interbranch-gl-parameters)
+            const branches = [
+                {"OurBranchID":"0101","BranchName":"Head Office"},
+                {"OurBranchID":"0102","BranchName":"Head Office IFRS"},
+                {"OurBranchID":"0201","BranchName":"Fenoteselam  District"},
+                {"OurBranchID":"1201","BranchName":"Bahir Dar"}
+            ];
+            
+            function renderBranches(data) {
+                if (!data || data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="2" style="text-align:center;padding:20px;">No branches found</td></tr>';
+                    return;
+                }
+                tableBody.innerHTML = data.map(branch => `
+                    <tr style="cursor:pointer;" data-branch-id="${branch.OurBranchID}" data-branch-name="${branch.BranchName}">
+                        <td style="padding: 8px 12px;">${branch.OurBranchID}</td>
+                        <td style="padding: 8px 12px;">${branch.BranchName}</td>
+                    </tr>
+                `).join('');
+                
+                // Add row selection
+                tableBody.querySelectorAll('tr').forEach(row => {
+                    row.onclick = function() {
+                        tableBody.querySelectorAll('tr').forEach(r => {
+                            r.classList.remove('selected');
+                            r.style.background = '';
+                        });
+                        this.classList.add('selected');
+                        this.style.background = '#e0e7ff';
+                    };
+                    row.ondblclick = function() {
+                        const branchId = this.getAttribute('data-branch-id');
+                        const branchName = this.getAttribute('data-branch-name');
+                        document.getElementById('branchId').value = branchId;
+                        document.getElementById('branchName').value = branchName;
+                        modal.remove();
+                    };
+                });
+            }
+            
+            renderBranches(branches);
+            
+            // Search functionality
+            searchBtn.onclick = function() {
+                const idVal = idInput.value.trim().toUpperCase();
+                const nameVal = nameInput.value.trim().toUpperCase();
+                let filtered = branches;
+                
+                if (idVal) {
+                    filtered = filtered.filter(b => {
+                        const branchId = (b.OurBranchID || '').toUpperCase();
+                        return idType.value === 'Like' ? branchId.includes(idVal) : branchId === idVal;
+                    });
+                }
+                if (nameVal) {
+                    filtered = filtered.filter(b => {
+                        const branchName = (b.BranchName || '').toUpperCase();
+                        return nameType.value === 'Like' ? branchName.includes(nameVal) : branchName === nameVal;
+                    });
+                }
+                renderBranches(filtered);
+            };
+            
+            // Close on outside click
+            modal.onclick = function(e) {
+                if (e.target === modal) modal.remove();
+            };
+        }
+
         /**
          * Handle GL ID search button click
          */
@@ -109,41 +453,163 @@
             // Modal content
             const content = document.createElement('div');
             content.style.background = '#fff';
-            content.style.padding = '24px';
             content.style.borderRadius = '8px';
-            content.style.minWidth = '500px';
+            content.style.minWidth = '600px';
             content.style.maxWidth = '90vw';
             content.style.maxHeight = '80vh';
-            content.style.overflowY = 'auto';
-            // Title
-            const title = document.createElement('h3');
-            title.textContent = 'GL Branch Active AccountID';
-            content.appendChild(title);
+            content.style.overflow = 'hidden';
+            content.style.display = 'flex';
+            content.style.flexDirection = 'column';
+
+            // Modal header
+            const header = document.createElement('div');
+            header.style.background = '#517a8e';
+            header.style.color = 'white';
+            header.style.padding = '12px 20px';
+            header.style.display = 'flex';
+            header.style.justifyContent = 'space-between';
+            header.style.alignItems = 'center';
+            header.style.borderRadius = '8px 8px 0 0';
+            header.style.marginBottom = '0';
+
+            const headerTitle = document.createElement('h3');
+            headerTitle.textContent = 'GL Branch Active AccountID';
+            headerTitle.style.margin = '0';
+            headerTitle.style.fontSize = '15px';
+            headerTitle.style.fontWeight = '600';
+
+            const headerButtons = document.createElement('div');
+            headerButtons.style.display = 'flex';
+            headerButtons.style.gap = '8px';
+
+            const minimizeBtn = document.createElement('button');
+            minimizeBtn.innerHTML = '−';
+            minimizeBtn.style.background = 'rgba(255,255,255,0.1)';
+            minimizeBtn.style.border = 'none';
+            minimizeBtn.style.color = 'white';
+            minimizeBtn.style.width = '32px';
+            minimizeBtn.style.height = '32px';
+            minimizeBtn.style.borderRadius = '4px';
+            minimizeBtn.style.cursor = 'pointer';
+            minimizeBtn.style.fontSize = '18px';
+            minimizeBtn.onclick = function() {
+                content.style.display = content.style.display === 'none' ? 'flex' : 'none';
+            };
+
+            const maximizeBtn = document.createElement('button');
+            maximizeBtn.innerHTML = '□';
+            maximizeBtn.style.background = 'rgba(255,255,255,0.1)';
+            maximizeBtn.style.border = 'none';
+            maximizeBtn.style.color = 'white';
+            maximizeBtn.style.width = '32px';
+            maximizeBtn.style.height = '32px';
+            maximizeBtn.style.borderRadius = '4px';
+            maximizeBtn.style.cursor = 'pointer';
+            maximizeBtn.style.fontSize = '18px';
+            let isMaximized = false;
+            maximizeBtn.onclick = function() {
+                if (!isMaximized) {
+                    content.style.minWidth = '95vw';
+                    content.style.maxHeight = '95vh';
+                    isMaximized = true;
+                } else {
+                    content.style.minWidth = '600px';
+                    content.style.maxHeight = '80vh';
+                    isMaximized = false;
+                }
+            };
+
+            const closeBtn = document.createElement('button');
+            closeBtn.innerHTML = '×';
+            closeBtn.style.background = 'rgba(255,255,255,0.1)';
+            closeBtn.style.border = 'none';
+            closeBtn.style.color = 'white';
+            closeBtn.style.width = '32px';
+            closeBtn.style.height = '32px';
+            closeBtn.style.borderRadius = '4px';
+            closeBtn.style.cursor = 'pointer';
+            closeBtn.style.fontSize = '24px';
+            closeBtn.onclick = function() { modal.remove(); };
+
+            headerButtons.appendChild(minimizeBtn);
+            headerButtons.appendChild(maximizeBtn);
+            headerButtons.appendChild(closeBtn);
+            header.appendChild(headerTitle);
+            header.appendChild(headerButtons);
+            content.appendChild(header);
+
+            // Modal body
+            const body = document.createElement('div');
+            body.style.padding = '24px';
+            body.style.overflowY = 'auto';
+            body.style.flex = '1';
+            
             // Filter row
             const filterRow = document.createElement('div');
             filterRow.style.display = 'flex';
             filterRow.style.gap = '8px';
-            filterRow.style.marginBottom = '8px';
+            filterRow.style.marginBottom = '16px';
+            filterRow.style.alignItems = 'center';
+            
             // Account ID filter
             const accountIdLabel = document.createElement('label');
             accountIdLabel.textContent = 'Account ID';
+            accountIdLabel.style.fontSize = '12px';
+            accountIdLabel.style.fontWeight = '500';
+            
             const accountIdType = document.createElement('select');
             accountIdType.innerHTML = '<option value="Like">Like</option><option value="Equals">Equals</option>';
+            accountIdType.style.height = '32px';
+            accountIdType.style.fontSize = '12px';
+            accountIdType.style.borderRadius = '4px';
+            accountIdType.style.border = '1px solid #d1d5db';
+            
             const accountIdInput = document.createElement('input');
             accountIdInput.type = 'text';
-            accountIdInput.style.width = '120px';
+            accountIdInput.style.width = '140px';
+            accountIdInput.style.height = '32px';
+            accountIdInput.style.fontSize = '12px';
+            accountIdInput.style.padding = '6px 10px';
+            accountIdInput.style.borderRadius = '4px';
+            accountIdInput.style.border = '1px solid #d1d5db';
+            
             // Description filter
             const descLabel = document.createElement('label');
             descLabel.textContent = 'Description';
+            descLabel.style.fontSize = '12px';
+            descLabel.style.fontWeight = '500';
+            descLabel.style.marginLeft = '16px';
+            
             const descType = document.createElement('select');
             descType.innerHTML = '<option value="Like">Like</option><option value="Equals">Equals</option>';
+            descType.style.height = '32px';
+            descType.style.fontSize = '12px';
+            descType.style.borderRadius = '4px';
+            descType.style.border = '1px solid #d1d5db';
+            
             const descInput = document.createElement('input');
             descInput.type = 'text';
-            descInput.style.width = '120px';
+            descInput.style.width = '140px';
+            descInput.style.height = '32px';
+            descInput.style.fontSize = '12px';
+            descInput.style.padding = '6px 10px';
+            descInput.style.borderRadius = '4px';
+            descInput.style.border = '1px solid #d1d5db';
+            
             // Search button
             const searchBtn = document.createElement('button');
             searchBtn.textContent = 'Search';
-            searchBtn.style.marginLeft = '8px';
+            searchBtn.style.marginLeft = '16px';
+            searchBtn.style.height = '32px';
+            searchBtn.style.padding = '0 16px';
+            searchBtn.style.fontSize = '12px';
+            searchBtn.style.fontWeight = '500';
+            searchBtn.style.background = '#517a8e';
+            searchBtn.style.color = 'white';
+            searchBtn.style.border = 'none';
+            searchBtn.style.borderRadius = '4px';
+            searchBtn.style.cursor = 'pointer';
+            
             filterRow.appendChild(accountIdLabel);
             filterRow.appendChild(accountIdType);
             filterRow.appendChild(accountIdInput);
@@ -151,41 +617,83 @@
             filterRow.appendChild(descType);
             filterRow.appendChild(descInput);
             filterRow.appendChild(searchBtn);
-            content.appendChild(filterRow);
+            body.appendChild(filterRow);
+            
             // Results header
             const resultsHeader = document.createElement('div');
             resultsHeader.textContent = 'Search Results';
-            resultsHeader.style.margin = '8px 0';
+            resultsHeader.style.fontSize = '13px';
+            resultsHeader.style.fontWeight = '600';
+            resultsHeader.style.margin = '16px 0 8px 0';
+            resultsHeader.style.paddingBottom = '8px';
             resultsHeader.style.borderBottom = '2px solid #f9b233';
-            content.appendChild(resultsHeader);
+            body.appendChild(resultsHeader);
+            
             // Results table
             const table = document.createElement('table');
             table.style.width = '100%';
             table.style.borderCollapse = 'collapse';
-            table.innerHTML = `<thead><tr style="background:#1e90ff;color:#fff;"><th>AccountID</th><th>Description</th><th>GLAccountTypeID</th><th>CurrencyID</th></tr></thead><tbody></tbody>`;
-            content.appendChild(table);
+            table.style.fontSize = '12px';
+            table.innerHTML = `
+                <thead>
+                    <tr style="background:#517a8e;color:#fff;">
+                        <th style="padding: 8px 12px; text-align: left;">AccountID</th>
+                        <th style="padding: 8px 12px; text-align: left;">Description</th>
+                        <th style="padding: 8px 12px; text-align: left;">GLAccountTypeID</th>
+                        <th style="padding: 8px 12px; text-align: left;">CurrencyID</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            `;
+            body.appendChild(table);
+            
             // Navigation and OK
             const navRow = document.createElement('div');
             navRow.style.display = 'flex';
             navRow.style.justifyContent = 'center';
-            navRow.style.gap = '32px';
-            navRow.style.marginTop = '12px';
+            navRow.style.gap = '16px';
+            navRow.style.marginTop = '16px';
+            
             const leftBtn = document.createElement('button');
-            leftBtn.textContent = '<';
+            leftBtn.textContent = '←';
+            leftBtn.style.width = '40px';
+            leftBtn.style.height = '32px';
+            leftBtn.style.fontSize = '14px';
+            leftBtn.style.background = '#e0e7ff';
+            leftBtn.style.color = '#4f46e5';
+            leftBtn.style.border = '1px solid #c7d2fe';
+            leftBtn.style.borderRadius = '4px';
+            leftBtn.style.cursor = 'pointer';
+            
             const okBtn = document.createElement('button');
             okBtn.textContent = 'OK';
+            okBtn.style.height = '32px';
+            okBtn.style.padding = '0 24px';
+            okBtn.style.fontSize = '12px';
+            okBtn.style.fontWeight = '500';
+            okBtn.style.background = '#22c55e';
+            okBtn.style.color = 'white';
+            okBtn.style.border = 'none';
+            okBtn.style.borderRadius = '4px';
+            okBtn.style.cursor = 'pointer';
+            
             const rightBtn = document.createElement('button');
-            rightBtn.textContent = '>';
+            rightBtn.textContent = '→';
+            rightBtn.style.width = '40px';
+            rightBtn.style.height = '32px';
+            rightBtn.style.fontSize = '14px';
+            rightBtn.style.background = '#e0e7ff';
+            rightBtn.style.color = '#4f46e5';
+            rightBtn.style.border = '1px solid #c7d2fe';
+            rightBtn.style.borderRadius = '4px';
+            rightBtn.style.cursor = 'pointer';
+            
             navRow.appendChild(leftBtn);
             navRow.appendChild(okBtn);
             navRow.appendChild(rightBtn);
-            content.appendChild(navRow);
-            // Close button
-            const closeBtn = document.createElement('button');
-            closeBtn.textContent = 'Close';
-            closeBtn.style.marginTop = '12px';
-            closeBtn.onclick = function() { modal.remove(); };
-            content.appendChild(closeBtn);
+            body.appendChild(navRow);
+            
+            content.appendChild(body);
             modal.appendChild(content);
             document.body.appendChild(modal);
 

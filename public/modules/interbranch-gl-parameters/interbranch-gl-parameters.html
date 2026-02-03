@@ -1,6 +1,5 @@
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,401 +7,177 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
   <link rel="stylesheet" href="../../assets/css/styles.css" />
-  <link rel="stylesheet" href="interbranch-gl-parameters.css" />
-
-  <!-- ServiceLoader and GeneralLedgerService scripts for backend integration -->
   <script src="../../assets/js/serviceloader.js"></script>
   <script src="../../assets/js/GeneralLedgerService.js"></script>
 </head>
 
-<body class="client-maintenance copilot-theme interbranch-gl-parameters" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f8fafc;">
+  <div style="display: flex; height: 100vh; overflow: hidden;">
+    <!-- Main Content -->
+    <div style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+      <form id="interbranch-gl-parameters-form" style="flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+        <div style="flex: 1; overflow-y: auto; padding: 20px;">
 
-  <div class="cm-workspace">
-    <form id="interbranch-gl-parameters-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <section class="cm-legacy-content">
-        <div class="cm-scroll-region">
-          <section class="card-surface ibp-header">
-            <div class="row g-2 align-items-center">
-              <div class="col-auto">
-                <label for="branchId" class="col-form-label text-end" style="min-width: 100px;">Branch ID</label>
-              </div>
-              <div class="col-auto">
-                <div class="input-group">
-                  <input id="branchId" type="text" class="form-control" value="0101" style="width: 150px;" />
-                  <input id="branchName" type="text" class="form-control" value="Head Office" readonly
-                    style="width: 600px;" />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup Branch"><i
-                      class="bi bi-search"></i></button>
-                </div>
+          <!-- Form Fields - 4 columns with labels on top -->
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 20px; margin-bottom: 20px;">
+            <!-- Branch ID -->
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label for="branchId" class="cbs-label" style="font-size: 0.75rem; color: #374151; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;">Branch ID</label>
+              <div style="display: flex; gap: 4px;">
+                <input id="branchId" type="text" class="cbs-field form-control" value="0101" style="flex: 0 0 80px; height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px;" />
+                <input id="branchName" type="text" class="cbs-field form-control" value="Head Office" readonly style="flex: 1; height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #f8fafc;" />
+                <button type="button" class="btn-lookup" style="width: 32px; height: 32px; padding: 0; background: #517a8e; color: white; border: none; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                  <i class="bi bi-search" style="font-size: 14px;"></i>
+                </button>
               </div>
             </div>
-          </section>
-
-          <section class="card-surface ibp-filters">
-            <div class="row g-2 align-items-center mb-2">
-              <div class="col-auto">
-                <label for="accountTag" class="col-form-label text-end" style="min-width: 120px;">Account Tag</label>
-              </div>
-              <div class="col-auto">
-                <select id="accountTag" class="form-select" style="width: 600px;" disabled>
-                  <option value="">--Select--</option>
-                </select>
+            
+            <!-- Account Tag -->
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label for="accountTag" class="cbs-label" style="font-size: 0.75rem; color: #374151; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;">Account Tag</label>
+              <select id="accountTag" class="cbs-field form-control" disabled style="width: 100%; height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px;">
+                <option value="">--Select--</option>
+              </select>
+            </div>
+            
+            <!-- Currency ID -->
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label for="currencyId" class="cbs-label" style="font-size: 0.75rem; color: #374151; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;">Currency ID</label>
+              <div style="display: flex; gap: 4px;">
+                <input id="currencyId" type="text" class="cbs-field form-control" disabled style="flex: 1; height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px;" />
+                <button type="button" class="btn-lookup-currency" style="width: 32px; height: 32px; padding: 0; background: #517a8e; color: white; border: none; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                  <i class="bi bi-search" style="font-size: 14px;"></i>
+                </button>
               </div>
             </div>
-            <div class="row g-2 align-items-center mb-2">
-              <div class="col-auto">
-                <label for="currencyId" class="col-form-label text-end" style="min-width: 120px;">Currency ID</label>
-              </div>
-              <div class="col-auto">
-                <div class="input-group">
-                  <input id="currencyId" type="text" class="form-control" style="width: 550px;" disabled />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup Currency"><i
-                      class="bi bi-search"></i></button>
-                </div>
-              </div>
-            </div>
-            <div class="row g-2 align-items-center mb-2">
-              <div class="col-auto">
-                <label for="accountId" class="col-form-label text-end" style="min-width: 120px;">Account ID</label>
-              </div>
-              <div class="col-auto">
-                <div class="input-group">
-                  <input id="accountId" type="text" class="form-control" style="width: 550px;" disabled />
-                  <button class="btn btn-outline-primary" type="button" aria-label="Lookup Account"><i
-                      class="bi bi-search"></i></button>
-                </div>
+            
+            <!-- Account ID -->
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label for="accountId" class="cbs-label" style="font-size: 0.75rem; color: #374151; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;">Account ID</label>
+              <div style="display: flex; gap: 4px;">
+                <input id="accountId" type="text" class="cbs-field form-control" disabled style="flex: 1; height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px;" />
+                <button type="button" class="btn-lookup-account" style="width: 32px; height: 32px; padding: 0; background: #517a8e; color: white; border: none; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+                  <i class="bi bi-search" style="font-size: 14px;"></i>
+                </button>
               </div>
             </div>
-
-            <div class="ibp-toolbar">
-              <div class="d-flex gap-2 flex-wrap">
-                <button type="button" class="bs-btn bs-btn--primary" id="newBtn">New</button>
-                <button type="button" class="bs-btn" id="alterBtn">Alter</button>
-                <button type="button" class="bs-btn bs-btn--danger" id="removeBtn">Remove</button>
-                <button type="button" class="bs-btn bs-btn--primary" id="updateBtn">Update</button>
-                <button type="button" class="bs-btn" id="clearBtn">Clear</button>
-              </div>
-            </div>
-          </section>
-
-          <section class="card-surface ibp-grid">
-            <div class="table-responsive">
-              <table id="ibgl-params-table" class="table table-sm table-borderless align-middle mb-0">
-                <thead>
-                  <tr class="text-muted">
-                    <th>Our Branch ID</th>
-                    <th>Branch Name</th>
-                    <th>AccountTagID</th>
-                    <th>AccountTagName</th>
-                    <th>Account ID</th>
-                    <th>Account Name</th>
-                    <th>Currency ID</th>
-                    <th>CurrencyName</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colspan="8" class="text-muted py-4">No records to display.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="card-surface ibp-bts">
-            <h4 class="ibp-bts-title">Behind The Scene</h4>
-            <div class="row g-3">
-              <div class="col-lg-6">
-                <div class="row g-2 align-items-center mb-2">
-                  <div class="col-auto">
-                    <label class="col-form-label text-end" for="createdBy" style="min-width: 120px;">Created By</label>
-                  </div>
-                  <div class="col">
-                    <input id="createdBy" type="text" class="form-control" />
-                  </div>
-                </div>
-                <div class="row g-2 align-items-center mb-2">
-                  <div class="col-auto">
-                    <label class="col-form-label text-end" for="createdOn" style="min-width: 120px;">Created On</label>
-                  </div>
-                  <div class="col">
-                    <input id="createdOn" type="text" class="form-control" />
-                  </div>
-                </div>
-                <div class="row g-2 align-items-center mb-2">
-                  <div class="col-auto">
-                    <label class="col-form-label text-end" for="supervisedBy" style="min-width: 120px;">Supervised
-                      By</label>
-                  </div>
-                  <div class="col">
-                    <input id="supervisedBy" type="text" class="form-control" />
-                  </div>
-                </div>
-              </div>
-              <div class="col-lg-6">
-                <div class="row g-2 align-items-center mb-2">
-                  <div class="col-auto">
-                    <label class="col-form-label text-end" for="modifiedBy" style="min-width: 120px;">Modified
-                      By</label>
-                  </div>
-                  <div class="col">
-                    <input id="modifiedBy" type="text" class="form-control" />
-                  </div>
-                </div>
-                <div class="row g-2 align-items-center mb-2">
-                  <div class="col-auto">
-                    <label class="col-form-label text-end" for="modifiedOn" style="min-width: 120px;">Modified
-                      On</label>
-                  </div>
-                  <div class="col">
-                    <input id="modifiedOn" type="text" class="form-control" />
-                  </div>
-                </div>
-                <div class="row g-2 align-items-center mb-2">
-                  <div class="col-auto">
-                    <label class="col-form-label text-end" for="supervisedOn" style="min-width: 120px;">Supervised
-                      On</label>
-                  </div>
-                  <div class="col">
-                    <input id="supervisedOn" type="text" class="form-control" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="card-surface ibp-footer">
-            <h3 class="ibp-footer-title">BR.Net Web Banking</h3>
-          </section>
-        </div>
-      </section>
-
-      <aside class="cm-legacy-actions card-surface">
-        <div class="cm-legacy-actions__group ibp-actions-top">
-          <div class="d-grid gap-2">
-            <button type="button" class="cm-shell__action cm-shell__action--ghost" id="arrowLeftBtn"
-              aria-label="Left"><i class="bi bi-arrow-left"></i></button>
-            <button type="button" class="cm-shell__action cm-shell__action--ghost" id="arrowRightBtn"
-              aria-label="Right"><i class="bi bi-arrow-right"></i></button>
           </div>
-        </div>
-        <div class="cm-legacy-actions__group ibp-actions-bottom">
-        </div>
-                  <div class="d-flex gap-2 flex-wrap justify-content-center mt-4">
-                    <button type="button" class="bs-btn" id="viewBtn">View</button>
-                    <button type="button" class="bs-btn bs-btn--primary" id="addBtn">Add</button>
-                    <button type="button" class="bs-btn" id="editBtn">Edit</button>
-                    <button type="button" class="bs-btn bs-btn--primary" id="saveBtn">Save</button>
-                    <button type="button" class="bs-btn bs-btn--danger" id="cancelBtn">Cancel</button>
-                  </div>
-        </div>
-      </aside>
-    </form>
-  </div>
 
-  <!-- Currency Search Modal - Moved outside form and workspace for proper z-index -->
-  <div class="modal fade" id="currencySearchModal" tabindex="-1" aria-labelledby="currencySearchModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="currencySearchModalLabel">Currency</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form id="currencySearchForm" class="mb-2" onsubmit="return false;">
-            <div class="row g-2 align-items-end">
-              <div class="col-md-4">
-                <label for="currencySearchId" class="form-label mb-0">Currency ID</label>
-                <select id="currencySearchIdType" class="form-select form-select-sm w-auto d-inline-block"
-                  style="width: 80px;">
-                  <option value="like">Like</option>
-                  <option value="equals">Equals</option>
-                </select>
-                <input id="currencySearchId" type="text" class="form-control form-control-sm d-inline-block"
-                  style="width: 120px;" />
-              </div>
-              <div class="col-md-4">
-                <label for="currencySearchDesc" class="form-label mb-0">Description</label>
-                <select id="currencySearchDescType" class="form-select form-select-sm w-auto d-inline-block"
-                  style="width: 80px;">
-                  <option value="like">Like</option>
-                  <option value="equals">Equals</option>
-                </select>
-                <input id="currencySearchDesc" type="text" class="form-control form-control-sm d-inline-block"
-                  style="width: 120px;" />
-              </div>
-              <div class="col-md-2">
-                <button type="button" class="btn btn-primary btn-sm w-100" id="currencySearchBtn">Search</button>
-              </div>
-            </div>
-          </form>
-          <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
-            <table class="table table-sm table-bordered table-hover mb-0" id="currencySearchTable">
-              <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
-                <tr>
-                  <th style="width: 120px;">CurrencyID</th>
-                  <th>Description</th>
+          <!-- Action Buttons -->
+          <div style="display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap;">
+            <button type="button" id="newBtn" style="height: 32px; padding: 0 16px; font-size: 12px; font-weight: 500; background: #e0e7ff; color: #4f46e5; border: 1px solid #c7d2fe; border-radius: 4px; cursor: pointer;">New</button>
+            <button type="button" id="alterBtn" style="height: 32px; padding: 0 16px; font-size: 12px; font-weight: 500; background: #e0e7ff; color: #4f46e5; border: 1px solid #c7d2fe; border-radius: 4px; cursor: pointer;">Alter</button>
+            <button type="button" id="removeBtn" style="height: 32px; padding: 0 16px; font-size: 12px; font-weight: 500; background: #ef4444; color: white; border: none; border-radius: 4px; cursor: pointer;">Remove</button>
+            <button type="button" id="updateBtn" style="height: 32px; padding: 0 16px; font-size: 12px; font-weight: 500; background: #e0e7ff; color: #4f46e5; border: 1px solid #c7d2fe; border-radius: 4px; cursor: pointer;">Update</button>
+            <button type="button" id="clearBtn" style="height: 32px; padding: 0 16px; font-size: 12px; font-weight: 500; background: #e0e7ff; color: #4f46e5; border: 1px solid #c7d2fe; border-radius: 4px; cursor: pointer;">Clear</button>
+          </div>
+
+          <!-- Table -->
+          <div style="margin-bottom: 20px; overflow-x: auto;">
+            <table id="ibgl-params-table" style="width: 100%; border-collapse: collapse; font-size: 12px; background: white; border-radius: 6px; overflow: hidden;">
+              <thead>
+                <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0;">
+                  <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">Our Branch ID</th>
+                  <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">Branch Name</th>
+                  <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">AccountTagID</th>
+                  <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">AccountTagName</th>
+                  <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">Account ID</th>
+                  <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">Account Name</th>
+                  <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">Currency ID</th>
+                  <th style="padding: 10px 12px; text-align: left; font-weight: 600; color: #64748b; text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px;">CurrencyName</th>
                 </tr>
               </thead>
               <tbody>
-                <!-- Results will be populated here -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <div class="modal-footer justify-content-between">
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="currencyPrevBtn"><i
-              class="bi bi-arrow-left"></i></button>
-          <button type="button" class="btn btn-primary btn-sm" id="currencyOkBtn">OK</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="currencyNextBtn"><i
-              class="bi bi-arrow-right"></i></button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Branch Search Modal -->
-  <div class="modal fade" id="branchSearchModal" tabindex="-1" aria-labelledby="branchSearchModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="branchSearchModalLabel">Branch</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form id="branchSearchForm" class="mb-2" onsubmit="return false;">
-            <div class="row g-2 align-items-end">
-              <div class="col-md-4">
-                <label for="branchSearchId" class="form-label mb-0">Branch ID</label>
-                <select id="branchSearchIdType" class="form-select form-select-sm w-auto d-inline-block"
-                  style="width: 80px;">
-                  <option value="like">Like</option>
-                  <option value="equals">Equals</option>
-                </select>
-                <input id="branchSearchId" type="text" class="form-control form-control-sm d-inline-block"
-                  style="width: 120px;" />
-              </div>
-              <div class="col-md-4">
-                <label for="branchSearchName" class="form-label mb-0">Branch Name</label>
-                <select id="branchSearchNameType" class="form-select form-select-sm w-auto d-inline-block"
-                  style="width: 80px;">
-                  <option value="like">Like</option>
-                  <option value="equals">Equals</option>
-                </select>
-                <input id="branchSearchName" type="text" class="form-control form-control-sm d-inline-block"
-                  style="width: 120px;" />
-              </div>
-              <div class="col-md-2">
-                <button type="button" class="btn btn-primary btn-sm w-100" id="branchSearchBtn">Search</button>
-              </div>
-            </div>
-          </form>
-          <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
-            <table class="table table-sm table-bordered table-hover mb-0" id="branchSearchTable">
-              <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
                 <tr>
-                  <th style="width: 120px;">OurBranchID</th>
-                  <th>BranchName</th>
+                  <td colspan="8" style="padding: 40px; text-align: center; color: #94a3b8;">No records to display.</td>
                 </tr>
-              </thead>
-              <tbody>
-                <!-- Results will be populated here -->
               </tbody>
             </table>
           </div>
-        </div>
-        <div class="modal-footer justify-content-between">
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="branchPrevBtn"><i
-              class="bi bi-arrow-left"></i></button>
-          <button type="button" class="btn btn-primary btn-sm" id="branchOkBtn">OK</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="branchNextBtn"><i
-              class="bi bi-arrow-right"></i></button>
-        </div>
-      </div>
-    </div>
-  </div>
 
-  <!-- Account ID Search Modal -->
-  <div class="modal fade" id="accountSearchModal" tabindex="-1" aria-labelledby="accountSearchModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="accountSearchModalLabel">GL Branch Active AccountID</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form id="accountSearchForm" class="mb-2" onsubmit="return false;">
-            <div class="row g-2 align-items-end">
-              <div class="col-md-4">
-                <label for="accountSearchAccountId" class="form-label mb-0">Account ID</label>
-                <select id="accountSearchAccountIdType" class="form-select form-select-sm w-auto d-inline-block"
-                  style="width: 80px;">
-                  <option value="like">Like</option>
-                  <option value="equals">Equals</option>
-                </select>
-                <input id="accountSearchAccountId" type="text" class="form-control form-control-sm d-inline-block"
-                  style="width: 200px;" />
-              </div>
-              <div class="col-md-4">
-                <label for="accountSearchDesc" class="form-label mb-0">Description</label>
-                <select id="accountSearchDescType" class="form-select form-select-sm w-auto d-inline-block"
-                  style="width: 80px;">
-                  <option value="like">Like</option>
-                  <option value="equals">Equals</option>
-                </select>
-                <input id="accountSearchDesc" type="text" class="form-control form-control-sm d-inline-block"
-                  style="width: 200px;" />
-              </div>
-              <div class="col-md-2">
-                <button type="button" class="btn btn-primary btn-sm w-100" id="accountSearchBtn">Search</button>
-              </div>
-            </div>
-          </form>
-          <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
-            <table class="table table-sm table-bordered table-hover mb-0" id="accountSearchTable">
-              <thead class="table-light" style="position: sticky; top: 0; z-index: 1;">
-                <tr>
-                  <th style="width: 150px;">AccountID</th>
-                  <th>Description</th>
-                  <th style="width: 120px;">GLAccountTypeID</th>
-                  <th style="width: 100px;">CurrencyID</th>
-                </tr>
-              </thead>
-              <tbody>
-                <!-- Results will be populated here -->
-              </tbody>
-            </table>
+          <!-- BEHIND THE SCENE -->
+          <div style="background: #517a8e; color: white; padding: 8px 16px; margin-bottom: 12px; border-radius: 4px;">
+            <h3 style="margin: 0; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">BEHIND THE SCENE</h3>
           </div>
+
+          <div class="cbs-grid cbs-grid--four cbs-grid--tight" style="margin-bottom: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label class="cbs-label" style="font-size: 0.75rem; color: rgba(15, 23, 42, 0.75); font-weight: 600; letter-spacing: 0.02em;">Created By</label>
+              <input id="createdBy" type="text" class="cbs-field form-control" readonly style="height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #f8fafc;" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label class="cbs-label" style="font-size: 0.75rem; color: rgba(15, 23, 42, 0.75); font-weight: 600; letter-spacing: 0.02em;">Created On</label>
+              <input id="createdOn" type="text" class="cbs-field form-control" readonly style="height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #f8fafc;" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label class="cbs-label" style="font-size: 0.75rem; color: rgba(15, 23, 42, 0.75); font-weight: 600; letter-spacing: 0.02em;">Modified By</label>
+              <input id="modifiedBy" type="text" class="cbs-field form-control" readonly style="height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #f8fafc;" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label class="cbs-label" style="font-size: 0.75rem; color: rgba(15, 23, 42, 0.75); font-weight: 600; letter-spacing: 0.02em;">Modified On</label>
+              <input id="modifiedOn" type="text" class="cbs-field form-control" readonly style="height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #f8fafc;" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label class="cbs-label" style="font-size: 0.75rem; color: rgba(15, 23, 42, 0.75); font-weight: 600; letter-spacing: 0.02em;">Supervised By</label>
+              <input id="supervisedBy" type="text" class="cbs-field form-control" readonly style="height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #f8fafc;" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px;">
+              <label class="cbs-label" style="font-size: 0.75rem; color: rgba(15, 23, 42, 0.75); font-weight: 600; letter-spacing: 0.02em;">Supervised On</label>
+              <input id="supervisedOn" type="text" class="cbs-field form-control" readonly style="height: 32px; font-size: 12px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #f8fafc;" />
+            </div>
+          </div>
+
         </div>
-        <div class="modal-footer justify-content-between">
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="accountPrevBtn"><i
-              class="bi bi-arrow-left"></i></button>
-          <button type="button" class="btn btn-primary btn-sm" id="accountOkBtn">OK</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="accountNextBtn"><i
-              class="bi bi-arrow-right"></i></button>
+      </form>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="cm-legacy-actions card-surface">
+      <div class="cm-legacy-actions__group">
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="arrowLeftBtn" aria-label="Previous record">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <span class="small fw-semibold text-muted">Record</span>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="arrowRightBtn" aria-label="Next record">
+            <i class="bi bi-arrow-right"></i>
+          </button>
         </div>
       </div>
-    </div>
+
+      <div class="cm-legacy-actions__group" style="margin-top: auto;">
+        <p class="cm-legacy-actions__title">Mode switch</p>
+        <button type="button" class="cm-shell__action cm-shell__action--primary" id="viewBtn">
+          <i class="bi bi-eye"></i> View
+        </button>
+        <button type="button" class="cm-shell__action" id="addBtn">
+          <i class="bi bi-plus-lg"></i> Add
+        </button>
+        <button type="button" class="cm-shell__action" id="editBtn">
+          <i class="bi bi-pencil"></i> Edit
+        </button>
+      </div>
+
+      <div class="cm-legacy-actions__group">
+        <p class="cm-legacy-actions__title">Workflow</p>
+        <button type="button" class="cm-shell__action cm-shell__action--success" id="saveBtn">
+          <i class="bi bi-check-lg"></i> Save
+        </button>
+        <button type="button" class="cm-shell__action cm-shell__action--danger" id="cancelBtn">
+          <i class="bi bi-x-lg"></i> Cancel
+        </button>
+      </div>
+    </aside>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
   <script>
-    // Debug: Check if ServiceLoader loaded
     console.log('ServiceLoader available?', typeof window.ServiceLoader !== 'undefined');
     if (typeof window.ServiceLoader === 'undefined') {
       console.error('ServiceLoader failed to load! Check network tab for errors.');
     }
   </script>
-  <script src="interbranch-gl-parameters.js?v=20260126"></script>
+  <script src="interbranch-gl-parameters.js?v=20260202"></script>
 </body>
-
 </html>
