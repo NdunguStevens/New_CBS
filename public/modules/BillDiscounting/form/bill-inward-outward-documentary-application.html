@@ -4,1194 +4,787 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bill Inward/Outward Documentary Application · Trade Finance</title>
+  <title>Inward/Outward Documentary Application · Trade Finance</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
   <link rel="stylesheet" href="bill-discounting.css">
   <link rel="stylesheet" href="trade-finance-modern.css">
-  <style>
-    .tab-btn {
-      padding: 0.25rem 0.4rem !important;
-      font-size: 0.75rem !important;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .tab-btn i {
-      margin-right: 0.2rem;
-      font-size: 0.8rem;
-    }
-    /* Ensure tab content displays correctly */
-    .tab-content {
-      display: block;
-    }
-    .tab-pane {
-      display: none;
-    }
-    .tab-pane.show {
-      display: block;
-    }
-    .tab-pane.active {
-      display: block;
-    }
-  </style>
 </head>
 
 <body data-page="bill-inward-outward-documentary-application" class="tf-modern">
-  <div class="tf-title-bar" role="banner" style="pointer-events: auto; user-select: none;">
-    <div class="tf-title-bar-left">
-      <span class="tf-title-text">Bill Inward/Outward Documentary Application</span>
+  <div class="window">
+    <!-- Title Bar -->
+    <div class="tf-title-bar" role="banner" style="pointer-events: auto; user-select: none;">
+      <div class="tf-title-bar-left">
+        <span class="tf-title-text"><i class="bi bi-file-earmark-text me-2"></i>Inward/Outward Documentary
+          Application</span>
+      </div>
+      <div class="tf-title-bar-right" aria-label="Window controls">
+        <button type="button" class="tf-title-btn" data-action="refresh" title="Refresh"><i
+            class="bi bi-arrow-clockwise"></i></button>
+        <button type="button" class="tf-title-btn" data-action="minimize" title="Minimize"><i
+            class="bi bi-dash-lg"></i></button>
+        <button type="button" class="tf-title-btn" data-action="maximize" title="Maximize"><i
+            class="bi bi-square"></i></button>
+        <button type="button" class="tf-title-btn" data-action="close" title="Close" style="color: #dc3545;"><i
+            class="bi bi-x-lg"></i></button>
+      </div>
     </div>
-    <div class="tf-title-bar-right" aria-label="Window controls" style="pointer-events: auto;">
-      <button type="button" class="tf-title-btn" data-action="refresh" title="Refresh" aria-label="Refresh" style="pointer-events: auto; cursor: pointer;">
-        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="tf-title-btn" data-action="minimize" title="Minimize" aria-label="Minimize" style="pointer-events: auto; cursor: pointer;">
-        <i class="bi bi-dash-lg" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="tf-title-btn" data-action="maximize" title="Maximize" aria-label="Maximize" style="pointer-events: auto; cursor: pointer;">
-        <i class="bi bi-square" aria-hidden="true"></i>
-      </button>
-      <button type="button" class="tf-title-btn" data-action="close" title="Close" aria-label="Close" style="color: #dc3545; pointer-events: auto; cursor: pointer;">
-        <i class="bi bi-x-lg" aria-hidden="true"></i>
-      </button>
-    </div>
-  </div>
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
 
-  <div class="module-shell">
-    <div class="module-layout">
-      <!-- Sidebar -->
-      <aside class="sidebar">
-        <div class="nav-section">
-          <button type="button" class="nav-toggle">
-            <i class="bi bi-pencil-square"></i>
-            <span class="nav-toggle-label">DataEntry</span>
-            <i class="bi bi-chevron-down nav-chevron"></i>
+    <div class="main-container">
+      <!-- Left Sidebar (Collapsible) -->
+      <div class="sidebar" id="main-sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i>Submodules</span>
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+            <i class="bi bi-list"></i>
           </button>
-          <div class="nav-items">
-            <button type="button" class="nav-item">
-              <i class="bi bi-check-circle"></i>
-              <span>Bill Contract Approval</span>
-            </button>
-            <button type="button" class="nav-item">
-              <i class="bi bi-percent"></i>
-              <span>Bill Charge Waiver</span>
-            </button>
-          </div>
         </div>
 
-        <div class="nav-section">
-          <button type="button" class="nav-toggle">
-            <i class="bi bi-eye"></i>
-            <span class="nav-toggle-label">View</span>
-            <i class="bi bi-chevron-down nav-chevron"></i>
-          </button>
-          <div class="nav-items">
-            <button type="button" class="nav-item">
-              <i class="bi bi-info-circle"></i>
-              <span>Bill Sanction Details</span>
-            </button>
-            <button type="button" class="nav-item">
-              <i class="bi bi-list-check"></i>
-              <span>Facility Audit Trail</span>
-            </button>
-          </div>
+        <div class="sidebar-search">
+          <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules...">
+          <i class="bi bi-search sidebar-search__icon"></i>
         </div>
-      </aside>
 
-      <!-- Main Content -->
-      <main class="content">
-        <form id="bill-inward-outward-form" class="form" novalidate>
-          <!-- Header Section (Before Tabs) -->
-          <section class="card mb-3">
-            <div class="card-body form-grid three-col tf-header-grid">
-              <!-- Row 1: Branch ID & Bill Reference No -->
-              <div class="form-control-group">
-                <label class="form-label required"><span>Branch ID</span><span class="text-danger">*</span></label>
-                <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="HeaderBranchID" placeholder="e.g. 0101">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="HeaderBranchName" placeholder="Branch Name" readonly>
-                  <button type="button" class="btn-inline-search" data-branch-search title="Search Branch"><i class="bi bi-search"></i></button>
-                  <span id="header-branch-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
-                    <div class="spinner-border spinner-border-sm text-primary" role="status">
-                      <span class="visually-hidden">Loading...</span>
+        <nav class="sidebar-nav mt-3">
+          <div class="nav-section expanded">
+            <div class="nav-header active">
+              <i class="bi bi-folder nav-header__icon"></i>
+              <span class="nav-label">Data Entry</span>
+              <span class="nav-header__badge">15</span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </div>
+            <div class="nav-items">
+              <button type="button" class="nav-item active">
+                <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+                <span>Application Entry</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="nav-section">
+            <div class="nav-header">
+              <i class="bi bi-eye nav-header__icon"></i>
+              <span class="nav-label">View</span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </div>
+            <div class="nav-items">
+              <!-- View items -->
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Form Content -->
+      <div class="form-content">
+        <div class="form-card">
+          <form id="documentary-app-form" novalidate>
+            <!-- Header Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <span class="section-header__title">Application Header</span>
+                <i class="bi bi-chevron-up ms-auto section-toggle"></i>
+              </div>
+              <div class="section-content">
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue">Branch Id <span class="text-danger">*</span></label>
+                    <div class="kairo-branch-control">
+                      <input type="text" name="HeaderBranchID" class="kairo-branch-control__id bs-input-text"
+                        placeholder="Branch ID">
+                      <input type="text" name="HeaderBranchName" class="kairo-branch-control__name bs-input-text"
+                        placeholder="Branch Name" readonly>
+                      <button type="button" class="btn-lookup kairo-branch-control__lookup" data-branch-search><i
+                          class="bi bi-search"></i></button>
                     </div>
-                  </span>
-                </div>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label required"><span>Application ID</span><span class="text-danger">*</span></label>
-                <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="HeaderApplicationID" placeholder="Application ID">
-                  <button type="button" class="btn-inline-search" data-application-search title="Search Application"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-
-
-              <!-- Row 2: Bill No & Client ID -->
-              <div class="form-control-group">
-                <label class="form-label"><span>Bill No</span></label>
-                <div class="input-segmented">
-                  <input type="text" class="form-control" name="BillNo" placeholder="Bill No">
-                  <button type="button" class="btn-inline-search" data-billno-search title="Search Bill No"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label required"><span>Client ID</span><span class="text-danger">*</span></label>
-                <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="HeaderClientID" placeholder="Client ID">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="HeaderClientName" placeholder="Client Name" readonly>
-                  <button type="button" class="btn-inline-search" data-client-search title="Search Client"><i class="bi bi-search"></i></button>
-                  <span id="header-client-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
-                    <div class="spinner-border spinner-border-sm text-primary" role="status">
-                      <span class="visually-hidden">Loading...</span>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue">Application Id <span class="text-danger">*</span></label>
+                    <div class="kairo-control">
+                      <input type="text" name="HeaderApplicationID" class="kairo-control__id bs-input-text"
+                        placeholder="Application ID">
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-application-search><i
+                          class="bi bi-search"></i></button>
                     </div>
-                  </span>
+                  </div>
                 </div>
-              </div>
-
-              <!-- Row 3: Client ID & Account ID -->
-
-              <div class="form-control-group">
-                <label class="form-label required"><span>Account ID</span><span class="text-danger">*</span></label>
-                <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="HeaderAccountID" placeholder="Account ID">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="HeaderAccountName" placeholder="Account Name" readonly>
-                  <button type="button" class="btn-inline-search" data-account-search title="Search Account"><i class="bi bi-search"></i></button>
-                  <span id="header-account-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
-                    <div class="spinner-border spinner-border-sm text-primary" role="status">
-                      <span class="visually-hidden">Loading...</span>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue">Client Id <span class="text-danger">*</span></label>
+                    <div class="kairo-client-control">
+                      <input type="text" name="HeaderClientID" class="kairo-client-control__id bs-input-text"
+                        placeholder="Client ID">
+                      <input type="text" name="HeaderClientName" class="kairo-client-control__name bs-input-text"
+                        placeholder="Client Name" readonly>
+                      <button type="button" class="btn-lookup kairo-client-control__lookup" data-client-search><i
+                          class="bi bi-search"></i></button>
                     </div>
-                  </span>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue">Product Id <span class="text-danger">*</span></label>
+                    <div class="kairo-product-control">
+                      <input type="text" name="HeaderProductID" class="kairo-product-control__id bs-input-text"
+                        placeholder="Product ID">
+                      <input type="text" name="HeaderProductName" class="kairo-product-control__name bs-input-text"
+                        placeholder="Product Name" readonly>
+                      <button type="button" class="btn-lookup kairo-product-control__lookup" data-product-search><i
+                          class="bi bi-search"></i></button>
+                    </div>
+                  </div>
                 </div>
               </div>
+            </div>
 
-                <!-- New Row 4: Account Product ID & Bill Reference No (two columns) -->
-                <div class="form-control-group">
-                  <label class="form-label required"><span>Account Product ID</span><span class="text-danger">*</span></label>
-                  <div class="input-segmented">
-                    <input type="text" class="form-control segment-id" name="HeaderAccountProductID" placeholder="Product ID">
-                    <div class="segment-divider"></div>
-                    <input type="text" class="form-control segment-desc" name="HeaderAccountProductName" placeholder="Product Name" readonly>
-                    <button type="button" class="btn-inline-search" data-product-search title="Search Product"><i class="bi bi-search"></i></button>
-                    <span id="header-product-name-spinner" class="ms-2 align-self-center d-none" aria-hidden="true">
-                      <div class="spinner-border spinner-border-sm text-primary" role="status">
-                        <span class="visually-hidden">Loading...</span>
+            <!-- Main Form Tabs -->
+            <div class="form-tabs-container">
+              <ul class="nav nav-tabs" id="billTabs" role="tablist">
+                <li class="nav-item">
+                  <button class="nav-link active" id="application-tab" data-bs-toggle="tab"
+                    data-bs-target="#application-pane" type="button" role="tab">Application</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" id="documents-tab" data-bs-toggle="tab" data-bs-target="#documents-pane"
+                    type="button" role="tab">Documents</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" id="terms-tab" data-bs-toggle="tab" data-bs-target="#terms-pane"
+                    type="button" role="tab">Terms</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" id="participants-tab" data-bs-toggle="tab"
+                    data-bs-target="#participants-pane" type="button" role="tab">Participants</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" id="components-tab" data-bs-toggle="tab" data-bs-target="#components-pane"
+                    type="button" role="tab">Components</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" id="insurance-tab" data-bs-toggle="tab" data-bs-target="#insurance-pane"
+                    type="button" role="tab">Insurance</button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" id="discrepancies-tab" data-bs-toggle="tab"
+                    data-bs-target="#discrepancies-pane" type="button" role="tab">Discrepancies</button>
+                </li>
+              </ul>
+
+              <div class="tab-content" id="billTabsContent">
+                <!-- Application Tab -->
+                <div class="tab-pane fade show active" id="application-pane" role="tabpanel">
+                  <div class="form-section">
+                    <div class="section-header">
+                      <span class="section-header__title">Bill Application</span>
+                      <i class="bi bi-chevron-up ms-auto section-toggle"></i>
+                    </div>
+                    <div class="section-content">
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">LC/PO REFERENCE NO</label>
+                          <input type="text" name="LCPOReferenceNo" class="bs-input-text">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">BILL TYPEID</label>
+                          <select name="BillTypeID" class="bs-select">
+                            <option value="">--Select--</option>
+                          </select>
+                        </div>
                       </div>
-                    </span>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">LC/PO CLIENTID</label>
+                          <div class="kairo-client-control">
+                            <input type="text" name="LCPOClientID" class="kairo-client-control__id bs-input-text">
+                            <input type="text" name="LCPOClientName" class="kairo-client-control__name bs-input-text"
+                              readonly>
+                            <button type="button" class="btn-lookup kairo-client-control__lookup" data-client-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">FX Permit Number</label>
+                          <input type="text" id="FXPermitNumber" name="FXPermitNumber" class="bs-input-text">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">Contract Type</label>
+                          <select id="ContractType" name="ContractType" class="bs-select">
+                            <option value="">--Select--</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">Currency ID</label>
+                          <div class="kairo-control">
+                            <input type="text" id="CurrencyID" name="CurrencyID"
+                              class="kairo-control__id bs-input-text">
+                            <button type="button" class="btn-lookup kairo-control__lookup" data-currency-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">Exchange Rate</label>
+                          <input type="number" id="ExchangeRate" name="ExchangeRate" class="bs-input-text text-end"
+                            step="0.0001">
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">Amount</label>
+                          <input type="number" id="BillAmount" name="BillAmount" class="bs-input-text text-end"
+                            placeholder="0.00" step="0.01">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">Local Amount</label>
+                          <input type="number" id="LocalAmount" name="LocalAmount" class="bs-input-text text-end"
+                            placeholder="0.00" step="0.01" readonly>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">BILL DATE</label>
+                          <input type="date" name="BillDate" class="bs-input-date">
+                        </div>
+                        <div class="col">
+                          <div class="d-flex gap-2 w-100">
+                            <div class="flex-grow-1">
+                              <label class="label-blue">GRACE PERIOD</label>
+                              <input type="text" name="GracePeriod" class="bs-input-text">
+                            </div>
+                            <div style="width: 80px;">
+                              <label class="label-blue">DAYS</label>
+                              <input type="number" name="NumberOfDays" class="bs-input-text text-center">
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">Expiry/Due Date</label>
+                          <input type="date" id="ExpiryDueDate" name="ExpiryDueDate" class="bs-input-date">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">Interest Rate</label>
+                          <input type="number" id="InterestRate" name="InterestRate" class="bs-input-text text-end"
+                            step="0.01">
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">DEBIT BRANCH</label>
+                          <div class="kairo-branch-control">
+                            <input type="text" name="DebitBranchID" class="kairo-branch-control__id bs-input-text">
+                            <input type="text" name="DebitBranchName" class="kairo-branch-control__name bs-input-text"
+                              readonly>
+                            <button type="button" class="btn-lookup kairo-branch-control__lookup" data-branch-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">CREDIT/DEBIT ACCOUNT</label>
+                          <div class="kairo-account-control">
+                            <input type="text" name="CreditDebitAccountID"
+                              class="kairo-account-control__id bs-input-text">
+                            <input type="text" name="CreditDebitAccountName"
+                              class="kairo-account-control__name bs-input-text" readonly>
+                            <button type="button" class="btn-lookup kairo-control__lookup" data-account-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">Remarks</label>
+                          <textarea id="Remarks" name="Remarks" class="bs-textarea" rows="2"></textarea>
+                        </div>
+                      </div>
+
+                      <!-- Marginable Sub-section -->
+                      <div class="mt-3 p-2 border rounded bg-light">
+                        <div class="d-flex align-items-center mb-2">
+                          <input type="checkbox" id="Marginable" name="Marginable" class="form-check-input me-2">
+                          <label class="label-blue mb-0">Marginable</label>
+                        </div>
+                        <div class="form-row two-col">
+                          <div class="col">
+                            <label class="label-blue">Margin Type</label>
+                            <select id="MarginType" name="MarginType" class="bs-select">
+                              <option value="">--Select--</option>
+                            </select>
+                          </div>
+                          <div class="col">
+                            <label class="label-blue">Margin Account ID</label>
+                            <div class="kairo-control">
+                              <input type="text" id="MarginAccountID" name="MarginAccountID"
+                                class="kairo-control__id bs-input-text">
+                              <button type="button" class="btn-lookup kairo-control__lookup" data-account-search><i
+                                  class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-row two-col">
+                          <div class="col">
+                            <label class="label-blue">MARGIN AMOUNT</label>
+                            <input type="number" name="MarginAmount" class="bs-input-text text-end">
+                          </div>
+                          <div class="col">
+                            <label class="label-blue">MARGIN CURRENCY</label>
+                            <div class="kairo-control">
+                              <input type="text" name="MarginCurrency" class="kairo-control__id bs-input-text">
+                              <button type="button" class="btn-lookup kairo-control__lookup" data-currency-search><i
+                                  class="bi bi-search"></i></button>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-row">
+                          <div class="col">
+                            <label class="label-blue">ACCOUNT MARGIN AMOUNT</label>
+                            <input type="number" name="AccountMarginAmount" class="bs-input-text text-end" readonly>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div class="form-control-group">
-                  <label class="form-label"><span>Bill Reference No</span></label>
-                  <input type="text" class="form-control" name="BillReferenceNo" placeholder="Bill Reference No">
                 </div>
 
-              <!-- Row 4: LC/PO Reference No & empty -->
-              <div class="form-control-group">
-                <label class="form-label"><span>LC/PO Reference No</span></label>
-                <div class="input-segmented">
-                  <input type="text" class="form-control" name="LCPOReferenceNo" placeholder="LC/PO Reference No">
-                  <button type="button" class="btn-inline-search" data-lcpo-search title="Search LC/PO"><i class="bi bi-search"></i></button>
+                <!-- Documents Tab -->
+                <div class="tab-pane fade" id="documents-pane" role="tabpanel">
+                  <div class="form-section">
+                    <div class="section-header">
+                      <span class="section-header__title">Document Details</span>
+                      <i class="bi bi-chevron-up ms-auto section-toggle"></i>
+                    </div>
+                    <div class="section-content">
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">Document ID</label>
+                          <div class="kairo-control">
+                            <input type="text" id="DocumentID" name="DocumentID"
+                              class="kairo-control__id bs-input-text">
+                            <button type="button" class="btn-lookup kairo-control__lookup" data-document-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">No. Of Original</label>
+                          <input type="number" id="NoOfOriginal" name="NoOfOriginal" class="bs-input-text text-center">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">No. Of Copy</label>
+                          <input type="number" id="NoOfCopy" name="NoOfCopy" class="bs-input-text text-center">
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">DOCUMENT CURRENCY</label>
+                          <div class="kairo-control">
+                            <input type="text" name="DocumentCurrencyID" class="kairo-control__id bs-input-text">
+                            <button type="button" class="btn-lookup kairo-control__lookup" data-currency-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">LOCAL AMOUNT</label>
+                          <input type="number" name="DocumentLocalAmount" class="bs-input-text text-end" readonly>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">DOCUMENT AMOUNT</label>
+                          <input type="number" name="DocumentAmount" class="bs-input-text text-end" step="0.01">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">LOCATION</label>
+                          <select name="Location" class="bs-select">
+                            <option value="">--Select--</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">B/L Number</label>
+                          <input type="text" id="BL_Number" name="BL_Number" class="bs-input-text">
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">REMARKS</label>
+                          <textarea name="DocumentRemarks" class="bs-textarea" rows="2"></textarea>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">Received By</label>
+                          <input type="text" id="ReceivedByID" name="ReceivedByID" class="bs-input-text">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">Received Date</label>
+                          <input type="date" id="ReceivedDate" name="ReceivedDate" class="bs-input-date">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-              <!-- Row 5: LC/PO Reference No & Bill Reference No -->
-              
 
-              
+                <!-- Terms Tab -->
+                <div class="tab-pane fade" id="terms-pane" role="tabpanel">
+                  <div class="form-section">
+                    <div class="section-header">
+                      <span class="section-header__title">Terms & Conditions</span>
+                      <i class="bi bi-chevron-up ms-auto section-toggle"></i>
+                    </div>
+                    <div class="section-content">
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">Confirmation Type</label>
+                          <select id="ConfirmationType" name="ConfirmationType" class="bs-select">
+                            <option value="">--Select--</option>
+                          </select>
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">Mode Of Transport</label>
+                          <select id="ModeOfTransport" name="ModeOfTransport" class="bs-select">
+                            <option value="">--Select--</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">LC Conditions</label>
+                          <select id="LC_Conditions" name="LC_Conditions" class="bs-select">
+                            <option value="IRREVOCABLE">Irrevocable LC</option>
+                          </select>
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">LC Payment Terms</label>
+                          <select id="LC_PaymentTerms" name="LC_PaymentTerms" class="bs-select">
+                            <option value="">--Select--</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">GOODS</label>
+                          <input type="text" name="Goods" class="bs-input-text">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">INCO TERMS</label>
+                          <input type="text" name="IncoTerms" class="bs-input-text">
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">GOODS DESCRIPTION</label>
+                          <textarea name="GoodsDescription" class="bs-textarea" rows="2"></textarea>
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <div class="d-flex align-items-center">
+                            <input type="checkbox" name="AutoLiquidate" class="form-check-input me-2">
+                            <label class="label-blue mb-0">AUTO LIQUIDATE</label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-              <!-- Row 5: Removed full-width LC/PO Reference No; now placed beside Bill Reference No above -->
-            </div>
-          </section>
-          <!-- Tabs Navigation -->
-          <div class="btn-group d-flex gap-0 mb-3" role="tablist" style="flex-wrap: nowrap; overflow-x: auto; background: white; padding: 3px; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
-            <button class="btn btn-outline-primary btn-sm tab-btn active" data-bs-toggle="tab" data-bs-target="#tab-application" role="tab" aria-selected="true">
-              <i class="bi bi-file-earmark"></i> Application
-            </button>
-            <button class="btn btn-outline-primary btn-sm tab-btn" data-bs-toggle="tab" data-bs-target="#tab-documents" role="tab" aria-selected="false">
-              <i class="bi bi-file-text"></i> Documents
-            </button>
-            <button class="btn btn-outline-primary btn-sm tab-btn" data-bs-toggle="tab" data-bs-target="#tab-terms" role="tab" aria-selected="false">
-              <i class="bi bi-file-ruled"></i> Terms
-            </button>
-            <button class="btn btn-outline-primary btn-sm tab-btn" data-bs-toggle="tab" data-bs-target="#tab-participants" role="tab" aria-selected="false">
-              <i class="bi bi-people"></i> Participants
-            </button>
-            <button class="btn btn-outline-primary btn-sm tab-btn" data-bs-toggle="tab" data-bs-target="#tab-components" role="tab" aria-selected="false">
-              <i class="bi bi-building"></i> Bill Components
-            </button>
-            <button class="btn btn-outline-primary btn-sm tab-btn" data-bs-toggle="tab" data-bs-target="#tab-insurance" role="tab" aria-selected="false">
-              <i class="bi bi-shield-check"></i> Insurance Details
-            </button>
-            <button class="btn btn-outline-primary btn-sm tab-btn" data-bs-toggle="tab" data-bs-target="#tab-discrepancies" role="tab" aria-selected="false">
-              <i class="bi bi-exclamation-triangle"></i> Discrepancies
-            </button>
-          </div>
+                <!-- Participants Tab -->
+                <div class="tab-pane fade" id="participants-pane" role="tabpanel">
+                  <div class="form-section">
+                    <div class="section-header">
+                      <span class="section-header__title">Participants</span>
+                      <i class="bi bi-chevron-up ms-auto section-toggle"></i>
+                    </div>
+                    <div class="section-content">
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">PARTICIPANT TYPE</label>
+                          <select name="ParticipantType" class="bs-select">
+                            <option value="">--Select--</option>
+                          </select>
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">CLIENT ID</label>
+                          <div class="kairo-client-control">
+                            <input type="text" name="ParticipantClientID"
+                              class="kairo-client-control__id bs-input-text">
+                            <button type="button" class="btn-lookup kairo-client-control__lookup" data-client-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">ACCOUNT ID</label>
+                          <div class="kairo-account-control">
+                            <input type="text" name="ParticipantAccountID"
+                              class="kairo-account-control__id bs-input-text">
+                            <button type="button" class="btn-lookup kairo-control__lookup" data-account-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">PARTICIPANT NAME</label>
+                          <input type="text" name="ParticipantName" class="bs-input-text">
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">Address</label>
+                          <input type="text" id="PartAddress1" name="PartAddress1" class="bs-input-text mb-1"
+                            placeholder="Line 1">
+                          <input type="text" id="PartAddress2" name="PartAddress2" class="bs-input-text mb-1"
+                            placeholder="Line 2">
+                          <input type="text" id="PartAddress3" name="PartAddress3" class="bs-input-text"
+                            placeholder="Line 3">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-          <!-- Tab Content -->
-          <div class="tab-content">
-            <!-- Application Tab -->
-            <div class="tab-pane fade show active" id="tab-application" role="tabpanel">
-              <section class="card">
-                <div class="card-header">
-                  <span>Bill Application</span>
-                </div>
-                <div class="card-body form-grid three-col tf-header-grid">
-                  <div class="form-control-group">
-                    <label class="form-label"><span>LC/PO ApplicationID</span></label>
-                    <input type="text" class="form-control" name="LCPOApplicationID" placeholder="LC/PO ApplicationID">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label required"><span>Bill TypeID</span><span class="text-danger">*</span></label>
-                    <select class="form-control" name="BillTypeID">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>LC/PO ClientID</span></label>
-                    <input type="text" class="form-control" name="LCPOClientID" placeholder="LC/PO ClientID">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Contract Type</span></label>
-                    <select class="form-control" name="ContractType">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>FX Permit Number</span></label>
-                    <input type="text" class="form-control" name="FXPermitNumber" placeholder="FX Permit Number">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Exchange Rate</span></label>
-                    <input type="text" class="form-control text-end narrow-sm" name="ExchangeRate" placeholder="0.0000" data-format-rate>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Currency ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="CurrencyID" placeholder="Currency ID">
-                      <div class="segment-divider"></div>
-                      <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                <!-- Components Tab -->
+                <div class="tab-pane fade" id="components-pane" role="tabpanel">
+                  <div class="form-section">
+                    <div class="section-header">
+                      <span class="section-header__title">Bill Components</span>
+                      <i class="bi bi-chevron-up ms-auto section-toggle"></i>
                     </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label required"><span>Amount</span><span class="text-danger">*</span></label>
-                    <input type="text" class="form-control text-end" name="Amount" placeholder="0.00" data-format-amount>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label required"><span>Local Amount</span><span class="text-danger">*</span></label>
-                    <input type="text" class="form-control text-end" name="LocalAmount" placeholder="0.00" data-format-amount>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Grace Period</span></label>
-                    <input type="number" class="form-control narrow-xs" name="GracePeriod" placeholder="0" min="0">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>No. Of Days</span></label>
-                    <input type="number" class="form-control narrow-xs" name="NoOfDays" placeholder="0" min="0">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span></span></label>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label required"><span>Bill Date</span><span class="text-danger">*</span></label>
-                    <div class="input-segmented">
-                      <input type="date" class="form-control" name="BillDate">
-                      <button type="button" class="btn-inline-search" data-date-toggle="BillDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
+                    <div class="section-content">
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">Component Type</label>
+                          <select id="ComponentType" name="ComponentType" class="bs-select">
+                            <option value="">--Select--</option>
+                          </select>
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">Amount</label>
+                          <input type="number" id="ComponentAmount" name="ComponentAmount"
+                            class="bs-input-text text-end" step="0.01">
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Interest Rate</span></label>
-                    <input type="text" class="form-control text-end narrow-sm" name="InterestRate" placeholder="0.0000" data-format-rate>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label required"><span>Expiry/Due Date</span><span class="text-danger">*</span></label>
-                    <div class="input-segmented">
-                      <input type="date" class="form-control" name="ExpiryDueDate">
-                      <button type="button" class="btn-inline-search" data-date-toggle="ExpiryDueDate" title="Open calendar"><i class="bi bi-calendar-event"></i></button>
-                    </div>
-                  </div>
-                  
-                  <div class="form-control-group">
-                    <label class="form-label required"><span>Credit/Debit Branch</span><span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="CreditDebitBranch" placeholder="Credit/Debit Branch">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label required"><span>Credit/Debit Account</span><span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" name="CreditDebitAccount" placeholder="Credit/Debit Account">
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Remarks</span></label>
-                    <textarea class="form-control" name="ApplicationRemarks" rows="2" placeholder="Enter remarks..."></textarea>
                   </div>
                 </div>
-              </section>
-            </div>
 
-            <!-- Documents Tab -->
-            <div class="tab-pane fade" id="tab-documents" role="tabpanel">
-              <section class="card">
-                <div class="card-header">
-                  <span>Document Details</span>
-                </div>
-                <div class="card-body form-grid two-col">
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Document ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="DocumentID" placeholder="Document ID">
-                      <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                <!-- Insurance Tab -->
+                <div class="tab-pane fade" id="insurance-pane" role="tabpanel">
+                  <div class="form-section">
+                    <div class="section-header">
+                      <span class="section-header__title">Insurance Details</span>
+                      <i class="bi bi-chevron-up ms-auto section-toggle"></i>
                     </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>No. Of Original</span></label>
-                    <input type="number" class="form-control narrow-xs" name="NoOfOriginal" placeholder="0">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>No. Of Copy</span></label>
-                    <input type="number" class="form-control narrow-xs" name="NoOfCopy" placeholder="0">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Document Amount</span></label>
-                    <input type="text" class="form-control text-end" name="DocumentAmount" placeholder="0.00" data-format-amount>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Document CurrencyID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control" name="DocumentCurrencyID" placeholder="Currency ID">
-                      <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
+                    <div class="section-content">
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">Insurance ID</label>
+                          <div class="kairo-control">
+                            <input type="text" id="InsuranceID" name="InsuranceID"
+                              class="kairo-control__id bs-input-text">
+                            <button type="button" class="btn-lookup kairo-control__lookup" data-insurance-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">COMPANY NAME</label>
+                          <input type="text" name="InsuranceCompanyName" class="bs-input-text">
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">INSURANCE ADDRESS</label>
+                          <textarea name="InsuranceAddress" class="bs-textarea" rows="2"></textarea>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Document Local Amount</span></label>
-                    <input type="text" class="form-control text-end" name="DocumentLocalAmount" placeholder="0.00" data-format-amount>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Location</span></label>
-                    <select class="form-control" name="Location">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>B/L Number</span></label>
-                    <input type="text" class="form-control" name="BLNumber" placeholder="B/L Number">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Document Image</span></label>
-                    <div class="input-group">
-                      <input type="text" class="form-control" name="DocumentImage" placeholder="Browse file..." readonly>
-                      <button type="button" class="btn btn-outline-secondary">Browse</button>
-                    </div>
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Remarks</span></label>
-                    <textarea class="form-control" name="DocumentRemarks" rows="2" placeholder="Enter remarks..."></textarea>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Received By</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="ReceivedBy" placeholder="Received By">
-                      <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Received Date</span></label>
-                    <input type="text" class="form-control" name="ReceivedDate" data-format-date placeholder="DD/MMM/YYYY">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Voyage No</span></label>
-                    <input type="text" class="form-control" name="VoyageNo" placeholder="Voyage No">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Vessel Name</span></label>
-                    <input type="text" class="form-control" name="VesselName" placeholder="Vessel Name">
                   </div>
                 </div>
-                <div class="card-body border-top">
-                  <div class="d-flex gap-2 mb-3">
-                    <button type="button" class="btn btn-outline-secondary">New</button>
-                    <button type="button" class="btn btn-outline-secondary">Alter</button>
-                    <button type="button" class="btn btn-outline-secondary">Remove</button>
-                    <button type="button" class="btn btn-outline-secondary">Update</button>
-                    <button type="button" class="btn btn-outline-secondary">Clear</button>
-                  </div>
-                  <div class="table-responsive">
-                    <table class="table table-sm table-hover">
-                      <thead>
-                        <tr>
-                          <th>DocumentName</th>
-                          <th>Original No</th>
-                          <th>Copy No</th>
-                          <th>Location</th>
-                          <th>Remarks</th>
-                          <th>ReceivedBy</th>
-                          <th>Received Date</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td colspan="7" class="text-center py-4 text-muted small">No records to display.</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </section>
-            </div>
 
-            <!-- Terms Tab -->
-            <div class="tab-pane fade" id="tab-terms" role="tabpanel">
-              <!-- Charge Details Card -->
-              <section class="card">
-                <div class="card-header">
-                  <span>Charge Details</span>
-                </div>
-                <div class="card-body form-grid two-col">
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Advising Charges</span></label>
-                    <select class="form-control" name="AdvisingCharges">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Claim Advice In Swift</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="ClaimAdviceInSwift">
+                <!-- Discrepancies Tab -->
+                <div class="tab-pane fade" id="discrepancies-pane" role="tabpanel">
+                  <div class="form-section">
+                    <div class="section-header">
+                      <span class="section-header__title">Discrepancy Details</span>
+                      <i class="bi bi-chevron-up ms-auto section-toggle"></i>
+                    </div>
+                    <div class="section-content">
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">DISCREPANCY ID</label>
+                          <div class="kairo-control">
+                            <input type="text" name="DiscrepancyID" class="kairo-control__id bs-input-text">
+                            <button type="button" class="btn-lookup kairo-control__lookup" data-discrepancy-search><i
+                                class="bi bi-search"></i></button>
+                          </div>
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">DISCREPANCY NAME</label>
+                          <input type="text" name="DiscrepancyName" class="bs-input-text">
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">DISCREPANCY REMARKS</label>
+                          <textarea name="DiscrepancyRemarks" class="bs-textarea" rows="2"></textarea>
+                        </div>
+                      </div>
+                      <div class="form-row">
+                        <div class="col">
+                          <label class="label-blue">DISCREPANCIES LIST</label>
+                          <textarea name="DiscrepanciesText" class="bs-textarea" rows="4"></textarea>
+                        </div>
+                      </div>
+                      <div class="form-row two-col">
+                        <div class="col">
+                          <label class="label-blue">Presenting Bank Ref</label>
+                          <input type="text" id="PresentingBankRef" name="PresentingBankRef" class="bs-input-text">
+                        </div>
+                        <div class="col">
+                          <label class="label-blue">Amount Claimed</label>
+                          <input type="number" id="AmountClaimed" name="AmountClaimed" class="bs-input-text text-end"
+                            step="0.01">
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Our Charges To Drawer/Drawee</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="OurChargesToDrawer">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Pass Interest To Drawer/Drawee</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="PassInterestToDrawer">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Are Our Charges Refused</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="AreOurChargesRefused">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Are Your Charges Refused</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="AreYourChargesRefused">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Confirmation Type</span></label>
-                    <select class="form-control" name="ConfirmationType">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Mode Of Transport</span></label>
-                    <select class="form-control" name="ModeOfTransport">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>LC Conditions</span></label>
-                    <select class="form-control" name="LCConditions">
-                      <option value="">--Select--</option>
-                      <option value="Irrevocable LC">Irrevocable LC</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>LC Payment Terms</span></label>
-                    <select class="form-control" name="LCPaymentTerms">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Document Details Card -->
-              <section class="card">
-                <div class="card-header">
-                  <span>Document Details</span>
-                </div>
-                <div class="card-body form-grid two-col">
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Letter Dated</span></label>
-                    <input type="text" class="form-control" name="LetterDated" data-format-date placeholder="DD/MMM/YYYY">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Acknowledgement Date</span></label>
-                    <input type="text" class="form-control" name="AcknowledgementDate" data-format-date placeholder="DD/MMM/YYYY">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Original Document Received</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="OriginalDocumentReceived">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Duplicate Document Received</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="DuplicateDocumentReceived">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Acknowledgement Received</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="AcknowledgementReceived">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Document Type</span></label>
-                    <select class="form-control" name="DocumentType">
-                      <option value="ODBC">ODBC</option>
-                    </select>
-                  </div>
-                </div>
-              </section>
-
-              <!-- Other Details Card -->
-              <section class="card">
-                <div class="card-header">
-                  <span>Other Details</span>
-                </div>
-                <div class="card-body form-grid two-col">
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Auto Liquidate</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="AutoLiquidate">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Link To Loan</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="LinkToLoan">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Advance By Loan</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="AdvanceByLoan">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Loan ProductID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="LoanProductID" placeholder="Loan Product ID">
-                      <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Allow Rollover</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="AllowRollover">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Settle Available Amount</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="SettleAvailableAmount">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Use LC Reference In Message</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="UseLCReferenceInMessage">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>LC Details In Payment Message</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="LCDetailsInPaymentMessage">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Available For Rediscount</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="AvailableForRediscount">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Allow Brokerage</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="AllowBrokerage">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Brokerage To Be Paid By Us</span></label>
-                    <div class="form-check">
-                      <input type="checkbox" class="form-check-input" name="BrokerageToBePaidByUs">
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>IncoTerms</span></label>
-                    <select class="form-control" name="IncoTerms">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Related Reference(:21:)</span></label>
-                    <input type="text" class="form-control" name="RelatedReference" placeholder="Related Reference">
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Goods Description</span></label>
-                    <textarea class="form-control" name="GoodsDescription" rows="2" placeholder="Enter goods description..."></textarea>
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Sender To Receiver Information(:72:)</span></label>
-                    <textarea class="form-control" name="SenderToReceiverInfo" rows="2" placeholder="Enter sender to receiver information..."></textarea>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            <!-- Participants Tab -->
-            <div class="tab-pane fade" id="tab-participants" role="tabpanel">
-              <section class="card">
-                <div class="card-header">
-                  <span>Participant Information</span>
-                </div>
-                <div class="card-body form-grid two-col">
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Participant Type</span></label>
-                    <select class="form-control" name="ParticipantType">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Client ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="ParticipantClientID" placeholder="Client ID">
-                      <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Client Name</span></label>
-                    <input type="text" class="form-control" name="ParticipantClientName" placeholder="Client Name" readonly>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Address1</span></label>
-                    <input type="text" class="form-control" name="ParticipantAddress1" placeholder="Address 1">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Address2</span></label>
-                    <input type="text" class="form-control" name="ParticipantAddress2" placeholder="Address 2">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Address3</span></label>
-                    <input type="text" class="form-control" name="ParticipantAddress3" placeholder="Address 3">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Reference No.</span></label>
-                    <input type="text" class="form-control" name="ParticipantRefNo" placeholder="Reference Number">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Country ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="ParticipantCountryID" placeholder="Country ID">
-                      <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Date</span></label>
-                    <input type="text" class="form-control" name="ParticipantDate" data-format-date placeholder="DD/MMM/YYYY">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>SWIFT Code</span></label>
-                    <input type="text" class="form-control" name="ParticipantSWIFTCode" placeholder="SWIFT Code">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Language</span></label>
-                    <select class="form-control" name="ParticipantLanguage">
-                      <option value="English">English</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Account ID</span></label>
-                    <input type="text" class="form-control" name="ParticipantAccountID" placeholder="Account ID">
-                  </div>
-                </div>
-                <div class="card-body border-top">
-                  <div class="d-flex gap-2 mb-3">
-                    <button type="button" class="btn btn-outline-secondary">New</button>
-                    <button type="button" class="btn btn-outline-secondary">Alter</button>
-                    <button type="button" class="btn btn-outline-secondary">Remove</button>
-                    <button type="button" class="btn btn-outline-secondary">Update</button>
-                    <button type="button" class="btn btn-outline-secondary">Clear</button>
-                  </div>
-                  <div class="table-responsive">
-                    <table class="table table-sm table-hover">
-                      <thead>
-                        <tr>
-                          <th>Participant</th>
-                          <th>Name</th>
-                          <th>ClientID</th>
-                          <th>Address1</th>
-                          <th>Address2</th>
-                          <th>Address3</th>
-                          <th>RefNo</th>
-                          <th>CountryID</th>
-                          <th>Date</th>
-                          <th>Language</th>
-                          <th>SwiftCode</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td colspan="11" class="text-center py-4 text-muted small">No records to display.</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            <!-- Bill Components Tab -->
-            <div class="tab-pane fade" id="tab-components" role="tabpanel">
-              <section class="card">
-                <div class="card-header">
-                  <span>Components</span>
-                </div>
-                <div class="card-body form-grid two-col">
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Component Type</span></label>
-                    <select class="form-control" name="ComponentType">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Amount</span></label>
-                    <input type="text" class="form-control text-end" name="ComponentAmount" placeholder="0.00" data-format-amount>
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Component Description:</span></label>
-                    <textarea class="form-control" name="ComponentDescription" rows="2" placeholder="Enter component description..."></textarea>
-                  </div>
-                </div>
-                <div class="card-body border-top">
-                  <div class="d-flex gap-2 mb-3">
-                    <button type="button" class="btn btn-outline-secondary">New</button>
-                    <button type="button" class="btn btn-outline-secondary">Alter</button>
-                    <button type="button" class="btn btn-outline-secondary">Remove</button>
-                    <button type="button" class="btn btn-outline-secondary">Update</button>
-                    <button type="button" class="btn btn-outline-secondary">Clear</button>
-                  </div>
-                  <div class="table-responsive">
-                    <table class="table table-sm table-hover">
-                      <thead>
-                        <tr>
-                          <th>Component Type</th>
-                          <th>Component Amount</th>
-                          <th>Component Details</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td colspan="3" class="text-center py-4 text-muted small">No records to display.</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            <!-- Insurance Details Tab -->
-            <div class="tab-pane fade" id="tab-insurance" role="tabpanel">
-              <section class="card">
-                <div class="card-header">
-                  <span>Maintain Insurance Companies</span>
-                </div>
-                <div class="card-body form-grid two-col">
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Insurance ID</span></label>
-                    <div class="input-segmented">
-                      <input type="text" class="form-control segment-id" name="InsuranceID" placeholder="Insurance ID">
-                      <button type="button" class="btn-inline-search"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Company</span></label>
-                    <input type="text" class="form-control" name="InsuranceCompany" placeholder="Company Name">
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Address 1</span></label>
-                    <input type="text" class="form-control" name="InsuranceAddress1" placeholder="Address 1">
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Address 2</span></label>
-                    <input type="text" class="form-control" name="InsuranceAddress2" placeholder="Address 2">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>City</span></label>
-                    <select class="form-control" name="InsuranceCity">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Country ID</span></label>
-                    <select class="form-control" name="InsuranceCountryID">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Zip Code</span></label>
-                    <input type="text" class="form-control" name="InsuranceZipCode" placeholder="Zip Code">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Email ID</span></label>
-                    <input type="email" class="form-control" name="InsuranceEmailID" placeholder="Email ID">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Phone 1</span></label>
-                    <input type="tel" class="form-control" name="InsurancePhone1" placeholder="Phone 1">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Phone 2</span></label>
-                    <input type="tel" class="form-control" name="InsurancePhone2" placeholder="Phone 2">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Mobile</span></label>
-                    <input type="tel" class="form-control" name="InsuranceMobile" placeholder="Mobile">
-                  </div>
-                  <div class="form-control-group">
-                    <label class="form-label"><span>Fax No</span></label>
-                    <input type="tel" class="form-control" name="InsuranceFaxNo" placeholder="Fax No">
-                  </div>
-                  <div class="form-control-group full-row">
-                    <label class="form-label"><span>Contact Person</span></label>
-                    <input type="text" class="form-control" name="InsuranceContactPerson" placeholder="Contact Person">
-                  </div>
-                </div>
-              </section>
-            </div>
-
-            <!-- Discrepancies Tab -->
-            <div class="tab-pane fade" id="tab-discrepancies" role="tabpanel">
-              <section class="card">
-                <div class="card-header">
-                  <span>Discrepancies Menu</span>
-                </div>
-                <div class="card-body">
-                  <div class="row mb-4">
-                    <div class="col-md-12">
-                      <label class="form-label fw-bold"><span>Discrepancies(:77I:)</span></label>
-                      <textarea class="form-control" name="Discrepancies771" rows="2" placeholder="Enter discrepancies..."></textarea>
-                    </div>
-                  </div>
-                  <div class="row mb-4">
-                    <div class="col-md-12">
-                      <label class="form-label fw-bold"><span>Presenting Bank Ref (:21I:)</span></label>
-                      <textarea class="form-control" name="PresentingBankRef21I" rows="2" placeholder="Enter presenting bank reference..."></textarea>
-                    </div>
-                  </div>
-                  <div class="row mb-4">
-                    <div class="col-md-12">
-                      <label class="form-label fw-bold"><span>Disposal Document(:77B:)</span></label>
-                      <textarea class="form-control" name="DisposalDocument77B" rows="2" placeholder="Enter disposal document details..."></textarea>
-                    </div>
-                  </div>
-                  <div class="row">
-                    <div class="col-md-6">
-                      <label class="form-label fw-bold"><span>PresentingBank AccountID(:57A:)</span></label>
-                      <input type="text" class="form-control" name="PresentingBankAccountID57A" placeholder="Presenting Bank Account ID">
-                    </div>
-                    <div class="col-md-6">
-                      <label class="form-label fw-bold"><span>Charges Claimed(:73A:)</span></label>
-                      <input type="text" class="form-control" name="ChargesClaimed73A" placeholder="Charges Claimed">
-                    </div>
-                  </div>
-                  <div class="row mt-3">
-                    <div class="col-md-6">
-                      <label class="form-label fw-bold"><span>Amount Claimed(:33A:)</span></label>
-                      <input type="text" class="form-control" name="AmountClaimed33A" placeholder="Amount Claimed">
-                    </div>
-                  </div>
-                </div>
-              </section>
-            </div>
-          </div>
-
-          <!-- Marginable Section -->
-          <section class="card shadow-sm mt-3">
-            <div class="card-header">
-              <div class="form-check">
-                <input type="checkbox" class="form-check-input" name="Marginable" id="marginableCheck">
-                <label class="form-check-label fw-bold" for="marginableCheck">Marginable</label>
-              </div>
-            </div>
-            <div class="card-body form-grid two-col">
-              <div class="form-control-group">
-                <label class="form-label"><span>Margin Type</span></label>
-                <select class="form-control" name="MarginType">
-                  <option value="">--Select--</option>
-                  <option value="Percentage">Percentage</option>
-                  <option value="Amount">Amount</option>
-                </select>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label"><span>Margin Account ID</span></label>
-                <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="MarginAccountID" placeholder="Account ID">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="MarginAccountName" placeholder="Account Name" readonly>
-                  <button type="button" class="btn-inline-search" data-margin-account-search><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label"><span>Margin Amount/Percentage</span></label>
-                <input type="text" class="form-control text-end" name="MarginAmountPercentage" placeholder="0.00" data-format-amount>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label"><span>Account Margin Amount</span></label>
-                <input type="text" class="form-control text-end" name="AccountMarginAmount" placeholder="0.00" readonly data-format-amount>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label"><span>Margin Currency</span></label>
-                <div class="input-segmented">
-                  <input type="text" class="form-control segment-id" name="MarginCurrency" placeholder="Currency">
-                  <div class="segment-divider"></div>
-                  <input type="text" class="form-control segment-desc" name="MarginCurrencyName" placeholder="Currency Name" readonly>
-                  <button type="button" class="btn-inline-search" data-margin-currency-search><i class="bi bi-search"></i></button>
                 </div>
               </div>
             </div>
-          </section>
 
-          <!-- Behind The Scene Card -->
-          <section class="card shadow-sm mt-3">
-            <div class="card-header">
-              <span>Audit & Behind The Scene</span>
-            </div>
-            <div class="card-body form-grid three-col">
-              <!-- Row 1: Status and Amount -->
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Application Status</span></label>
-                <input type="text" class="form-control form-control-sm" name="ApplicationStatus" readonly>
+            <!-- Audit Section -->
+            <div class="form-section">
+              <div class="section-header">
+                <span class="section-header__title">Audit & Behind The Scene</span>
+                <i class="bi bi-chevron-up ms-auto section-toggle"></i>
               </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Outstanding Contract Amount</span></label>
-                <input type="text" class="form-control form-control-sm" name="OutstandingContractAmount" readonly placeholder="0.00">
-              </div>
-              <div class="form-control-group">
-              </div>
-              
-              <!-- Row 2: Created By, Approved By, Modified By -->
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Created By</span></label>
-                <input type="text" class="form-control form-control-sm" name="CreatedBy" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Approved By</span></label>
-                <input type="text" class="form-control form-control-sm" name="ApprovedBy" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Modified By</span></label>
-                <input type="text" class="form-control form-control-sm" name="ModifiedBy" readonly>
-              </div>
-              
-              <!-- Row 3: Created On, Approved On, Modified On -->
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Created On</span></label>
-                <input type="text" class="form-control form-control-sm" name="CreatedOn" data-format-date placeholder="DD/MMM/YYYY" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Approved On</span></label>
-                <input type="text" class="form-control form-control-sm" name="ApprovedOn" data-format-date placeholder="DD/MMM/YYYY" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Modified On</span></label>
-                <input type="text" class="form-control form-control-sm" name="ModifiedOn" data-format-date placeholder="DD/MMM/YYYY" readonly>
-              </div>
-              
-              <!-- Row 4: Rejected By, Cancelled By -->
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Rejected By</span></label>
-                <input type="text" class="form-control form-control-sm" name="RejectedBy" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Cancelled By</span></label>
-                <input type="text" class="form-control form-control-sm" name="CancelledBy" readonly>
-              </div>
-              <div class="form-control-group">
-              </div>
-              
-              <!-- Row 5: Rejected On, Cancellation Date -->
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Rejected On</span></label>
-                <input type="text" class="form-control form-control-sm" name="RejectedOn" data-format-date placeholder="DD/MMM/YYYY" readonly>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Cancellation Date</span></label>
-                <input type="text" class="form-control form-control-sm" name="CancellationDate" data-format-date placeholder="DD/MMM/YYYY" readonly>
-              </div>
-              <div class="form-control-group">
-              </div>
-              
-              <!-- Row 6: Reject Reason -->
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Reject Reason</span></label>
-                <textarea class="form-control form-control-sm" name="RejectReason" readonly rows="2"></textarea>
-              </div>
-              <div class="form-control-group">
-                <label class="form-label text-muted small"><span>Cancel Reason</span></label>
-                <textarea class="form-control form-control-sm" name="CancelReason" readonly rows="2"></textarea>
-              </div>
-              <div class="form-control-group">
-              </div>
-            </div>
-          </section>
-        </form>
-        <div id="billInwardOutwardToast" class="alert alert-success mt-3 d-none" role="alert"></div>
-      </main>
+              <div class="section-content">
+                <div class="audit-section">
+                  <!-- Row 1: Status and Amount -->
+                  <div class="audit-card">
+                    <label class="label-blue">Application Status</label>
+                    <input type="text" name="ApplicationStatus" class="bs-input-text" readonly>
+                  </div>
+                  <div class="audit-card">
+                    <label class="label-blue">Outstanding Contract Amount</label>
+                    <input type="text" name="OutstandingContractAmount" class="bs-input-text text-end"
+                      data-format-amount readonly>
+                  </div>
+                  <div class="audit-card"></div> <!-- Spacer -->
 
-      <!-- Action Bar -->
-      <aside class="action-bar border-start">
-        <div class="navigation-group mb-4">
-          <p class="small fw-bold text-muted mb-2 px-2">Navigation</p>
-          <div class="d-flex flex-column gap-2">
-            <button type="button" class="action-btn" data-stepper-action="prev">
-              <i class="bi bi-chevron-double-left"></i>
-              <span>Previous</span>
-            </button>
-            <button type="button" class="action-btn" data-stepper-action="next">
-              <i class="bi bi-chevron-double-right"></i>
-              <span>Next</span>
-            </button>
-          </div>
+                  <!-- Row 2: By fields -->
+                  <div class="audit-card">
+                    <label class="label-blue">Created By</label>
+                    <input type="text" name="CreatedBy" class="bs-input-text" readonly>
+                  </div>
+                  <div class="audit-card">
+                    <label class="label-blue">Approved By</label>
+                    <input type="text" name="ApprovedBy" class="bs-input-text" readonly>
+                  </div>
+                  <div class="audit-card">
+                    <label class="label-blue">Modified By</label>
+                    <input type="text" name="ModifiedBy" class="bs-input-text" readonly>
+                  </div>
+
+                  <!-- Row 3: On fields -->
+                  <div class="audit-card">
+                    <label class="label-blue">Created On</label>
+                    <input type="text" name="CreatedOn" class="bs-input-text" data-format-date placeholder="DD/MMM/YYYY"
+                      readonly>
+                  </div>
+                  <div class="audit-card">
+                    <label class="label-blue">Approved On</label>
+                    <input type="text" name="ApprovedOn" class="bs-input-text" data-format-date
+                      placeholder="DD/MMM/YYYY" readonly>
+                  </div>
+                  <div class="audit-card">
+                    <label class="label-blue">Modified On</label>
+                    <input type="text" name="ModifiedOn" class="bs-input-text" data-format-date
+                      placeholder="DD/MMM/YYYY" readonly>
+                  </div>
+
+                  <!-- Row 4: Rejected/Cancelled By -->
+                  <div class="audit-card">
+                    <label class="label-blue">Rejected By</label>
+                    <input type="text" name="RejectedBy" class="bs-input-text" readonly>
+                  </div>
+                  <div class="audit-card">
+                    <label class="label-blue">Cancelled By</label>
+                    <input type="text" name="CancelledBy" class="bs-input-text" readonly>
+                  </div>
+                  <div class="audit-card"></div> <!-- Spacer -->
+
+                  <!-- Row 5: Rejected/Cancelled On -->
+                  <div class="audit-card">
+                    <label class="label-blue">Rejected On</label>
+                    <input type="text" name="RejectedOn" class="bs-input-text" data-format-date
+                      placeholder="DD/MMM/YYYY" readonly>
+                  </div>
+                  <div class="audit-card">
+                    <label class="label-blue">Cancellation Date</label>
+                    <input type="text" name="CancellationDate" class="bs-input-text" data-format-date
+                      placeholder="DD/MMM/YYYY" readonly>
+                  </div>
+                  <div class="audit-card"></div> <!-- Spacer -->
+
+                  <!-- Row 6: Reasons -->
+                  <div class="audit-card">
+                    <label class="label-blue">Reject Reason</label>
+                    <textarea name="RejectReason" class="bs-textarea" rows="2" readonly></textarea>
+                  </div>
+                  <div class="audit-card">
+                    <label class="label-blue">Cancel Reason</label>
+                    <textarea name="CancelReason" class="bs-textarea" rows="2" readonly></textarea>
+                  </div>
+                  <div class="audit-card"></div> <!-- Spacer -->
+                </div>
+              </div>
+            </div>
+          </form>
+          <div id="formToast" class="alert alert-success mt-3 d-none" role="alert"></div>
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="action-panel">
+        <div class="nav-group">
+          <button class="btn-nav green" type="button" data-stepper-action="prev"><i
+              class="bi bi-chevron-left"></i></button>
+          <span>NAVIGATION</span>
+          <button class="btn-nav green" type="button" data-stepper-action="next"><i
+              class="bi bi-chevron-right"></i></button>
         </div>
 
-        <div class="mt-auto d-flex flex-column gap-2">
-          <p class="small fw-bold text-muted mb-2 px-2">Workflow</p>
-          <button type="button" class="action-btn view" data-shell-mode="View">
-            <i class="bi bi-eye-fill"></i>
-            <span>View</span>
-          </button>
-          <button type="button" class="action-btn add" data-shell-mode="Add">
-            <i class="bi bi-plus-circle-fill"></i>
-            <span>Add</span>
-          </button>
-          <button type="button" class="action-btn edit" data-shell-mode="Update">
-            <i class="bi bi-pencil-square"></i>
-            <span>Edit</span>
-          </button>
-          <button type="button" class="action-btn delete" data-submit-action="delete">
-            <i class="bi bi-trash3-fill"></i>
-            <span>Delete</span>
-          </button>
-          <button type="button" class="action-btn save" data-submit-action="save">
-            <i class="bi bi-check-circle-fill"></i>
-            <span>Save</span>
-          </button>
-          <button type="button" class="action-btn cancel" data-submit-action="cancel">
-            <i class="bi bi-x-circle-fill"></i>
-            <span>Cancel</span>
-          </button>
-          <button type="button" class="action-btn" data-submit-action="clear" data-visible-when="add">
-            <i class="bi bi-eraser-fill"></i>
-            <span>Clear</span>
-          </button>
+        <div class="action-buttons">
+          <button class="btn-action" type="button" data-shell-mode="View"><i class="bi bi-eye me-1"></i>VIEW</button>
+          <button class="btn-action" type="button" data-shell-mode="Add"><i
+              class="bi bi-plus-circle me-1"></i>ADD</button>
+          <button class="btn-action" type="button" data-submit-action="save"><i
+              class="bi bi-check-lg me-1"></i>SAVE</button>
+          <button class="btn-action btn-cancel" type="button" data-submit-action="cancel"><i
+              class="bi bi-x-circle me-1"></i>CANCEL</button>
         </div>
-      </aside>
+      </div>
     </div>
   </div>
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="trade-finance-titlebar.js"></script>
+  <script src="trade-finance-collapsible.js"></script>
   <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../js/bill-discounting-auto-load.js"></script>
   <script src="../js/bill-inward-outward-documentary-application.js"></script>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // Hide parent modal footer Close button
-      try {
-        if (window.parent && window.parent.document) {
-          const modalFooter = window.parent.document.querySelector('.modal-footer');
-          if (modalFooter) {
-            modalFooter.style.display = 'none';
-          }
-        }
-      } catch (e) {
-        // Cross-origin security may prevent this
-        console.log('Could not access parent modal footer');
-      }
-
-      // Initialize Bootstrap tabs
-      const tabButtons = document.querySelectorAll('[data-bs-toggle="tab"]');
-      tabButtons.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          
-          // Hide all tab panes
-          document.querySelectorAll('.tab-pane').forEach(pane => {
-            pane.classList.remove('show', 'active');
-          });
-          
-          // Remove active class from all buttons
-          tabButtons.forEach(b => {
-            b.classList.remove('active');
-            b.setAttribute('aria-selected', 'false');
-          });
-          
-          // Show selected tab pane
-          const target = btn.getAttribute('data-bs-target');
-          if (target) {
-            const pane = document.querySelector(target);
-            if (pane) {
-              pane.classList.add('show', 'active');
-            }
-          }
-          
-          // Set active class on clicked button
-          btn.classList.add('active');
-          btn.setAttribute('aria-selected', 'true');
-        });
-      });
-
-      // Sidebar Toggles
-      document.querySelectorAll('.nav-toggle').forEach(btn => {
-        const section = btn.closest('.nav-section');
-        const items = section?.querySelector('.nav-items');
-
-        // Keep initial state consistent for CSS selectors
-        if (items) {
-          btn.classList.toggle('collapsed', items.classList.contains('collapsed'));
-        }
-
-        btn.addEventListener('click', () => {
-          if (!items) return;
-
-          const isCollapsed = items.classList.toggle('collapsed');
-          btn.classList.toggle('collapsed', isCollapsed);
-        });
-      });
-
-      // Modal Trigger handling
-      const openParentModal = (modalId) => {
-        if (window.parent && window.parent.bootstrap && window.parent.document.getElementById(modalId)) {
-          const el = window.parent.document.getElementById(modalId);
-          const modal = window.parent.bootstrap.Modal.getOrCreateInstance(el);
-          modal.show();
-        }
-      };
-
-      document.querySelectorAll('[data-open-parent-modal]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          openParentModal(btn.dataset.openParentModal);
-        });
-      });
-    });
-  </script>
   <script src="date-formatter.js"></script>
   <script src="amount-formatter.js"></script>
   <script src="rate-formatter.js"></script>
