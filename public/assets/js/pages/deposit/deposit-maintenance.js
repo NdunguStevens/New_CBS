@@ -1,95 +1,312 @@
 (function () {
-  const pages = {
-    "special-interest-rates": {
-      title: "Special Interest Rates",
-      src: "../data-entry/special-interest-rates.html",
-    },
-    "interest-payment": {
-      title: "Interest Payment",
-      src: "../data-entry/interest-payment.html",
-    },
-    "receipt-lost-marking": {
-      title: "Receipt Lost Marking",
-      src: "../data-entry/receipt-lost-marking.html",
-    },
-    "renew-receipt": {
-      title: "Renew Receipt",
-      src: "../data-entry/renew-receipt.html",
-    },
-    "close-receipt": {
-      title: "Close Receipt",
-      src: "../data-entry/close-receipt.html",
-    },
-    "lien-marking": {
-      title: "Lien Marking",
-      src: "../data-entry/lien-marking.html",
-    },
-  };
+  // ============================================================================
+  // SIDEBAR SECTION TOGGLE
+  // ============================================================================
+  function setSectionOpen(sectionEl, isOpen) {
+    if (!sectionEl) return;
+    const header = sectionEl.querySelector('.nav-header, .nav-header--card');
+    const arrow = sectionEl.querySelector('.nav-arrow, .nav-arrow--card');
+    const items = sectionEl.querySelector('.nav-items, .nav-items--card');
+    if (isOpen) {
+      sectionEl.classList.add('is-open');
+      if (arrow) arrow.setAttribute('aria-expanded', 'true');
+      if (items) items.removeAttribute('hidden');
+    } else {
+      sectionEl.classList.remove('is-open');
+      if (arrow) arrow.setAttribute('aria-expanded', 'false');
+      if (items) items.setAttribute('hidden', '');
+    }
+  }
 
-  const viewPages = {
-    "deposit-portfolio": {
-      title: "Deposit Portfolio",
-      src: "../view/deposit-portfolio.html",
-    },
-    "receipt-statement": {
-      title: "Receipt Statement",
-      src: "../view/receipt-statement.html",
-    },
-  };
+  function wireNavSections() {
+    document.querySelectorAll('[data-nav-section]').forEach(section => {
+      const header = section.querySelector('.nav-header, .nav-header--card');
+      const arrow = section.querySelector('.nav-arrow, .nav-arrow--card');
+      if (!header) return;
 
-  const modalEl = document.getElementById("depositDataEntryModal");
-  const titleEl = document.getElementById("depositDataEntryModalTitle");
-  const iframeEl = document.getElementById("depositDataEntryIframe");
-  if (!modalEl || !iframeEl) return;
+      const toggle = () => {
+        const isOpen = section.classList.contains('is-open');
+        // Close all other sections (accordion behavior)
+        document.querySelectorAll('[data-nav-section]').forEach(other => {
+          if (other !== section) setSectionOpen(other, false);
+        });
+        setSectionOpen(section, !isOpen);
+      };
 
-  const dialogEl = modalEl.querySelector(".modal-dialog");
+      header.style.cursor = 'pointer';
+      header.addEventListener('click', e => {
+        if (e.target.closest('.nav-arrow, .nav-arrow--card')) return;
+        toggle();
+      });
+      if (arrow) {
+        arrow.addEventListener('click', e => {
+          e.stopPropagation();
+          toggle();
+        });
+      }
+    });
+  }
 
-  const bsModal = new bootstrap.Modal(modalEl);
-  modalEl.addEventListener("hidden.bs.modal", () => {
-    iframeEl.src = "about:blank";
-  });
+  // ============================================================================
+  // SIDEBAR COLLAPSE TOGGLE
+  // ============================================================================
+  function wireSidebarToggle() {
+    const sidebar = document.getElementById('main-sidebar');
+    const toggleBtn = document.getElementById('sidebarToggle');
+    if (!sidebar || !toggleBtn) return;
 
-  document.querySelectorAll("[data-deposit-dataentry]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-deposit-dataentry");
-      const page = pages[key];
-      if (!page) return;
+    toggleBtn.addEventListener('click', () => {
+      const isCollapsed = sidebar.classList.toggle('collapsed');
+      toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+      const icon = toggleBtn.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('bi-list', !isCollapsed);
+        icon.classList.toggle('bi-x-lg', isCollapsed);
+      }
+    });
+  }
 
-      document
-        .querySelectorAll("[data-deposit-dataentry].cm-legacy-nav__item")
-        .forEach((el) => el.classList.remove("is-active"));
-      btn.classList.add("is-active");
+  // ============================================================================
+  // COLLAPSIBLE FORM SECTIONS
+  // ============================================================================
+  function wireCollapsibleSections() {
+    document.querySelectorAll('.form-section[data-section]').forEach(section => {
+      const toggle = section.querySelector('[data-section-toggle]');
+      const content = section.querySelector('[data-section-content]');
+      const btn = section.querySelector('.section-toggle-btn');
+      if (!toggle || !content) return;
 
-      if (titleEl) titleEl.textContent = page.title;
-      iframeEl.title = page.title;
-      iframeEl.src = page.src;
+      const setOpen = (open) => {
+        section.classList.toggle('is-collapsed', !open);
+        content.hidden = !open;
+        if (btn) {
+          btn.setAttribute('aria-expanded', String(open));
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.classList.toggle('bi-chevron-up', open);
+            icon.classList.toggle('bi-chevron-down', !open);
+          }
+        }
+      };
 
-      if (dialogEl) {
-        const isWide = key === "renew-receipt";
-        dialogEl.classList.toggle("modal-xl", isWide);
-        dialogEl.classList.toggle("modal-lg", !isWide);
+      toggle.style.cursor = 'pointer';
+      toggle.addEventListener('click', e => {
+        if (e.target.closest('button, input, select, a')) return;
+        setOpen(section.classList.contains('is-collapsed'));
+      });
+      if (btn) {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          setOpen(section.classList.contains('is-collapsed'));
+        });
+      }
+    });
+  }
+
+  // ============================================================================
+  // SUBMODULE SEARCH
+  // ============================================================================
+  function wireSubmoduleSearch() {
+    const searchInput = document.getElementById('submoduleSearch');
+    const clearBtn = document.getElementById('submoduleSearchClear');
+    if (!searchInput) return;
+
+    const allItems = Array.from(document.querySelectorAll('.sidebar-item, .sidebar-item--enhanced'));
+    const allSections = Array.from(document.querySelectorAll('[data-nav-section]'));
+
+    const performSearch = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.hidden = !query;
+
+      if (!query) {
+        // Reset: show all items, collapse all sections
+        allItems.forEach(item => item.style.display = '');
+        allSections.forEach(section => setSectionOpen(section, false));
+        return;
       }
 
-      bsModal.show();
+      // Filter items
+      allItems.forEach(item => {
+        const text = (item.textContent || '').toLowerCase();
+        item.style.display = text.includes(query) ? '' : 'none';
+      });
+
+      // Expand sections that have visible items
+      allSections.forEach(section => {
+        const visibleItems = section.querySelectorAll('.sidebar-item:not([style*="display: none"]), .sidebar-item--enhanced:not([style*="display: none"])');
+        setSectionOpen(section, visibleItems.length > 0);
+      });
+    };
+
+    searchInput.addEventListener('input', performSearch);
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        searchInput.value = '';
+        performSearch();
+      }
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        performSearch();
+        searchInput.focus();
+      });
+    }
+  }
+
+  // Initialize sidebar functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    wireNavSections();
+    wireSidebarToggle();
+    wireCollapsibleSections();
+    wireSubmoduleSearch();
+  });
+})();
+
+(function () {
+  // =========================================================================
+  // CHILD FORMS - Account Maintenance Pattern
+  // =========================================================================
+  const CHILD_FORMS = {
+    // Data Entry
+    'special-interest-rates': '../data-entry/special-interest-rates.html',
+    'interest-payment': '../data-entry/interest-payment.html',
+    'receipt-lost-marking': '../data-entry/receipt-lost-marking.html',
+    'renew-receipt': '../data-entry/renew-receipt.html',
+    'close-receipt': '../data-entry/close-receipt.html',
+    'lien-marking': '../data-entry/lien-marking.html',
+    // View
+    'deposit-portfolio': '../view/deposit-portfolio.html',
+    'receipt-statement': '../view/receipt-statement.html'
+  };
+
+  // Forms that require a loaded deposit before navigation
+  const DEPOSIT_REQUIRED_FORMS = [
+    'special-interest-rates', 'interest-payment', 'receipt-lost-marking',
+    'renew-receipt', 'close-receipt', 'lien-marking',
+    'deposit-portfolio', 'receipt-statement'
+  ];
+
+  // Helper to get overlay elements
+  function getOverlayEls() {
+    return {
+      overlay: document.querySelector('[data-child-inline]'),
+      iframe: document.querySelector('[data-child-iframe]'),
+      mainForm: document.querySelector('[data-main-form]'),
+      mainContainer: document.querySelector('.main-container')
+    };
+  }
+
+  // Toggle child overlay visibility with animations
+  function setOverlayOpen(isOpen) {
+    const { overlay, mainForm, mainContainer } = getOverlayEls();
+    if (!overlay || !mainContainer) return;
+
+    if (isOpen) {
+      mainContainer.classList.add('child-opening');
+      overlay.hidden = false;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          mainContainer.classList.add('child-open');
+          overlay.classList.add('is-visible');
+          overlay.classList.remove('is-closing');
+
+          setTimeout(() => {
+            mainContainer.classList.remove('child-opening');
+          }, 350);
+        });
+      });
+    } else {
+      mainContainer.classList.remove('child-opening');
+      overlay.classList.add('is-closing');
+      overlay.classList.remove('is-visible');
+
+      setTimeout(() => {
+        mainContainer.classList.remove('child-open');
+        overlay.hidden = true;
+        overlay.classList.remove('is-closing');
+      }, 350);
+    }
+  }
+
+  // Open a child form in the inline overlay
+  function openChildForm(childKey) {
+    const path = CHILD_FORMS[childKey];
+    const { iframe } = getOverlayEls();
+    if (!path || !iframe) return;
+
+    // Check if this form requires a loaded deposit
+    if (DEPOSIT_REQUIRED_FORMS.includes(childKey)) {
+      const accountId = document.getElementById('AccountId')?.value?.trim();
+      if (!accountId) {
+        alert('Please load a deposit account before accessing this feature.');
+        return;
+      }
+    }
+
+    // Show loading state and load the iframe
+    iframe.onload = function () {
+      // Theme vars can be applied here if needed
+    };
+    const cacheBust = `v=${Date.now()}`;
+    const separator = path.includes('?') ? '&' : '?';
+    iframe.src = `${path}${separator}${cacheBust}`;
+    setOverlayOpen(true);
+  }
+
+  // Close child form
+  function closeChildForm() {
+    const { iframe } = getOverlayEls();
+    if (iframe) iframe.src = 'about:blank';
+    setOverlayOpen(false);
+  }
+
+  // Expose closeChildForm globally for child forms to call
+  window.closeChildForm = closeChildForm;
+
+  // Wire sidebar items with data-child-form (Account Maintenance pattern)
+  document.querySelectorAll('.sidebar-item[data-child-form], .sidebar-item--enhanced[data-child-form]').forEach(item => {
+    item.addEventListener('click', function (e) {
+      e.stopPropagation();
+
+      const sidebar = document.getElementById('main-sidebar');
+      const mainContainer = document.querySelector('.main-container');
+      const toggle = document.getElementById('sidebarToggle');
+      const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
+
+      // If sidebar is collapsed, expand it first
+      if (isCollapsed) {
+        sidebar.classList.remove('collapsed');
+        if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
+      }
+
+      // Set active state
+      document.querySelectorAll('.sidebar-item[data-child-form], .sidebar-item--enhanced[data-child-form]').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+
+      const childKey = this.getAttribute('data-child-form');
+      if (childKey) openChildForm(childKey);
     });
   });
 
-  document.querySelectorAll("[data-deposit-view]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.getAttribute("data-deposit-view");
-      const page = viewPages[key];
-      if (!page) return;
+  // Allow the iframe (child screens) to request close via postMessage
+  window.addEventListener('message', (event) => {
+    const data = event && event.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'depositMaintenanceChildClose') {
+      closeChildForm();
+    }
+  });
 
-      document
-        .querySelectorAll(".cm-legacy-nav__item.is-active")
-        .forEach((el) => el.classList.remove("is-active"));
-      btn.classList.add("is-active");
-
-      if (titleEl) titleEl.textContent = page.title;
-      iframeEl.title = page.title;
-      iframeEl.src = page.src;
-      bsModal.show();
-    });
+  // Close child form on Escape key
+  document.addEventListener('keydown', (e) => {
+    const { overlay } = getOverlayEls();
+    if (e.key === 'Escape' && overlay && !overlay.hidden) {
+      closeChildForm();
+    }
   });
 })();
 

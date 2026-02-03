@@ -7,83 +7,183 @@
   <title>Product (LG,LC) · Product</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-<link rel="stylesheet" href="../../assets/css/treasury.css" /></head>
+  <link rel="stylesheet" href="../../assets/css/styles.css?v=20260201" />
+</head>
 
-<body class="product-lg-lc copilot-theme" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
-
-  <div class="cm-workspace">
-    <form id="product-lg-lc-form" class="cm-shell-form" autocomplete="off" novalidate>
-      <aside class="cm-legacy-nav card-surface" aria-label="Options menu">
-        <div class="cm-nav-section">
-          <button type="button" class="cm-dataentry-toggle" aria-expanded="true" aria-controls="plglc-nav-dataentry">
-            <span>Data Entry</span>
-            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+<body data-page="client-maintenance">
+  <div class="window">
+    <div class="main-container">
+      <!-- Left Sidebar: Data Entry sections, reusing Account Maintenance structure -->
+      <div class="sidebar" id="main-sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i>SUBMODULES</span>
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+            <i class="bi bi-list"></i>
           </button>
-
-          <div class="cm-legacy-nav__list" id="plglc-nav-dataentry">
-            <button type="button" class="cm-legacy-nav__item is-active" data-plglc-dataentry="gl-interface"><span>Product GL Interface</span></button>
-            <button type="button" class="cm-legacy-nav__item" data-plglc-dataentry="documents"><span>Product Documents</span></button>
-            <button type="button" class="cm-legacy-nav__item" data-plglc-dataentry="udf"><span>User Defined Fields</span></button>
-            <button type="button" class="cm-legacy-nav__item" data-plglc-dataentry="charges"><span>Product Charges</span></button>
-          </div>
         </div>
 
-        <!-- <div class="cm-nav-section">
-          <button type="button" class="cm-dataentry-toggle" aria-expanded="false" aria-controls="plglc-nav-view">
-            <span>View</span>
-            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+        <!-- Search Bar -->
+        <div class="sidebar-search">
+          <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..." aria-label="Search submodules">
+          <i class="bi bi-search sidebar-search__icon"></i>
+          <button type="button" class="sidebar-search__clear" id="submoduleSearchClear" aria-label="Clear search" hidden>
+            <i class="bi bi-x-circle"></i>
           </button>
+        </div>
 
-          <div class="cm-legacy-nav__list is-collapsed" id="plglc-nav-view"></div>
-        </div> -->
-      </aside>
-
-      <section class="cm-legacy-content">
-        <section class="cm-top-identifiers card-surface">
-          <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-            <div>
-              <h5 class="mb-0" data-plglc-title>Product (LG,LC)</h5>
-              <small class="text-muted" data-plglc-subtitle>Maintain LG/LC product parameters.</small>
+        <div class="sidebar-content">
+          <div class="nav-section nav-section--card" data-nav-section data-section-name="Data Entry">
+            <div class="nav-header nav-header--card" data-tooltip="Data Entry">
+              <div class="nav-header__content">
+                <i class="bi bi-folder-fill nav-header__icon"></i>
+                <span class="nav-label nav-label--card">Data Entry</span>
+              </div>
+              <div class="nav-header__badge">
+                <span class="nav-badge">4</span>
+                <button
+                  type="button"
+                  class="nav-arrow nav-arrow--card"
+                  aria-label="Toggle Data Entry"
+                  aria-expanded="false"
+                  aria-controls="plglc-nav-dataentry"
+                >
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+              </div>
             </div>
-            <div class="text-end">
-              <small class="text-muted">Mode: <span data-plglc-mode-label>View</span></small>
-            </div>
-          </div>
 
-          <div id="plglcFeedback" class="alert d-none mb-2" role="status"></div>
+            <div class="nav-items nav-items--card" id="plglc-nav-dataentry" hidden>
+              <div
+                class="sidebar-item sidebar-item--enhanced"
+                data-child-form="gl-interface"
+                data-tooltip="Product GL Interface"
+              >
+                <div class="sidebar-item__content">
+                  <i class="bi bi-diagram-3 sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <div class="sidebar-item__title">Product GL Interface</div>
+                    <div class="sidebar-item__description">Configure GL interfaces for this product</div>
+                  </div>
+                </div>
+              </div>
 
-          <div class="row g-2 align-items-end" data-plglc-panel="lg-lc" data-always-enabled>
-            <div class="col-md-6">
-              <div class="cbs-field">
-                <label class="cbs-label required" for="Product">Product ID</label>
-                <div class="input-group">
-                  <input type="text" class="form-control" id="Product" name="Product" required readonly />
-                  <button class="btn btn-outline-primary" type="button" data-plglc-search="product" aria-label="Search product">
-                    <i class="bi bi-search"></i>
-                  </button>
+              <div
+                class="sidebar-item sidebar-item--enhanced"
+                data-child-form="documents"
+                data-tooltip="Product Documents"
+              >
+                <div class="sidebar-item__content">
+                  <i class="bi bi-file-earmark-text-fill sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <div class="sidebar-item__title">Product Documents</div>
+                    <div class="sidebar-item__description">Maintain required documents</div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="sidebar-item sidebar-item--enhanced"
+                data-child-form="udf"
+                data-tooltip="User Defined Fields"
+              >
+                <div class="sidebar-item__content">
+                  <i class="bi bi-sliders sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <div class="sidebar-item__title">User Defined Fields</div>
+                    <div class="sidebar-item__description">Configure additional product fields</div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                class="sidebar-item sidebar-item--enhanced"
+                data-child-form="charges"
+                data-tooltip="Product Charges"
+              >
+                <div class="sidebar-item__content">
+                  <i class="bi bi-cash-coin sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <div class="sidebar-item__title">Product Charges</div>
+                    <div class="sidebar-item__description">Maintain LG/LC charges</div>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
 
-            <div class="col-md-6">
-              <div class="cbs-field">
-                <label class="cbs-label" for="ProductDescription">Product Description</label>
-                <input type="text" class="form-control" id="ProductDescription" name="ProductDescription" placeholder="Enter product description" />
+      <!-- Main Form Content -->
+      <div class="form-content">
+        <!-- Inline Child Form (hidden by default) -->
+        <div class="child-inline" data-child-inline hidden>
+          <button type="button" class="btn-maximize-child" id="maximizeChildBtn" aria-label="Maximize" title="Maximize">
+            <i class="bi bi-square"></i>
+          </button>
+          <iframe class="child-iframe-inline" data-child-iframe title="DataEntry Submodule"></iframe>
+        </div>
+
+        <form id="product-lg-lc-form" autocomplete="off" novalidate data-plglc-mode="view">
+          <div class="form-card" data-main-form>
+            <!-- Product Search & Summary -->
+            <div class="form-section" data-section="product-search">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-search"></i>Product Search</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Product Search" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
               </div>
-            </div>
+              <div class="section-content" data-section-content>
+                <div class="form-row">
+                  <div class="d-flex align-items-start justify-content-between gap-2 w-100">
+                    <div>
+                      <h5 class="mb-0" data-plglc-title>Product (LG,LC)</h5>
+                      <small class="text-muted" data-plglc-subtitle>Maintain LG/LC product parameters.</small>
+                    </div>
+                    <div class="text-end small">
+                      <span class="text-muted">Mode:</span>
+                      <span class="fw-semibold" data-plglc-mode-label>View</span>
+                    </div>
+                  </div>
+                </div>
 
-            <div class="col-lg-6">
-              <div class="row g-2 align-items-end">
+                <div id="plglcFeedback" class="alert d-none mb-2" role="status"></div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ProductTypes">Product Types</label>
-                    <select class="form-select" id="ProductTypes" name="ProductTypes">
+                <div class="form-row two-col" data-plglc-panel="lg-lc" data-always-enabled>
+                  <div class="col">
+                    <label class="label-blue bs-label-mand" for="Product">Product ID</label>
+                    <div class="kairo-product-control" data-kairo-product-control>
+                      <input
+                        type="text"
+                        class="kairo-product-control__id"
+                        id="Product"
+                        name="Product"
+                        required
+                        readonly
+                        aria-label="Product ID"
+                      />
+                      <input
+                        type="text"
+                        class="kairo-product-control__name"
+                        id="ProductDescription"
+                        name="ProductDescription"
+                        placeholder="Enter product description"
+                        aria-label="Product Description"
+                      />
+                      <button
+                        type="button"
+                        class="btn-lookup kairo-product-control__lookup"
+                        data-plglc-search="product"
+                        aria-label="Search product"
+                      >
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="col">
+                    <label class="label-blue" for="ProductTypes">Product Types</label>
+                    <select class="bs-select" id="ProductTypes" name="ProductTypes">
                       <option value="">--Select--</option>
                       <option value="LG">LG</option>
                       <option value="LC">LC</option>
@@ -91,319 +191,307 @@
                   </div>
                 </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="Currency">Currency</label>
-                    <div class="input-group">
-                      <input type="text" class="form-control" id="Currency" name="Currency" placeholder="" />
-                      <input type="text" class="form-control" id="CurrencyName" name="CurrencyName" readonly tabindex="-1" />
-                      <button class="btn btn-outline-primary" type="button" data-plglc-search="currency" aria-label="Search currency">
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="Currency">Currency</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input
+                        type="text"
+                        id="Currency"
+                        name="Currency"
+                        class="kairo-control__id"
+                        placeholder=""
+                        aria-label="Currency ID"
+                      />
+                      <input
+                        type="text"
+                        id="CurrencyName"
+                        name="CurrencyName"
+                        class="kairo-control__name"
+                        readonly
+                        tabindex="-1"
+                        aria-label="Currency Name"
+                      />
+                      <button
+                        class="btn-lookup kairo-control__lookup"
+                        type="button"
+                        data-plglc-search="currency"
+                        aria-label="Search currency"
+                      >
                         <i class="bi bi-search"></i>
                       </button>
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ValidFrom">Valid From</label>
-                    <input type="date" class="form-control" id="ValidFrom" name="ValidFrom" />
+                  <div class="col">
+                    <label class="label-blue" for="ProductCode">Product Code</label>
+                    <input type="text" class="bs-input-text" id="ProductCode" name="ProductCode" />
                   </div>
                 </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ProductCode">Product Code</label>
-                    <input type="text" class="form-control" id="ProductCode" name="ProductCode" />
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="ValidFrom">Valid From</label>
+                    <input type="date" class="bs-input-date" id="ValidFrom" name="ValidFrom" />
                   </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="AccountingRule">Accounting Rule</label>
-                    <select class="form-select" id="AccountingRule" name="AccountingRule">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="IncoTerms">INCO Terms</label>
-                    <select class="form-select" id="IncoTerms" name="IncoTerms">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="PositiveTolerance">Positive Tolerance</label>
-                    <input type="text" class="form-control" id="PositiveTolerance" name="PositiveTolerance" />
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" aria-hidden="true">&nbsp;</label>
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" id="AccrueInterest" name="AccrueInterest" />
-                      <label class="form-check-label" for="AccrueInterest">Accrue Interest</label>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" aria-hidden="true">&nbsp;</label>
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" id="IsExpiryAdviseRequired" name="IsExpiryAdviseRequired" />
-                      <label class="form-check-label" for="IsExpiryAdviseRequired">Is Expiry Advise Required</label>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" aria-hidden="true">&nbsp;</label>
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" id="IsCloseAdviceRequired" name="IsCloseAdviceRequired" />
-                      <label class="form-check-label" for="IsCloseAdviceRequired">Is Close Advice Required</label>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="DaysBeforeExpiry">Days Before Expiry</label>
-                    <input type="number" class="form-control" id="DaysBeforeExpiry" name="DaysBeforeExpiry" />
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ClaimDays">Claim Days</label>
-                    <input type="number" class="form-control" id="ClaimDays" name="ClaimDays" />
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="IccApplicableRules">ICC Applicable Rules</label>
-                    <select class="form-select" id="IccApplicableRules" name="IccApplicableRules">
-                      <option value="">--Select--</option>
-                      <option value="UCP Latest Version">UCP Latest Version</option>
-                    </select>
+                  <div class="col">
+                    <label class="label-blue" for="ValidTo">Valid To</label>
+                    <input type="date" class="bs-input-date" id="ValidTo" name="ValidTo" />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="col-lg-6">
-              <div class="row g-2 align-items-end">
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ProductCategory">Product Category</label>
-                    <select class="form-select" id="ProductCategory" name="ProductCategory">
+            <!-- Product Parameters -->
+            <div class="form-section" data-section="product-parameters">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-sliders"></i>Product Parameters</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Product Parameters" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="AccountingRule">Accounting Rule</label>
+                    <select class="bs-select" id="AccountingRule" name="AccountingRule">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="ProductCategory">Product Category</label>
+                    <select class="bs-select" id="ProductCategory" name="ProductCategory">
                       <option value="">--Select--</option>
                     </select>
                   </div>
                 </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="AccountClassId">Account Class ID</label>
-                    <select class="form-select" id="AccountClassId" name="AccountClassId">
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="AccountClassId">Account Class ID</label>
+                    <select class="bs-select" id="AccountClassId" name="AccountClassId">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="ContractType">Contract Type</label>
+                    <select class="bs-select" id="ContractType" name="ContractType">
                       <option value="">--Select--</option>
                     </select>
                   </div>
                 </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ValidTo">Valid To</label>
-                    <input type="date" class="form-control" id="ValidTo" name="ValidTo" />
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="IncoTerms">INCO Terms</label>
+                    <select class="bs-select" id="IncoTerms" name="IncoTerms">
+                      <option value="">--Select--</option>
+                    </select>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="AccrualFrequency">Accrual Frequency</label>
+                    <select class="bs-select" id="AccrualFrequency" name="AccrualFrequency">
+                      <option value="">--Select--</option>
+                    </select>
                   </div>
                 </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="CustomerRestrictionInput">Customer Restriction</label>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="PositiveTolerance">Positive Tolerance</label>
+                    <input type="text" class="bs-input-text" id="PositiveTolerance" name="PositiveTolerance" />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="NegativeTolerance">Negative Tolerance</label>
+                    <input type="text" class="bs-input-text" id="NegativeTolerance" name="NegativeTolerance" />
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="CashCollateralPercentage">Cash Collateral Percentage</label>
+                    <input
+                      type="number"
+                      class="bs-input-number"
+                      id="CashCollateralPercentage"
+                      name="CashCollateralPercentage"
+                      step="0.01"
+                    />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="IccApplicableRules">ICC Applicable Rules</label>
+                    <select class="bs-select" id="IccApplicableRules" name="IccApplicableRules">
+                      <option value="">--Select--</option>
+                      <option value="UCP Latest Version">UCP Latest Version</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label for="AccrueInterest">Accrue Interest</label>
+                    <input class="bs-checkbox" type="checkbox" id="AccrueInterest" name="AccrueInterest" />
+                  </div>
+                  <div class="col">
+                    <label for="IsConfirmationRequired">Is Confirmation Required</label>
+                    <input class="bs-checkbox" type="checkbox" id="IsConfirmationRequired" name="IsConfirmationRequired" />
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label for="IsExpiryAdviseRequired">Is Expiry Advise Required</label>
+                    <input
+                      class="bs-checkbox"
+                      type="checkbox"
+                      id="IsExpiryAdviseRequired"
+                      name="IsExpiryAdviseRequired"
+                    />
+                  </div>
+                  <div class="col">
+                    <label for="IsCloseAdviceRequired">Is Close Advice Required</label>
+                    <input
+                      class="bs-checkbox"
+                      type="checkbox"
+                      id="IsCloseAdviceRequired"
+                      name="IsCloseAdviceRequired"
+                    />
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label for="AllowPrepay">Allow Prepay</label>
+                    <input class="bs-checkbox" type="checkbox" id="AllowPrepay" name="AllowPrepay" />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="CustomerRestrictionInput">Customer Restriction</label>
                     <div class="position-relative" id="CustomerRestrictionWrapper">
-                      <input type="text" class="form-control" id="CustomerRestrictionInput" placeholder="Select customer restrictions..." readonly />
-                      <div id="CustomerRestriction" class="border rounded p-2 bg-white position-absolute w-100 d-none" style="max-height: 200px; overflow-y: auto; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                      <input
+                        type="text"
+                        class="bs-input-text"
+                        id="CustomerRestrictionInput"
+                        placeholder="Select customer restrictions..."
+                        readonly
+                      />
+                      <div
+                        id="CustomerRestriction"
+                        class="border rounded p-2 bg-white position-absolute w-100 d-none"
+                        style="max-height: 200px; overflow-y: auto; z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,0.15);"
+                      >
                         <!-- Checkboxes will be populated here -->
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="ContractType">Contract Type</label>
-                    <select class="form-select" id="ContractType" name="ContractType">
-                      <option value="">--Select--</option>
-                    </select>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="DaysBeforeExpiry">Days Before Expiry</label>
+                    <input type="number" class="bs-input-number" id="DaysBeforeExpiry" name="DaysBeforeExpiry" />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="DaysBeforeClosure">Days Before Closure</label>
+                    <input type="number" class="bs-input-number" id="DaysBeforeClosure" name="DaysBeforeClosure" />
                   </div>
                 </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="CashCollateralPercentage">Cash Collateral Percentage</label>
-                    <input type="number" class="form-control" id="CashCollateralPercentage" name="CashCollateralPercentage" step="0.01" />
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="ClaimDays">Claim Days</label>
+                    <input type="number" class="bs-input-number" id="ClaimDays" name="ClaimDays" />
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="RuleDescription">Rule Description</label>
+                    <input type="text" class="bs-input-text" id="RuleDescription" name="RuleDescription" />
                   </div>
                 </div>
+              </div>
+            </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="NegativeTolerance">Negative Tolerance</label>
-                    <input type="text" class="form-control" id="NegativeTolerance" name="NegativeTolerance" />
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="AccrualFrequency">Accrual Frequency</label>
-                    <select class="form-select" id="AccrualFrequency" name="AccrualFrequency">
-                      <option value="">--Select--</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" aria-hidden="true">&nbsp;</label>
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" id="IsConfirmationRequired" name="IsConfirmationRequired" />
-                      <label class="form-check-label" for="IsConfirmationRequired">Is Confirmation Required</label>
+            <!-- Behind The Scene / Audit Fields -->
+            <div class="form-section" data-section="behind-scene">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+                <div class="behind-scene">
+                  <div class="form-row two-col">
+                    <div class="col">
+                      <label class="label-blue" for="CreatedBy">Created By</label>
+                      <input type="text" class="bs-input-text" id="CreatedBy" name="CreatedBy" readonly />
+                    </div>
+                    <div class="col">
+                      <label class="label-blue" for="CreatedOn">Created On</label>
+                      <input type="text" class="bs-input-text" id="CreatedOn" name="CreatedOn" readonly />
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" aria-hidden="true">&nbsp;</label>
-                    <div class="form-check">
-                      <input class="form-check-input" type="checkbox" id="AllowPrepay" name="AllowPrepay" />
-                      <label class="form-check-label" for="AllowPrepay">Allow Prepay</label>
+                  <div class="form-row two-col">
+                    <div class="col">
+                      <label class="label-blue" for="ModifiedBy">Modified By</label>
+                      <input type="text" class="bs-input-text" id="ModifiedBy" name="ModifiedBy" readonly />
+                    </div>
+                    <div class="col">
+                      <label class="label-blue" for="ModifiedOn">Modified On</label>
+                      <input type="text" class="bs-input-text" id="ModifiedOn" name="ModifiedOn" readonly />
                     </div>
                   </div>
-                </div>
 
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="DaysBeforeClosure">Days Before Closure</label>
-                    <input type="number" class="form-control" id="DaysBeforeClosure" name="DaysBeforeClosure" />
-                  </div>
-                </div>
-
-                <div class="col-md-6">
-                  <div class="cbs-field">
-                    <label class="cbs-label" for="RuleDescription">Rule Description</label>
-                    <input type="text" class="form-control" id="RuleDescription" name="RuleDescription" />
+                  <div class="form-row two-col">
+                    <div class="col">
+                      <label class="label-blue" for="SupervisedBy">Supervised By</label>
+                      <input type="text" class="bs-input-text" id="SupervisedBy" name="SupervisedBy" readonly />
+                    </div>
+                    <div class="col">
+                      <label class="label-blue" for="SupervisedOn">Supervised On</label>
+                      <input type="text" class="bs-input-text" id="SupervisedOn" name="SupervisedOn" readonly />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+        </form>
+      </div>
 
-        </section>
-
-        <div class="cm-scroll-region">
-          <section class="card-surface">
-            <div class="d-flex align-items-center justify-content-between border-bottom pb-2 mb-2">
-              <h6 class="mb-0">Behind The Scene</h6>
-              <small class="text-muted">Audit fields</small>
-            </div>
-
-            <div class="row g-2">
-              <div class="col-md-4">
-                <div class="row g-2">
-                  <div class="col-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="CreatedBy">Created By</label>
-                      <input type="text" class="form-control" id="CreatedBy" name="CreatedBy" readonly />
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="CreatedOn">Created On</label>
-                      <input type="text" class="form-control" id="CreatedOn" name="CreatedOn" readonly />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <div class="row g-2">
-                  <div class="col-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="ModifiedBy">Modified By</label>
-                      <input type="text" class="form-control" id="ModifiedBy" name="ModifiedBy" readonly />
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="ModifiedOn">Modified On</label>
-                      <input type="text" class="form-control" id="ModifiedOn" name="ModifiedOn" readonly />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-md-4">
-                <div class="row g-2">
-                  <div class="col-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="SupervisedBy">Supervised By</label>
-                      <input type="text" class="form-control" id="SupervisedBy" name="SupervisedBy" readonly />
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="SupervisedOn">Supervised On</label>
-                      <input type="text" class="form-control" id="SupervisedOn" name="SupervisedOn" readonly />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+      <!-- Right Action Panel -->
+      <div class="action-panel">
+        <div class="nav-group">
+          <button class="btn-nav green" type="button" aria-label="Previous Product" data-plglc-action="prev">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <span>Product</span>
+          <button class="btn-nav green" type="button" aria-label="Next Product" data-plglc-action="next">
+            <i class="bi bi-chevron-right"></i>
+          </button>
         </div>
-      </section>
 
-      <aside class="cm-legacy-actions card-surface" aria-label="Workspace actions">
-        <div data-plglc-actions="main">
-          <div class="cm-legacy-actions__group">
-            <p class="cm-legacy-actions__title">Navigation</p>
-            <div class="plglc-nav-row d-flex gap-2">
-              <button type="button" class="cm-shell__action cm-shell__action--ghost" data-plglc-action="prev">
-                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
-                <span class="cm-action-label">Prev</span>
-              </button>
-              <button type="button" class="cm-shell__action cm-shell__action--ghost" data-plglc-action="next">
-                <span class="cm-action-label">Next</span>
-                <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="cm-legacy-actions__group">
-            <p class="cm-legacy-actions__title">Mode switch</p>
-            <button type="button" class="cm-shell__action" data-plglc-action="view">View</button>
-            <button type="button" class="cm-shell__action" data-plglc-action="add" disabled>Add</button>
-            <button type="button" class="cm-shell__action" data-plglc-action="edit" disabled>Edit</button>
-          </div>
-
-          <div class="cm-legacy-actions__group">
-            <p class="cm-legacy-actions__title">Workflow</p>
-            <button type="button" class="cm-shell__action cm-shell__action--danger" data-plglc-action="delete" disabled>Delete</button>
-            <button type="button" class="cm-shell__action cm-shell__action--success" data-plglc-action="save" disabled>Save</button>
-            <button type="button" class="cm-shell__action cm-shell__action--danger" data-plglc-action="cancel" disabled>Cancel</button>
-          </div>
+        <div class="action-buttons">
+          <button class="btn-action btn-view" type="button" data-plglc-action="view">
+            <i class="bi bi-eye me-1"></i>View
+          </button>
+          <button class="btn-action" type="button" data-plglc-action="add">
+            <i class="bi bi-plus-circle me-1"></i>Add
+          </button>
+          <button class="btn-action" type="button" data-plglc-action="edit">
+            <i class="bi bi-pencil-square me-1"></i>Edit
+          </button>
+          <button class="btn-action btn-save" type="button" data-plglc-action="save">
+            <i class="bi bi-check-lg me-1"></i>Save
+          </button>
+          <button class="btn-action btn-cancel" type="button" data-plglc-action="cancel">
+            <i class="bi bi-x-circle me-1"></i>Cancel
+          </button>
+          <button class="btn-action btn-delete" type="button" data-plglc-action="delete">
+            <i class="bi bi-trash me-1"></i>Delete
+          </button>
         </div>
-      </aside>
-    </form>
+      </div>
+    </div>
   </div>
 
   <!-- Message Modal (replaces browser alert/confirm) -->

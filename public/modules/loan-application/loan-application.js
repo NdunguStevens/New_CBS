@@ -735,6 +735,14 @@ initSectionToggles();
 initSidebarToggle();
 collapseAllSubmodules(); // Auto-collapse all submodules on form entry
 
+// Collapse sidebar on form load
+function collapseSidebarOnLoad() {
+    const sidebar = document.getElementById('main-sidebar');
+    if (sidebar) {
+        sidebar.classList.add('collapsed');
+    }
+}
+
 // Collapse all nav-section--card on form entry
 function collapseAllSubmodules() {
     document.querySelectorAll('.nav-section--card').forEach(section => {
@@ -1107,6 +1115,9 @@ taxRate.addEventListener('input', calculateEffectiveRate);
 // Initialize
 document.addEventListener('DOMContentLoaded', async function() {
     disableEdit();
+    
+    // Collapse sidebar on form load
+    collapseSidebarOnLoad();
     
     // Load dropdowns from database
     await loadLineOfBusinessDropdown();

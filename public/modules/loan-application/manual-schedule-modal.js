@@ -36,17 +36,21 @@ document.addEventListener('DOMContentLoaded', async function() {
             console.log('Attempting to get data from parent directly...');
             let parentWindow = window.parent;
             
-            // If inside Bootstrap modal iframe, go up one more level
-            if (parentWindow && parentWindow.parent && parentWindow.parent !== parentWindow) {
-                parentWindow = parentWindow.parent;
-            }
-            
             console.log('Parent window:', parentWindow);
             console.log('Has getLoanApplicationData:', typeof parentWindow.getLoanApplicationData);
             
+            // First try direct parent (loan-application.html)
             if (parentWindow && parentWindow.getLoanApplicationData) {
                 loanApplicationData = parentWindow.getLoanApplicationData();
                 console.log('Got loan application data from parent:', loanApplicationData);
+                if (loanApplicationData) {
+                    populateFromParent(loanApplicationData);
+                }
+            } 
+            // If not found on direct parent, try one level up (for nested iframes)
+            else if (parentWindow && parentWindow.parent && parentWindow.parent !== parentWindow && parentWindow.parent.getLoanApplicationData) {
+                loanApplicationData = parentWindow.parent.getLoanApplicationData();
+                console.log('Got loan application data from grandparent:', loanApplicationData);
                 if (loanApplicationData) {
                     populateFromParent(loanApplicationData);
                 }

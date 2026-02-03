@@ -400,26 +400,172 @@
     return Array.from(root.querySelectorAll(sel));
   }
 
-  function setToast(message, variant = "success") {
-    if (window.Swal) {
-      const icon = variant === "success" ? "success" : variant === "danger" ? "error" : variant === "warning" ? "warning" : "info";
-      window.Swal.fire({
-        icon,
-        title: message,
-        timer: 2500,
-        showConfirmButton: false,
-        position: "top-end",
-        toast: true,
-        timerProgressBar: true,
-      });
-    } else {
-      const toast = qs("#formToast");
-      if (!toast) return;
-      toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-      toast.classList.add(`alert-${variant}`);
-      toast.textContent = message;
-      window.setTimeout(() => toast.classList.add("d-none"), 2500);
+  function initSectionToggles() {
+    const headers = qsa('[data-section-toggle]');
+
+    function setCollapsed(section, collapsed) {
+      if (!section) return;
+      const content = qs('[data-section-content]', section);
+      if (!content) return;
+
+      if (collapsed) content.setAttribute('hidden', '');
+      else content.removeAttribute('hidden');
+
+      const header = qs('[data-section-toggle]', section);
+      const toggleBtn = header ? qs('.section-toggle-btn', header) : null;
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+
+      const icon = toggleBtn ? qs('i.bi', toggleBtn) : null;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', !collapsed);
+        icon.classList.toggle('bi-chevron-down', collapsed);
+      }
     }
+
+    headers.forEach((header) => {
+      if (header.dataset.kairoSectionToggleBound === '1') return;
+      header.dataset.kairoSectionToggleBound = '1';
+
+      const section = header.closest('.form-section');
+      if (!section) return;
+
+      const content = qs('[data-section-content]', section);
+      setCollapsed(section, !!content?.hasAttribute('hidden'));
+
+      const toggle = (e) => {
+        e?.preventDefault?.();
+        const isCollapsed = !!qs('[data-section-content]', section)?.hasAttribute('hidden');
+        setCollapsed(section, !isCollapsed);
+      };
+
+      header.addEventListener('click', toggle);
+
+      const toggleBtn = qs('.section-toggle-btn', header);
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggle(e);
+        });
+      }
+    });
+  }
+
+  function ensureToastContainer() {
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function showToast(message, { title = 'Message', variant = 'info', timeoutMs = 4500 } = {}) {
+    const container = ensureToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast${variant ? ` kairo-toast--${variant}` : ''}`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const header = document.createElement('div');
+    header.className = 'kairo-toast__title';
+
+    const titleEl = document.createElement('div');
+    titleEl.textContent = title;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'kairo-toast__close';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+
+    const body = document.createElement('div');
+    body.className = 'kairo-toast__body';
+    body.textContent = String(message || '');
+
+    header.appendChild(titleEl);
+    header.appendChild(closeBtn);
+    toast.appendChild(header);
+    toast.appendChild(body);
+    container.appendChild(toast);
+
+    const remove = () => {
+      try {
+        toast.classList.remove('is-show');
+        setTimeout(() => toast.remove(), 160);
+      } catch {
+        // ignore
+      }
+    };
+
+    closeBtn.addEventListener('click', remove);
+    setTimeout(() => toast.classList.add('is-show'), 0);
+    if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+  }
+
+  function setToast(message, variant = 'success') {
+    const inline = qs('[data-insurance-code-alert]');
+    const inlineText = qs('[data-insurance-code-alert-text]', inline || undefined);
+    const inlineClose = qs('[data-insurance-code-alert-close]', inline || undefined);
+
+    const msg = String(message ?? '').trim();
+
+    const normalized = String(variant || '').toLowerCase();
+    const alertClass =
+      normalized === 'success'
+        ? 'alert-success'
+        : normalized === 'warning'
+          ? 'alert-warning'
+          : normalized === 'info'
+            ? 'alert-info'
+            : 'alert-danger';
+
+    // Prefer the inline banner inside the section (matches Account Maintenance style)
+    if (inline && inlineText) {
+      if (!msg) {
+        inline.classList.add('d-none');
+        inline.setAttribute('hidden', '');
+        return;
+      }
+
+      inline.classList.remove('alert-success', 'alert-danger', 'alert-warning', 'alert-info');
+      inline.classList.add(alertClass);
+      inlineText.textContent = msg;
+      inline.classList.remove('d-none');
+      inline.removeAttribute('hidden');
+
+      if (inlineClose && inlineClose.dataset.bound !== '1') {
+        inlineClose.dataset.bound = '1';
+        inlineClose.addEventListener('click', () => {
+          inline.classList.add('d-none');
+          inline.setAttribute('hidden', '');
+        });
+      }
+
+      return;
+    }
+
+    // Fallback to Kairo toast
+    if (!msg) return;
+
+    const title =
+      normalized === 'success'
+        ? 'Success'
+        : normalized === 'warning'
+          ? 'Warning'
+          : normalized === 'info'
+            ? 'Info'
+            : 'Error';
+
+    showToast(msg, {
+      title,
+      // styles.css defines only success/danger variants; leave others unstyled.
+      variant: normalized === 'success' ? 'success' : normalized === 'danger' ? 'danger' : '',
+      timeoutMs: normalized === 'danger' ? 6000 : 4500,
+    });
   }
 
   function clearForm({ keepId = true } = {}) {
@@ -743,6 +889,7 @@
   // Main entry point: wait for dependencies, then bind everything
   window.addEventListener("DOMContentLoaded", () => {
     // Bind UI immediately so the search popup opens even if services are still loading.
+    initSectionToggles();
     bindModeButtons();
     bindActions();
     wireInsuranceCodeSearchPanel();
