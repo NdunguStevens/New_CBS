@@ -9,234 +9,194 @@
   <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201" />
 </head>
 <body>
-  <div class="window asg-window">
-    <div class="asg-title-bar" role="banner" aria-label="Window title bar">
-      <div class="asg-title-bar__left">
-        <i class="bi bi-people asg-title-bar__icon" aria-hidden="true"></i>
-        <span class="asg-title-bar__text">Account Signatories</span>
+  <div class="window">
+    <div class="am-header" role="banner">
+      <div class="am-header__left">
+        <i class="bi bi-people am-header__icon"></i>
+        <span class="am-header__title">Account Signatories</span>
       </div>
-      <div class="asg-title-bar__right" role="toolbar" aria-label="Window controls">
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
         <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"></button>
+        <button class="am-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <main class="asg-main">
-      <div class="asg-form-shell" role="region" aria-label="Signatories form">
-        <!-- Form Section -->
-        <section class="asg-card">
-          <header class="asg-card__header">
-            <span class="asg-card__title">Signatory Details</span>
-            <div class="asg-card__actions">
-              <button class="asg-btn-icon am-btn am-btn-secondary" type="button" data-action="clear" title="Clear Form" aria-label="Clear Form">
-                <i class="bi bi-eraser"></i>
-              </button>
+    <main class="main-container main-container--with-panel">
+      <div class="form-content" role="region" aria-label="Signatories form">
+        <div class="form-card" data-main-form>
+
+          <!-- SIGNATORY DETAILS SECTION -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-header__title"><i class="bi bi-person-badge"></i>Signatory Details</span>
             </div>
-          </header>
+            <div class="section-content">
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="signatoryId">Signatory ID</label>
+                  <div class="d-flex gap-1">
+                    <input id="signatoryId" name="signatoryId" type="text" class="bs-input-text form-control" />
+                    <button class="btn-lookup" type="button" data-lookup="signatoryId" title="Search signatory"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="col">
+                  <label for="groupId">Group ID</label>
+                  <div class="d-flex gap-1">
+                    <input id="groupId" name="groupId" type="text" class="bs-input-text form-control" />
+                    <button class="btn-lookup" type="button" data-lookup="groupId" title="Search group"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="signatoryType">Signatory Type</label>
+                  <select id="signatoryType" name="signatoryType" class="bs-select form-control">
+                    <option value="">Select...</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label for="sequenceNo">Sequence No</label>
+                  <input id="sequenceNo" name="sequenceNo" type="text" class="bs-input-text form-control" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label for="limit">Limit</label>
+                  <input id="limit" name="limit" type="text" class="bs-input-text form-control" />
+                </div>
+                <div class="col">
+                  <label for="mandates">Mandates</label>
+                  <select id="mandates" name="mandates" class="bs-select form-control">
+                    <option value="">Select...</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label class="form-check-label">
+                    <input id="isMandatory" name="isMandatory" type="checkbox" class="form-check-input" />
+                    Is Mandatory
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
 
-          <form class="asg-card__body" autocomplete="off">
-            <div class="asg-form-grid">
-              <div class="asg-field">
-                <label class="asg-label asg-label--blue am-label" for="signatoryId">Signatory ID</label>
-                <div class="asg-input-group">
-                  <input id="signatoryId" name="signatoryId" type="text" class="asg-input bs-input-text am-input" />
-                  <button class="asg-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="signatoryId" title="Lookup Signatory" aria-label="Lookup Signatory"><i class="bi bi-search"></i></button>
+          <!-- SIGNATORIES LIST SECTION -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-header__title"><i class="bi bi-list-ul"></i>Signatories List</span>
+              <div class="section-header__actions">
+                <button class="btn-icon" type="button" data-action="refresh-list" title="Refresh list">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              </div>
+            </div>
+            <div class="section-content">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th scope="col">Signatory Id</th>
+                      <th scope="col">Signatory Name</th>
+                      <th scope="col">Type</th>
+                      <th scope="col">Limit</th>
+                      <th scope="col">Ref</th>
+                      <th scope="col">Mandatory</th>
+                      <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="signatoryTableBody">
+                    <tr>
+                      <td colspan="7" class="text-center py-4 text-muted">
+                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                        <span>No signatories found</span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- BEHIND THE SCENE SECTION -->
+          <div class="form-section">
+            <div class="section-header" role="button" data-section-toggle aria-expanded="true">
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+              <button class="section-toggle-btn" type="button" aria-label="Toggle Behind The Scene"><i class="bi bi-chevron-up"></i></button>
+            </div>
+            <div class="section-content">
+              <div class="behind-scene">
+                <div class="behind-scene-grid">
+                  <div class="behind-scene-item">
+                    <label>Operating Mode</label>
+                    <div class="value-row"><span class="behind-scene-value" id="operatingMode">-</span></div>
+                  </div>
+                  <div class="behind-scene-item">
+                    <label>Operating Instruction</label>
+                    <div class="value-row"><span class="behind-scene-value" id="operatingInstruction">-</span></div>
+                  </div>
                 </div>
               </div>
 
-              <div class="asg-field">
-                <label class="asg-label am-label" for="groupId">Group ID</label>
-                <div class="asg-input-group">
-                  <input id="groupId" name="groupId" type="text" class="asg-input bs-input-text am-input" />
-                  <button class="asg-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="groupId" title="Lookup Group" aria-label="Lookup Group"><i class="bi bi-search"></i></button>
+              <div class="audit-section">
+                <div class="audit-block">
+                  <div class="audit-item">
+                    <label>Created By</label>
+                    <span class="audit-value" id="createdBy">-</span>
+                  </div>
+                  <div class="audit-item">
+                    <label>Created On</label>
+                    <span class="audit-value" id="createdOn">-</span>
+                  </div>
                 </div>
-              </div>
-
-              <div class="asg-field">
-                <label class="asg-label asg-label--blue am-label" for="signatoryType">Signatory Type</label>
-                <select id="signatoryType" name="signatoryType" class="asg-select bs-select form-control am-select">
-                  <option value="">Select...</option>
-                </select>
-              </div>
-
-              <div class="asg-field">
-                <label class="asg-label am-label" for="sequenceNo">Sequence No</label>
-                <input id="sequenceNo" name="sequenceNo" type="text" class="asg-input bs-input-text am-input" />
-              </div>
-
-              <div class="asg-field">
-                <label class="asg-label am-label" for="limit">Limit</label>
-                <input id="limit" name="limit" type="text" class="asg-input bs-input-text am-input" />
-              </div>
-
-              <div class="asg-field asg-field--checkbox">
-                <label class="asg-checkbox-label am-label">
-                  <input id="isMandatory" name="isMandatory" type="checkbox" class="asg-checkbox bs-checkbox am-checkbox" />
-                  <span>Is Mandatory</span>
-                </label>
-              </div>
-
-              <div class="asg-field asg-field--span2">
-                <label class="asg-label am-label" for="mandates">Mandates</label>
-                <div class="asg-multiselect" id="mandatesContainer">
-                  <button type="button" class="asg-multiselect__trigger am-btn am-btn-secondary" id="mandatesTrigger">
-                    <span class="asg-multiselect__text">Select mandates...</span>
-                    <i class="bi bi-chevron-down"></i>
-                  </button>
-                  <div class="asg-multiselect__dropdown" id="mandatesDropdown" hidden>
-                    <div class="asg-multiselect__list" id="mandatesList">
-                      <!-- Checkboxes populated by JS -->
-                    </div>
+                <div class="audit-block">
+                  <div class="audit-item">
+                    <label>Modified By</label>
+                    <span class="audit-value" id="modifiedBy">-</span>
+                  </div>
+                  <div class="audit-item">
+                    <label>Modified On</label>
+                    <span class="audit-value" id="modifiedOn">-</span>
+                  </div>
+                </div>
+                <div class="audit-block">
+                  <div class="audit-item">
+                    <label>Supervised By</label>
+                    <span class="audit-value" id="supervisedBy">-</span>
+                  </div>
+                  <div class="audit-item">
+                    <label>Supervised On</label>
+                    <span class="audit-value" id="supervisedOn">-</span>
                   </div>
                 </div>
               </div>
             </div>
-
-            </form>
-        </section>
-
-        <!-- Grid Section -->
-        <section class="asg-card asg-card--grid">
-          <header class="asg-card__header">
-            <span class="asg-card__title">Signatories List</span>
-            <div class="asg-card__toolbar">
-              <button class="asg-btn-tool am-btn am-btn-primary" type="button" data-action="add" title="Add New Signatory" aria-label="Add New Signatory">
-                <i class="bi bi-plus-lg"></i>
-              </button>
-              <button class="asg-btn-tool am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh List" aria-label="Refresh List">
-                <i class="bi bi-arrow-clockwise"></i>
-              </button>
-            </div>
-          </header>
-
-          <div class="asg-card__body asg-card__body--table">
-            <div class="asg-table-wrap" role="region" aria-label="Signatories table" tabindex="0">
-              <table class="asg-table" role="grid">
-                <thead class="asg-table__head">
-                  <tr>
-                    <th scope="col">Signatory Id</th>
-                    <th scope="col">Signatory Name</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Limit</th>
-                    <th scope="col">Ref</th>
-                    <th scope="col">Mandatory</th>
-                    <th scope="col" class="asg-table__col-actions">Actions</th>
-                  </tr>
-                </thead>
-                <tbody class="asg-table__body" id="signatoryTableBody">
-                  <tr class="asg-table__empty">
-                    <td colspan="7">
-                      <div class="asg-empty-state">
-                        <i class="bi bi-inbox"></i>
-                        <span>No signatories found</span>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
           </div>
-        </section>
 
-        <!-- Behind The Scene Section -->
-        <section class="asg-card asg-card--bts" id="btsSection">
-          <header class="asg-card__header asg-card__header--bts" id="btsHeader" role="button" aria-expanded="true" aria-controls="btsBody">
-            <span class="asg-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="asg-bts-toggle am-btn am-btn-secondary" aria-label="Toggle Behind The Scene">
-              <i class="bi bi-chevron-up"></i>
-            </button>
-          </header>
-
-          <div class="asg-card__body asg-card__body--bts" id="btsBody">
-            <div class="asg-bts-values">
-              <div class="asg-bts-item">
-                <label class="am-label">Operating Mode</label>
-                <span class="asg-bts-value" id="operatingMode">-</span>
-              </div>
-              <div class="asg-bts-item">
-                <label class="am-label">Operating Instruction</label>
-                <span class="asg-bts-value" id="operatingInstruction">-</span>
-              </div>
-            </div>
-
-            <div class="asg-audit-grid">
-              <div class="asg-audit-cell">
-                <span class="asg-audit-label">Created By</span>
-                <span class="asg-audit-value" id="createdBy">-</span>
-              </div>
-              <div class="asg-audit-cell">
-                <span class="asg-audit-label">Created On</span>
-                <span class="asg-audit-value" id="createdOn">-</span>
-              </div>
-              <div class="asg-audit-cell">
-                <span class="asg-audit-label">Modified By</span>
-                <span class="asg-audit-value" id="modifiedBy">-</span>
-              </div>
-              <div class="asg-audit-cell">
-                <span class="asg-audit-label">Modified On</span>
-                <span class="asg-audit-value" id="modifiedOn">-</span>
-              </div>
-              <div class="asg-audit-cell">
-                <span class="asg-audit-label">Supervised By</span>
-                <span class="asg-audit-value" id="supervisedBy">-</span>
-              </div>
-              <div class="asg-audit-cell">
-                <span class="asg-audit-label">Supervised On</span>
-                <span class="asg-audit-value" id="supervisedOn">-</span>
-              </div>
-            </div>
-          </div>
-        </section>
+        </div>
       </div>
 
-      <!-- Right Action Panel -->
-      <aside class="asg-action-panel" aria-label="Actions">
-        <div class="asg-action-group">
-          <button class="asg-action-btn asg-action-btn--standard am-btn am-btn-secondary" type="button" data-action="signature" title="Capture Signature">
-            <i class="bi bi-pen"></i><span>Signature</span>
-          </button>
-          <button class="asg-action-btn asg-action-btn--standard am-btn am-btn-secondary" type="button" data-action="photo" title="Capture Photo">
-            <i class="bi bi-camera"></i><span>Photo</span>
-          </button>
-          <button class="asg-action-btn asg-action-btn--standard am-btn am-btn-secondary" type="button" data-action="both" title="Capture Both">
-            <i class="bi bi-collection"></i><span>Both</span>
-          </button>
+      <!-- ACTION PANEL -->
+      <aside class="action-panel">
+        <div class="d-flex flex-column gap-2">
+          <button class="btn-action" type="button" data-action="signature" title="Capture signature"><i class="bi bi-pen"></i><span>Signature</span></button>
+          <button class="btn-action" type="button" data-action="photo" title="Capture photo"><i class="bi bi-camera"></i><span>Photo</span></button>
+          <button class="btn-action" type="button" data-action="both" title="Capture both"><i class="bi bi-collection"></i><span>Both</span></button>
         </div>
-
-        <div class="asg-action-group asg-action-group--bottom">
-          <button class="asg-action-btn am-btn am-btn-primary" type="button" data-action="add" title="Add New">
-            <i class="bi bi-plus-circle"></i><span>Add</span>
-          </button>
-          <button class="asg-action-btn asg-action-btn--default am-btn am-btn-secondary" type="button" data-action="edit" title="Edit">
-            <i class="bi bi-pencil-square"></i><span>Edit</span>
-          </button>
-          <button class="asg-action-btn asg-action-btn--save am-btn am-btn-primary" type="button" data-action="save" title="Save">
-            <i class="bi bi-check-lg"></i><span>Save</span>
-          </button>
-          <button class="asg-action-btn asg-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel" title="Cancel">
-            <i class="bi bi-x-lg"></i><span>Cancel</span>
-          </button>
+        <div class="d-flex flex-column gap-2 mt-auto">
+          <button class="btn-action" type="button" data-action="add" title="Add new"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="btn-action" type="button" data-action="edit" title="Edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="btn-action" type="button" data-action="save" title="Save changes"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="btn-action" type="button" data-action="cancel" title="Cancel changes"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
         </div>
       </aside>
     </main>
 
-    <div class="asg-message-bar" role="alert" aria-live="polite">
-      <i class="bi bi-info-circle"></i>
-      <span class="asg-message"></span>
-    </div>
-
-    <footer class="asg-status-bar" role="status">
-      <span class="asg-status-text">Ready</span>
-    </footer>
-
-    <!-- Loading Overlay -->
-    <div class="asg-loading-overlay" id="loadingOverlay" hidden>
-      <div class="asg-loading-spinner">
-        <i class="bi bi-arrow-repeat"></i>
-        <span>Loading signatories...</span>
-      </div>
-    </div>
+    <div class="de-message-bar" role="alert" aria-live="polite"><i class="bi bi-info-circle"></i><span></span></div>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
   </div>
 
   <!-- Service Scripts -->
@@ -250,7 +210,7 @@
   <script src="dataentry-utils.js"></script>
   <script src="account-signatories.js?v=20250128n"></script>
 
-  <!-- Window Controls & Blur Behavior -->
+  <!-- Window Controls -->
   <script>
     (function() {
       function notifyParentFormOpened() {
@@ -318,7 +278,7 @@
       }
 
       function initWindowControls() {
-        document.querySelectorAll('.de-title-btn[data-action]').forEach((btn) => {
+        document.querySelectorAll('.am-btn[data-action]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.preventDefault();
             const action = btn.getAttribute('data-action');
