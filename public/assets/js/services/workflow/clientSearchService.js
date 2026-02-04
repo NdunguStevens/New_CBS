@@ -76,14 +76,16 @@
             }
 
             const requestData = {
-                TableID: "WFClientExistID",
+                TableID: "Client",
                 AdvFilterString: "",
                 WhereStmt: whereConditions.join(' AND '),
-                PrevOrNext: "1",
+                PrevOrNext: 0,
                 RefID: "",
                 OperatorID: getContext().OperatorID,
-                ModuleID: 7035,
-                OurBranchID: getContext().OurBranchID
+                ModuleID: 0,
+                OurBranchID: getContext().OurBranchID,
+                SearchKey: "",
+                LanguageID: "ENG"
             };
 
             // Create envelope using CoreApi helper
