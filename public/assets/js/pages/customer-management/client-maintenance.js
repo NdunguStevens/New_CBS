@@ -1718,7 +1718,7 @@
         row.innerHTML = `
         <td>${product.serialNo}</td>
         <td class="text-center">
-          <input type="checkbox" class="form-check-input" data-product-checkbox data-product-key="${key}" ${product.isSelected ? "checked" : ""} />
+          <input type="checkbox" class="bs-checkbox" data-product-checkbox data-product-key="${key}" ${product.isSelected ? "checked" : ""} />
         </td>
         <td>${product.description}</td>
         <td>${product.productTypeLabel || product.productTypeId || "-"}</td>
@@ -1748,7 +1748,7 @@
         row.dataset.index = String(index);
         row.innerHTML = `
         <td class="text-center">
-          <input type="checkbox" class="form-check-input" data-service-checkbox data-service-id="${service.id}" ${service.status ? "checked" : ""
+          <input type="checkbox" class="bs-checkbox" data-service-checkbox data-service-id="${service.id}" ${service.status ? "checked" : ""
           } />
         </td>
         <td>${serviceLabel}</td>
