@@ -12,6 +12,16 @@
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
     
+    <!-- Page Loading Overlay -->
+    <div id="pageLoadingOverlay" class="page-loading-overlay" hidden>
+        <div class="page-loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <div id="pageLoadingText" class="page-loading-text">Loading...</div>
+        </div>
+    </div>
+    
     <div class="window">
         <!-- Main Container -->
         <div class="main-container">
@@ -441,7 +451,7 @@
                             <input type="text" id="ShortName" class="bs-input-text">
                         </div>
 
-                        <!-- Row 1: Address 1, Address 2, City, Country -->
+                        <!-- Row 1: Address 1, Address 2, Country, City -->
                         <div class="form-row four-col">
                             <div class="col">
                                 <label class="label-blue">Address 1</label>
@@ -452,15 +462,15 @@
                                 <input type="text" id="Address2" class="bs-input-text">
                             </div>
                             <div class="col">
-                                <label>City</label>
-                                <select id="CityID" class="bs-select">
-                                    <option value="">Select City</option>
-                                </select>
-                            </div>
-                            <div class="col">
                                 <label>Country</label>
                                 <select id="CountryID" class="bs-select">
                                     <option value="">Select Country</option>
+                                </select>
+                            </div>
+                            <div class="col">
+                                <label>City</label>
+                                <select id="CityID" class="bs-select">
+                                    <option value="">Select City</option>
                                 </select>
                             </div>
                         </div>
@@ -1021,13 +1031,25 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../assets/js/config.js"></script>
+    <script src="../../assets/js/utils/global-utils.js"></script>
+    <script>
+        // Show loader immediately when page starts loading
+        (function() {
+            const overlay = document.getElementById('pageLoadingOverlay');
+            const textEl = document.getElementById('pageLoadingText');
+            if (overlay) {
+                overlay.hidden = false;
+                if (textEl) textEl.textContent = 'Loading...';
+            }
+        })();
+    </script>
     <script src="../../assets/js/environment.js"></script>
     <script src="../../assets/js/services/shared/coreApi.js"></script>
     <script src="../../assets/js/services/shared/lookupService.js"></script>
     <script src="../../assets/js/services/shared/searchService.js"></script>
     <script src="../../assets/js/shared/search-modal.js"></script>
     <script src="../../assets/js/services/client/clientService.js"></script>
-    <script src="../../assets/js/services/Account/AccountService.js"></script>
+    <script src="../../assets/js/services/account/accountservice.js"></script>
     <script src="modern-account-maintenance.js?v=20250128n"></script>
 </body>
 </html>

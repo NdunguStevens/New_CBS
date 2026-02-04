@@ -61,7 +61,7 @@
                     updateCount = 1; // Default back to 1
                     isAddMode = false; // Back to local search mode
                     setInitialState();
-                } else if (action.includes('back')) {
+                } else if (action.includes('back') || action.includes('close')) {
                     global.parent?.postMessage({ type: 'CLOSE_DATAENTRY' }, '*');
                 }
             });
@@ -303,12 +303,12 @@
             document.getElementById('relation').value = record.Relation || record.Relationship || '';
 
             // Audit Section - Always from relation data (Details02)
-            document.getElementById('createdBy').value = relation.CreatedBy || '';
-            document.getElementById('modifiedBy').value = relation.ModifiedBy || '';
-            document.getElementById('supervisedBy').value = relation.SupervisedBy || relation.ApprovedBy || '';
-            document.getElementById('createdOn').value = relation.CreatedOn || '';
-            document.getElementById('modifiedOn').value = relation.ModifiedOn || '';
-            document.getElementById('supervisedOn').value = relation.SupervisedOn || relation.ApprovedOn || '';
+            if (document.getElementById('createdBy')) document.getElementById('createdBy').textContent = relation.CreatedBy || '-';
+            if (document.getElementById('modifiedBy')) document.getElementById('modifiedBy').textContent = relation.ModifiedBy || '-';
+            if (document.getElementById('supervisedBy')) document.getElementById('supervisedBy').textContent = relation.SupervisedBy || relation.ApprovedBy || '-';
+            if (document.getElementById('createdOn')) document.getElementById('createdOn').textContent = relation.CreatedOn || '-';
+            if (document.getElementById('modifiedOn')) document.getElementById('modifiedOn').textContent = relation.ModifiedOn || '-';
+            if (document.getElementById('supervisedOn')) document.getElementById('supervisedOn').textContent = relation.SupervisedOn || relation.ApprovedOn || '-';
         }
 
         async function onSave() {
@@ -447,7 +447,7 @@
 
             const modal = document.createElement('div');
             modal.style.cssText = `
-                width: 900px; height: 480px; background: white;
+                width: 900px; height: 600px; background: white;
                 border-radius: 16px; overflow: hidden;
                 box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
                 display: flex; flex-direction: column;

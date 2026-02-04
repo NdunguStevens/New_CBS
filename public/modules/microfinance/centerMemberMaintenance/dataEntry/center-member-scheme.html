@@ -9,97 +9,186 @@
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
 	<link rel="stylesheet" href="../../../../assets/css/styles.css" />
-	<link rel="stylesheet" href="center-member-scheme.css?v=od-20260117" />
+
+	<style>
+		/* Center Member Scheme: lookup modal styling (EXACT SearchModal colors used by Account Maintenance SearchService) */
+		body[data-page="center-maintenance"] {
+			--cms-searchmodal-bar-bg: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);
+			--cms-searchmodal-grid-head-bg: linear-gradient(to bottom, #4a90e2, #357abd);
+			--cms-searchmodal-grid-head-border: #2868ab;
+			--cms-searchmodal-row-even: #e8f4ff;
+			--cms-searchmodal-row-hover: #d0e8ff;
+			--cms-searchmodal-btn-bg: #e0e0e0;
+			--cms-searchmodal-btn-border: #999;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal .modal-header.bg-primary,
+		body[data-page="center-maintenance"] #cmsLookupModal .modal-footer.bg-primary {
+			background: var(--cms-searchmodal-bar-bg) !important;
+			border-color: #e0e0e0 !important;
+			color: #ffffff !important;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal .modal-title {
+			color: #ffffff !important;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal .cms-lookup__table thead tr {
+			background: var(--cms-searchmodal-grid-head-bg) !important;
+			color: #ffffff !important;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal .cms-lookup__table thead th {
+			background: transparent !important;
+			color: #ffffff !important;
+			border-color: var(--cms-searchmodal-grid-head-border) !important;
+			font-weight: 600;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal .cms-lookup__table thead th:first-child {
+			width: 40px;
+			text-align: center;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal .cms-lookup__table tbody td:first-child {
+			text-align: center;
+			font-weight: 600;
+			color: #111827;
+		}
+
+		/* Zebra striping: 1st row white, 2nd row blueish (match SearchModal) */
+		body[data-page="center-maintenance"] #cmsLookupModal .cms-lookup__table.table-striped > tbody > tr:nth-of-type(odd) > * {
+			background-color: #ffffff !important;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal .cms-lookup__table.table-striped > tbody > tr:nth-of-type(even) > * {
+			background-color: var(--cms-searchmodal-row-even) !important;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal .cms-lookup__table tbody tr:hover > * {
+			background-color: var(--cms-searchmodal-row-hover) !important;
+		}
+
+		/* Match SearchModal grey buttons (Search + OK) */
+		body[data-page="center-maintenance"] #cmsLookupModal #cmsLookupAdvancedSearchBtn,
+		body[data-page="center-maintenance"] #cmsLookupModal .modal-footer.bg-primary .btn {
+			padding: 6px 28px !important;
+			background: var(--cms-searchmodal-btn-bg) !important;
+			border: 1px solid var(--cms-searchmodal-btn-border) !important;
+			border-radius: 3px !important;
+			cursor: pointer;
+			font-size: 13px !important;
+			font-weight: 500 !important;
+			color: #111827 !important;
+			box-shadow: none !important;
+		}
+
+		body[data-page="center-maintenance"] #cmsLookupModal #cmsLookupAdvancedSearchBtn:hover {
+			background: #d5d5d5 !important;
+		}
+	</style>
 </head>
 
 <body class="center-maintenance copilot-theme" data-page="center-maintenance">
-	<div class="mcs-dataentry-shell" aria-label="Center Member Scheme">
-		<div class="cm-lookup">
-			<div class="de-topbar cm-lookup__header" role="banner">
-				<div style="display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 12px;">
-					<div class="de-topbar__title"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i><span>Center Member Scheme</span></div>
-					<button type="button" class="de-topbar__cancel" data-dataentry-close aria-label="Close">
-						<i class="bi bi-x-lg" aria-hidden="true"></i>
-					</button>
-				</div>
+	<div class="window" aria-label="Center Member Scheme">
+		<div class="title-bar" role="banner" aria-label="Window title bar">
+			<div class="title-bar-left">
+				<i class="bi bi-ui-checks-grid title-icon" aria-hidden="true"></i>
+				<span class="title-text">Center Member Scheme</span>
 			</div>
+			<div class="title-bar-right" role="toolbar" aria-label="Window controls">
+				<button type="button" class="title-btn refresh" aria-label="Refresh">
+					<i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+				</button>
+				<button type="button" class="title-btn" aria-label="Maximize">
+					<i class="bi bi-square" aria-hidden="true"></i>
+				</button>
+				<button type="button" class="title-btn close" data-dataentry-close aria-label="Close">
+					<i class="bi bi-x-lg" aria-hidden="true"></i>
+				</button>
+			</div>
+		</div>
 
-			<div class="cm-lookup__body">
-				<div class="clm-layout">
-					<div class="clm-main">
-						<section class="card-surface" aria-label="Scheme details">
-							<div class="mcn-section-band"><i class="bi bi-ui-checks-grid me-2" aria-hidden="true"></i>Center Member Scheme</div>
-							<div class="p-2">
+		<main class="main-container" aria-label="Center Member Scheme">
+			<div class="form-content" role="region" aria-label="Center Member Scheme form">
+				<div class="form-card" data-main-form>
+					<div class="form-section" data-section="scheme-details">
+						<div class="section-header" data-section-toggle aria-expanded="true">
+							<span class="section-header__title"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i>Center Member Scheme</span>
+							<button type="button" class="section-toggle-btn" aria-label="Toggle Center Member Scheme" aria-expanded="true">
+								<i class="bi bi-chevron-up" aria-hidden="true"></i>
+							</button>
+						</div>
+						<div class="section-content" data-section-content>
+							<form class="row g-1" aria-label="Scheme details">
+								<div class="col-12">
+									<label for="SchemeId" class="form-label label-blue">Scheme ID <span class="text-danger">*</span></label>
+									<div class="kairo-control" data-kairo-control>
+										<input type="text" id="SchemeId" name="SchemeId" class="kairo-control__id" aria-label="Scheme ID" placeholder="Scheme ID" />
+										<input type="text" id="SchemeName" name="SchemeName" class="kairo-control__name" aria-label="Scheme Name" placeholder="Scheme Name" readonly />
+										<button type="button" class="btn-lookup kairo-control__lookup" aria-label="Lookup scheme" data-cms-lookup="scheme">
+											<i class="bi bi-search" aria-hidden="true"></i>
+										</button>
+									</div>
+								</div>
+
+								<div class="col-12 col-lg-4">
+									<label for="PrimaryCollateral" class="form-label">Primary Collateral</label>
+									<input class="form-control" id="PrimaryCollateral" name="PrimaryCollateral" />
+								</div>
+
+								<div class="col-12 col-lg-4">
+									<label for="CollateralRatio" class="form-label">Collateral Ratio</label>
+									<input class="form-control" id="CollateralRatio" name="CollateralRatio" />
+								</div>
+
+								<div class="col-12 col-lg-4">
+									<label for="SavingsAmount" class="form-label">Savings Amount</label>
+									<input class="form-control" id="SavingsAmount" name="SavingsAmount" />
+								</div>
+
+								<div class="col-12 col-lg-4">
+									<label for="SecondaryCollateral" class="form-label">Secondary Collateral</label>
+									<input class="form-control" id="SecondaryCollateral" name="SecondaryCollateral" />
+								</div>
+
+								<div class="col-12 col-lg-4">
+									<label for="AdditionalCollateral" class="form-label">Additional Collateral</label>
+									<input class="form-control" id="AdditionalCollateral" name="AdditionalCollateral" />
+								</div>
+
+								<div class="col-12 col-lg-4">
+									<label for="JoinDate" class="form-label">Join Date</label>
+									<input class="form-control" id="JoinDate" name="JoinDate" placeholder="dd-MMM-yyyy" />
+								</div>
+
+								<div class="col-12 col-lg-6">
+									<label for="LoanLevelNo" class="form-label label-blue">Loan Level No <span class="text-danger">*</span></label>
+									<input class="form-control" id="LoanLevelNo" name="LoanLevelNo" />
+								</div>
+
+								<div class="col-12 col-lg-6">
+									<label for="Status" class="form-label label-blue">Status <span class="text-danger">*</span></label>
+									<select class="form-select" id="Status" name="Status">
+										<option selected>--Select--</option>
+										<option>Active</option>
+										<option>Inactive</option>
+									</select>
+								</div>
+							</form>
+						</div>
+					</div>
+
+					<div class="form-section" data-section="behind-the-scene">
+						<div class="section-header" data-section-toggle aria-expanded="true">
+							<span class="section-header__title"><i class="bi bi-activity" aria-hidden="true"></i>Behind The Scene</span>
+							<button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+								<i class="bi bi-chevron-up" aria-hidden="true"></i>
+							</button>
+						</div>
+						<div class="section-content" data-section-content>
+							<div class="behind-scene" aria-label="Behind The Scene">
 								<form class="row g-1">
-									<!-- Row 1: Scheme ID (50%), Primary Collateral (25%), Collateral Ratio (25%) -->
-									<div class="col-6">
-										<label for="SchemeId" class="form-label">Scheme ID <span class="text-danger">*</span></label>
-										<div class="input-group">
-											<input class="form-control" id="SchemeId" name="SchemeId" placeholder="Scheme ID" />
-											<input class="form-control" id="SchemeName" name="SchemeName" placeholder="Scheme Name" readonly />
-											<button type="button" class="btn btn-outline-primary" data-cms-lookup="scheme" aria-label="Lookup scheme">
-												<i class="bi bi-search"></i>
-											</button>
-										</div>
-									</div>
-
-									<div class="col-3">
-										<label for="PrimaryCollateral" class="form-label">Primary Collateral</label>
-										<input class="form-control" id="PrimaryCollateral" name="PrimaryCollateral" />
-									</div>
-
-									<div class="col-3">
-										<label for="CollateralRatio" class="form-label">Collateral Ratio</label>
-										<input class="form-control" id="CollateralRatio" name="CollateralRatio" />
-									</div>
-
-									<!-- Row 2: Savings Amount, Secondary Collateral, Additional Collateral, Join Date (all 25%) -->
-									<div class="col-3">
-										<label for="SavingsAmount" class="form-label">Savings Amount</label>
-										<input class="form-control" id="SavingsAmount" name="SavingsAmount" />
-									</div>
-
-									<div class="col-3">
-										<label for="SecondaryCollateral" class="form-label">Secondary Collateral</label>
-										<input class="form-control" id="SecondaryCollateral" name="SecondaryCollateral" />
-									</div>
-
-									<div class="col-3">
-										<label for="AdditionalCollateral" class="form-label">Additional Collateral</label>
-										<input class="form-control" id="AdditionalCollateral" name="AdditionalCollateral" />
-									</div>
-
-									<div class="col-3">
-										<label for="JoinDate" class="form-label">Join Date</label>
-										<input class="form-control" id="JoinDate" name="JoinDate" placeholder="dd-MMM-yyyy" />
-									</div>
-
-									<!-- Row 3: Loan Level No (50%), Status (50%) -->
-									<div class="col-6">
-										<label for="LoanLevelNo" class="form-label">Loan Level No <span class="text-danger">*</span></label>
-										<input class="form-control" id="LoanLevelNo" name="LoanLevelNo" />
-									</div>
-
-									<div class="col-6">
-										<label for="Status" class="form-label">Status <span class="text-danger">*</span></label>
-										<select class="form-select" id="Status" name="Status">
-											<option selected>--Select--</option>
-											<option>Active</option>
-											<option>Inactive</option>
-										</select>
-									</div>
-
-									<!-- Hidden fields: Cycle No moved to behind the scene -->
-									<input type="hidden" id="CycleNo" name="CycleNo" />
-								</form>
-							</div>
-						</section>
-
-						<section class="card-surface mt-2" aria-label="Behind the scene">
-							<div class="mcn-section-band"><i class="bi bi-activity me-2" aria-hidden="true"></i>Behind The Scene</div>
-							<div class="p-2">
-								<form class="row g-1">
-									<!-- Row 1: Loan Account ID, Loan Product ID, Saving Account ID, Saving Product ID -->
 									<div class="col-12 col-lg-3">
 										<label for="LoanAccountId" class="form-label">Loan Account ID</label>
 										<input class="form-control" id="LoanAccountId" name="LoanAccountId" disabled />
@@ -120,7 +209,6 @@
 										<input class="form-control" id="SavingProductId" name="SavingProductId" disabled />
 									</div>
 
-									<!-- Row 2: Cycle No, Created By, Modified By, Supervised By -->
 									<div class="col-12 col-lg-3">
 										<label for="CycleNo" class="form-label">Cycle No</label>
 										<input class="form-control" id="CycleNo" name="CycleNo" disabled />
@@ -141,7 +229,6 @@
 										<input class="form-control" id="SupervisedBy" name="SupervisedBy" disabled />
 									</div>
 
-									<!-- Row 3: Created On, Modified On, Supervised On -->
 									<div class="col-12 col-lg-4">
 										<label for="CreatedOn" class="form-label">Created On</label>
 										<input class="form-control" id="CreatedOn" name="CreatedOn" disabled />
@@ -158,30 +245,47 @@
 									</div>
 								</form>
 							</div>
-						</section>
-					</div>
-
-					<aside class="clm-actions" aria-label="Actions">
-						<div class="card-surface p-2">							<div class="de-topbar__navigation" style="margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 12px;">
-								<button type="button" class="nav-btn" data-cms-nav="previous" aria-label="Previous Record" disabled>
-									<i class="bi bi-chevron-left"></i>
-								</button>
-								<span class="nav-label">Record</span>
-								<button type="button" class="nav-btn" data-cms-nav="next" aria-label="Next Record" disabled>
-									<i class="bi bi-chevron-right"></i>
-								</button>
-							</div>								<button type="button" class="cm-shell__action" data-cms-de-action="view" disabled><i class="bi bi-eye" aria-hidden="true"></i><span>View</span></button>
-								<button type="button" class="cm-shell__action" data-cms-de-action="add"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>Add</span></button>
-								<button type="button" class="cm-shell__action" data-cms-de-action="edit" disabled><i class="bi bi-pencil" aria-hidden="true"></i><span>Edit</span></button>
-								<button type="button" class="cm-shell__action" data-cms-de-action="delete" disabled><i class="bi bi-trash" aria-hidden="true"></i><span>Delete</span></button>
-								<button type="button" class="cm-shell__action" data-cms-de-action="save" disabled><i class="bi bi-check-circle" aria-hidden="true"></i><span>Save</span></button>
-								<button type="button" class="cm-shell__action" data-cms-de-action="cancel" data-dataentry-close><i class="bi bi-x-circle" aria-hidden="true"></i><span>Cancel</span></button>
-								<button type="button" class="cm-shell__action" data-cms-de-action="back" data-dataentry-close><i class="bi bi-arrow-left" aria-hidden="true"></i><span>Back</span></button>
 						</div>
-					</aside>
+					</div>
 				</div>
 			</div>
-		</div>
+
+			<aside class="action-panel" aria-label="Actions">
+				<div class="nav-group" aria-label="Record navigation">
+					<button type="button" class="btn-nav" data-cms-nav="previous" aria-label="Previous Record" disabled>
+						<i class="bi bi-chevron-left" aria-hidden="true"></i>
+					</button>
+					<span>Record</span>
+					<button type="button" class="btn-nav" data-cms-nav="next" aria-label="Next Record" disabled>
+						<i class="bi bi-chevron-right" aria-hidden="true"></i>
+					</button>
+				</div>
+
+				<div class="action-buttons">
+					<button type="button" class="btn-action btn-view" data-cms-de-action="view" disabled>
+						<i class="bi bi-eye me-1" aria-hidden="true"></i>View
+					</button>
+					<button type="button" class="btn-action" data-cms-de-action="add">
+						<i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add
+					</button>
+					<button type="button" class="btn-action" data-cms-de-action="edit" disabled>
+						<i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+					</button>
+					<button type="button" class="btn-action btn-delete" data-cms-de-action="delete" disabled>
+						<i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+					</button>
+					<button type="button" class="btn-action btn-save" data-cms-de-action="save" disabled>
+						<i class="bi bi-check-circle me-1" aria-hidden="true"></i>Save
+					</button>
+					<button type="button" class="btn-action btn-cancel" data-cms-de-action="cancel" data-dataentry-close>
+						<i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel
+					</button>
+					<button type="button" class="btn-action btn-cancel" data-cms-de-action="back" data-dataentry-close>
+						<i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
+					</button>
+				</div>
+			</aside>
+		</main>
 	</div>
 
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

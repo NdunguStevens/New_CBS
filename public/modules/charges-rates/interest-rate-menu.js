@@ -5,16 +5,94 @@ let isEditMode = false;
 let currentRecord = null;
 let activeSection = 'dataentry';
 
+// ========================================
+// STANDARD UI HELPERS
+// ========================================
+function isInterestRateMenuPage() {
+  return document.body && document.body.dataset && document.body.dataset.page === 'interest-rate-menu';
+}
+
+function getMessageBar() {
+  return document.querySelector('.am-message-panel');
+}
+
+function showMessage(text, type, timeoutMs) {
+  const t = type || 'info';
+  const ms = typeof timeoutMs === 'number' ? timeoutMs : 3000;
+  const bar = getMessageBar();
+  if (!bar) return;
+
+  bar.className = `am-message-panel show ${t}`;
+  const span = bar.querySelector('span');
+  if (span) span.textContent = text;
+
+  window.clearTimeout(showMessage._t);
+  showMessage._t = window.setTimeout(() => {
+    bar.classList.remove('show');
+  }, ms);
+}
+
+function setAuditValue(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = (value === null || value === undefined || value === '') ? '-' : String(value);
+}
+
+function clearAuditValues() {
+  setAuditValue('createdBy', '-');
+  setAuditValue('modifiedBy', '-');
+  setAuditValue('supervisedBy', '-');
+  setAuditValue('createdOn', '-');
+  setAuditValue('modifiedOn', '-');
+  setAuditValue('supervisedOn', '-');
+}
+
+function closeThisWindowOrModal() {
+  const modalId = document.body?.dataset?.closeModal;
+  if (modalId && window.parent && window.parent !== window) {
+    try {
+      const parentDoc = window.parent.document;
+      const el = parentDoc.getElementById(modalId);
+      const inst = window.parent.bootstrap?.Modal?.getInstance(el) || (el ? new window.parent.bootstrap.Modal(el) : null);
+      if (inst) {
+        inst.hide();
+        return;
+      }
+    } catch (e) {
+      // fall through
+    }
+  }
+
+  if (window.self !== window.top) {
+    window.location.href = '../../dashboard.html';
+    return;
+  }
+
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
+  }
+}
+
 // ========== INITIALIZATION ==========
 document.addEventListener('DOMContentLoaded', function() {
   initializeForm();
   setupEventListeners();
   disableEdit();
+
+  initHeaderControls();
+  initSectionToggles();
+  initSidebar();
+  initActionPanel();
 });
 
 function initializeForm() {
   // Set default values
   // Initialize any default selections if needed
+  if (isInterestRateMenuPage()) {
+    clearAuditValues();
+  }
 }
 
 // ========== NAVIGATION FUNCTIONS ==========
@@ -30,46 +108,37 @@ function handleNext() {
 
 // ========== SIDEBAR TOGGLE ==========
 function toggleSubmenu(button) {
-  const icon = button.querySelector('i');
-  const submenu = button.nextElementSibling;
-  
-  button.classList.toggle('collapsed');
-  submenu.classList.toggle('collapsed');
+  // Legacy no-op kept for backward compatibility.
+  // Sidebar now uses standardized nav sections.
+  if (!button) return;
 }
 
 // ========== MODAL FUNCTIONS ==========
 function openModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (modal) {
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
+  if (!modalId) return;
+  const modalEl = document.getElementById(modalId);
+  if (!modalEl) return;
+  try {
+    const inst = window.bootstrap?.Modal?.getOrCreateInstance
+      ? window.bootstrap.Modal.getOrCreateInstance(modalEl)
+      : (window.bootstrap?.Modal ? new window.bootstrap.Modal(modalEl) : null);
+    if (inst) inst.show();
+  } catch (e) {
+    // ignore
   }
 }
 
 function closeModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (modal) {
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
+  if (!modalId) return;
+  const modalEl = document.getElementById(modalId);
+  if (!modalEl) return;
+  try {
+    const inst = window.bootstrap?.Modal?.getInstance(modalEl);
+    if (inst) inst.hide();
+  } catch (e) {
+    // ignore
   }
 }
-
-// Close modal when clicking outside
-document.addEventListener('click', function(e) {
-  if (e.target.classList.contains('kairo-modal')) {
-    closeModal(e.target.id);
-  }
-});
-
-// Close modal with Escape key
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    const activeModal = document.querySelector('.kairo-modal.active');
-    if (activeModal) {
-      closeModal(activeModal.id);
-    }
-  }
-});
 
 // Make closeModal globally available for iframe communication
 window.closeModal = closeModal;
@@ -94,6 +163,211 @@ function setupEventListeners() {
   // Enable/disable base rate based on rate type or interest type
   document.getElementById('interestType').addEventListener('change', function() {
     updateBaseRateField();
+  });
+}
+
+// ========================================
+// STANDARD SHELL WIRING
+// ========================================
+function initHeaderControls() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'refresh') {
+      window.location.reload();
+      return;
+    }
+
+    if (action === 'maximize') {
+      const win = document.querySelector('.window');
+      if (win) win.classList.toggle('maximized');
+      return;
+    }
+
+    if (action === 'minimize') {
+      // no-op (kept for parity)
+      return;
+    }
+
+    if (action === 'close') {
+      closeThisWindowOrModal();
+    }
+  });
+}
+
+function initSectionToggles() {
+  const toggles = document.querySelectorAll('[data-section-toggle]');
+  toggles.forEach((header) => {
+    const section = header.closest('.form-section');
+    const content = section ? section.querySelector('[data-section-content]') : null;
+    const btn = section ? section.querySelector('.section-toggle-btn') : null;
+    const icon = btn ? btn.querySelector('i') : null;
+    if (!content || !btn) return;
+
+    const setExpanded = (expanded) => {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      content.hidden = !expanded;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', expanded);
+        icon.classList.toggle('bi-chevron-down', !expanded);
+      }
+    };
+
+    if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+    const toggle = () => {
+      const expanded = btn.getAttribute('aria-expanded') !== 'false';
+      setExpanded(!expanded);
+    };
+
+    header.addEventListener('click', toggle);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    });
+  });
+}
+
+function initSidebar() {
+  const sidebar = document.getElementById('main-sidebar');
+  const toggleBtn = document.getElementById('sidebarToggle');
+  const main = document.querySelector('.main-container');
+
+  if (toggleBtn && sidebar && main) {
+    toggleBtn.addEventListener('click', () => {
+      const collapsed = sidebar.classList.toggle('collapsed');
+      main.classList.toggle('sidebar-collapsed', collapsed);
+      toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+  }
+
+  document.querySelectorAll('[data-nav-section]').forEach((section) => {
+    const arrow = section.querySelector('.nav-arrow');
+    const items = section.querySelector('.nav-items');
+    if (!arrow || !items) return;
+
+    arrow.addEventListener('click', (e) => {
+      e.preventDefault();
+      const open = section.classList.toggle('is-open');
+      arrow.setAttribute('aria-expanded', open ? 'true' : 'false');
+      items.hidden = !open;
+      const icon = arrow.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('bi-chevron-down', open);
+        icon.classList.toggle('bi-chevron-right', !open);
+      }
+    });
+
+    if (!section.classList.contains('is-open')) {
+      items.hidden = true;
+      arrow.setAttribute('aria-expanded', 'false');
+    } else {
+      items.hidden = false;
+      arrow.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  // open submodules
+  document.querySelectorAll('[data-open-modal]').forEach((el) => {
+    const open = () => {
+      const modalId = el.getAttribute('data-open-modal');
+      openModal(modalId);
+    };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+
+  // sidebar search
+  const search = document.getElementById('submoduleSearch');
+  const clear = document.getElementById('submoduleSearchClear');
+  const applyFilter = () => {
+    if (!search) return;
+    const q = (search.value || '').trim().toLowerCase();
+    document.querySelectorAll('.sidebar-item').forEach((item) => {
+      const txt = (item.textContent || '').trim().toLowerCase();
+      item.style.display = !q || txt.includes(q) ? '' : 'none';
+    });
+    if (clear) clear.style.visibility = q ? 'visible' : '';
+  };
+
+  if (search) search.addEventListener('input', applyFilter);
+  if (clear && search) {
+    clear.addEventListener('click', () => {
+      search.value = '';
+      applyFilter();
+      search.focus();
+    });
+  }
+}
+
+function initActionPanel() {
+  const actionPanel = document.querySelector('.action-panel');
+  if (!actionPanel) return;
+
+  actionPanel.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'previous') {
+      handlePrevious();
+      return;
+    }
+    if (action === 'next') {
+      handleNext();
+      return;
+    }
+    if (action === 'view') {
+      handleView();
+      return;
+    }
+    if (action === 'add') {
+      handleAdd();
+      return;
+    }
+    if (action === 'edit') {
+      handleEdit();
+      return;
+    }
+    if (action === 'delete') {
+      handleDelete();
+      return;
+    }
+    if (action === 'save') {
+      handleSave();
+      return;
+    }
+    if (action === 'cancel') {
+      handleCancel();
+      return;
+    }
+  });
+
+  // lookup/search buttons within form
+  const form = document.getElementById('interestRateForm');
+  if (!form) return;
+  form.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'searchRateMenu') {
+      searchRateMenu();
+    }
+    if (action === 'searchCurrency') {
+      searchCurrency();
+    }
+    if (action === 'searchBaseRate') {
+      searchBaseRate();
+    }
   });
 }
 
@@ -185,7 +459,7 @@ function handleSave() {
     console.log('Save data:', formData);
   }
   
-  alert('Record saved successfully.');
+  showMessage('Record saved successfully.', 'success');
   
   // On successful save, disable edit
   disableEdit();
@@ -254,13 +528,8 @@ function getFormData() {
 function clearForm() {
   document.getElementById('interestRateForm').reset();
   
-  // Clear readonly fields
-  document.getElementById('createdBy').value = '';
-  document.getElementById('modifiedBy').value = '';
-  document.getElementById('supervisedBy').value = '';
-  document.getElementById('createdOn').value = '';
-  document.getElementById('modifiedOn').value = '';
-  document.getElementById('supervisedOn').value = '';
+  // Clear audit summary
+  clearAuditValues();
 }
 
 function enableEdit() {

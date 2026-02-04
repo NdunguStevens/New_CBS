@@ -1,429 +1,364 @@
-// Loan Interest Calculation Rule - Kairo Banking Application
+// Loan Interest Calculation Rule (standardized UI)
 
 // ========== MODAL CLOSE FUNCTION ==========
 function closeParentModal() {
   try {
-    // Try to find and click the close button in parent window
-    const closeBtn = window.parent.document.querySelector('#loanInterestCalculationRuleModal .window-control--close');
+    const parentDoc = window.parent?.document;
+    if (!parentDoc) return false;
+
+    const closeBtn = parentDoc.querySelector('#loanInterestCalculationRuleModal .window-control--close');
     if (closeBtn) {
       closeBtn.click();
-    } else {
-      // Fallback: hide modal using Bootstrap
-      const modal = window.parent.document.getElementById('loanInterestCalculationRuleModal');
-      if (modal) {
-        const bsModal = window.parent.bootstrap.Modal.getInstance(modal);
-        if (bsModal) {
-          bsModal.hide();
-        }
-      }
+      return true;
+    }
+
+    const modal = parentDoc.getElementById('loanInterestCalculationRuleModal');
+    if (modal && window.parent?.bootstrap?.Modal) {
+      const bsModal = window.parent.bootstrap.Modal.getInstance(modal) || new window.parent.bootstrap.Modal(modal);
+      bsModal.hide();
+      return true;
     }
   } catch (e) {
     console.error('Error closing modal:', e);
   }
+
+  return false;
 }
 
-// ========== SIDEBAR TOGGLE FUNCTIONALITY ==========
-function toggleSubmenu(btn) {
-  const submenu = btn.nextElementSibling;
-  if (submenu && submenu.classList.contains('sidebar-submenu')) {
-    btn.classList.toggle('collapsed');
-    submenu.classList.toggle('collapsed');
+function getMessageBar() {
+  return document.querySelector('.am-message-panel');
+}
+
+function showMessage(text, type, timeoutMs) {
+  const t = type || 'info';
+  const ms = typeof timeoutMs === 'number' ? timeoutMs : 3000;
+  const bar = getMessageBar();
+  if (!bar) return;
+
+  bar.className = `am-message-panel show ${t}`;
+  const span = bar.querySelector('span');
+  if (span) span.textContent = text;
+
+  window.clearTimeout(showMessage._t);
+  showMessage._t = window.setTimeout(() => {
+    bar.classList.remove('show');
+  }, ms);
+}
+
+function closeThisWindowOrModal() {
+  if (window.self !== window.top) {
+    if (closeParentModal()) return;
+    window.location.href = '../../dashboard.html';
+    return;
+  }
+
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
   }
 }
 
-// ========== CARD TOGGLE FUNCTIONALITY ==========
-function toggleCard(header) {
-  header.classList.toggle('collapsed');
-  const body = header.nextElementSibling;
-  if (body) {
-    body.classList.toggle('collapsed');
-  }
+// ========== SECTION TOGGLES ==========
+function initSectionToggles() {
+  const toggles = document.querySelectorAll('[data-section-toggle]');
+  toggles.forEach((header) => {
+    const section = header.closest('.form-section');
+    const content = section ? section.querySelector('[data-section-content]') : null;
+    const btn = section ? section.querySelector('.section-toggle-btn') : null;
+    const icon = btn ? btn.querySelector('i') : null;
+    if (!content || !btn) return;
+
+    const setExpanded = (expanded) => {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      content.hidden = !expanded;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', expanded);
+        icon.classList.toggle('bi-chevron-down', !expanded);
+      }
+    };
+
+    if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+    const toggle = () => {
+      const expanded = btn.getAttribute('aria-expanded') !== 'false';
+      setExpanded(!expanded);
+    };
+
+    header.addEventListener('click', toggle);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    });
+  });
 }
 
-// ========== SEARCH FUNCTIONS ==========
+// ========== ACTION ROUTING ==========
+function initActionRouting() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'refresh') {
+      window.location.reload();
+      return;
+    }
+
+    if (action === 'maximize') {
+      const win = document.querySelector('.window');
+      if (win) win.classList.toggle('maximized');
+      return;
+    }
+
+    if (action === 'minimize') {
+      return;
+    }
+
+    if (action === 'close') {
+      closeThisWindowOrModal();
+      return;
+    }
+
+    if (action === 'searchLoanRule') {
+      searchLoanRule();
+      return;
+    }
+
+    if (action === 'view') return viewLoanRule();
+    if (action === 'add') return addLoanRule();
+    if (action === 'edit') return editLoanRule();
+    if (action === 'delete') return deleteLoanRule();
+    if (action === 'save') return saveLoanRule();
+    if (action === 'cancel') return cancelLoanRule();
+    if (action === 'back') return goBack();
+  });
+}
+
+function setEditing(on) {
+  const btnView = document.querySelector('.action-panel [data-action="view"]');
+  const btnAdd = document.querySelector('.action-panel [data-action="add"]');
+  const btnEdit = document.querySelector('.action-panel [data-action="edit"]');
+  const btnDelete = document.querySelector('.action-panel [data-action="delete"]');
+  const btnSave = document.querySelector('.action-panel [data-action="save"]');
+  const btnCancel = document.querySelector('.action-panel [data-action="cancel"]');
+
+  if (btnView) btnView.disabled = false;
+  if (btnAdd) btnAdd.disabled = false;
+  if (btnEdit) btnEdit.disabled = on;
+  if (btnDelete) btnDelete.disabled = on;
+  if (btnSave) btnSave.disabled = !on;
+  if (btnCancel) btnCancel.disabled = !on;
+}
+
+// ========== SEARCH ==========
 function searchLoanRule() {
   console.log('Search Loan Rule triggered');
-  // Implement search functionality
+  showMessage('Search not yet implemented', 'info');
 }
 
 // ========== FORM ACTIONS ==========
 function viewLoanRule() {
-  const ruleId = document.getElementById('loanRuleId').value;
-  
+  const ruleId = (document.getElementById('loanRuleId')?.value || '').trim();
+
   if (!ruleId) {
-    showStatusMessage('Please enter or select a Rule ID', 'warning');
+    showMessage('Please enter or select a Rule ID', 'warning');
     return;
   }
-  
+
   setFormMode('view');
-  document.getElementById('saveBtn').disabled = true;
-  document.getElementById('cancelBtn').disabled = true;
-  
+  setEditing(false);
+
   console.log('Viewing Loan Interest Rule:', ruleId);
-  showStatusMessage('Viewing Loan Interest Rule: ' + ruleId, 'info');
+  showMessage('Viewing Loan Interest Rule: ' + ruleId, 'info');
 }
 
 function addLoanRule() {
-  document.getElementById('loanInterestCalcForm').reset();
+  const form = document.getElementById('loanInterestCalcForm');
+  if (form) form.reset();
+  clearAuditValues();
   setFormMode('edit');
-  
-  document.getElementById('saveBtn').disabled = false;
-  document.getElementById('cancelBtn').disabled = false;
-  document.getElementById('loanRuleId').focus();
-  
+  setEditing(true);
+
+  const ruleId = document.getElementById('loanRuleId');
+  if (ruleId) ruleId.focus();
+
   console.log('Adding new Loan Interest Rule');
-  showStatusMessage('Ready to add new Loan Interest Rule', 'info');
+  showMessage('Ready to add new Loan Interest Rule', 'info');
 }
 
 function editLoanRule() {
-  const ruleId = document.getElementById('loanRuleId').value;
-  
+  const ruleId = (document.getElementById('loanRuleId')?.value || '').trim();
   if (!ruleId) {
-    showStatusMessage('Please enter or select a Rule ID to edit', 'warning');
+    showMessage('Please enter or select a Rule ID to edit', 'warning');
     return;
   }
-  
+
   setFormMode('edit');
-  document.getElementById('saveBtn').disabled = false;
-  document.getElementById('cancelBtn').disabled = false;
-  
+  setEditing(true);
   console.log('Editing Loan Interest Rule:', ruleId);
-  showStatusMessage('Editing Loan Interest Rule: ' + ruleId, 'info');
+  showMessage('Editing Loan Interest Rule: ' + ruleId, 'info');
 }
 
 function deleteLoanRule() {
-  const ruleId = document.getElementById('loanRuleId').value;
-  
+  const ruleId = (document.getElementById('loanRuleId')?.value || '').trim();
   if (!ruleId) {
-    showStatusMessage('Please select a Loan Interest Rule to delete', 'warning');
+    showMessage('Please select a Loan Interest Rule to delete', 'warning');
     return;
   }
-  
+
   if (confirm('Are you sure you want to delete this Loan Interest Rule?')) {
     console.log('Deleting Loan Interest Rule:', ruleId);
-    document.getElementById('loanInterestCalcForm').reset();
-    showStatusMessage('Loan Interest Rule deleted successfully', 'success');
+    const form = document.getElementById('loanInterestCalcForm');
+    if (form) form.reset();
+    clearAuditValues();
+    setFormMode('view');
+    setEditing(false);
+    showMessage('Loan Interest Rule deleted successfully', 'success');
   }
 }
 
 function saveLoanRule() {
-  const form = document.getElementById('loanInterestCalcForm');
-  const ruleId = document.getElementById('loanRuleId').value;
-  
+  const ruleIdEl = document.getElementById('loanRuleId');
+  const ruleId = (ruleIdEl?.value || '').trim();
   if (!ruleId) {
-    showStatusMessage('Rule ID is required', 'error');
-    document.getElementById('loanRuleId').focus();
+    showMessage('Rule ID is required', 'error');
+    if (ruleIdEl) ruleIdEl.focus();
     return;
   }
-  
+
   const formData = {
     loanRuleId: ruleId,
-    ruleName: document.getElementById('ruleName').value,
-    loanType: document.getElementById('loanType').value,
-    repaymentMethod: document.getElementById('repaymentMethod').value,
-    calculationBasis: document.getElementById('calculationBasis').value,
-    balanceType: document.getElementById('balanceType').value,
-    repaymentFrequency: document.getElementById('repaymentFrequency').value,
-    dayCountBasis: document.getElementById('dayCountBasis').value,
-    gracePeriod: document.getElementById('gracePeriod').value,
-    penaltyRate: document.getElementById('penaltyRate').value,
-    effectiveDate: document.getElementById('effectiveDate').value,
-    expiryDate: document.getElementById('expiryDate').value,
-    amortizeR78: document.getElementById('amortizeR78').checked,
-    allowPrepayment: document.getElementById('allowPrepayment').checked,
-    applyPenalty: document.getElementById('applyPenalty').checked,
-    compoundInterest: document.getElementById('compoundInterest').checked
+    ruleName: document.getElementById('ruleName')?.value,
+    loanType: document.getElementById('loanType')?.value,
+    repaymentMethod: document.getElementById('repaymentMethod')?.value,
+    calculationBasis: document.getElementById('calculationBasis')?.value,
+    balanceType: document.getElementById('balanceType')?.value,
+    repaymentFrequency: document.getElementById('repaymentFrequency')?.value,
+    dayCountBasis: document.getElementById('dayCountBasis')?.value,
+    gracePeriod: document.getElementById('gracePeriod')?.value,
+    penaltyRate: document.getElementById('penaltyRate')?.value,
+    effectiveDate: document.getElementById('effectiveDate')?.value,
+    expiryDate: document.getElementById('expiryDate')?.value,
+    amortizeR78: !!document.getElementById('amortizeR78')?.checked,
+    allowPrepayment: !!document.getElementById('allowPrepayment')?.checked,
+    applyPenalty: !!document.getElementById('applyPenalty')?.checked,
+    compoundInterest: !!document.getElementById('compoundInterest')?.checked
   };
-  
+
   console.log('Saving Loan Interest Rule:', formData);
-  
-  showStatusMessage('Loan Interest Rule saved successfully', 'success');
+  showMessage('Loan Interest Rule saved successfully', 'success');
   setFormMode('view');
-  
-  document.getElementById('saveBtn').disabled = true;
-  document.getElementById('cancelBtn').disabled = true;
-  
+  setEditing(false);
   updateAuditFields();
 }
 
 function cancelLoanRule() {
-  if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
-    const ruleId = document.getElementById('loanRuleId').value;
-    
-    if (ruleId) {
-      viewLoanRule();
-    } else {
-      document.getElementById('loanInterestCalcForm').reset();
-      setFormMode('view');
-    }
-    
-    document.getElementById('saveBtn').disabled = true;
-    document.getElementById('cancelBtn').disabled = true;
-    showStatusMessage('Changes cancelled', 'info');
+  if (!confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) return;
+
+  const ruleId = (document.getElementById('loanRuleId')?.value || '').trim();
+  if (ruleId) {
+    viewLoanRule();
+  } else {
+    const form = document.getElementById('loanInterestCalcForm');
+    if (form) form.reset();
+    clearAuditValues();
+    setFormMode('view');
+    setEditing(false);
   }
+
+  setEditing(false);
+  showMessage('Changes cancelled', 'info');
 }
 
 function goBack() {
   if (confirm('Are you sure you want to go back? Any unsaved changes will be lost.')) {
-    window.history.back();
+    closeThisWindowOrModal();
   }
 }
 
 // ========== UTILITY FUNCTIONS ==========
 function setFormMode(mode) {
   const form = document.getElementById('loanInterestCalcForm');
-  const inputs = form.querySelectorAll('input:not([readonly]), select, textarea');
-  
-  inputs.forEach(input => {
+  if (!form) return;
+
+  const controls = form.querySelectorAll('input, select, textarea');
+  controls.forEach((el) => {
+    if (el.hasAttribute('readonly')) {
+      el.disabled = true;
+      return;
+    }
+
     if (mode === 'view') {
-      input.disabled = true;
+      // Keep Rule ID enabled for searching in view mode
+      el.disabled = el.id !== 'loanRuleId';
     } else {
-      input.disabled = false;
+      el.disabled = false;
     }
   });
+}
+
+function setAuditValue(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = (value === null || value === undefined || value === '') ? '-' : String(value);
+}
+
+function clearAuditValues() {
+  setAuditValue('createdBy', '-');
+  setAuditValue('createdOn', '-');
+  setAuditValue('createdTime', '-');
+  setAuditValue('modifiedBy', '-');
+  setAuditValue('modifiedOn', '-');
+  setAuditValue('modifiedTime', '-');
 }
 
 function updateAuditFields() {
   const currentUser = 'SYSTEM';
   const currentDate = new Date().toLocaleDateString();
   const currentTime = new Date().toLocaleTimeString();
-  
-  if (!document.getElementById('createdBy').value) {
-    document.getElementById('createdBy').value = currentUser;
-    document.getElementById('createdOn').value = currentDate;
-    document.getElementById('createdTime').value = currentTime;
-  }
-  
-  document.getElementById('modifiedBy').value = currentUser;
-  document.getElementById('modifiedOn').value = currentDate;
-  document.getElementById('modifiedTime').value = currentTime;
-}
 
-function showStatusMessage(message, type = 'info') {
-  const statusDiv = document.getElementById('statusMessage');
-  if (!statusDiv) return;
-  
-  statusDiv.textContent = message;
-  statusDiv.className = 'status-message status-' + type;
-  statusDiv.style.display = 'block';
-  
-  setTimeout(() => {
-    statusDiv.style.display = 'none';
-  }, 5000);
+  const createdByEl = document.getElementById('createdBy');
+  const createdByVal = createdByEl ? String(createdByEl.textContent || '').trim() : '';
+
+  if (!createdByVal || createdByVal === '-') {
+    setAuditValue('createdBy', currentUser);
+    setAuditValue('createdOn', currentDate);
+    setAuditValue('createdTime', currentTime);
+  }
+
+  setAuditValue('modifiedBy', currentUser);
+  setAuditValue('modifiedOn', currentDate);
+  setAuditValue('modifiedTime', currentTime);
 }
 
 // ========== INITIALIZATION ==========
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', () => {
+  initActionRouting();
+  initSectionToggles();
+
+  clearAuditValues();
   setFormMode('view');
-  
+  setEditing(false);
+
   const form = document.getElementById('loanInterestCalcForm');
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    saveLoanRule();
-  });
-  
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveLoanRule();
+    });
+  }
+
   console.log('Loan Interest Calculation Rule form initialized');
 });
 
-// ========== SIDEBAR TOGGLE FUNCTIONALITY ==========
-function toggleSubmenu(btn) {
-  const submenu = btn.nextElementSibling;
-  if (submenu && submenu.classList.contains('sidebar-submenu')) {
-    btn.classList.toggle('collapsed');
-    submenu.classList.toggle('collapsed');
-  }
-}
-
-// ========== CARD TOGGLE FUNCTIONALITY ==========
-function toggleCard(header) {
-  header.classList.toggle('collapsed');
-  const body = header.nextElementSibling;
-  if (body) {
-    body.classList.toggle('collapsed');
-  }
-}
-
-// ========== SEARCH FUNCTIONS ==========
-function searchInterestCalc() {
-  console.log('Search Interest Calculation triggered');
-  // Implement search functionality
-}
-
-// ========== FORM ACTIONS ==========
-function viewInterestCalc() {
-  const calcId = document.getElementById('interestCalculationId').value;
-  
-  if (!calcId) {
-    showStatusMessage('Please enter or select an Interest Calculation ID', 'warning');
-    return;
-  }
-  
-  setFormMode('view');
-  document.getElementById('saveBtn').disabled = true;
-  document.getElementById('cancelBtn').disabled = true;
-  
-  console.log('Viewing Interest Calculation Rule:', calcId);
-  showStatusMessage('Viewing Interest Calculation Rule: ' + calcId, 'info');
-}
-
-function addInterestCalc() {
-  document.getElementById('interestCalcForm').reset();
-  setFormMode('edit');
-  
-  document.getElementById('saveBtn').disabled = false;
-  document.getElementById('cancelBtn').disabled = false;
-  document.getElementById('interestCalculationId').focus();
-  
-  console.log('Adding new Interest Calculation Rule');
-  showStatusMessage('Ready to add new Interest Calculation Rule', 'info');
-}
-
-function editInterestCalc() {
-  const calcId = document.getElementById('interestCalculationId').value;
-  
-  if (!calcId) {
-    showStatusMessage('Please enter or select an Interest Calculation ID to edit', 'warning');
-    return;
-  }
-  
-  setFormMode('edit');
-  document.getElementById('saveBtn').disabled = false;
-  document.getElementById('cancelBtn').disabled = false;
-  
-  console.log('Editing Interest Calculation Rule:', calcId);
-  showStatusMessage('Editing Interest Calculation Rule: ' + calcId, 'info');
-}
-
-function deleteInterestCalc() {
-  const calcId = document.getElementById('interestCalculationId').value;
-  
-  if (!calcId) {
-    showStatusMessage('Please select an Interest Calculation Rule to delete', 'warning');
-    return;
-  }
-  
-  if (confirm('Are you sure you want to delete this Interest Calculation Rule?')) {
-    console.log('Deleting Interest Calculation Rule:', calcId);
-    document.getElementById('interestCalcForm').reset();
-    showStatusMessage('Interest Calculation Rule deleted successfully', 'success');
-  }
-}
-
-function saveInterestCalc() {
-  const form = document.getElementById('interestCalcForm');
-  const calcId = document.getElementById('interestCalculationId').value;
-  
-  if (!calcId) {
-    showStatusMessage('Interest Calculation ID is required', 'error');
-    document.getElementById('interestCalculationId').focus();
-    return;
-  }
-  
-  const formData = {
-    interestCalculationId: calcId,
-    description: document.getElementById('description').value,
-    productTypes: document.getElementById('productTypes').value,
-    interestType: document.getElementById('interestType').value,
-    basis: document.getElementById('basis').value,
-    balanceType: document.getElementById('balanceType').value,
-    interestPeriod: document.getElementById('interestPeriod').value,
-    dayCountBasis: document.getElementById('dayCountBasis').value,
-    roundingMethod: document.getElementById('roundingMethod').value,
-    compoundingFrequency: document.getElementById('compoundingFrequency').value,
-    effectiveDate: document.getElementById('effectiveDate').value,
-    expiryDate: document.getElementById('expiryDate').value,
-    applyOnWeekends: document.getElementById('applyOnWeekends').checked,
-    applyOnHolidays: document.getElementById('applyOnHolidays').checked,
-    accrueDaily: document.getElementById('accrueDaily').checked,
-    capitalizeInterest: document.getElementById('capitalizeInterest').checked
-  };
-  
-  console.log('Saving Interest Calculation Rule:', formData);
-  
-  showStatusMessage('Interest Calculation Rule saved successfully', 'success');
-  setFormMode('view');
-  
-  document.getElementById('saveBtn').disabled = true;
-  document.getElementById('cancelBtn').disabled = true;
-  
-  updateAuditFields();
-}
-
-function cancelInterestCalc() {
-  if (confirm('Are you sure you want to cancel? All unsaved changes will be lost.')) {
-    const calcId = document.getElementById('interestCalculationId').value;
-    
-    if (calcId) {
-      viewInterestCalc();
-    } else {
-      document.getElementById('interestCalcForm').reset();
-      setFormMode('view');
-    }
-    
-    document.getElementById('saveBtn').disabled = true;
-    document.getElementById('cancelBtn').disabled = true;
-    showStatusMessage('Changes cancelled', 'info');
-  }
-}
-
-function goBack() {
-  if (confirm('Are you sure you want to go back? Any unsaved changes will be lost.')) {
-    window.history.back();
-  }
-}
-
-// ========== UTILITY FUNCTIONS ==========
-function setFormMode(mode) {
-  const form = document.getElementById('interestCalcForm');
-  const inputs = form.querySelectorAll('input:not([readonly]), select, textarea');
-  
-  inputs.forEach(input => {
-    if (mode === 'view') {
-      input.disabled = true;
-    } else {
-      input.disabled = false;
-    }
-  });
-}
-
-function updateAuditFields() {
-  const currentUser = 'SYSTEM';
-  const currentDate = new Date().toLocaleDateString();
-  const currentTime = new Date().toLocaleTimeString();
-  
-  if (!document.getElementById('createdBy').value) {
-    document.getElementById('createdBy').value = currentUser;
-    document.getElementById('createdOn').value = currentDate;
-    document.getElementById('createdTime').value = currentTime;
-  }
-  
-  document.getElementById('modifiedBy').value = currentUser;
-  document.getElementById('modifiedOn').value = currentDate;
-  document.getElementById('modifiedTime').value = currentTime;
-}
-
-function showStatusMessage(message, type = 'info') {
-  const statusDiv = document.getElementById('statusMessage');
-  if (!statusDiv) return;
-  
-  statusDiv.textContent = message;
-  statusDiv.className = 'status-message status-' + type;
-  statusDiv.style.display = 'block';
-  
-  setTimeout(() => {
-    statusDiv.style.display = 'none';
-  }, 5000);
-}
-
-// ========== INITIALIZATION ==========
-document.addEventListener('DOMContentLoaded', function() {
-  setFormMode('view');
-  
-  const form = document.getElementById('interestCalcForm');
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    saveInterestCalc();
-  });
-  
-  console.log('Interest Calculation Rule form initialized');
-});
+// Expose functions for any remaining legacy integrations
+window.searchLoanRule = searchLoanRule;
+window.viewLoanRule = viewLoanRule;
+window.addLoanRule = addLoanRule;
+window.editLoanRule = editLoanRule;
+window.deleteLoanRule = deleteLoanRule;
+window.saveLoanRule = saveLoanRule;
+window.cancelLoanRule = cancelLoanRule;
+window.goBack = goBack;

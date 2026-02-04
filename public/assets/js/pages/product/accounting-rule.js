@@ -57,46 +57,6 @@
     console.log('Add Event clicked');
   });
 
-  const ruleDetailsLink = document.querySelector('[data-open-rule-details]');
-  const ruleDetailsFrame = document.getElementById('ruleDetailsFrame');
-  const ruleDetailsModalEl = document.getElementById('ruleDetailsModal');
-
-  ruleDetailsLink?.addEventListener('click', (event) => {
-    event.preventDefault();
-
-    if (ruleDetailsFrame) {
-      const acRuleIdEl = document.getElementById('AccountingRuleId');
-      const productTypesEl = document.getElementById('ProductTypes');
-      const acRuleId = (acRuleIdEl?.value || '').trim();
-      const productTypeId = (productTypesEl?.value || '').trim();
-
-      const url = new URL(ruleDetailsFrame.getAttribute('src') || '../data-entry/rule-details.html', window.location.href);
-      url.searchParams.set('v', String(Date.now()));
-
-      // Pass the selected accounting rule and product type to rule details
-      if (acRuleId) {
-        url.searchParams.set('acRuleId', acRuleId);
-      }
-      if (productTypeId) {
-        url.searchParams.set('productTypeId', productTypeId);
-      }
-
-      ruleDetailsFrame.setAttribute('src', url.pathname + url.search);
-    }
-
-    if (ruleDetailsModalEl && window.bootstrap?.Modal) {
-      const instance = window.bootstrap.Modal.getOrCreateInstance(ruleDetailsModalEl);
-      instance.show();
-    }
-  });
-
-  window.addEventListener('message', (event) => {
-    if (!event?.data || typeof event.data !== 'object') return;
-    if (event.data.type !== 'close-rule-details') return;
-    if (!ruleDetailsModalEl || !window.bootstrap?.Modal) return;
-    const instance = window.bootstrap.Modal.getInstance(ruleDetailsModalEl);
-    instance?.hide();
-  });
   // Mode and button logic (mirrors Static Data · Location behavior)
   const MODES = {
     VIEW: 'View',
@@ -1455,5 +1415,159 @@
     bindArActions();
     loadProductTypes();
     updateArActionButtons();
+
+    // ========== Section Toggle Functionality ==========
+    document.querySelectorAll('.form-section [data-section-toggle]').forEach(header => {
+      header.addEventListener('click', function (e) {
+        e.preventDefault();
+
+        const section = this.closest('.form-section');
+        if (!section) return;
+
+        const content = section.querySelector('[data-section-content]');
+        const icon = this.querySelector('.section-toggle-btn i');
+        const toggleBtn = this.querySelector('.section-toggle-btn');
+
+        if (content && icon) {
+          const isHidden = content.hidden;
+          content.hidden = !isHidden;
+
+          // Toggle icon
+          icon.classList.remove('bi-chevron-up', 'bi-chevron-down');
+          icon.classList.add(isHidden ? 'bi-chevron-up' : 'bi-chevron-down');
+
+          // Update aria-expanded
+          if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+          }
+        }
+      });
+    });
+
+    // ========== Sidebar Nav Item Toggle (Data Entry submenu) ==========
+    document.querySelectorAll('.nav-item[data-nav-toggle]').forEach(navItem => {
+      navItem.addEventListener('click', function (e) {
+        e.stopPropagation();
+
+        const navToggle = this.getAttribute('data-nav-toggle');
+        const submenu = document.querySelector(`[data-submenu="${navToggle}"]`);
+        const arrow = this.querySelector('.nav-arrow');
+
+        if (submenu) {
+          submenu.classList.toggle('show');
+          if (arrow) {
+            arrow.classList.remove('bi-chevron-down', 'bi-chevron-up');
+            arrow.classList.add(submenu.classList.contains('show') ? 'bi-chevron-up' : 'bi-chevron-down');
+          }
+        }
+
+        // Set active state
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // ========== Hamburger Menu Toggle for Sidebar Collapse ==========
+    const sidebarMenuBtn = document.querySelector('.sidebar-menu-btn');
+    const sidebarLeft = document.querySelector('.sidebar-left');
+
+    if (sidebarMenuBtn && sidebarLeft) {
+      sidebarMenuBtn.addEventListener('click', function () {
+        sidebarLeft.classList.toggle('collapsed');
+        this.classList.toggle('active');
+
+        // Toggle icon
+        const icon = this.querySelector('i');
+        if (icon) {
+          icon.classList.toggle('bi-list');
+          icon.classList.toggle('bi-x-lg');
+        }
+      });
+    }
+
+    // ========== Rule Details Inline Opening & Message Handling ==========
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-open-rule-details]');
+      if (!link) return;
+
+      event.preventDefault();
+      console.log('[AR] Rule Details link clicked');
+
+      const childInlineContainer = document.querySelector('[data-child-inline]');
+      const childIframe = document.querySelector('[data-child-iframe]');
+      const mainContent = document.querySelector('.main-content');
+      const ruleDetailsModalEl = document.getElementById('ruleDetailsModal');
+
+      if (!childInlineContainer || !childIframe) {
+        console.warn('[AR] Inline elements not found, falling back to modal selection');
+      }
+
+      const acRuleIdEl = document.getElementById('AccountingRuleId');
+      const productTypesEl = document.getElementById('ProductTypes');
+      const acRuleId = (acRuleIdEl?.value || '').trim();
+      const productTypeId = (productTypesEl?.value || '').trim();
+
+      // Resolve the URL correctly relative to the current document
+      const baseUrl = '../data-entry/rule-details.html';
+      const url = new URL(baseUrl, window.location.href);
+      url.searchParams.set('v', String(Date.now()));
+
+      if (acRuleId) url.searchParams.set('acRuleId', acRuleId);
+      if (productTypeId) url.searchParams.set('productTypeId', productTypeId);
+
+      const finalUrl = url.href; // Use full absolute URL for iframe src
+      console.log('[AR] Opening Rule Details with URL:', finalUrl);
+
+      if (childInlineContainer && childIframe) {
+        console.log('[AR] Opening inline container');
+        childIframe.setAttribute('src', finalUrl);
+        childInlineContainer.removeAttribute('hidden');
+        childInlineContainer.hidden = false;
+
+        // Ensure parent mainContent is marked as open
+        if (mainContent) {
+          mainContent.classList.add('child-open');
+        } else {
+          console.warn('[AR] main-content not found for child-open class');
+        }
+      }
+      else if (ruleDetailsModalEl && window.bootstrap?.Modal) {
+        console.log('[AR] Opening in modal (fallback)');
+        const frameInModal = document.getElementById('ruleDetailsFrame') || ruleDetailsModalEl.querySelector('iframe');
+        if (frameInModal) frameInModal.setAttribute('src', finalUrl);
+        const instance = window.bootstrap.Modal.getOrCreateInstance(ruleDetailsModalEl);
+        instance.show();
+      } else {
+        console.error('[AR] Selection failure: could not open Rule Details submodule.');
+      }
+    });
+
+    window.addEventListener('message', (event) => {
+      if (!event?.data || typeof event.data !== 'object') return;
+      if (event.data.type !== 'close-rule-details') return;
+
+      console.log('[AR] Received close-rule-details message');
+
+      const childInlineContainer = document.querySelector('[data-child-inline]');
+      const childIframe = document.querySelector('[data-child-iframe]');
+      const mainContent = document.querySelector('.main-content');
+
+      if (childInlineContainer) {
+        childInlineContainer.hidden = true;
+        childInlineContainer.setAttribute('hidden', '');
+        mainContent?.classList.remove('child-open');
+        if (childIframe) childIframe.src = '';
+      }
+
+      const ruleDetailsModalEl = document.getElementById('ruleDetailsModal');
+      if (ruleDetailsModalEl && window.bootstrap?.Modal) {
+        const instance = window.bootstrap.Modal.getInstance(ruleDetailsModalEl);
+        instance?.hide();
+      }
+    });
+
+    // Rule Details inlined logic removed - consolidated at top level with parameter support.
+
+    // Global functions removed - consolidated at top level.
   });
 })(window);

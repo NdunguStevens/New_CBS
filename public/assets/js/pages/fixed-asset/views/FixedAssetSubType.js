@@ -51,16 +51,10 @@
     let currentUpdateCount = 0; // Track UpdateCount from fetched record
 
     const isActionButton = (target) => {
-        const btn = target?.closest('.cm-shell__action');
+        const btn = target?.closest('[data-action]');
         if (!btn) return null;
-        if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
-        if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
-        if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };
-        if (btn.classList.contains('btn-delete')) return { btn, text: 'delete' };
-        if (btn.classList.contains('btn-save')) return { btn, text: 'save' };
-        if (btn.classList.contains('btn-cancel')) return { btn, text: 'cancel' };
-        const text = (btn.textContent || '').trim().toLowerCase();
-        return { btn, text };
+        const action = btn.getAttribute('data-action');
+        return { btn, text: action };;
     };
 
     const setValue = (el, value) => {
@@ -77,14 +71,19 @@
     };
 
     function setToast(message, variant = "info") {
-        const toast = document.getElementById("faToast");
+        const toast = document.getElementById("faSubtypeToast");
         if (!toast) {
             console.log(`[FixedAssetSubType] Toast (${variant}): ${message}`);
             return;
         }
         toast.textContent = message;
-        toast.className = `fa-alert show ${variant}`;
-        window.setTimeout(() => toast.classList.remove("show"), 5000);
+        const panel = toast.closest('.am-message-panel');
+        if (panel) {
+            panel.classList.add('show');
+            panel.className = panel.className.replace(/\b(success|danger|warning|info)\b/g, '');
+            panel.classList.add(variant);
+            window.setTimeout(() => panel.classList.remove('show'), 5000);
+        }
     }
 
     const setButtonDisabled = (btn, disabled) => {
@@ -112,12 +111,12 @@
     const updateActionState = () => {
         const hasRecord = Boolean(currentRecord);
 
-        const viewBtn = document.querySelector('.btn-view');
-        const addBtn = document.querySelector('.btn-add');
-        const editBtn = document.querySelector('.btn-edit');
-        const deleteBtn = document.querySelector('.btn-delete');
-        const saveBtn = document.querySelector('.btn-save');
-        const cancelBtn = document.querySelector('.btn-cancel');
+        const viewBtn = document.querySelector('[data-action="view"]');
+        const addBtn = document.querySelector('[data-action="add"]');
+        const editBtn = document.querySelector('[data-action="edit"]');
+        const deleteBtn = document.querySelector('[data-action="delete"]');
+        const saveBtn = document.querySelector('[data-action="save"]');
+        const cancelBtn = document.querySelector('[data-action="cancel"]');
 
         if (mode === MODES.ADD) {
             setFormDisabled(false);
