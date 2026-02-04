@@ -3,6 +3,79 @@
 
     let currentCenterData = null;
 
+    // ---------------------------------------------------------------------------
+    // Toast helpers (aligned with Center Maintenance system)
+    // ---------------------------------------------------------------------------
+
+    function ensureToastContainer() {
+        // Prefer a shared Kairo toast container if it already exists
+        let el = document.querySelector('[data-kairo-toast-container]');
+        if (el) return el;
+
+        // Otherwise create one (same pattern as center-maintenance-new.js)
+        el = document.createElement('div');
+        el.className = 'kairo-toast-container';
+        el.setAttribute('data-kairo-toast-container', '');
+        el.setAttribute('aria-live', 'polite');
+        el.setAttribute('aria-relevant', 'additions');
+        document.body.appendChild(el);
+        return el;
+    }
+
+    function showToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+        const container = ensureToastContainer();
+
+        const toast = document.createElement('div');
+        toast.className = `kairo-toast kairo-toast--${variant}`;
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-atomic', 'true');
+
+        const body = document.createElement('div');
+        body.className = 'kairo-toast__body';
+        body.textContent = String(message || '');
+
+        toast.appendChild(body);
+        container.appendChild(toast);
+
+        const remove = () => {
+            toast.classList.remove('is-show');
+            toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+            setTimeout(() => toast.remove(), 300);
+        };
+
+        setTimeout(() => toast.classList.add('is-show'), 0);
+        if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+    }
+
+    function showSystemToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+        // Limit to one toast at a time for system-level messages
+        const container = ensureToastContainer();
+        const existingToasts = container.querySelectorAll('.kairo-toast');
+        existingToasts.forEach(t => t.remove());
+
+        showToast(message, { title, variant, timeoutMs });
+    }
+
+    // Backwards-compatible helper
+    function showSnackbar(message, type = 'info') {
+        console.log('[CenterMembers] showSnackbar:', type, message);
+
+        let variant = 'info';
+        if (type === 'success') variant = 'success';
+        else if (type === 'error' || type === 'danger') variant = 'danger';
+        else if (type === 'warning') variant = 'warning';
+
+        showSystemToast(message, { title: 'Notice', variant });
+    }
+
+    // Show loading overlay
+    const showLoading = (show) => {
+        const overlay = document.getElementById('loadingOverlay');
+        if (overlay) {
+            overlay.hidden = !show;
+        }
+    };
+
     // Get center data from parent window
     const getCenterData = () => {
         try {
@@ -21,6 +94,7 @@
         const centerData = getCenterData();
         if (!centerData) {
             console.warn('No center data available for scheme dropdown');
+            showSnackbar('No center selected. Please select a center first.', 'error');
             return;
         }
 
@@ -29,6 +103,8 @@
             console.warn('Scheme select element not found');
             return;
         }
+
+        showLoading(true);
 
         try {
             // Clear existing options except the first one
@@ -46,6 +122,8 @@
             if (!window.parent.GroupService) {
                 console.error('GroupService not available in parent window');
                 schemeSelect.innerHTML = '<option value="">GroupService not loaded</option>';
+                showSnackbar('Service not available. Please refresh the page.', 'error');
+                showLoading(false);
                 return;
             }
 
@@ -53,12 +131,15 @@
             const result = await window.parent.GroupService.getGroupLoanSchemeCombo(requestData);
             console.log('Group loan scheme combo result:', result);
 
+            showLoading(false);
+
             if (result.success && result.data) {
                 let schemes = Array.isArray(result.data) ? result.data : (result.Details || []);
 
                 if (schemes.length === 0) {
                     schemeSelect.innerHTML = '<option value="">No schemes available</option>';
                     console.log(`No schemes found for group ${requestData.GroupID}`);
+                    showSnackbar('No schemes available for this center.', 'info');
                     return;
                 }
 
@@ -76,13 +157,17 @@
                 }
 
                 console.log(`Loaded ${schemes.length} schemes for group ${requestData.GroupID}`);
+                showSnackbar(`Loaded ${schemes.length} schemes.`, 'success');
             } else {
                 schemeSelect.innerHTML = '<option value="">Failed to load schemes</option>';
                 console.warn('Failed to fetch group loan schemes:', result?.message);
+                showSnackbar(result?.message || 'Failed to load schemes.', 'error');
             }
         } catch (error) {
             console.error('Error fetching group loan schemes for dropdown:', error);
             schemeSelect.innerHTML = '<option value="">Error loading schemes</option>';
+            showLoading(false);
+            showSnackbar('Error loading schemes: ' + error.message, 'error');
         }
     };
 
@@ -107,8 +192,11 @@
         const centerData = getCenterData();
         if (!centerData) {
             console.warn('No center data available for fetching members');
+            showSnackbar('No center selected. Please select a center first.', 'error');
             return;
         }
+
+        showLoading(true);
 
         try {
             const requestData = {
@@ -123,6 +211,8 @@
             // Check if parent GroupService is available
             if (!window.parent.GroupService) {
                 console.error('GroupService not available in parent window');
+                showSnackbar('Service not available. Please refresh the page.', 'error');
+                showLoading(false);
                 return;
             }
 
@@ -130,14 +220,20 @@
             const result = await window.parent.GroupService.viewGroupMembers(requestData);
             console.log('View group members result:', result);
 
+            showLoading(false);
+
             if (result.success && result.data) {
-                populateMembersTable(result.data);
+                const count = populateMembersTable(result.data);
+                showSnackbar(`Loaded ${count} members.`, 'success');
             } else {
                 console.warn('Failed to fetch group members:', result?.message);
+                showSnackbar(result?.message || 'No members found.', 'info');
                 clearMembersTable();
             }
         } catch (error) {
             console.error('Error fetching group members:', error);
+            showLoading(false);
+            showSnackbar('Error loading members: ' + error.message, 'error');
             clearMembersTable();
         }
     };
@@ -145,7 +241,7 @@
     // Populate the members table with data
     const populateMembersTable = (data) => {
         const tbody = document.querySelector('.table tbody');
-        if (!tbody) return;
+        if (!tbody) return 0;
 
         // Extract members array from different possible locations
         let members = [];
@@ -159,7 +255,7 @@
 
         if (members.length === 0) {
             tbody.innerHTML = '<tr><td colspan="10" class="text-start">No records to display.</td></tr>';
-            return;
+            return 0;
         }
 
         // Build table rows
@@ -183,6 +279,7 @@
 
         tbody.innerHTML = html;
         console.log(`Populated ${members.length} members in table`);
+        return members.length;
     };
 
     // Clear the members table
@@ -211,6 +308,7 @@
 
         if (!selectedSchemeId) {
             console.warn('Please select a scheme first');
+            showSnackbar('Please select a scheme first.', 'warning');
             return;
         }
 

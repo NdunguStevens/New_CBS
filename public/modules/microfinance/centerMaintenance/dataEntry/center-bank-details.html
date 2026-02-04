@@ -64,7 +64,7 @@
                     <label class="label-blue" for="BankId">Bank ID</label>
                     <div class="d-flex gap-2">
                       <input id="BankId" type="text" class="bs-input-text flex-grow-1" />
-                      <button class="btn-lookup" type="button" data-lookup="bank" title="Lookup bank">
+                      <button class="btn-lookup" type="button" data-cu-lookup="bank" title="Lookup bank">
                         <i class="bi bi-search" aria-hidden="true"></i>
                       </button>
                     </div>
@@ -81,7 +81,7 @@
                     <label class="label-blue" for="BranchId">Branch ID</label>
                     <div class="d-flex gap-2">
                       <input id="BranchId" type="text" class="bs-input-text flex-grow-1" />
-                      <button class="btn-lookup" type="button" data-lookup="branch" title="Lookup branch">
+                      <button class="btn-lookup" type="button" data-cu-lookup="branch" title="Lookup branch">
                         <i class="bi bi-search" aria-hidden="true"></i>
                       </button>
                     </div>
@@ -119,7 +119,7 @@
                     <input id="Balance" type="text" class="bs-input-text" />
                   </div>
                   <div class="col-6">
-                    <label class="label-blue" for="AdvanceAmount">Advance Amount</label>
+                    <label class="form-label" for="AdvanceAmount">Advance Amount</label>
                     <input id="AdvanceAmount" type="text" class="bs-input-text" />
                   </div>
                 </div>
@@ -127,11 +127,11 @@
                 <!-- Row 7: Terms & Monthly Payment -->
                 <div class="row g-3 mb-3">
                   <div class="col-6">
-                    <label class="label-blue" for="Terms">Terms</label>
+                    <label class="form-label" for="Terms">Terms</label>
                     <input id="Terms" type="text" class="bs-input-text" />
                   </div>
                   <div class="col-6">
-                    <label class="label-blue" for="MonthlyPayment">Monthly Payment</label>
+                    <label class="form-label" for="MonthlyPayment">Monthly Payment</label>
                     <input id="MonthlyPayment" type="text" class="bs-input-text" />
                   </div>
                 </div>
@@ -140,19 +140,19 @@
                 <div class="row g-3 mb-3">
                   <div class="col-12">
                     <div class="d-flex gap-2 justify-content-end">
-                      <button type="button" class="btn btn-sm btn-outline-primary" data-action="new" disabled>
+                      <button type="button" class="btn btn-sm btn-outline-primary" data-cbd-inline="new" disabled>
                         <i class="bi bi-plus-circle" aria-hidden="true"></i> New
                       </button>
-                      <button type="button" class="btn btn-sm btn-outline-secondary" data-action="alter" disabled>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" data-cbd-inline="alter" disabled>
                         <i class="bi bi-pencil" aria-hidden="true"></i> Alter
                       </button>
-                      <button type="button" class="btn btn-sm btn-outline-danger" data-action="remove" disabled>
+                      <button type="button" class="btn btn-sm btn-outline-danger" data-cbd-inline="remove" disabled>
                         <i class="bi bi-trash" aria-hidden="true"></i> Remove
                       </button>
-                      <button type="button" class="btn btn-sm btn-outline-success" data-action="update" disabled>
+                      <button type="button" class="btn btn-sm btn-outline-success" data-cbd-inline="update" disabled>
                         <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Update
                       </button>
-                      <button type="button" class="btn btn-sm btn-outline-warning" data-action="clear" disabled>
+                      <button type="button" class="btn btn-sm btn-outline-warning" data-cbd-inline="clear" disabled>
                         <i class="bi bi-x-circle" aria-hidden="true"></i> Clear
                       </button>
                     </div>
@@ -359,7 +359,6 @@
             break;
 
           case 'close':
-          case 'cancel':
             closeChildForm();
             break;
         }
@@ -369,7 +368,8 @@
        * Initialize window control buttons
        */
       function initWindowControls() {
-        document.querySelectorAll('.am-btn[data-action], .btn-action[data-action]').forEach((btn) => {
+        // Only attach to header buttons, not action panel buttons (those are handled by center-bank-details.js)
+        document.querySelectorAll('.am-btn[data-action]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.preventDefault();
             const action = btn.getAttribute('data-action');
