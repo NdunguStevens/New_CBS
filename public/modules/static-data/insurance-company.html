@@ -22,7 +22,7 @@
   </style>
 </head>
 
-<body class="insurance-company copilot-theme">
+<body class="insurance-company copilot-theme" data-page="static-data-insurance-company">
   <div class="window">
     <div class="main-container">
       <!-- Form Content -->
@@ -210,6 +210,28 @@
 
   <!-- Page script last -->
   <script src="../../assets/js/pages/static-data/insurance-company.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Section toggle functionality for collapsible sections
+      document.querySelectorAll('[data-section-toggle]').forEach(header => {
+        header.addEventListener('click', function(e) {
+          e.preventDefault();
+          const btn = header.querySelector('.section-toggle-btn');
+          const section = header.closest('[data-section]');
+          const content = section ? section.querySelector('[data-section-content]') : null;
+          
+          if (btn && content) {
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            btn.setAttribute('aria-expanded', !isExpanded);
+            content.hidden = isExpanded;
+            btn.querySelector('i').classList.toggle('bi-chevron-up');
+            btn.querySelector('i').classList.toggle('bi-chevron-down');
+          }
+        });
+      });
+    });
+  </script>
 </body>
 
 </html>

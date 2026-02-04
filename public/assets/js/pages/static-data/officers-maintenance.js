@@ -22,6 +22,7 @@
     hasLoaded: false,
     recordNotFound: false,
     currentUpdateCount: 0,
+    lastLoadedOfficerRow: null, // Store last loaded officer data for modal refresh
   };
 
   function qs(sel, root = document) {
@@ -322,11 +323,17 @@
     if (e) e.preventDefault();
 
     const idInput = (qs("#officerSearchId")?.value || "").trim();
-    const idMode = (qs("#officerSearchModeId")?.value || "like").trim();
+    const idModeRaw = (qs("#officerSearchModeId")?.value || "Like").trim();
     const nameInput = (qs("#officerSearchName")?.value || "").trim();
-    const nameMode = (qs("#officerSearchModeName")?.value || "like").trim();
+    const nameModeRaw = (qs("#officerSearchModeName")?.value || "Like").trim();
     const reportingBranchInput = (qs("#officerSearchReportingBranch")?.value || "").trim();
-    const reportingBranchMode = (qs("#officerSearchModeReportingBranch")?.value || "like").trim();
+    const reportingBranchModeRaw = (qs("#officerSearchModeReportingBranch")?.value || "Like").trim();
+
+    const normalizeMode = (v) => String(v || '').trim().toLowerCase();
+    const isExactMode = (v) => {
+      const m = normalizeMode(v);
+      return m === 'exact' || m === 'equals' || m === 'equal' || m === '=';
+    };
 
     const tbody = qs("#officerSearchResults");
     const emptyMsg = qs("#officerSearchEmpty");
@@ -345,7 +352,7 @@
 
       if (idInput) {
         const safeId = sanitizeSqlLiteral(idInput);
-        if (idMode === "equals") {
+        if (isExactMode(idModeRaw)) {
           clauses.push(`OfficerID = '${safeId}'`);
         } else {
           clauses.push(`OfficerID LIKE '%${safeId}%'`);
@@ -354,7 +361,7 @@
 
       if (nameInput) {
         const safeName = sanitizeSqlLiteral(nameInput);
-        if (nameMode === "equals") {
+        if (isExactMode(nameModeRaw)) {
           clauses.push(`(Name = '${safeName}' OR Names = '${safeName}' OR FullName = '${safeName}' OR OfficerName = '${safeName}')`);
         } else {
           clauses.push(`(Name LIKE '%${safeName}%' OR Names LIKE '%${safeName}%' OR FullName LIKE '%${safeName}%' OR OfficerName LIKE '%${safeName}%')`);
@@ -363,7 +370,7 @@
 
       if (reportingBranchInput) {
         const safeBranch = sanitizeSqlLiteral(reportingBranchInput);
-        if (reportingBranchMode === "equals") {
+        if (isExactMode(reportingBranchModeRaw)) {
           clauses.push(`ReportingBranchID = '${safeBranch}'`);
         } else {
           clauses.push(`ReportingBranchID LIKE '%${safeBranch}%'`);
@@ -1108,6 +1115,9 @@
   }
 
   function renderBranchAssignmentsGrid(rows) {
+    const countEl = qs('#baRecordCount');
+    if (countEl) countEl.textContent = `${(rows && rows.length) || 0} records`;
+
     const table = qs('.om-ba-grid table tbody');
     if (!table) return;
 
@@ -1182,6 +1192,9 @@
 
       applyOfficerToForm(row);
       
+      // Store the loaded officer row for modal refresh
+      state.lastLoadedOfficerRow = row;
+      
       // Fetch client name if not present in the officer data
       await ensureClientNameLoaded();
       
@@ -1237,6 +1250,7 @@
     state.hasLoaded = false;
     state.recordNotFound = false;
     state.currentUpdateCount = 0;
+    state.lastLoadedOfficerRow = null;
     updateBranchAssignedButtonState();
   }
 
@@ -1745,6 +1759,15 @@
 
   function updateBranchAssignedButtonState() {
     // Enable/disable branch-assigned button based on whether a record is loaded
+    const officerId = qs("#OfficerId")?.value || "";
+    const officerName = qs("#OfficerName")?.value || "";
+    
+    // Call the window function from HTML to update modal header and button state
+    if (typeof window.updateBranchAssignedAccess === 'function') {
+      window.updateBranchAssignedAccess(state.hasLoaded, officerId, officerName);
+    }
+    
+    // Fallback for direct button update
     const branchBtn = qs('[data-om-view-trigger="branch-assigned"]');
     if (branchBtn) {
       branchBtn.disabled = !state.hasLoaded;
@@ -1900,11 +1923,11 @@
       const branchEl = qs("#officerSearchReportingBranch");
       if (branchEl) branchEl.value = "";
       const idModeEl = qs("#officerSearchModeId");
-      if (idModeEl) idModeEl.value = "like";
+      if (idModeEl) idModeEl.value = "Like";
       const nameModeEl = qs("#officerSearchModeName");
-      if (nameModeEl) nameModeEl.value = "like";
+      if (nameModeEl) nameModeEl.value = "Like";
       const branchModeEl = qs("#officerSearchModeReportingBranch");
-      if (branchModeEl) branchModeEl.value = "like";
+      if (branchModeEl) branchModeEl.value = "Like";
       officerSearchState.currentPage = 0;
       officerSearchState.allResults = [];
       qs("#officerSearchResults").innerHTML = '';
@@ -2538,5 +2561,19 @@
         void fetchOfficer(qs("#OfficerId")?.value || "", 0);
       }
     });
+    
+    // Expose refresh function for modal to call
+    window.refreshBranchAssignments = function() {
+      const officerId = qs("#OfficerId")?.value || "";
+      if (officerId && state.hasLoaded) {
+        console.log('[refreshBranchAssignments] Refreshing data for officer:', officerId);
+        // Get the last loaded officer row if available
+        const officerRow = state.lastLoadedOfficerRow || null;
+        void loadBranchAssignments(officerId, officerRow);
+      } else {
+        console.log('[refreshBranchAssignments] No officer loaded, clearing grid');
+        renderBranchAssignmentsGrid([]);
+      }
+    };
   });
 })();

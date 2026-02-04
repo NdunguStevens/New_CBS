@@ -19,10 +19,13 @@ async function loadBaseRatesService() {
     if (current) {
       try {
         // serviceLoader.js: .../assets/js/services/shared/serviceLoader.js
-        // Need to go up 2 levels: shared -> services, then back to assets/js
-        return new URL('../../', current).href;
-      } catch {
-        // ignore
+        // Need to go up 2 levels: shared -> services -> js (we want /assets/js/)
+        // Using '../../' resolves to the assets/js base directory
+        const base = new URL('../../', current).href;
+        console.log('[ServiceLoader] Calculated base from currentScript:', base);
+        return base;
+      } catch (e) {
+        console.warn('[ServiceLoader] Failed to calc base from currentScript:', e);
       }
     }
 
@@ -33,19 +36,29 @@ async function loadBaseRatesService() {
 
     if (match) {
       try {
-        return new URL('../../', match).href;
-      } catch {
-        // ignore
+        // From .../assets/js/services/shared/serviceLoader.js go up 2 levels
+        const base = new URL('../../', match).href;
+        console.log('[ServiceLoader] Calculated base from script search:', base);
+        return base;
+      } catch (e) {
+        console.warn('[ServiceLoader] Failed to calc base from script search:', e);
       }
     }
 
-    return '/assets/js/';
+    // Fallback: use absolute path
+    const origin = window.location.origin;
+    const fallback = `${origin}/assets/js/`;
+    console.log('[ServiceLoader] Using fallback base:', fallback);
+    return fallback;
   }
 
   const ASSETS_JS_BASE = getAssetsJsBaseUrl();
+  console.log('[ServiceLoader] ASSETS_JS_BASE:', ASSETS_JS_BASE);
 
   function assetUrl(pathWithinAssetsJs) {
-    return new URL(String(pathWithinAssetsJs).replace(/^\/+/, ''), ASSETS_JS_BASE).href;
+    const url = new URL(String(pathWithinAssetsJs).replace(/^\/+/, ''), ASSETS_JS_BASE).href;
+    console.log('[ServiceLoader] assetUrl:', pathWithinAssetsJs, '->', url);
+    return url;
   }
 
   /**
@@ -372,6 +385,42 @@ async function loadBaseRatesService() {
   }
 
   /**
+   * Load loan utilization service (workflow)
+   * @returns {Promise} Resolves when loan utilization service is loaded
+   */
+  async function loadLoanUtilizationService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/loanUtilizationService.js');
+  }
+
+  /**
+   * Load manual schedule service (workflow)
+   * @returns {Promise} Resolves when manual schedule service is loaded
+   */
+  async function loadManualScheduleService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/manualScheduleService.js');
+  }
+
+  /**
+   * Load repayment accounts service (workflow)
+   * @returns {Promise} Resolves when repayment accounts service is loaded
+   */
+  async function loadRepaymentAccountsService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/repaymentAccountsService.js');
+  }
+
+  /**
+   * Load bank syndicate service (workflow)
+   * @returns {Promise} Resolves when bank syndicate service is loaded
+   */
+  async function loadBankSyndicateService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/bankSyndicateService.js');
+  }
+
+  /**
    * Load premature clear effect service (utilities)
    * @returns {Promise} Resolves when premature clear effect service is loaded
    */
@@ -426,6 +475,7 @@ async function loadBaseRatesService() {
   }
 
   /**
+<<<<<<< Updated upstream
    * Load Product Bill Contract service
    * @returns {Promise} Resolves when Product Bill Contract service is loaded
    */
@@ -514,6 +564,15 @@ async function loadBaseRatesService() {
   async function loadOverdraftService() {
     await loadCore();
     await loadScript(assetUrl('services/Overdraft/overdraftService.js'));
+  }
+
+  /**
+   * Load SPM loan application service (workflow/loans)
+   * @returns {Promise} Resolves when SPM loan application service is loaded
+   */
+  async function loadSPMLoanApplicationService() {
+    await loadCore();
+    await loadScript('/assets/js/services/workflow/spmLoanApplicationService.js');
   }
 
   /**
@@ -735,6 +794,10 @@ async function loadBaseRatesService() {
     loadUnsupervisedDataViewService,
     loadLoanApplicationService,
     loadApplicationStatusIndividualService,
+    loadLoanUtilizationService,
+    loadManualScheduleService,
+    loadRepaymentAccountsService,
+    loadBankSyndicateService,
     loadPrematureClearEffectService,
     loadLoanAppraisalService,
     loadLoanApprovalsService,
@@ -745,6 +808,7 @@ async function loadBaseRatesService() {
     loadProductLoanService,
     loadProductBillContractService,
     loadProductSBCACSService,
+    loadSPMLoanApplicationService,
     loadSystemAuditService,
     loadUserService,
     loadBaseRatesService,

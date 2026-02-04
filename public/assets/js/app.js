@@ -339,7 +339,7 @@ const START_MENU_REGISTRY = {
       { label: "Branch User Code", icon: "fas fa-code", modalId: "branchUserCodeModal" },
       { label: "Maintain Banks", icon: "fas fa-bank", modalId: "maintainBanksModal" },
       { label: "Insurance companies", icon: "fas fa-shield", modalId: "insuranceCompanyModal" },
-      { label: "Loan Classification", icon: "fas fa-layer-group" },
+      { label: "Loan Classification", icon: "fas fa-layer-group", modalId: "loanClassificationModal" },
       { label: "Loan Analysis", icon: "fas fa-chart-bar", modalId: "loanAnalysisModal" },
       { label: "Maintain Guarantors", icon: "fas fa-user-shield", modalId: "maintainGuarantorsModal" },
       { label: "NGO Maintenance", icon: "fas fa-handshake", modalId: "ngoMaintenanceModal" },

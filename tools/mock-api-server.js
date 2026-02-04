@@ -27,6 +27,17 @@ const mockResponses = {
       TotalCredits: '75000.00'
     }
   },
+  // Bill Discounting: Add/Edit Bill Application (save)
+  'dbo.p_AddEditBillApplication': {
+    status: 'success',
+    message: 'Bill application saved successfully',
+    data: {
+      ApplicationID: 'APP-TEST-001',
+      SerialID: 1001,
+      ResponseCode: '00',
+      ResponseMessage: 'Success'
+    }
+  },
   'dbo.p_SaveBankStatement': {
     status: 'success',
     message: 'Bank statement saved successfully',

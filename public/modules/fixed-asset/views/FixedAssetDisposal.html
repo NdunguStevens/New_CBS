@@ -5,335 +5,383 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Fixed Asset Disposal · Fixed Asset</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/maincss.css" />
   <link rel="stylesheet" href="../../../assets/css/styles.css" />
 </head>
 
-<body class="client-maintenance copilot-theme fixed-asset-disposal" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
+<body>
+  <div class="window">
+    <!-- Title Bar -->
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <div class="am-header__left">
+        <i class="bi bi-box-arrow-right am-header__icon" aria-hidden="true"></i>
+        <span class="am-header__title">Fixed Asset Disposal</span>
+      </div>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button class="am-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize window">
+          <i class="bi bi-dash-lg"></i>
+        </button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window">
+          <i class="bi bi-square"></i>
+        </button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
 
-  <div class="cm-workspace">
-    <form class="cm-shell-form" autocomplete="off" novalidate>
-      <section class="cm-legacy-content" aria-label="Fixed Asset Disposal content">
-        <div class="cm-scroll-region">
-          <section class="card-surface fad-panel" aria-label="Fixed Asset Disposal">
-            <div class="fad-panel__header">Fixed Asset Disposal</div>
-            <div class="fad-panel__body">
-              <div class="fad-form" role="group" aria-label="Disposal entry">
-                <div class="fad-row fad-row--branch">
-                  <div class="fad-label">Branch ID</div>
-                  <div class="fad-branch">
-                    <input id="branchId" type="text" class="bs-input-text fad-branch__id" value="0101" />
-                    <input id="branchName" type="text" class="bs-input-text fad-branch__name" value="Head Office" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup branch" title="Lookup">
+    <!-- Main Container -->
+    <main class="main-container">
+      <!-- Form Content -->
+      <div class="form-content" role="region">
+        <div class="form-card" data-main-form>
+          <!-- Asset Search Section -->
+          <div class="form-section" data-section="asset-search">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-search"></i>Asset Search
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Asset Search" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="branchId">Branch ID</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="branchId" value="0101" data-always-enabled />
+                    <input type="text" class="bs-input kairo-product-control__name" id="branchName" value="Head Office" readonly />
+                    <button class="btn-lookup" type="button" aria-label="Search Branch" data-always-enabled>
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Asset ID</div>
-                  <div class="fad-field fad-field--lookup-wide">
-                    <input id="assetId" type="text" class="bs-input-text fad-short" />
-                    <input id="assetDesc" type="text" class="bs-input-text" aria-label="Asset description" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup asset" title="Lookup">
+                <div class="col">
+                  <label class="label-blue" for="assetId">Asset ID</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="assetId" data-always-enabled />
+                    <input type="text" class="bs-input kairo-product-control__name" id="assetDesc" readonly />
+                    <button class="btn-lookup" type="button" aria-label="Search Asset" data-always-enabled>
                       <i class="bi bi-search"></i>
                     </button>
-                  </div>
-                </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Serial No</div>
-                  <div class="fad-field">
-                    <input id="serialNo" type="text" class="bs-input-text" />
                   </div>
                 </div>
               </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="serialNo">Serial No</label>
+                  <input type="text" class="bs-input" id="serialNo" data-always-enabled />
+                </div>
+                <div class="col"></div>
+              </div>
             </div>
-          </section>
+          </div>
 
-          <section class="card-surface fad-panel" aria-label="Disposal Details">
-            <div class="fad-panel__header">Disposal Details</div>
-            <div class="fad-panel__body">
-              <div class="fad-form fad-form--wide" role="group" aria-label="Disposal details">
-                <div class="fad-row fad-row--two">
-                  <div class="fad-label">Disposal Type</div>
-                  <div class="fad-field">
-                    <select id="disposalType" class="bs-select fad-select">
-                      <option selected>--Select--</option>
-                      <option>Sale</option>
-                      <option>Write Off</option>
-                      <option>Transfer</option>
-                    </select>
-                  </div>
-
-                  <div class="fad-label">No Of Items</div>
-                  <div class="fad-field">
-                    <input id="noOfItems" type="text" class="bs-input-number fad-short" />
-                  </div>
+          <!-- Disposal Details Section -->
+          <div class="form-section" data-section="disposal-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-box-arrow-right"></i>Disposal Details
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Disposal Details" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="disposalType">Disposal Type</label>
+                  <select class="bs-input" id="disposalType" disabled>
+                    <option selected>--Select--</option>
+                    <option>Sale</option>
+                    <option>Write Off</option>
+                    <option>Transfer</option>
+                  </select>
                 </div>
-
-                <div class="fad-row fad-row--two">
-                  <div class="fad-label">Disposal Value</div>
-                  <div class="fad-field">
-                    <input id="disposalValue" type="text" class="bs-input-number fad-short" />
-                  </div>
-
-                  <div class="fad-label">Profit/Loss</div>
-                  <div class="fad-field">
-                    <input id="profitLoss" type="text" class="bs-input-number fad-short" />
-                  </div>
+                <div class="col">
+                  <label class="label-blue" for="noOfItems">No Of Items</label>
+                  <input type="text" class="bs-input" id="noOfItems" disabled />
                 </div>
-
-                <div class="fad-divider" aria-hidden="true"></div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Value Date</div>
-                  <div class="fad-field fad-field--lookup">
-                    <input id="valueDate" type="text" class="bs-input-date fad-date" placeholder="--Select--" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Pick value date" title="Pick date">
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="disposalValue">Disposal Value</label>
+                  <input type="text" class="bs-input" id="disposalValue" disabled />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="profitLoss">Profit/Loss</label>
+                  <input type="text" class="bs-input" id="profitLoss" disabled />
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="valueDate">Value Date</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="valueDate" placeholder="--Select--" disabled />
+                    <button class="btn-lookup" type="button" aria-label="Pick Value Date">
                       <i class="bi bi-calendar3"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Transferring Branch ID</div>
-                  <div class="fad-field fad-field--lookup-wide">
-                    <input id="transferringBranchId" type="text" class="bs-input-text fad-short" />
-                    <input id="transferringBranchName" type="text" class="bs-input-text" aria-label="Transferring branch name" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup transferring branch" title="Lookup">
+                <div class="col">
+                  <label class="label-blue" for="transferringBranchId">Transferring Branch ID</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="transferringBranchId" disabled />
+                    <input type="text" class="bs-input kairo-product-control__name" id="transferringBranchName" readonly />
+                    <button class="btn-lookup" type="button" aria-label="Search Transferring Branch">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Contra GL Account ID</div>
-                  <div class="fad-field fad-field--lookup-wide">
-                    <input id="contraGlId" type="text" class="bs-input-text fad-short" />
-                    <input id="contraGlName" type="text" class="bs-input-text" aria-label="Contra GL account name" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup contra GL" title="Lookup">
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="contraGlId">Contra GL Account ID</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="contraGlId" disabled />
+                    <input type="text" class="bs-input kairo-product-control__name" id="contraGlName" readonly />
+                    <button class="btn-lookup" type="button" aria-label="Search Contra GL">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="fad-row fad-row--two">
-                  <div class="fad-label">Exchange Rate</div>
-                  <div class="fad-field">
-                    <input id="exchangeRate" type="text" class="bs-input-number fad-short" />
-                  </div>
-
-                  <div class="fad-label">Currency ID</div>
-                  <div class="fad-field">
-                    <input id="currencyId" type="text" class="bs-input-text fad-short" />
-                  </div>
+                <div class="col">
+                  <label class="label-blue" for="exchangeRate">Exchange Rate</label>
+                  <input type="text" class="bs-input" id="exchangeRate" disabled />
                 </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Narration</div>
-                  <div class="fad-field">
-                    <input id="narration" type="text" class="bs-input-text" />
-                  </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="currencyId">Currency ID</label>
+                  <input type="text" class="bs-input" id="currencyId" disabled />
                 </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Reference No.</div>
-                  <div class="fad-field">
-                    <input id="referenceNo" type="text" class="bs-input-text" />
-                  </div>
+                <div class="col">
+                  <label class="label-blue" for="narration">Narration</label>
+                  <input type="text" class="bs-input" id="narration" disabled />
                 </div>
-
-                <div class="fad-row fad-row--two">
-                  <div class="fad-label">Order No</div>
-                  <div class="fad-field">
-                    <input id="orderNo" type="text" class="bs-input-text fad-short" />
-                  </div>
-
-                  <div class="fad-label">Order Date</div>
-                  <div class="fad-field fad-field--lookup">
-                    <input id="orderDate" type="text" class="bs-input-date fad-date" placeholder="--Select--" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Pick order date" title="Pick date">
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="referenceNo">Reference No.</label>
+                  <input type="text" class="bs-input" id="referenceNo" disabled />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="orderNo">Order No</label>
+                  <input type="text" class="bs-input" id="orderNo" disabled />
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="orderDate">Order Date</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="orderDate" placeholder="--Select--" disabled />
+                    <button class="btn-lookup" type="button" aria-label="Pick Order Date">
                       <i class="bi bi-calendar3"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="fad-row fad-row--two">
-                  <div class="fad-label">Cheque No</div>
-                  <div class="fad-field">
-                    <input id="chequeNo" type="text" class="bs-input-text fad-short" />
-                  </div>
-
-                  <div class="fad-label">Cheque Date</div>
-                  <div class="fad-field fad-field--lookup">
-                    <input id="chequeDate" type="text" class="bs-input-date fad-date" placeholder="--Select--" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Pick cheque date" title="Pick date">
+                <div class="col">
+                  <label class="label-blue" for="chequeNo">Cheque No</label>
+                  <input type="text" class="bs-input" id="chequeNo" disabled />
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="chequeDate">Cheque Date</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="chequeDate" placeholder="--Select--" disabled />
+                    <button class="btn-lookup" type="button" aria-label="Pick Cheque Date">
                       <i class="bi bi-calendar3"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Bank Details</div>
-                  <div class="fad-field">
-                    <input id="bankDetails" type="text" class="bs-input-text" />
-                  </div>
+                <div class="col">
+                  <label class="label-blue" for="bankDetails">Bank Details</label>
+                  <input type="text" class="bs-input" id="bankDetails" disabled />
                 </div>
               </div>
             </div>
-          </section>
+          </div>
 
-          <section class="card-surface fad-panel" aria-label="Disposal Details (GL)">
-            <div class="fad-panel__header">Disposal Details</div>
-            <div class="fad-panel__body">
-              <div class="fad-form fad-form--wide" role="group" aria-label="GL details">
-                <div class="fad-row">
-                  <div class="fad-label">Control GL Account ID</div>
-                  <div class="fad-field fad-field--lookup-wide">
-                    <input id="controlGlId" type="text" class="bs-input-text fad-short" />
-                    <input id="controlGlName" type="text" class="bs-input-text" aria-label="Control GL account name" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup control GL" title="Lookup">
+          <!-- GL Details Section -->
+          <div class="form-section" data-section="gl-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-journal-text"></i>GL Details
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle GL Details" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="controlGlId">Control GL Account ID</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="controlGlId" disabled />
+                    <input type="text" class="bs-input kairo-product-control__name" id="controlGlName" readonly />
+                    <button class="btn-lookup" type="button" aria-label="Search Control GL">
                       <i class="bi bi-search"></i>
                     </button>
                   </div>
                 </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Profit GL Account ID</div>
-                  <div class="fad-field fad-field--lookup-wide">
-                    <input id="profitGlId" type="text" class="bs-input-text fad-short" />
-                    <input id="profitGlName" type="text" class="bs-input-text" aria-label="Profit GL account name" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup profit GL" title="Lookup">
+                <div class="col">
+                  <label class="label-blue" for="profitGlId">Profit GL Account ID</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="profitGlId" disabled />
+                    <input type="text" class="bs-input kairo-product-control__name" id="profitGlName" readonly />
+                    <button class="btn-lookup" type="button" aria-label="Search Profit GL">
                       <i class="bi bi-search"></i>
                     </button>
-                  </div>
-                </div>
-
-                <div class="fad-row">
-                  <div class="fad-label">Loss GL Account ID</div>
-                  <div class="fad-field fad-field--lookup-wide">
-                    <input id="lossGlId" type="text" class="bs-input-text fad-short" />
-                    <input id="lossGlName" type="text" class="bs-input-text" aria-label="Loss GL account name" />
-                    <button type="button" class="fad-lookup bs-btn" aria-label="Lookup loss GL" title="Lookup">
-                      <i class="bi bi-search"></i>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="fad-row fad-row--two">
-                  <div class="fad-label">Book Value</div>
-                  <div class="fad-field">
-                    <input id="bookValue" type="text" class="bs-input-number fad-short" />
-                  </div>
-
-                  <div class="fad-label">Depreciation Applied Upto</div>
-                  <div class="fad-field">
-                    <input id="depAppliedUpto" type="text" class="bs-input-text fad-short" />
-                  </div>
-                </div>
-
-                <div class="fad-row fad-row--two">
-                  <div class="fad-label">No. Of Items On Hand</div>
-                  <div class="fad-field">
-                    <input id="itemsOnHand" type="text" class="bs-input-number fad-short" />
-                  </div>
-
-                  <div class="fad-label">Asset Type</div>
-                  <div class="fad-field">
-                    <input id="assetType" type="text" class="bs-input-text fad-short" />
-                  </div>
-                </div>
-
-                <div class="fad-divider" aria-hidden="true"></div>
-
-                <div class="row g-2">
-                  <div class="col-12 col-lg-4">
-                    <div class="row g-2">
-                      <div class="col-6">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="bs-label" for="createdBy">Created By</label>
-                          <input id="createdBy" type="text" class="bs-input-text" />
-                        </div>
-                      </div>
-                      <div class="col-6">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="bs-label" for="createdOn">Created On</label>
-                          <input id="createdOn" type="text" class="bs-input-text" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-4">
-                    <div class="row g-2">
-                      <div class="col-6">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="bs-label" for="modifiedBy">Modified By</label>
-                          <input id="modifiedBy" type="text" class="bs-input-text" />
-                        </div>
-                      </div>
-                      <div class="col-6">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="bs-label" for="modifiedOn">Modified On</label>
-                          <input id="modifiedOn" type="text" class="bs-input-text" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-4">
-                    <div class="row g-2">
-                      <div class="col-6">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="bs-label" for="supervisedBy">Supervised By</label>
-                          <input id="supervisedBy" type="text" class="bs-input-text" />
-                        </div>
-                      </div>
-                      <div class="col-6">
-                        <div class="cbs-field cm-compact-field">
-                          <label class="bs-label" for="supervisedOn">Supervised On</label>
-                          <input id="supervisedOn" type="text" class="bs-input-text" />
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
               </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="lossGlId">Loss GL Account ID</label>
+                  <div class="kairo-product-control">
+                    <input type="text" class="bs-input kairo-product-control__id" id="lossGlId" disabled />
+                    <input type="text" class="bs-input kairo-product-control__name" id="lossGlName" readonly />
+                    <button class="btn-lookup" type="button" aria-label="Search Loss GL">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="bookValue">Book Value</label>
+                  <input type="text" class="bs-input" id="bookValue" readonly />
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="depAppliedUpto">Depreciation Applied Upto</label>
+                  <input type="text" class="bs-input" id="depAppliedUpto" readonly />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="itemsOnHand">No. Of Items On Hand</label>
+                  <input type="text" class="bs-input" id="itemsOnHand" readonly />
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="assetType">Asset Type</label>
+                  <input type="text" class="bs-input" id="assetType" readonly />
+                </div>
+                <div class="col"></div>
+              </div>
             </div>
-          </section>
+          </div>
+
+          <!-- Behind The Scene Section -->
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-gear"></i>Behind The Scene
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell">
+                  <span class="audit-label">Created By</span>
+                  <span class="audit-value" id="createdBy" data-field="createdBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified By</span>
+                  <span class="audit-value" id="modifiedBy" data-field="modifiedBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised By</span>
+                  <span class="audit-value" id="supervisedBy" data-field="supervisedBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Created On</span>
+                  <span class="audit-value" id="createdOn" data-field="createdOn"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified On</span>
+                  <span class="audit-value" id="modifiedOn" data-field="modifiedOn"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised On</span>
+                  <span class="audit-value" id="supervisedOn" data-field="supervisedOn"></span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-        <div class="fad-actions-top" aria-label="Record navigation">
-          <button type="button" class="fad-nav" aria-label="Previous record" title="Previous">
-            <i class="bi bi-arrow-left"></i>
+      <!-- Action Panel -->
+      <div class="action-panel" aria-label="Form actions">
+        <div class="action-buttons">
+          <button type="button" class="btn-action btn-view" data-action="view">
+            <i class="bi bi-eye"></i>View
           </button>
-          <button type="button" class="fad-nav" aria-label="Next record" title="Next">
-            <i class="bi bi-arrow-right"></i>
+          <button type="button" class="btn-action btn-add" data-action="add" disabled>
+            <i class="bi bi-plus-lg"></i>Add
+          </button>
+          <button type="button" class="btn-action btn-edit" data-action="edit" disabled>
+            <i class="bi bi-pencil-square"></i>Edit
+          </button>
+          <button type="button" class="btn-action btn-delete" data-action="delete" disabled>
+            <i class="bi bi-trash"></i>Delete
+          </button>
+          <button type="button" class="btn-action btn-save" data-action="save" disabled>
+            <i class="bi bi-floppy"></i>Save
+          </button>
+          <button type="button" class="btn-action btn-cancel" data-action="cancel">
+            <i class="bi bi-x-circle"></i>Cancel
           </button>
         </div>
+      </div>
+    </main>
 
-        <div class="cm-legacy-actions__group">
-          <p class="cm-legacy-actions__title">Actions</p>
-          <button type="button" class="cm-shell__action">View</button>
-          <button type="button" class="cm-shell__action" disabled>Add</button>
-          <button type="button" class="cm-shell__action" disabled>Edit</button>
-          <button type="button" class="cm-shell__action" disabled>Save</button>
-          <button type="button" class="cm-shell__action" disabled>Cancel</button>
-        </div>
-      </aside>
-    </form>
+    <!-- Message Panel -->
+    <div class="am-message-panel" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span id="fadToast"></span>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../assets/js/environment.js"></script>
+  <script src="../../../assets/js/config.js"></script>
+  <script src="../../../assets/js/auth/auth.config.js"></script>
+  <script src="../../../assets/js/auth/auth.service.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+  <script>
+    (function() {
+      // Section toggle functionality
+      document.querySelectorAll('[data-section-toggle]').forEach(function(header) {
+        header.addEventListener('click', function() {
+          const section = header.closest('.form-section');
+          const content = section.querySelector('[data-section-content]');
+          const toggleBtn = header.querySelector('.section-toggle-btn');
+          const icon = toggleBtn?.querySelector('i');
+          
+          if (section.classList.contains('collapsed')) {
+            section.classList.remove('collapsed');
+            if (content) content.hidden = false;
+            if (icon) icon.className = 'bi bi-chevron-up';
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            section.classList.add('collapsed');
+            if (content) content.hidden = true;
+            if (icon) icon.className = 'bi bi-chevron-down';
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 
 </html>
