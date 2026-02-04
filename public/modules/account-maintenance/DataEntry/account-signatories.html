@@ -1,24 +1,24 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Signatories</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="account-signatories.css?v=20250128g" />
-  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201" />
 </head>
 <body>
-  <div class="asg-window">
+  <div class="window asg-window">
     <div class="asg-title-bar" role="banner" aria-label="Window title bar">
       <div class="asg-title-bar__left">
         <i class="bi bi-people asg-title-bar__icon" aria-hidden="true"></i>
         <span class="asg-title-bar__text">Account Signatories</span>
       </div>
       <div class="asg-title-bar__right" role="toolbar" aria-label="Window controls">
-        <button class="asg-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="asg-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="asg-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -55,7 +55,7 @@
 
               <div class="asg-field">
                 <label class="asg-label asg-label--blue am-label" for="signatoryType">Signatory Type</label>
-                <select id="signatoryType" name="signatoryType" class="asg-select bs-select am-select">
+                <select id="signatoryType" name="signatoryType" class="asg-select bs-select form-control am-select">
                   <option value="">Select...</option>
                 </select>
               </div>
@@ -249,6 +249,95 @@
   <script src="../../../assets/js/services/account/AccountService.js"></script>
   <script src="dataentry-utils.js"></script>
   <script src="account-signatories.js?v=20250128n"></script>
+
+  <!-- Window Controls & Blur Behavior -->
+  <script>
+    (function() {
+      function notifyParentFormOpened() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleOpened',
+              source: 'Account Signatories'
+            }, '*');
+          }
+        } catch (error) {
+          console.error('Error notifying parent of form open:', error);
+        }
+      }
+
+      function closeChildForm() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleClosed',
+              source: 'Account Signatories'
+            }, '*');
+          } else {
+            window.close();
+          }
+        } catch (error) {
+          console.error('Error closing form:', error);
+        }
+      }
+
+      function handleWindowAction(action, btn) {
+        const windowEl = document.querySelector('.window');
+        
+        switch (action) {
+          case 'refresh':
+            document.querySelectorAll('[class*="invalid"]').forEach(el => {
+              el.classList.remove(...Array.from(el.classList).filter(c => c.includes('invalid')));
+            });
+            window.location.reload();
+            break;
+
+          case 'maximize':
+            if (windowEl) {
+              const isMaximized = windowEl.classList.toggle('maximized');
+              const icon = btn.querySelector('i');
+              if (icon) {
+                icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+              }
+              btn.title = isMaximized ? 'Restore' : 'Maximize';
+              btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+              
+              if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ 
+                  action: 'toggleSidebarForMaximize',
+                  maximize: isMaximized
+                }, '*');
+              }
+            }
+            break;
+
+          case 'close':
+            closeChildForm();
+            break;
+        }
+      }
+
+      function initWindowControls() {
+        document.querySelectorAll('.de-title-btn[data-action]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const action = btn.getAttribute('data-action');
+            handleWindowAction(action, btn);
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initWindowControls();
+          notifyParentFormOpened();
+        });
+      } else {
+        initWindowControls();
+        notifyParentFormOpened();
+      }
+    })();
+  </script>
 </body>
 </html>
 
