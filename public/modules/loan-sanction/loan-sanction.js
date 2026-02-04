@@ -5,25 +5,150 @@ let currentSanction = null;
 // Initialize form
 document.addEventListener('DOMContentLoaded', () => {
     initializeForm();
+    initializeSidebar();
     attachEventListeners();
 });
 
 function initializeForm() {
     // Set default date to today
     const today = new Date().toISOString().split('T')[0];
-    document.getElementById('applicationDate').value = today;
+    const appDateField = document.getElementById('applicationDate');
+    if (appDateField) appDateField.value = today;
+}
+
+// ========================================================================
+// SIDEBAR FUNCTIONALITY
+// ========================================================================
+function initializeSidebar() {
+    // Sidebar toggle (collapse/expand)
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('main-sidebar');
+    
+    if (sidebarToggle && sidebar) {
+        sidebarToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            sidebar.classList.toggle('collapsed');
+            const isExpanded = !sidebar.classList.contains('collapsed');
+            sidebarToggle.setAttribute('aria-expanded', isExpanded);
+        });
+    }
+    
+    // Nav header toggle (expand/collapse sections)
+    const navHeaders = document.querySelectorAll('.nav-header--card');
+    navHeaders.forEach(header => {
+        header.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Expand sidebar if collapsed
+            if (sidebar && sidebar.classList.contains('collapsed')) {
+                sidebar.classList.remove('collapsed');
+            }
+            
+            const section = this.closest('.nav-section--card');
+            const navItems = section ? section.querySelector('.nav-items--card') : null;
+            
+            if (section && navItems) {
+                section.classList.toggle('expanded');
+                navItems.classList.toggle('is-visible');
+            }
+        });
+    });
+    
+    // Sidebar item clicks - open modals or switch sections
+    const sidebarItems = document.querySelectorAll('.sidebar-item--enhanced[data-section]');
+    sidebarItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Update active state
+            sidebarItems.forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Get section and open corresponding modal
+            const section = this.getAttribute('data-section');
+            openSectionModal(section);
+        });
+    });
+    
+    // Section header toggle (form sections)
+    const sectionHeaders = document.querySelectorAll('.section-header[data-section-toggle]');
+    sectionHeaders.forEach(header => {
+        header.addEventListener('click', function() {
+            const section = this.closest('.form-section');
+            if (section) {
+                section.classList.toggle('collapsed');
+                const icon = this.querySelector('.section-toggle-btn i');
+                if (icon) {
+                    icon.classList.toggle('bi-chevron-up');
+                    icon.classList.toggle('bi-chevron-down');
+                }
+            }
+        });
+    });
+}
+
+// Open section modal based on sidebar item click
+function openSectionModal(section) {
+    console.log('[LoanSanction] Opening modal for section:', section);
+    
+    let modalId = null;
+    
+    switch(section) {
+        case 'dataentry':
+            // Main form - no modal, just scroll to top
+            document.querySelector('.form-content')?.scrollTo(0, 0);
+            return;
+        case 'schedule':
+            modalId = 'scheduleModal';
+            break;
+        case 'charges':
+            modalId = 'chargesModal';
+            break;
+        case 'collateral':
+            modalId = 'collateralModal';
+            break;
+        case 'guarantor':
+            modalId = 'guarantorModal';
+            break;
+        default:
+            console.warn('[LoanSanction] Unknown section:', section);
+            return;
+    }
+    
+    if (modalId) {
+        const modalElement = document.getElementById(modalId);
+        if (modalElement) {
+            const modal = new bootstrap.Modal(modalElement);
+            modal.show();
+        } else {
+            console.log('[LoanSanction] Modal not found:', modalId, '- functionality to be implemented');
+            alert(`${section.charAt(0).toUpperCase() + section.slice(1)} functionality - to be implemented`);
+        }
+    }
 }
 
 function attachEventListeners() {
-    // Section dropdown
-    document.getElementById('sectionDropdown').addEventListener('change', handleSectionChange);
+    // Section dropdown (if exists)
+    const sectionDropdown = document.getElementById('sectionDropdown');
+    if (sectionDropdown) {
+        sectionDropdown.addEventListener('change', handleSectionChange);
+    }
 
     // Action buttons
-    document.getElementById('viewBtn').addEventListener('click', viewSanction);
-    document.getElementById('deviateBtn').addEventListener('click', deviateSanction);
-    document.getElementById('sanctionBtn').addEventListener('click', sanctionApplication);
-    document.getElementById('cancelBtn').addEventListener('click', cancelOperation);
-    document.getElementById('chargesBtn').addEventListener('click', openCharges);
+    const viewBtn = document.getElementById('viewBtn');
+    const deviateBtn = document.getElementById('deviateBtn');
+    const sanctionBtn = document.getElementById('sanctionBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const chargesBtn = document.getElementById('chargesBtn');
+    
+    if (viewBtn) viewBtn.addEventListener('click', viewSanction);
+    if (deviateBtn) deviateBtn.addEventListener('click', deviateSanction);
+    if (sanctionBtn) sanctionBtn.addEventListener('click', sanctionApplication);
+    if (cancelBtn) cancelBtn.addEventListener('click', cancelOperation);
+    if (chargesBtn) chargesBtn.addEventListener('click', openCharges);
 }
 
 // Section Change Handler

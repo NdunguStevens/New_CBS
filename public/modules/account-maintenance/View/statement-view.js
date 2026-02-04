@@ -58,6 +58,30 @@
     return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
+  // Format currency with color coding for positive (green) and negative (red in brackets)
+  function formatCurrencyColored(value, isHTML) {
+    const num = parseFloat(value);
+    if (isNaN(num)) return isHTML ? '<span style="color: #666;">0.00</span>' : '0.00';
+    
+    const formatted = num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    
+    if (isHTML) {
+      if (num < 0) {
+        return '<span style="color: #d32f2f; font-weight: 500;">(' + formatted.replace('-', '') + ')</span>';
+      } else if (num > 0) {
+        return '<span style="color: #388e3c; font-weight: 500;">' + formatted + '</span>';
+      } else {
+        return '<span style="color: #666;">0.00</span>';
+      }
+    } else {
+      if (num < 0) {
+        return '(' + formatted.replace('-', '') + ')';
+      } else {
+        return formatted;
+      }
+    }
+  }
+
   // Format date value from API (ISO string or Date) to display format
   function formatDateValue(dateVal) {
     if (!dateVal) return '';
@@ -329,7 +353,7 @@
     tbody.innerHTML = '';
 
     if (!rows || rows.length === 0) {
-      tbody.innerHTML = '<tr class="sv-empty-row"><td colspan="7" style="text-align:center;padding:40px;color:#64748b;">No transactions found for the selected period.</td></tr>';
+      tbody.innerHTML = '<tr class="sv-empty-row"><td colspan="9" style="text-align:center;padding:40px;color:#64748b;">No transactions found for the selected period.</td></tr>';
       if (recordCount) recordCount.textContent = '0 records';
       console.log('[StatementView] No rows to display');
       return;
@@ -358,19 +382,218 @@
         console.log('[StatementView] Row 0 mapped:', {date: dateVal, valueDate: valueDate, particulars: particulars, debit: debit, credit: credit, balance: balance});
       }
 
+      // Check if this is Opening or Closing Balance row
+      var isBalanceRow = (particulars && (
+        particulars.toLowerCase().includes('opening balance') || 
+        particulars.toLowerCase().includes('closing balance')
+      ));
+
+      // Store trxBatchID and RowID in hidden columns
+      var batchID = row.trxBatchID || '';
+      var rowID = row.RowID || row.TrxRowID || row.TransRowID || '';
+
       tr.innerHTML = 
         '<td><input type="checkbox" /></td>' +
+        '<td style="display:none;">' + batchID + '</td>' +
         '<td>' + (dateVal || '-') + '</td>' +
         '<td>' + (valueDate || '-') + '</td>' +
         '<td>' + (particulars || '-') + '</td>' +
-        '<td class="sv-debit" style="text-align:right;">' + (debit > 0 ? formatCurrency(debit) : '') + '</td>' +
-        '<td class="sv-credit" style="text-align:right;">' + (credit > 0 ? formatCurrency(credit) : '') + '</td>' +
-        '<td class="sv-balance">' + formatCurrency(balance) + '</td>';
+        '<td class="sv-debit" style="text-align:right;">' + formatCurrencyColored(debit, true) + '</td>' +
+        '<td class="sv-credit" style="text-align:right;">' + formatCurrencyColored(credit, true) + '</td>' +
+        '<td class="sv-balance" style="text-align:right;">' + formatCurrencyColored(balance, true) + '</td>' +
+        '<td style="display:none;">' + rowID + '</td>';
+
+      // Add double-click handler for non-balance rows
+      if (!isBalanceRow) {
+        tr.style.cursor = 'pointer';
+        tr.addEventListener('dblclick', function(event) {
+          handleRowDoubleClick(event);
+        });
+      } else {
+        tr.style.opacity = '0.7';
+      }
+
       tbody.appendChild(tr);
     });
 
     if (recordCount) recordCount.textContent = rows.length + ' records';
     console.log('[StatementView] Grid populated with', rows.length, 'rows');
+  }
+
+  // HANDLE ROW DOUBLE-CLICK - Show Batch Transaction Details
+  function handleRowDoubleClick(event) {
+    var tr = event.currentTarget;
+    console.log('[StatementView] Row double-clicked');
+
+    var state = getParentState();
+    
+    // Get batchID from hidden column (index 1)
+    var batchID = tr.cells[1] ? tr.cells[1].textContent.trim() : '';
+    
+    // Get date from column (index 2 after adding hidden column)
+    var trxDateDisplay = tr.cells[2] ? tr.cells[2].textContent.trim() : '';
+    
+    // Get rowID from hidden column (index 8 - last hidden column)
+    var trxRowID = tr.cells[8] ? tr.cells[8].textContent.trim() : '';
+    
+    // Convert display date (DD-Mon-YYYY) to SQL format (YYYY-MM-DD)
+    var trxDate = '';
+    if (trxDateDisplay) {
+      var dateObj = parseDateDisplay(trxDateDisplay);
+      if (dateObj) {
+        trxDate = formatDateApi(dateObj);
+      }
+    }
+
+    if (!batchID) {
+      console.warn('[StatementView] No BatchID found in row');
+      showError('No batch information available for this transaction.');
+      return;
+    }
+
+    var requestData = {
+      OurBranchID: state.OurBranchID || '',
+      BatchID: batchID,
+      ModuleID: 1500,
+      TrxDate: trxDate,
+      TrxRowID: trxRowID
+    };
+
+    console.log('[StatementView] Fetching batch transaction list:', requestData);
+    showBatchDetailsModal(requestData);
+  }
+
+  // SHOW BATCH DETAILS MODAL
+  function showBatchDetailsModal(requestData) {
+    showLoader('Loading batch transaction details...');
+
+    if (!window.AccountService || typeof window.AccountService.getBatchTrxList !== 'function') {
+      hideLoader();
+      showError('BatchTrxList service is not available.');
+      return;
+    }
+
+    window.AccountService.getBatchTrxList(requestData)
+      .then(function(response) {
+        hideLoader();
+        console.log('[StatementView] Batch details response:', response);
+
+        if (!response || response.success === false) {
+          showError(response.message || 'Failed to load batch transaction details.');
+          return;
+        }
+
+        var details = [];
+        if (Array.isArray(response.Details)) {
+          details = response.Details;
+        } else if (response.data && Array.isArray(response.data.Details)) {
+          details = response.data.Details;
+        } else if (Array.isArray(response.data)) {
+          details = response.data;
+        } else if (Array.isArray(response)) {
+          details = response;
+        }
+
+        displayBatchDetailsModal(details, requestData.BatchID);
+      })
+      .catch(function(err) {
+        hideLoader();
+        console.error('[StatementView] Error fetching batch details:', err);
+        showError('Error loading batch transaction details: ' + (err.message || err));
+      });
+  }
+
+  // DISPLAY BATCH DETAILS IN MODAL
+  function displayBatchDetailsModal(details, batchID) {
+    // Create modal HTML
+    var modalHTML = `
+      <div class="modal fade show" id="batchDetailsModal" tabindex="-1" style="display: block; background: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="max-width: 95vw; width: 95vw;">
+          <div class="modal-content" style="height: 85vh; display: flex; flex-direction: column;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #4a7c95 0%, #3d6a80 100%); color: white; flex-shrink: 0;">
+              <h5 class="modal-title"><i class="bi bi-list-ul me-2"></i>Batch Transaction Details - ${batchID}</h5>
+              <button type="button" class="btn-close btn-close-white" onclick="document.getElementById('batchDetailsModal').remove()"></button>
+            </div>
+            <div class="modal-body" style="padding: 20px; overflow-y: auto; flex-grow: 1;">
+              ${details.length === 0 ? '<p class="text-center text-muted">No transaction details found.</p>' : generateBatchDetailsTable(details)}
+            </div>
+            <div class="modal-footer" style="flex-shrink: 0; border-top: 1px solid #dee2e6;">
+              <button type="button" class="btn btn-secondary" onclick="document.getElementById('batchDetailsModal').remove()">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Remove existing modal if any
+    var existingModal = document.getElementById('batchDetailsModal');
+    if (existingModal) existingModal.remove();
+
+    // Insert modal into DOM
+    document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+    console.log('[StatementView] Batch details modal displayed with', details.length, 'records');
+  }
+
+  // GENERATE BATCH DETAILS TABLE
+  function generateBatchDetailsTable(details) {
+    if (!details || details.length === 0) {
+      return '<p class="text-center text-muted">No details available.</p>';
+    }
+
+    // Get all unique keys from the first object
+    var keys = Object.keys(details[0]);
+    
+    var html = `
+      <div class="table-responsive">
+        <table class="table table-sm table-hover table-bordered">
+          <thead class="table-light" style="position: sticky; top: 0; background: #f8f9fa; z-index: 10;">
+            <tr>`;
+    
+    // Generate headers
+    keys.forEach(function(key) {
+      var displayKey = key.replace(/([A-Z])/g, ' $1').trim(); // Add spaces before capitals
+      html += `<th style="white-space: nowrap; padding: 10px;">${displayKey}</th>`;
+    });
+    
+    html += `</tr></thead><tbody>`;
+    
+    // Generate rows
+    details.forEach(function(row) {
+      html += '<tr>';
+      keys.forEach(function(key) {
+        var value = row[key];
+        var cellContent = '';
+        var isNumeric = false;
+        
+        // Format value based on type
+        if (value === null || value === undefined) {
+          cellContent = '-';
+        } else if (typeof value === 'number') {
+          // Check if it looks like a currency value
+          if (key.toLowerCase().includes('amount') || key.toLowerCase().includes('debit') || key.toLowerCase().includes('credit') || 
+              key.toLowerCase().includes('balance') || key.toLowerCase().includes('closing')) {
+            cellContent = formatCurrencyColored(value, true);
+            isNumeric = true;
+          } else {
+            cellContent = value;
+          }
+        } else if (typeof value === 'string' && value.match(/^\d{4}-\d{2}-\d{2}/)) {
+          // Format date strings
+          cellContent = formatDateValue(value);
+        } else {
+          cellContent = value;
+        }
+        
+        var textAlign = isNumeric ? 'text-align: right;' : '';
+        html += `<td style="padding: 8px; white-space: nowrap; ${textAlign}">${cellContent}</td>`;
+      });
+      html += '</tr>';
+    });
+    
+    html += '</tbody></table></div>';
+    
+    return html;
   }
 
   // PRINT STATEMENT
