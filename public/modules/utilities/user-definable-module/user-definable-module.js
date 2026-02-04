@@ -82,6 +82,10 @@ function selectModule(index) {
 
 function loadModuleTable() {
     const tbody = document.getElementById('moduleTableBody');
+    if (!tbody) {
+        console.warn('[user-definable-module] loadModuleTable: #moduleTableBody not found — skipping table render');
+        return;
+    }
     tbody.innerHTML = '';
 
     if (moduleConfigData.length === 0) {

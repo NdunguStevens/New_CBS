@@ -34,6 +34,11 @@
   }
 
   function formatSmallDateTime(date = new Date()) {
+    // Use GlobalUtils for consistent date formatting
+    if (window.GlobalUtils?.formatDateTime) {
+      return window.GlobalUtils.formatDateTime(date);
+    }
+    // Fallback if GlobalUtils not available
     const pad = (n) => String(n).padStart(2, '0');
     return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
@@ -186,20 +191,57 @@
   }
 
   function showToast(message, variant = 'success') {
-    if (window.Swal) {
-      const icon = variant === 'success' ? 'success' : variant === 'danger' ? 'error' : variant === 'warning' ? 'warning' : 'info';
-      window.Swal.fire({
-        icon,
-        title: message,
-        timer: 2500,
-        showConfirmButton: false,
-        position: 'top-end',
-        toast: true,
-        timerProgressBar: true
-      });
-    } else {
-      alert(message);
+    // Always use kairo-toast which has proper CSS styling
+    let container = qs('.kairo-toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'kairo-toast-container';
+      document.body.appendChild(container);
     }
+    
+    // Remove any existing toasts - only show one at a time
+    container.querySelectorAll('.kairo-toast').forEach(existingToast => {
+      existingToast.classList.remove('is-show');
+      setTimeout(() => existingToast.remove(), 200);
+    });
+    
+    const variantClass = variant === 'danger' || variant === 'warning' ? 'kairo-toast--danger' 
+                       : variant === 'success' ? 'kairo-toast--success' 
+                       : '';
+    
+    const titleText = variant === 'danger' ? 'Error' 
+                    : variant === 'warning' ? 'Warning' 
+                    : variant === 'success' ? 'Success' 
+                    : 'Info';
+    
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast ${variantClass}`;
+    toast.innerHTML = `
+      <div class="kairo-toast__title">
+        <span>${titleText}</span>
+        <button class="kairo-toast__close" type="button">&times;</button>
+      </div>
+      <div class="kairo-toast__body">${message}</div>
+    `;
+    
+    container.appendChild(toast);
+    
+    // Show animation - use setTimeout to ensure DOM is ready
+    setTimeout(() => toast.classList.add('is-show'), 10);
+    
+    // Close button
+    toast.querySelector('.kairo-toast__close')?.addEventListener('click', () => {
+      toast.classList.remove('is-show');
+      setTimeout(() => toast.remove(), 200);
+    });
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+      toast.classList.remove('is-show');
+      setTimeout(() => toast.remove(), 200);
+    }, 5000);
+    
+    console.log(`[FixedAssetMaintenance] Toast (${variant}): ${message}`);
   }
 
   function normalizeDateInput(value) {

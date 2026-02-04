@@ -18,6 +18,8 @@
     officerMode: MODES.VIEW,
     branchMode: MODES.VIEW,
     branchGridAction: null, // Track current grid action: null, 'new', 'alter'
+    branchAssignedRows: [], // Array of assigned branch records
+    selectedBranchRowIndex: -1, // Index of selected row for alter/remove
     isBusy: false,
     hasLoaded: false,
     recordNotFound: false,
@@ -118,7 +120,8 @@
 
     // Cancel: enabled in edit modes, when viewing data, or when an Officer ID is present.
     // (User may type/search an ID and want to cancel/clear without loading.)
-    setButtonDisabled(cancel, !(isEditable || isViewingData || hasOfficerIdInput));
+    const shouldEnableCancel = isEditable || isViewingData || hasOfficerIdInput;
+    setButtonDisabled(cancel, !shouldEnableCancel);
 
     // Delete: only when record is loaded in VIEW mode
     setButtonDisabled(del, !isViewingData);
@@ -380,14 +383,14 @@
       const payload = {
         WhereStmt: whereClause || "",
         TableID: "OfficerID",
-        RefID: null,
+        RefID: "",
         PrevOrNext: 0,
         AdvFilterString: `BankID = '${ctx.BankID}'`,
         OperatorID: ctx.OperatorID,
-        ModuleID: 2090,
+        ModuleID: 0,
         OurBranchID: ctx.OurBranchID,
-        SearchKey: null,
-        LanguageID: window.Environment?.languageID || 'en'
+        SearchKey: "",
+        LanguageID: "ENG"
       };
 
       console.log('[OfficerSearch] Sending p_GetSearchResult payload:', payload);
@@ -592,6 +595,71 @@
     } catch (e) {
       console.error("[DesignationDropdown] Error loading options:", e);
       console.error("[DesignationDropdown] Error stack:", e.stack);
+    }
+  }
+
+  async function loadPeriodDropdown() {
+    try {
+      console.log("[PeriodDropdown] Starting load...");
+      
+      const baPeriodSelect = qs("#BaPeriod");
+      const mainPeriodSelect = qs("#Period");
+      
+      if (!baPeriodSelect && !mainPeriodSelect) {
+        console.warn("[PeriodDropdown] No period select elements found");
+        return;
+      }
+
+      // Use LookupService to fetch PaymentFrequencyID options
+      if (!window.LookupService) {
+        console.warn("[PeriodDropdown] LookupService not available");
+        return;
+      }
+
+      console.log("[PeriodDropdown] Calling LookupService for PaymentFrequencyID options...");
+      
+      const options = await window.LookupService.getSystemCodeOptions("PaymentFrequencyID");
+
+      console.log("[PeriodDropdown] LookupService returned options:", options);
+
+      // Populate both dropdowns
+      const defaultOption = '<option value="">--Select--</option>';
+      
+      if (baPeriodSelect) {
+        baPeriodSelect.innerHTML = defaultOption;
+      }
+      if (mainPeriodSelect) {
+        mainPeriodSelect.innerHTML = defaultOption;
+      }
+
+      // Add options to both
+      if (options && options.length > 0) {
+        options.forEach((opt) => {
+          if (baPeriodSelect) {
+            const option1 = document.createElement('option');
+            option1.value = opt.value;
+            option1.textContent = `${opt.value} - ${opt.label}`;
+            baPeriodSelect.appendChild(option1);
+          }
+          if (mainPeriodSelect) {
+            const option2 = document.createElement('option');
+            option2.value = opt.value;
+            option2.textContent = `${opt.value} - ${opt.label}`;
+            mainPeriodSelect.appendChild(option2);
+          }
+        });
+        console.log("[PeriodDropdown] Successfully loaded", options.length, "options");
+      } else {
+        console.warn("[PeriodDropdown] No options returned from LookupService");
+      }
+      
+      // Ensure main Period stays disabled (read-only display only)
+      if (mainPeriodSelect) {
+        mainPeriodSelect.disabled = true;
+      }
+    } catch (e) {
+      console.error("[PeriodDropdown] Error loading options:", e);
+      console.error("[PeriodDropdown] Error stack:", e.stack);
     }
   }
 
@@ -814,6 +882,15 @@
         console.log(`[OfficerApply] Element #${id} not found`);
         return;
       }
+      const strVal = val == null ? "" : String(val);
+      
+      // Handle span elements (Behind The Scene fields) - use textContent
+      if (el.tagName === "SPAN") {
+        el.textContent = strVal;
+        console.log(`[OfficerApply] Set #${id} (span) textContent = "${strVal}"`);
+        return;
+      }
+      
       if (el.type === "checkbox") {
         const v = val;
         const s = v == null ? "" : String(v).trim().toLowerCase();
@@ -821,7 +898,6 @@
         console.log(`[OfficerApply] Set #${id} (checkbox) = ${el.checked}, input val=${val}`);
       }
       else {
-        const strVal = val == null ? "" : String(val);
         el.value = strVal;
         
         // If this is a Flatpickr date field (type=hidden with _flatpickr property)
@@ -1111,18 +1187,8 @@
   }
 
   function renderBranchAssignmentsGrid(rows) {
-    const countEl = qs('#baRecordCount');
-    if (countEl) countEl.textContent = `${(rows && rows.length) || 0} records`;
-
-    const table = qs('.om-ba-grid table tbody');
-    if (!table) return;
-
-    if (!rows || rows.length === 0) {
-      table.innerHTML = '<tr><td colspan="5" style="color:#666; padding: 10px;">No records to display.</td></tr>';
-      return;
-    }
-
-    table.innerHTML = rows.map(row => {
+    // Convert API rows to state format and store in branchAssignedRows
+    state.branchAssignedRows = (rows || []).map(row => {
       // Handle field names from t_AccountOfficerDetail
       const branchId = getCaseInsensitive(row, 'AssignedBranchID', 'BranchID', 'OurBranchID') || '';
       
@@ -1135,18 +1201,39 @@
       
       const period = getCaseInsensitive(row, 'RestrictedPeriodID', 'Period', 'RestrictedPeriod', 'PeriodID') || '';
       const noOfLoans = getCaseInsensitive(row, 'NoOfLoans', 'NoOFLoans', 'LoanCount') || '0';
-      const amount = formatAmount(getCaseInsensitive(row, 'RestrictedAmount', 'FixedAmount', 'Amount') || '0');
+      const fixedAmount = formatAmount(getCaseInsensitive(row, 'RestrictedAmount', 'FixedAmount', 'Amount') || '0');
+      
+      // Audit fields for Behind The Scene
+      const createdBy = getCaseInsensitive(row, 'CreatedBy', 'CREATEDBY') || '';
+      const createdOn = getCaseInsensitive(row, 'CreatedOn', 'CREATEDON') || '';
+      const modifiedBy = getCaseInsensitive(row, 'ModifiedBy', 'MODIFIEDBY') || '';
+      const modifiedOn = getCaseInsensitive(row, 'ModifiedOn', 'MODIFIEDON') || '';
+      const supervisedBy = getCaseInsensitive(row, 'SupervisedBy', 'SUPERVISEDBY') || '';
+      const supervisedOn = getCaseInsensitive(row, 'SupervisedOn', 'SUPERVISEDON') || '';
 
-      return `
-        <tr>
-          <td>${branchId}</td>
-          <td>${branchName}</td>
-          <td>${period}</td>
-          <td>${noOfLoans}</td>
-          <td>${amount}</td>
-        </tr>
-      `;
-    }).join('');
+      return {
+        branchId,
+        branchName,
+        period,
+        periodText: period, // Will be updated if we have dropdown labels
+        noOfLoans,
+        fixedAmount,
+        createdBy,
+        createdOn,
+        modifiedBy,
+        modifiedOn,
+        supervisedBy,
+        supervisedOn,
+        isNew: false,      // Loaded from DB, not new
+        isAltered: false   // Initially unaltered
+      };
+    });
+    
+    // Reset selection
+    state.selectedBranchRowIndex = -1;
+    
+    // Use the unified grid rendering function
+    renderBranchAssignedGrid();
   }
 
   async function fetchOfficer(officerId, direction = 0, options = {}) {
@@ -1279,9 +1366,17 @@
       return `${m[2]}/${m[3]}/${m[1]} 00:00:00`;
     };
 
-    const officerId = qs("#OfficerId")?.value?.trim() || "";
-    const createdByExisting = qs("#CreatedBy")?.value?.trim() || "";
-    const createdOnExistingRaw = qs("#CreatedOn")?.value?.trim() || "";
+    // Helper to get value from input or textContent from span
+    const getFieldValue = (id) => {
+      const el = qs(`#${id}`);
+      if (!el) return "";
+      if (el.tagName === "SPAN") return el.textContent?.trim() || "";
+      return el.value?.trim() || "";
+    };
+
+    const officerId = getFieldValue("OfficerId");
+    const createdByExisting = getFieldValue("CreatedBy");
+    const createdOnExistingRaw = getFieldValue("CreatedOn");
     const createdOnExisting = createdOnExistingRaw ? ymdToMdyStartOfDay(createdOnExistingRaw) : "";
 
     const joinedDateInput = qs("#JoinedOn")?.value?.trim() || "";
@@ -1316,7 +1411,7 @@
       CreatedOn: createdOnExisting || formatMDYHMS(now),
       ModifiedBy: ctx.OperatorID,
       ModifiedOn: formatMDYHMS(now),
-      SupervisedBy: qs("#SupervisedBy")?.value?.trim() || "",
+      SupervisedBy: getFieldValue("SupervisedBy"),
       NewRecord: newRecord,
     };
   }
@@ -1325,10 +1420,25 @@
     if (state.officerMode === MODES.VIEW) return;
     if (state.isBusy) return;
 
+    const clientId = qs("#ClientId")?.value?.trim() || "";
     const officerId = qs("#OfficerId")?.value?.trim() || "";
-    if (!officerId) {
-      setToast("Please enter Officer ID", "warning");
-      return;
+    
+    // In ADD mode, Officer ID comes from Client ID; in UPDATE mode, Officer ID is required
+    if (state.officerMode === MODES.ADD) {
+      if (!clientId) {
+        setToast("Please select a Client ID", "warning");
+        return;
+      }
+      // Set Officer ID to Client ID for new records
+      const officerIdInput = qs("#OfficerId");
+      if (officerIdInput) {
+        officerIdInput.value = clientId;
+      }
+    } else {
+      if (!officerId) {
+        setToast("Please enter Officer ID", "warning");
+        return;
+      }
     }
 
     const form = qs("#officers-maintenance-form");
@@ -1353,31 +1463,18 @@
         return;
       }
 
-      // After saving main officer, save branch assignments if they exist
-      const gridTable = qs('.om-ba-grid table tbody');
-      const gridRows = gridTable ? Array.from(gridTable.querySelectorAll('tr')).filter(tr => {
-        const cells = tr.querySelectorAll('td');
-        return cells.length > 0 && cells[0].textContent.trim() !== '' && !cells[0].textContent.includes('No records');
-      }) : [];
-
-      if (gridRows.length > 0) {
-        // Build DetailRecords XML for branch assignments
+      // After saving main officer, save branch assignments if they exist in state
+      if (state.branchAssignedRows && state.branchAssignedRows.length > 0) {
+        // Build DetailRecords XML for branch assignments from state
         let detailXml = '<dt_AccountOfficerDetail>';
-        gridRows.forEach(row => {
-          const cells = row.querySelectorAll('td');
-          if (cells.length >= 5) {
-            const branchId = cells[0].textContent.trim();
-            const period = cells[2].textContent.trim();
-            const loans = cells[3].textContent.trim();
-            const amount = cells[4].textContent.trim();
-            detailXml += `<dt_AccountOfficerDetail>
-              <AssignedBranchID>${escapeXml(branchId)}</AssignedBranchID>
-              <RestrictedPeriodID>${escapeXml(period)}</RestrictedPeriodID>
-              <NoOFLoans>${escapeXml(loans)}</NoOFLoans>
-              <RestrictedAmount>${escapeXml(amount)}</RestrictedAmount>
-              <ButtonMark>A</ButtonMark>
-            </dt_AccountOfficerDetail>`;
-          }
+        state.branchAssignedRows.forEach(row => {
+          detailXml += `<dt_AccountOfficerDetail>
+            <AssignedBranchID>${escapeXml(row.branchId || '')}</AssignedBranchID>
+            <RestrictedPeriodID>${escapeXml(row.period || '')}</RestrictedPeriodID>
+            <NoOFLoans>${escapeXml(row.noOfLoans || '')}</NoOFLoans>
+            <RestrictedAmount>${escapeXml(row.fixedAmount || '')}</RestrictedAmount>
+            <ButtonMark>A</ButtonMark>
+          </dt_AccountOfficerDetail>`;
         });
         detailXml += '</dt_AccountOfficerDetail>';
 
@@ -1459,6 +1556,130 @@
     } catch (e) {
       console.error(e);
       setToast(e?.message || "Error deleting officer.", "danger");
+    } finally {
+      state.isBusy = false;
+      updateActionButtons();
+    }
+  }
+
+  /**
+   * Save branch assignments for the current officer
+   */
+  async function handleSaveBranchAssignments() {
+    if (state.branchMode === MODES.VIEW) return;
+    if (state.isBusy) return;
+
+    const officerId = qs("#OfficerId")?.value?.trim() || "";
+    if (!officerId) {
+      setToast("No officer loaded. Please load an officer first.", "warning");
+      return;
+    }
+
+    if (!state.hasLoaded) {
+      setToast("Please load an officer record first.", "warning");
+      return;
+    }
+
+    state.isBusy = true;
+    updateActionButtons();
+
+    try {
+      await ensureServicesLoaded();
+      const ctx = getContext();
+
+      // Fetch fresh officer data to get current UpdateCount using p_GetAccountOfficerDetail
+      console.log("[BranchSave] Fetching fresh officer data for UpdateCount...");
+      let freshUpdateCount = 0;
+      try {
+        const env = window.Environment || {};
+        const baseUrl = (env.baseUrlCommon || "http://localhost:5059").replace(/\/+$/g, "");
+        const payload = {
+          BankID: ctx.BankID,
+          OfficerID: officerId,
+          OurBranchID: ctx.BankID,  // Required parameter
+          OperatorID: ctx.OperatorID || "SYSTEM"
+        };
+        const envelope = window.CoreApi.makeRequestEnvelope("dbo.p_GetAccountOfficerDetail", payload);
+        const resp = await window.CoreApi.post(`${baseUrl}/api/OldAPI`, envelope);
+        console.log("[BranchSave] Fresh officer response:", resp);
+        if (resp?.success && resp.Details?.length > 0) {
+          const row = resp.Details[0];
+          freshUpdateCount = Number(row.UpdateCount || row.Updatecount || row.UpdateCnt || 0);
+          console.log("[BranchSave] Fresh UpdateCount from DB:", freshUpdateCount);
+        } else {
+          console.warn("[BranchSave] No officer data returned, using cached UpdateCount");
+          freshUpdateCount = state.currentUpdateCount || 0;
+        }
+      } catch (e) {
+        console.warn("[BranchSave] Could not fetch fresh UpdateCount, using cached:", e.message);
+        freshUpdateCount = state.currentUpdateCount || 0;
+      }
+
+      // Build DetailRecords XML - only include NEW or ALTERED records
+      // Unchanged existing records don't need to be sent
+      const changedRows = state.branchAssignedRows.filter(row => row.isNew || row.isAltered);
+      
+      if (changedRows.length === 0) {
+        setToast("No changes to save.", "info");
+        return;
+      }
+      
+      console.log("[BranchSave] Changed rows to save:", changedRows.length);
+      
+      let detailXml = '<dt_AccountOfficerDetail>';
+      changedRows.forEach(row => {
+        // ButtonMark: 'N' for new records, 'A' for altered existing records
+        const buttonMark = row.isNew ? 'N' : 'A';
+        detailXml += `<dt_AccountOfficerDetail>
+          <AssignedBranchID>${escapeXml(row.branchId || '')}</AssignedBranchID>
+          <RestrictedPeriodID>${escapeXml(row.period || '')}</RestrictedPeriodID>
+          <NoOFLoans>${escapeXml(row.noOfLoans || '')}</NoOFLoans>
+          <RestrictedAmount>${escapeXml(row.fixedAmount || '')}</RestrictedAmount>
+          <ButtonMark>${buttonMark}</ButtonMark>
+        </dt_AccountOfficerDetail>`;
+      });
+      detailXml += '</dt_AccountOfficerDetail>';
+
+      const savePayload = {
+        BankID: ctx.BankID,
+        OfficerID: officerId,
+        OperatedBy: ctx.OperatorID,
+        UpdateCount: freshUpdateCount,
+        DetailRecords: detailXml
+      };
+
+      console.log("[BranchSave] Saving branch assignments with payload:");
+      console.log("[BranchSave] OfficerID:", officerId);
+      console.log("[BranchSave] UpdateCount:", freshUpdateCount);
+      console.log("[BranchSave] Total rows:", state.branchAssignedRows.length);
+      console.log("[BranchSave] Changed rows being saved:", changedRows.map(r => ({
+        branchId: r.branchId,
+        isNew: r.isNew,
+        isAltered: r.isAltered
+      })));
+      console.log("[BranchSave] DetailRecords XML:", detailXml);
+      
+      const resp = await window.StaticDataService.addEditAccountOfficerDetail(savePayload);
+      console.log("[BranchSave] API Response:", resp);
+      
+      if (!resp?.success) {
+        setToast(resp?.message || "Failed to save branch assignments.", "danger");
+        return;
+      }
+
+      console.log("[BranchSave] Save successful, reloading branch assignments...");
+      setToast("Branch assignments saved successfully.", "success");
+      setBranchMode(MODES.VIEW);
+      state.branchGridAction = null;
+      state.selectedBranchRowIndex = -1;
+      updateBranchGridButtons();
+      
+      // Reload branch assignments via API to show updated data
+      await fetchBranchAssignmentsViaAPI(officerId);
+      console.log("[BranchSave] Branch assignments reloaded");
+    } catch (e) {
+      console.error("[BranchSave] Error:", e);
+      setToast(e?.message || "Error saving branch assignments.", "danger");
     } finally {
       state.isBusy = false;
       updateActionButtons();
@@ -1548,10 +1769,11 @@
     const pill = qs("[data-page-function-pill]");
     if (pill) pill.textContent = `Mode · ${nextMode}`;
 
-    const officerRoot = qs('[data-om-view="officer"]');
+    const officerRoot = qs('[data-main-form]');
     if (!officerRoot) return;
 
     const isEditable = nextMode === MODES.ADD || nextMode === MODES.UPDATE;
+    const isAddMode = nextMode === MODES.ADD;
 
     qsa("input, select, textarea", officerRoot).forEach((el) => {
       if (el.hasAttribute("data-om-audit")) {
@@ -1559,6 +1781,11 @@
         return;
       }
       if (el.hasAttribute("data-always-enabled")) {
+        // In ADD mode, disable Officer ID field specifically
+        if (isAddMode && (el.id === "OfficerId" || el.id === "OfficerName")) {
+          el.disabled = true;
+          return;
+        }
         el.disabled = false;
         return;
       }
@@ -1566,6 +1793,11 @@
     });
 
     qsa("[data-always-enabled]", officerRoot).forEach((el) => {
+      // In ADD mode, keep Officer ID lookup disabled
+      if (isAddMode && el.id === "btnOfficerLookup") {
+        setButtonDisabled(el, true);
+        return;
+      }
       el.disabled = false;
     });
 
@@ -1585,6 +1817,11 @@
     });
 
     qsa(".kairo-user-control .btn-lookup", officerRoot).forEach((btn) => {
+      // In ADD mode, disable Officer lookup button specifically
+      if (isAddMode && btn.id === "btnOfficerLookup") {
+        setButtonDisabled(btn, true);
+        return;
+      }
       if (btn.hasAttribute("data-always-enabled")) return;
       setButtonDisabled(btn, !isEditable);
     });
@@ -1595,7 +1832,7 @@
   function setBranchMode(nextMode) {
     state.branchMode = nextMode;
 
-    const branchRoot = qs('[data-om-view="branch-assigned"]');
+    const branchRoot = qs('#branchAssignedContainer');
     if (!branchRoot) return;
 
     const isEditable = nextMode === MODES.UPDATE;
@@ -1620,6 +1857,10 @@
       el.disabled = true;
     });
 
+    // Enable/disable BaPeriod dropdown based on mode
+    const baPeriod = qs('#BaPeriod');
+    if (baPeriod) baPeriod.disabled = !isEditable;
+
     // Update grid button states based on mode and current action
     updateBranchGridButtons();
 
@@ -1631,10 +1872,14 @@
 
     const saveBtn = qs('[data-om-ba-action="save"]');
     if (saveBtn) saveBtn.disabled = !isEditable;
+
+    // Toggle Edit button: disabled when editing, enabled when viewing
+    const editBtn = qs('[data-om-ba-action="edit"]');
+    if (editBtn) editBtn.disabled = isEditable;
   }
 
   function updateBranchGridButtons() {
-    const branchRoot = qs('[data-om-view="branch-assigned"]');
+    const branchRoot = qs('#branchAssignedContainer');
     if (!branchRoot) return;
 
     const isEditable = state.branchMode === MODES.UPDATE;
@@ -1720,7 +1965,7 @@
 
         if (nextMode === MODES.ADD) {
           setToast("Adding a new officer record.", "info");
-          clearOfficerForm({ keepOfficerId: true });
+          clearOfficerForm({ keepOfficerId: false });
           // Ensure designation dropdown is loaded for ADD mode
           void loadDesignationDropdown();
           setOfficerMode(nextMode);
@@ -1826,11 +2071,15 @@
 
     baSaveBtn?.addEventListener("click", () => {
       if (state.branchMode === MODES.VIEW) return;
-      setBranchMode(MODES.VIEW);
-      state.branchGridAction = null; // Reset grid action on save
+      void handleSaveBranchAssignments();
     });
 
     baCancelBtn?.addEventListener("click", () => {
+      // Reload original data from officer record
+      const officerId = qs("#OfficerId")?.value?.trim() || "";
+      if (officerId && state.hasLoaded) {
+        void fetchOfficer(officerId, 0, { quiet: true });
+      }
       setBranchMode(MODES.VIEW);
       state.branchGridAction = null; // Reset grid action on cancel
     });
@@ -1843,40 +2092,196 @@
     qs('[data-om-ba-grid="new"]')?.addEventListener("click", () => {
       if (state.branchMode !== MODES.UPDATE) return;
       state.branchGridAction = 'new';
+      state.selectedBranchRowIndex = -1;
+      clearBranchAssignedFilters();
       updateBranchGridButtons();
-      // TODO: Clear form fields for new entry
       console.log('[BranchGrid] New action triggered');
     });
 
     qs('[data-om-ba-grid="alter"]')?.addEventListener("click", () => {
       if (state.branchMode !== MODES.UPDATE) return;
+      if (state.selectedBranchRowIndex < 0) {
+        setToast('Please select a row to alter.', 'warning');
+        return;
+      }
       state.branchGridAction = 'alter';
+      // Load selected row data into filters
+      const row = state.branchAssignedRows[state.selectedBranchRowIndex];
+      if (row) {
+        if (qs('#BaReportingBranch')) qs('#BaReportingBranch').value = row.branchId || '';
+        if (qs('#BaReportingBranchName')) qs('#BaReportingBranchName').value = row.branchName || '';
+        if (qs('#BaPeriod')) qs('#BaPeriod').value = row.period || '';
+        if (qs('#BaNoOfLoans')) qs('#BaNoOfLoans').value = row.noOfLoans || '0';
+        if (qs('#BaFixedAmount')) qs('#BaFixedAmount').value = formatAmount(row.fixedAmount || '0');
+      }
       updateBranchGridButtons();
-      // TODO: Load selected row data into form for alteration
       console.log('[BranchGrid] Alter action triggered');
     });
 
     qs('[data-om-ba-grid="remove"]')?.addEventListener("click", () => {
       if (state.branchMode !== MODES.UPDATE) return;
-      // TODO: Remove selected row from grid
+      if (state.selectedBranchRowIndex < 0) {
+        setToast('Please select a row to remove.', 'warning');
+        return;
+      }
+      // Remove selected row from grid
+      state.branchAssignedRows.splice(state.selectedBranchRowIndex, 1);
+      state.selectedBranchRowIndex = -1;
+      renderBranchAssignedGrid();
+      setToast('Row removed.', 'info');
       console.log('[BranchGrid] Remove action triggered');
     });
 
     qs('[data-om-ba-grid="update"]')?.addEventListener("click", () => {
       if (!state.branchGridAction) return;
-      // TODO: Save the current form data (new or alter)
-      console.log('[BranchGrid] Update action triggered for:', state.branchGridAction);
+      
+      // Validate required fields
+      const branchId = qs('#BaReportingBranch')?.value?.trim() || '';
+      const branchName = qs('#BaReportingBranchName')?.value?.trim() || '';
+      const period = qs('#BaPeriod')?.value || '';
+      const periodText = qs('#BaPeriod')?.selectedOptions?.[0]?.text || period;
+      const noOfLoans = qs('#BaNoOfLoans')?.value?.trim() || '0';
+      const fixedAmount = formatAmount(qs('#BaFixedAmount')?.value?.trim() || '0');
+      
+      if (!branchId) {
+        setToast('Please select a Reporting Branch.', 'warning');
+        return;
+      }
+      
+      if (state.branchGridAction === 'new') {
+        // Check for duplicate branch
+        const exists = state.branchAssignedRows.some(r => r.branchId === branchId);
+        if (exists) {
+          setToast('This branch is already assigned.', 'warning');
+          return;
+        }
+        const rowData = {
+          branchId,
+          branchName,
+          period,
+          periodText,
+          noOfLoans,
+          fixedAmount,
+          isNew: true,
+          isAltered: false
+        };
+        state.branchAssignedRows.push(rowData);
+        setToast('Branch added to grid.', 'success');
+      } else if (state.branchGridAction === 'alter') {
+        if (state.selectedBranchRowIndex >= 0) {
+          const existingRow = state.branchAssignedRows[state.selectedBranchRowIndex];
+          const rowData = {
+            branchId,
+            branchName,
+            period,
+            periodText,
+            noOfLoans,
+            fixedAmount,
+            isNew: existingRow?.isNew || false,
+            isAltered: !existingRow?.isNew // Mark as altered only if not a new record
+          };
+          state.branchAssignedRows[state.selectedBranchRowIndex] = rowData;
+          setToast('Branch updated.', 'success');
+        }
+      }
+      
+      renderBranchAssignedGrid();
+      clearBranchAssignedFilters();
       state.branchGridAction = null;
+      state.selectedBranchRowIndex = -1;
       updateBranchGridButtons();
+      console.log('[BranchGrid] Update action triggered for:', state.branchGridAction);
     });
 
     qs('[data-om-ba-grid="clear"]')?.addEventListener("click", () => {
       if (!state.branchGridAction) return;
-      // TODO: Clear form fields
-      console.log('[BranchGrid] Clear action triggered');
+      clearBranchAssignedFilters();
       state.branchGridAction = null;
+      state.selectedBranchRowIndex = -1;
       updateBranchGridButtons();
+      console.log('[BranchGrid] Clear action triggered');
     });
+  }
+
+  /**
+   * Render the Branch Assigned grid table
+   */
+  function renderBranchAssignedGrid() {
+    const tbody = qs('.om-ba-grid table tbody');
+    const countSpan = qs('#baRecordCount');
+    
+    if (!tbody) return;
+    
+    const rows = state.branchAssignedRows;
+    if (countSpan) countSpan.textContent = rows.length;
+    
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">No records to display.</td></tr>';
+      return;
+    }
+    
+    tbody.innerHTML = rows.map((row, idx) => `
+      <tr class="ba-grid-row ${state.selectedBranchRowIndex === idx ? 'table-primary' : ''}" data-ba-row-index="${idx}" style="cursor: pointer;">
+        <td>${escapeHtml(row.branchId)}</td>
+        <td>${escapeHtml(row.branchName)}</td>
+        <td>${escapeHtml(row.periodText || row.period)}</td>
+        <td>${escapeHtml(row.noOfLoans || '0')}</td>
+        <td>${escapeHtml(formatAmount(row.fixedAmount))}</td>
+      </tr>
+    `).join('');
+    
+    // Add click handlers to rows for selection
+    qsa('.ba-grid-row', tbody).forEach(tr => {
+      tr.addEventListener('click', () => {
+        const idx = parseInt(tr.dataset.baRowIndex, 10);
+        state.selectedBranchRowIndex = idx;
+        // Highlight selected row
+        qsa('.ba-grid-row', tbody).forEach(r => r.classList.remove('table-primary'));
+        tr.classList.add('table-primary');
+        
+        // Populate Behind The Scene fields with selected row data
+        const selectedRow = state.branchAssignedRows[idx];
+        if (selectedRow) {
+          if (qs('#BaCreatedBy')) qs('#BaCreatedBy').value = selectedRow.createdBy || '';
+          if (qs('#BaCreatedOn')) qs('#BaCreatedOn').value = selectedRow.createdOn || '';
+          if (qs('#BaModifiedBy')) qs('#BaModifiedBy').value = selectedRow.modifiedBy || '';
+          if (qs('#BaModifiedOn')) qs('#BaModifiedOn').value = selectedRow.modifiedOn || '';
+          if (qs('#BaSupervisedBy')) qs('#BaSupervisedBy').value = selectedRow.supervisedBy || '';
+          if (qs('#BaSupervisedOn')) qs('#BaSupervisedOn').value = selectedRow.supervisedOn || '';
+        }
+      });
+    });
+  }
+
+  /**
+   * Clear Branch Assigned filter fields and Behind The Scene
+   */
+  function clearBranchAssignedFilters() {
+    if (qs('#BaReportingBranch')) qs('#BaReportingBranch').value = '';
+    if (qs('#BaReportingBranchName')) qs('#BaReportingBranchName').value = '';
+    if (qs('#BaPeriod')) qs('#BaPeriod').value = '';
+    if (qs('#BaNoOfLoans')) qs('#BaNoOfLoans').value = '0';
+    if (qs('#BaFixedAmount')) qs('#BaFixedAmount').value = '0.00';
+    // Clear Behind The Scene fields
+    if (qs('#BaCreatedBy')) qs('#BaCreatedBy').value = '';
+    if (qs('#BaCreatedOn')) qs('#BaCreatedOn').value = '';
+    if (qs('#BaModifiedBy')) qs('#BaModifiedBy').value = '';
+    if (qs('#BaModifiedOn')) qs('#BaModifiedOn').value = '';
+    if (qs('#BaSupervisedBy')) qs('#BaSupervisedBy').value = '';
+    if (qs('#BaSupervisedOn')) qs('#BaSupervisedOn').value = '';
+  }
+
+  /**
+   * Escape HTML to prevent XSS
+   */
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 
   window.addEventListener("load", () => {
@@ -1889,6 +2294,9 @@
 
     // Load designation dropdown
     void loadDesignationDropdown();
+
+    // Load period dropdown for Branch Assigned
+    void loadPeriodDropdown();
 
     // Officer ID lookup button: open search modal
     qs("#btnOfficerLookup")?.addEventListener("click", () => {
@@ -1906,6 +2314,15 @@
     });
     qs("#ClientId")?.addEventListener("blur", () => {
       void ensureClientNameLoaded();
+    });
+
+    // Auto-format amount fields on blur
+    qs("#BaFixedAmount")?.addEventListener("blur", (e) => {
+      e.target.value = formatAmount(e.target.value);
+    });
+    qs("#BaNoOfLoans")?.addEventListener("blur", (e) => {
+      const val = parseInt(e.target.value, 10);
+      e.target.value = isNaN(val) ? '0' : String(val);
     });
 
     // Officer search modal events
@@ -2503,15 +2920,9 @@
 
         if (targetField === "BaseBranch") {
           openBranchSearchPanel("BaseBranch");
+        } else if (targetField === "BaReportingBranch") {
+          openBranchSearchPanel("BaReportingBranch");
         }
-      });
-    });
-
-    // Wire up branch lookup button in Branch - Assigned screen
-    qsa(".om-ba-lookup").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        if (btn.disabled) return;
-        openBranchSearchPanel("BaReportingBranch");
       });
     });
 
@@ -2576,5 +2987,214 @@
         renderBranchAssignmentsGrid([]);
       }
     };
+
+    // ============ SIDEBAR HAMBURGER TOGGLE ============
+    const sidebar = document.getElementById('main-sidebar');
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const mainContainer = document.querySelector('.main-container');
+
+    if (sidebar && sidebarToggle) {
+      sidebarToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        const isCollapsed = sidebar.classList.toggle('collapsed');
+        if (mainContainer) mainContainer.classList.toggle('sidebar-collapsed', isCollapsed);
+        sidebarToggle.setAttribute('aria-expanded', !isCollapsed);
+      });
+    }
+
+    // ============ DATA ENTRY DROPDOWN (Nav Section Toggle) ============
+    document.querySelectorAll('[data-nav-section]').forEach(section => {
+      const header = section.querySelector('.nav-header--card');
+      const arrow = section.querySelector('.nav-arrow--card');
+      const items = section.querySelector('.nav-items--card');
+
+      if (!header || !items) return;
+
+      header.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // If sidebar is collapsed, expand it first then open this section
+        if (sidebar && sidebar.classList.contains('collapsed')) {
+          sidebar.classList.remove('collapsed');
+          if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+          if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'true');
+          
+          // Close other sections
+          document.querySelectorAll('[data-nav-section]').forEach(s => {
+            if (s !== section) {
+              s.classList.remove('is-open');
+              const sItems = s.querySelector('.nav-items--card');
+              if (sItems) sItems.hidden = true;
+              const sArrow = s.querySelector('.nav-arrow--card');
+              if (sArrow) sArrow.setAttribute('aria-expanded', 'false');
+            }
+          });
+          
+          // Open this section
+          section.classList.add('is-open');
+          items.hidden = false;
+          if (arrow) arrow.setAttribute('aria-expanded', 'true');
+          return;
+        }
+
+        // Normal toggle
+        const isOpen = section.classList.toggle('is-open');
+        items.hidden = !isOpen;
+        if (arrow) arrow.setAttribute('aria-expanded', isOpen);
+      });
+    });
+
+    // ============ SECTION HEADER COLLAPSIBLES ============
+    document.querySelectorAll('[data-section-toggle]').forEach(header => {
+      const section = header.closest('[data-section]');
+      if (!section) return;
+
+      const content = section.querySelector('[data-section-content]');
+      const btn = header.querySelector('.section-toggle-btn');
+      const icon = btn?.querySelector('i');
+
+      if (!content || !btn) return;
+
+      header.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+        const newState = !isExpanded;
+
+        btn.setAttribute('aria-expanded', newState);
+        content.hidden = !newState;
+
+        // Toggle chevron icon
+        if (icon) {
+          icon.classList.toggle('bi-chevron-up', newState);
+          icon.classList.toggle('bi-chevron-down', !newState);
+        }
+      });
+
+      // Keyboard accessibility
+      header.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          header.click();
+        }
+      });
+
+      // Set initial state
+      const initialExpanded = btn.getAttribute('aria-expanded') === 'true';
+      content.hidden = !initialExpanded;
+    });
+
+    // ============ SUCCESS MESSAGE FUNCTION ============
+    window.showOfficerLoadedSuccess = function(officerId, officerName) {
+      if (window.Swal) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Officer Loaded Successfully',
+          text: `Officer ID: ${officerId}`,
+          toast: true,
+          position: 'top-end',
+          showConfirmButton: false,
+          timer: 3000,
+          background: '#d4edda',
+          color: '#155724'
+        });
+      }
+    };
+
+    // ============ BRANCH ASSIGNED SCREEN TOGGLE ============
+    const branchAssignedBtn = document.querySelector('[data-om-view-trigger="branch-assigned"]');
+    const mainFormContainer = document.getElementById('mainFormContainer');
+    const branchAssignedContainer = document.getElementById('branchAssignedContainer');
+    const officerActions = document.querySelector('[data-om-actions-view="officer"]');
+    const branchAssignedActions = document.querySelector('[data-om-actions-view="branch-assigned"]');
+    const baBackBtn = document.getElementById('baBackBtn');
+    
+    // Function to enable/disable Branch Assigned based on officer load state
+    window.updateBranchAssignedAccess = function(hasLoaded, officerId = '', officerName = '') {
+      if (branchAssignedBtn) {
+        branchAssignedBtn.disabled = !hasLoaded;
+        branchAssignedBtn.style.opacity = hasLoaded ? '1' : '0.5';
+        branchAssignedBtn.style.cursor = hasLoaded ? 'pointer' : 'not-allowed';
+      }
+    };
+    
+    if (branchAssignedBtn) {
+      branchAssignedBtn.addEventListener('click', () => {
+        if (branchAssignedBtn.disabled) {
+          if (window.Swal) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'No Officer Loaded',
+              text: 'Please load an officer record first to view branch assignments.',
+              toast: true,
+              position: 'top-end',
+              showConfirmButton: false,
+              timer: 3000
+            });
+          }
+          return;
+        }
+        
+        // Show branch assigned, hide main form
+        if (mainFormContainer) mainFormContainer.classList.add('d-none');
+        if (branchAssignedContainer) branchAssignedContainer.classList.remove('d-none');
+        
+        // Toggle action panels
+        if (officerActions) officerActions.classList.add('d-none');
+        if (branchAssignedActions) branchAssignedActions.classList.remove('d-none');
+        
+        // Trigger data refresh
+        if (typeof window.refreshBranchAssignments === 'function') {
+          window.refreshBranchAssignments();
+        }
+      });
+    }
+    
+    // Handle Back button in Branch Assigned screen
+    window.showBranchAssignedBack = function() {
+      if (mainFormContainer) mainFormContainer.classList.remove('d-none');
+      if (branchAssignedContainer) branchAssignedContainer.classList.add('d-none');
+      
+      // Toggle action panels
+      if (officerActions) officerActions.classList.remove('d-none');
+      if (branchAssignedActions) branchAssignedActions.classList.add('d-none');
+    };
+    
+    // Wire up Back button click handler
+    if (baBackBtn) {
+      baBackBtn.addEventListener('click', () => {
+        window.showBranchAssignedBack();
+      });
+    }
+
+    // ============ SUBMODULE SEARCH FUNCTIONALITY ============
+    const searchInput = document.getElementById('submoduleSearch');
+    const searchClear = document.getElementById('submoduleSearchClear');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', function() {
+        const term = this.value.toLowerCase().trim();
+        document.querySelectorAll('.sidebar-item--enhanced').forEach(item => {
+          const title = item.querySelector('.sidebar-item__title')?.textContent.toLowerCase() || '';
+          const desc = item.querySelector('.sidebar-item__description')?.textContent.toLowerCase() || '';
+          item.style.display = (!term || title.includes(term) || desc.includes(term)) ? '' : 'none';
+        });
+
+        // Show/hide clear button
+        if (searchClear) {
+          searchClear.style.display = term ? 'flex' : 'none';
+        }
+      });
+    }
+
+    if (searchClear) {
+      searchClear.addEventListener('click', () => {
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.dispatchEvent(new Event('input'));
+          searchInput.focus();
+        }
+      });
+    }
   });
 })();
