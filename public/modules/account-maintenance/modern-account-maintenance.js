@@ -246,10 +246,11 @@
             console.log('Cannot open ' + event.data.blockedModule + ': ' + event.data.reason);
             showSystemToast('Please close \'' + event.data.source + '\' first');
         } else if (event.data.action === 'submoduleClosed') {
-            // A submodule has closed - remove blur
+            // A submodule has closed - remove blur and close the iframe
             if (activeSubmodule === event.data.source) {
                 activeSubmodule = null;
                 removeParentBlur();
+                closeChildForm();
                 console.log('Submodule closed:', event.data.source);
             }
         } else if (event.data.action === 'toggleSidebarForMaximize') {
@@ -1764,7 +1765,7 @@
         if (!modal) return;
 
         const branchIdVal = getInputValue('BranchID');
-        const baseWhere = branchIdVal ? `OurBranchID='${sanitizeValue(branchIdVal)}'` : '';
+        const baseWhere = ""; //branchIdVal ? `OurBranchID='${sanitizeValue(branchIdVal)}'` : '';
 
         modal.open({
             title: 'Find Product',
@@ -4220,6 +4221,12 @@
 
         // Enable Edit, Save, Cancel buttons now that account is loaded
         enableButtonsAfterLoad();
+        
+        // Enable AccountID field after viewing (so user can view different accounts)
+        const accountIdField = document.getElementById('AccountID');
+        if (accountIdField) {
+            accountIdField.disabled = false;
+        }
 
         showPageLoader(false);
         
@@ -4274,9 +4281,17 @@
     function enableButtonsAfterLoad() {
         document.querySelectorAll('.btn-action').forEach(btn => {
             const action = btn.textContent.trim();
-            // Enable Edit, Save, Cancel after data is loaded
-            if (action === 'Edit' || action === 'Save' || action === 'Cancel') {
-                btn.disabled = false;
+            // In VIEW mode: VIEW disabled, ADD enabled, EDIT disabled, SAVE disabled, CANCEL enabled
+            if (action === 'View') {
+                btn.disabled = true;  // VIEW disabled in VIEW mode
+            } else if (action === 'Add') {
+                btn.disabled = false; // ADD enabled
+            } else if (action === 'Edit') {
+                btn.disabled = true;  // EDIT disabled in VIEW mode
+            } else if (action === 'Save') {
+                btn.disabled = true;  // SAVE disabled in VIEW mode
+            } else if (action === 'Cancel') {
+                btn.disabled = false; // CANCEL enabled
             }
         });
     }
@@ -4469,7 +4484,7 @@
         const fieldsToEnable = [
             'ClientID', 'ProductID', 'LiquidationAccountID', 'SalesOfficer',
             'AccountClassID', 'OperatingModeID', 'AccountOfficerID',
-            'CityID', 'CountryID', 'AccountID',
+            'CityID', 'CountryID',
             // Add lookup buttons
             'btnClientLookup', 'btnProductLookup'
         ];
@@ -4481,6 +4496,13 @@
                 field.readOnly = false;
             }
         });
+        
+        // Disable AccountID in Add mode (new account ID will be generated)
+        const accountIdField = document.getElementById('AccountID');
+        if (accountIdField) {
+            accountIdField.disabled = true;
+            accountIdField.value = ''; // Clear it as well
+        }
 
         // Set default zeros for rate and charge fields (must be done after clearing)
         const fieldsWithZeroDefaults = ['CreditRate', 'DebitRate', 'PenaltyRate', 'PendingCharges'];
@@ -4693,11 +4715,11 @@
             const action = btn.textContent.trim();
             btn.classList.remove('underline');
             
-            // Only View and Add are enabled on load
+            // Only View and Add are enabled on page load
             if (action === 'View' || action === 'Add') {
                 btn.disabled = false;
             } else {
-                // Edit, Save, Cancel are disabled until data is loaded or mode changes
+                // Edit, Save, Cancel are disabled on page load
                 btn.disabled = true;
             }
         });
@@ -4727,6 +4749,12 @@
         
         // Disable form controls
         disableFormControls();
+        
+        // Enable AccountID field for View operations
+        const accountIdField = document.getElementById('AccountID');
+        if (accountIdField) {
+            accountIdField.disabled = false;
+        }
         
         // Reset action buttons state - only View and Add enabled initially
         setInitialButtonStates();
