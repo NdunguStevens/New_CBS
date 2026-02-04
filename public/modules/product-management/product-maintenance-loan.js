@@ -244,6 +244,9 @@
             setTimeout(() => idInput.focus(), 300);
         }
         resetProductSearchPanel();
+        
+        // Automatically perform search to show all products
+        setTimeout(() => performProductSearch(), 100);
     }
 
     function closeProductSearchPanel() {
@@ -311,7 +314,7 @@
                 TableID: 'ProductID',
                 WhereStmt: whereStmt,
                 AdvFilterString: '',
-                PrevOrNext: ' ',
+                PrevOrNext: '1',
                 RefID: '',
                 OperatorID: sessionStorage.getItem('OperatorID') || 'web_portal',
                 ModuleID: 1000,
