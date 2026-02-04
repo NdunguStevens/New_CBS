@@ -1,4 +1,4 @@
-// Kairo Banking Application - Tax Maintenance JavaScript
+// Tax Maintenance (standardized UI)
 
 // ========================================
 // STATE MANAGEMENT
@@ -8,144 +8,310 @@ let selectedTaxId = null;
 let taxData = [];
 
 // ========================================
-// INITIALIZATION
+// SMALL HELPERS
 // ========================================
-document.addEventListener('DOMContentLoaded', function() {
-    // Check if loaded in iframe/modal and hide header
-    if (window.self !== window.top || window.opener) {
-        document.body.classList.add('in-modal');
-    }
-    
-    initializeForm();
-    loadTaxData();
-});
-
-function initializeForm() {
-    disableFormFields();
-    console.log('Tax Maintenance form initialized');
+function isMainTaxMaintenancePage() {
+    return document.body && document.body.dataset && document.body.dataset.page === 'tax-maintenance';
 }
 
-// ========================================
-// SIDEBAR TOGGLE
-// ========================================
-function toggleSubmenu(button) {
-    button.classList.toggle('collapsed');
+function getMessageBar() {
+    return document.querySelector('.am-message-panel');
 }
 
-// ========================================
-// MODAL FUNCTIONS
-// ========================================
-function openModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) {
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
+function showMessage(text, type, timeoutMs) {
+    const t = type || 'info';
+    const ms = typeof timeoutMs === 'number' ? timeoutMs : 3000;
+    const bar = getMessageBar();
+    if (!bar) return;
+
+    bar.className = `am-message-panel show ${t}`;
+    const span = bar.querySelector('span');
+    if (span) span.textContent = text;
+
+    window.clearTimeout(showMessage._t);
+    showMessage._t = window.setTimeout(() => {
+        bar.classList.remove('show');
+    }, ms);
 }
 
-function closeModal(modalId) {
-    const modal = document.getElementById(modalId);
-    if (modal) {
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
-    }
+function safeGet(id) {
+    return document.getElementById(id);
 }
 
-// Close modal when clicking outside
-document.addEventListener('click', function(event) {
-    if (event.target.classList.contains('kairo-modal')) {
-        closeModal(event.target.id);
-    }
-});
+function closeThisWindowOrModal() {
+    const modalId = document.body?.dataset?.closeModal;
+    if (modalId && window.parent && window.parent !== window) {
+        try {
+            const parentDoc = window.parent.document;
+            const el = parentDoc.getElementById(modalId);
+            const inst = window.parent.bootstrap?.Modal?.getInstance(el) || (el ? new window.parent.bootstrap.Modal(el) : null);
+            if (inst) {
+                inst.hide();
+                return;
+            }
 
-// Close modal on Escape key
-document.addEventListener('keydown', function(event) {
-    if (event.key === 'Escape') {
-        const activeModal = document.querySelector('.kairo-modal.active');
-        if (activeModal) {
-            closeModal(activeModal.id);
+            // If embedded as a module page (iframe), "close" should return to dashboard.
+            if (!modalId && window.self !== window.top && isMainTaxMaintenancePage()) {
+                window.location.href = '../../dashboard.html';
+                return;
+            }
+        } catch (e) {
+            // fall through
         }
     }
-});
 
-// Expose closeModal globally for iframe communication
-window.closeModal = closeModal;
+    // Fallbacks
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.close();
+    }
+}
 
 // ========================================
-// CRUD OPERATIONS
+// STANDARD SHELL WIRING
+// ========================================
+function initSectionToggles() {
+    const toggles = document.querySelectorAll('[data-section-toggle]');
+    toggles.forEach((header) => {
+        const section = header.closest('.form-section');
+        const content = section ? section.querySelector('[data-section-content]') : null;
+        const btn = section ? section.querySelector('.section-toggle-btn') : null;
+        const icon = btn ? btn.querySelector('i') : null;
+        if (!content || !btn) return;
+
+        const setExpanded = (expanded) => {
+            btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            content.hidden = !expanded;
+            if (icon) {
+                icon.classList.toggle('bi-chevron-up', expanded);
+                icon.classList.toggle('bi-chevron-down', !expanded);
+            }
+        };
+
+        // default open
+        if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+        const toggle = () => {
+            const expanded = btn.getAttribute('aria-expanded') !== 'false';
+            setExpanded(!expanded);
+        };
+
+        header.addEventListener('click', toggle);
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggle();
+        });
+    });
+}
+
+function initHeaderControls() {
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+
+        if (action === 'refresh') {
+            if (isMainTaxMaintenancePage()) {
+                loadTaxData();
+                showMessage('Refreshed', 'info');
+            } else {
+                window.location.reload();
+            }
+            return;
+        }
+
+        if (action === 'maximize') {
+            const win = document.querySelector('.window');
+            if (win) win.classList.toggle('maximized');
+            return;
+        }
+
+        if (action === 'minimize') {
+            // No-op for now (kept for parity)
+            return;
+        }
+
+        if (action === 'close') {
+            closeThisWindowOrModal();
+            return;
+        }
+    });
+}
+
+function initSidebar() {
+    const sidebar = safeGet('main-sidebar');
+    const toggleBtn = safeGet('sidebarToggle');
+    const main = document.querySelector('.main-container');
+
+    if (toggleBtn && sidebar && main) {
+        toggleBtn.addEventListener('click', () => {
+            const collapsed = sidebar.classList.toggle('collapsed');
+            main.classList.toggle('sidebar-collapsed', collapsed);
+            toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        });
+    }
+
+    // nav sections
+    document.querySelectorAll('[data-nav-section]').forEach((section) => {
+        const arrow = section.querySelector('.nav-arrow');
+        const items = section.querySelector('.nav-items');
+        if (!arrow || !items) return;
+
+        arrow.addEventListener('click', (e) => {
+            e.preventDefault();
+            const open = section.classList.toggle('is-open');
+            arrow.setAttribute('aria-expanded', open ? 'true' : 'false');
+            items.hidden = !open;
+            const icon = arrow.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('bi-chevron-down', open);
+                icon.classList.toggle('bi-chevron-right', !open);
+            }
+        });
+
+        // default open
+        if (!section.classList.contains('is-open')) {
+            items.hidden = true;
+            arrow.setAttribute('aria-expanded', 'false');
+        } else {
+            items.hidden = false;
+            arrow.setAttribute('aria-expanded', 'true');
+        }
+    });
+
+    // open submodules
+    const openers = document.querySelectorAll('[data-open-modal]');
+    openers.forEach((el) => {
+        const open = () => {
+            const modalId = el.getAttribute('data-open-modal');
+            openModal(modalId);
+        };
+        el.addEventListener('click', open);
+        el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                open();
+            }
+        });
+    });
+
+    // sidebar search
+    const search = safeGet('submoduleSearch');
+    const clear = safeGet('submoduleSearchClear');
+
+    const applyFilter = () => {
+        if (!search) return;
+        const q = (search.value || '').trim().toLowerCase();
+        document.querySelectorAll('.sidebar-item').forEach((item) => {
+            const txt = (item.textContent || '').trim().toLowerCase();
+            item.style.display = !q || txt.includes(q) ? '' : 'none';
+        });
+        if (clear) clear.style.visibility = q ? 'visible' : '';
+    };
+
+    if (search) {
+        search.addEventListener('input', applyFilter);
+    }
+    if (clear && search) {
+        clear.addEventListener('click', () => {
+            search.value = '';
+            applyFilter();
+            search.focus();
+        });
+    }
+}
+
+// ========================================
+// BOOTSTRAP MODALS (MAIN PAGE)
+// ========================================
+function openModal(modalId) {
+    if (!modalId) return;
+    const el = document.getElementById(modalId);
+    if (!el || !window.bootstrap?.Modal) return;
+    const inst = window.bootstrap.Modal.getInstance(el) || new window.bootstrap.Modal(el);
+    inst.show();
+}
+
+// Expose for iframe pages that still call parent
+window.openModal = openModal;
+window.closeModal = function closeModal(modalId) {
+    if (!modalId) return;
+    const el = document.getElementById(modalId);
+    if (!el || !window.bootstrap?.Modal) return;
+    const inst = window.bootstrap.Modal.getInstance(el) || new window.bootstrap.Modal(el);
+    inst.hide();
+};
+
+// ========================================
+// CRUD OPERATIONS (MAIN PAGE)
 // ========================================
 function handleView() {
     if (!selectedTaxId) {
-        showStatusMessage('Please select a tax record to view', 'info');
+        showMessage('Please select a tax record to view', 'info');
         return;
     }
-    
+
     currentMode = 'view';
     disableFormFields();
     loadTaxDetails(selectedTaxId);
-    showStatusMessage('Viewing tax details', 'info');
+    setEditing(false);
+    showMessage('Viewing tax details', 'info');
 }
 
 function handleAdd() {
     currentMode = 'add';
     clearForm();
     enableFormFields();
-    document.getElementById('taxId').disabled = true;
-    
-    // Enable Save and Cancel buttons
-    document.querySelector('.btn-save').disabled = false;
-    document.querySelector('.btn-cancel').disabled = false;
-    
-    showStatusMessage('Enter new tax details', 'info');
+    const taxId = safeGet('taxId');
+    if (taxId) taxId.disabled = true;
+    setEditing(true);
+    showMessage('Enter new tax details', 'info');
 }
 
 function handleEdit() {
     if (!selectedTaxId) {
-        showStatusMessage('Please select a tax record to edit', 'info');
+        showMessage('Please select a tax record to edit', 'info');
         return;
     }
-    
+
     currentMode = 'edit';
     enableFormFields();
-    document.getElementById('taxId').disabled = true;
-    
-    // Enable Save and Cancel buttons
-    document.querySelector('.btn-save').disabled = false;
-    document.querySelector('.btn-cancel').disabled = false;
-    
-    showStatusMessage('Edit mode enabled', 'info');
+    const taxId = safeGet('taxId');
+    if (taxId) taxId.disabled = true;
+    setEditing(true);
+    showMessage('Edit mode enabled', 'info');
 }
 
 function handleSave() {
     if (!validateForm()) {
-        showStatusMessage('Please fill in all required fields', 'error');
+        showMessage('Please fill in all required fields', 'error');
         return;
     }
-    
+
     const formData = {
-        taxId: document.getElementById('taxId').value,
-        description: document.getElementById('description').value,
-        taxType: document.getElementById('taxType').value,
-        calculationMethod: document.getElementById('calculationMethod').value,
-        cessId: document.getElementById('cessId').value,
-        roundingCode: document.getElementById('roundingCode').value,
-        payableGlId: document.getElementById('payableGlId').value,
-        paidGlId: document.getElementById('paidGlId').value,
-        payableFrequency: document.getElementById('payableFrequency').value,
-        remarks: document.getElementById('remarks').value
+        taxId: safeGet('taxId')?.value || '',
+        description: safeGet('description')?.value || '',
+        taxType: safeGet('taxType')?.value || '',
+        calculationMethod: safeGet('calculationMethod')?.value || '',
+        cessId: safeGet('cessId')?.value || '',
+        roundingCode: safeGet('roundingCode')?.value || '',
+        payableGlId: safeGet('payableGlId')?.value || '',
+        paidGlId: safeGet('paidGlId')?.value || '',
+        payableFrequency: safeGet('payableFrequency')?.value || '',
+        remarks: safeGet('remarks')?.value || ''
     };
-    
+
     if (currentMode === 'add') {
-        // Simulate API call for adding
         console.log('Adding new tax:', formData);
-        showStatusMessage('Tax record added successfully', 'success');
+        showMessage('Tax record added successfully', 'success');
         taxData.push(formData);
     } else if (currentMode === 'edit') {
-        // Simulate API call for updating
         console.log('Updating tax:', formData);
-        showStatusMessage('Tax record updated successfully', 'success');
+        showMessage('Tax record updated successfully', 'success');
     }
-    
+
     disableEdit();
     loadTaxData();
     updateAuditTrail();
@@ -153,15 +319,14 @@ function handleSave() {
 
 function handleDelete() {
     if (!selectedTaxId) {
-        showStatusMessage('Please select a tax record to delete', 'info');
+        showMessage('Please select a tax record to delete', 'info');
         return;
     }
-    
+
     if (confirm('Are you sure you want to delete this tax record?')) {
-        // Simulate API call for deletion
         console.log('Deleting tax ID:', selectedTaxId);
-        showStatusMessage('Tax record deleted successfully', 'success');
-        taxData = taxData.filter(tax => tax.taxId !== selectedTaxId);
+        showMessage('Tax record deleted successfully', 'success');
+        taxData = taxData.filter((tax) => tax.taxId !== selectedTaxId);
         clearForm();
         loadTaxData();
         selectedTaxId = null;
@@ -176,129 +341,147 @@ function handleCancel() {
         } else {
             clearForm();
         }
-        showStatusMessage('Changes cancelled', 'info');
+        showMessage('Changes cancelled', 'info');
     }
 }
 
 function handleBack() {
     if (currentMode !== 'view') {
-        if (confirm('You have unsaved changes. Are you sure you want to go back?')) {
-            window.location.href = '../../dashboard.html';
-        }
-    } else {
-        window.location.href = '../../dashboard.html';
+        if (!confirm('You have unsaved changes. Are you sure you want to go back?')) return;
     }
+    window.location.href = '../../dashboard.html';
+}
+
+function setEditing(on) {
+    const btnView = document.querySelector('.action-panel [data-action="view"]');
+    const btnAdd = document.querySelector('.action-panel [data-action="add"]');
+    const btnEdit = document.querySelector('.action-panel [data-action="edit"]');
+    const btnDelete = document.querySelector('.action-panel [data-action="delete"]');
+    const btnSave = document.querySelector('.action-panel [data-action="save"]');
+    const btnCancel = document.querySelector('.action-panel [data-action="cancel"]');
+
+    if (btnView) btnView.disabled = false;
+    if (btnAdd) btnAdd.disabled = false;
+    if (btnEdit) btnEdit.disabled = on;
+    if (btnDelete) btnDelete.disabled = on;
+    if (btnSave) btnSave.disabled = !on;
+    if (btnCancel) btnCancel.disabled = !on;
 }
 
 // ========================================
-// FORM MANAGEMENT
+// FORM MANAGEMENT (MAIN PAGE)
 // ========================================
 function enableFormFields() {
-    const inputs = document.querySelectorAll('.form-input:not(#taxId), .form-select, .form-textarea');
-    const searchButtons = document.querySelectorAll('.btn-search');
-    
-    inputs.forEach(input => {
-        input.disabled = false;
-    });
-    
-    searchButtons.forEach(button => {
-        button.disabled = false;
+    const form = safeGet('taxForm');
+    if (!form) return;
+    form.querySelectorAll('input, select, textarea, button.btn-lookup').forEach((el) => {
+        if (el.id === 'taxId') return;
+        el.disabled = false;
     });
 }
 
 function disableFormFields() {
-    const inputs = document.querySelectorAll('.form-input, .form-select, .form-textarea');
-    const searchButtons = document.querySelectorAll('.btn-search');
-    
-    inputs.forEach(input => {
-        input.disabled = true;
-    });
-    
-    searchButtons.forEach(button => {
-        button.disabled = true;
+    const form = safeGet('taxForm');
+    if (!form) return;
+    form.querySelectorAll('input, select, textarea, button.btn-lookup').forEach((el) => {
+        el.disabled = true;
     });
 }
 
 function disableEdit() {
     currentMode = 'view';
     disableFormFields();
-    document.querySelector('.btn-save').disabled = true;
-    document.querySelector('.btn-cancel').disabled = true;
+    setEditing(false);
 }
 
 function clearForm() {
-    document.getElementById('taxId').value = '';
-    document.getElementById('description').value = '';
-    document.getElementById('taxType').value = '';
-    document.getElementById('calculationMethod').value = '';
-    document.getElementById('cessId').value = '';
-    document.getElementById('roundingCode').value = '';
-    document.getElementById('payableGlId').value = '';
-    document.getElementById('paidGlId').value = '';
-    document.getElementById('payableFrequency').value = '';
-    document.getElementById('remarks').value = '';
-    
+    const ids = ['taxId', 'description', 'taxType', 'calculationMethod', 'cessId', 'roundingCode', 'payableGlId', 'paidGlId', 'payableFrequency', 'remarks'];
+    ids.forEach((id) => {
+        const el = safeGet(id);
+        if (!el) return;
+        el.value = '';
+    });
+
     // Clear audit trail
-    document.getElementById('createdBy').textContent = '-';
-    document.getElementById('createdDate').textContent = '-';
-    document.getElementById('createdTime').textContent = '-';
-    document.getElementById('modifiedBy').textContent = '-';
-    document.getElementById('modifiedDate').textContent = '-';
-    document.getElementById('modifiedTime').textContent = '-';
+    ['createdBy', 'createdDate', 'createdTime', 'modifiedBy', 'modifiedDate', 'modifiedTime'].forEach((id) => {
+        const el = safeGet(id);
+        if (el) el.textContent = '-';
+    });
 }
 
 function validateForm() {
-    const taxType = document.getElementById('taxType').value;
-    const description = document.getElementById('description').value;
-    const calculationMethod = document.getElementById('calculationMethod').value;
-    
-    return taxType && description && calculationMethod;
+    const taxType = safeGet('taxType')?.value;
+    const description = safeGet('description')?.value;
+    const calculationMethod = safeGet('calculationMethod')?.value;
+    return !!(taxType && description && calculationMethod);
 }
 
 // ========================================
-// DATA LOADING
+// DATA LOADING (MAIN PAGE)
 // ========================================
 function loadTaxData() {
-    // Simulate loading data from API
-    // In production, this would be an actual API call
-    const tbody = document.getElementById('taxTableBody');
-    tbody.innerHTML = `
-        <tr onclick="selectRow(this, 'TAX001')">
-            <td><input type="checkbox"></td>
-            <td>TAX001</td>
-            <td>Value Added Tax</td>
-            <td>VAT</td>
-            <td>Percentage</td>
-            <td>0.01</td>
-            <td><span class="badge badge-active">Active</span></td>
-        </tr>
-        <tr onclick="selectRow(this, 'TAX002')">
-            <td><input type="checkbox"></td>
-            <td>TAX002</td>
-            <td>Goods and Services Tax</td>
-            <td>GST</td>
-            <td>Amount Level</td>
-            <td>0.01</td>
-            <td><span class="badge badge-active">Active</span></td>
-        </tr>
-    `;
+    const tbody = safeGet('taxTableBody');
+    if (!tbody) return;
+
+    const rows = [
+        {
+            taxId: 'TAX001',
+            description: 'Value Added Tax',
+            taxType: 'VAT',
+            calculationMethod: 'Percentage',
+            roundingCode: '0.01',
+            status: 'Active'
+        },
+        {
+            taxId: 'TAX002',
+            description: 'Goods and Services Tax',
+            taxType: 'GST',
+            calculationMethod: 'Amount Level',
+            roundingCode: '0.01',
+            status: 'Active'
+        }
+    ];
+
+    tbody.innerHTML = '';
+    rows.forEach((r) => {
+        const tr = document.createElement('tr');
+        tr.dataset.taxId = r.taxId;
+        tr.innerHTML = `
+            <td><input type="checkbox" aria-label="Select row" /></td>
+            <td>${r.taxId}</td>
+            <td>${r.description}</td>
+            <td>${r.taxType}</td>
+            <td>${r.calculationMethod}</td>
+            <td>${r.roundingCode}</td>
+            <td><span class="badge text-bg-success">${r.status}</span></td>
+        `.trim();
+        tr.addEventListener('click', (e) => {
+            // avoid toggling when clicking checkbox
+            if (e.target && e.target.matches('input[type="checkbox"]')) return;
+            selectRow(tr, r.taxId);
+        });
+        tbody.appendChild(tr);
+    });
 }
 
 function loadTaxDetails(taxId) {
-    // Simulate loading specific tax details
-    // In production, this would be an actual API call
+    if (!taxId) return;
     if (taxId === 'TAX001') {
-        document.getElementById('taxId').value = 'TAX001';
-        document.getElementById('description').value = 'Value Added Tax';
-        document.getElementById('taxType').value = 'VAT';
-        document.getElementById('calculationMethod').value = 'Percentage';
-        document.getElementById('cessId').value = '';
-        document.getElementById('roundingCode').value = '0.01';
-        document.getElementById('payableGlId').value = 'GL12345';
-        document.getElementById('paidGlId').value = 'GL12346';
-        document.getElementById('payableFrequency').value = 'Monthly';
-        document.getElementById('remarks').value = 'Standard VAT applicable on all taxable supplies';
-        
+        const setVal = (id, v) => {
+            const el = safeGet(id);
+            if (el) el.value = v;
+        };
+
+        setVal('taxId', 'TAX001');
+        setVal('description', 'Value Added Tax');
+        setVal('taxType', 'VAT');
+        setVal('calculationMethod', 'Percentage');
+        setVal('cessId', '');
+        setVal('roundingCode', '0.01');
+        setVal('payableGlId', 'GL12345');
+        setVal('paidGlId', 'GL12346');
+        setVal('payableFrequency', 'Monthly');
+        setVal('remarks', 'Standard VAT applicable on all taxable supplies');
         updateAuditTrail();
     }
 }
@@ -306,82 +489,127 @@ function loadTaxDetails(taxId) {
 function updateAuditTrail() {
     const now = new Date();
     const currentUser = 'ADMIN';
-    
+
+    const setText = (id, val) => {
+        const el = safeGet(id);
+        if (el) el.textContent = val;
+    };
+
     if (currentMode === 'add') {
-        document.getElementById('createdBy').textContent = currentUser;
-        document.getElementById('createdDate').textContent = now.toLocaleDateString();
-        document.getElementById('createdTime').textContent = now.toLocaleTimeString();
-        document.getElementById('modifiedBy').textContent = '-';
-        document.getElementById('modifiedDate').textContent = '-';
-        document.getElementById('modifiedTime').textContent = '-';
+        setText('createdBy', currentUser);
+        setText('createdDate', now.toLocaleDateString());
+        setText('createdTime', now.toLocaleTimeString());
+        setText('modifiedBy', '-');
+        setText('modifiedDate', '-');
+        setText('modifiedTime', '-');
     } else {
-        document.getElementById('createdBy').textContent = 'SYSTEM';
-        document.getElementById('createdDate').textContent = '2024-01-15';
-        document.getElementById('createdTime').textContent = '10:30:00';
-        document.getElementById('modifiedBy').textContent = currentUser;
-        document.getElementById('modifiedDate').textContent = now.toLocaleDateString();
-        document.getElementById('modifiedTime').textContent = now.toLocaleTimeString();
+        setText('createdBy', 'SYSTEM');
+        setText('createdDate', '2024-01-15');
+        setText('createdTime', '10:30:00');
+        setText('modifiedBy', currentUser);
+        setText('modifiedDate', now.toLocaleDateString());
+        setText('modifiedTime', now.toLocaleTimeString());
     }
 }
 
 // ========================================
-// TABLE INTERACTIONS
+// TABLE INTERACTIONS (MAIN PAGE)
 // ========================================
 function selectRow(row, taxId) {
-    // Remove previous selection
-    const previouslySelected = document.querySelector('.data-table tbody tr.selected');
-    if (previouslySelected) {
-        previouslySelected.classList.remove('selected');
-    }
-    
-    // Add selection to clicked row
+    const tbody = safeGet('taxTableBody');
+    if (!tbody) return;
+    tbody.querySelectorAll('tr.selected').forEach((tr) => tr.classList.remove('selected'));
     row.classList.add('selected');
     selectedTaxId = taxId;
-    
-    // Load tax details
     loadTaxDetails(taxId);
-}
-
-function toggleSelectAll(checkbox) {
-    const checkboxes = document.querySelectorAll('.data-table tbody input[type="checkbox"]');
-    checkboxes.forEach(cb => {
-        cb.checked = checkbox.checked;
-    });
 }
 
 function refreshTable() {
     loadTaxData();
-    showStatusMessage('Table refreshed', 'info');
+    showMessage('Table refreshed', 'info');
 }
 
 function exportTable() {
-    showStatusMessage('Exporting table data...', 'info');
+    showMessage('Exporting table data...', 'info');
     console.log('Export functionality would be implemented here');
 }
 
 // ========================================
-// SEARCH FUNCTIONALITY
+// SEARCH
 // ========================================
 function searchTax() {
-    const taxId = document.getElementById('taxId').value;
+    const taxId = safeGet('taxId')?.value;
     if (taxId) {
         loadTaxDetails(taxId);
-        showStatusMessage('Tax record found', 'success');
+        showMessage('Tax record found', 'success');
     } else {
-        showStatusMessage('Please enter a Tax ID to search', 'info');
+        showMessage('Please enter a Tax ID to search', 'info');
     }
 }
 
 // ========================================
-// STATUS MESSAGE
+// BOOTSTRAP / DOM WIRING
 // ========================================
-function showStatusMessage(message, type) {
-    const statusDiv = document.getElementById('statusMessage');
-    statusDiv.textContent = message;
-    statusDiv.className = `status-message ${type}`;
-    
-    // Auto-hide after 5 seconds
-    setTimeout(() => {
-        statusDiv.style.display = 'none';
-    }, 5000);
+function initMainFormEvents() {
+    if (!isMainTaxMaintenancePage()) return;
+    const form = safeGet('taxForm');
+    if (!form) return;
+
+    // Action panel
+    const wire = (action, fn) => {
+        const btn = document.querySelector(`.action-panel [data-action="${action}"]`);
+        if (btn) btn.addEventListener('click', fn);
+    };
+    wire('view', handleView);
+    wire('add', handleAdd);
+    wire('edit', handleEdit);
+    wire('delete', handleDelete);
+    wire('save', handleSave);
+    wire('cancel', handleCancel);
+    wire('back', handleBack);
+
+    // Form-level buttons
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        if (action === 'searchTax') searchTax();
+        if (action === 'refreshTable') refreshTable();
+        if (action === 'exportTable') exportTable();
+    });
+
+    const selectAll = safeGet('taxSelectAll');
+    if (selectAll) {
+        selectAll.addEventListener('change', () => {
+            const tbody = safeGet('taxTableBody');
+            if (!tbody) return;
+            tbody.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+                cb.checked = selectAll.checked;
+            });
+        });
+    }
 }
+
+function initializeMainPageState() {
+    if (!isMainTaxMaintenancePage()) return;
+    disableFormFields();
+    setEditing(false);
+    loadTaxData();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    initHeaderControls();
+    initSectionToggles();
+    initSidebar();
+    initMainFormEvents();
+    initializeMainPageState();
+});
+
+// Expose CRUD handlers for compatibility (if any legacy calls remain)
+window.handleView = handleView;
+window.handleAdd = handleAdd;
+window.handleEdit = handleEdit;
+window.handleSave = handleSave;
+window.handleDelete = handleDelete;
+window.handleCancel = handleCancel;
+window.handleBack = handleBack;

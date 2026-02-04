@@ -112,14 +112,14 @@
   }
 
   function updateRuleDetailsButtons() {
-    // Try multiple selector strategies for action buttons
-    let actionBtns = qsa('.d-flex.justify-content-start.gap-2 button');
+    // Try multiple selector strategies for inline action buttons
+    let actionBtns = qsa('button[data-inline-action]');
     if (actionBtns.length === 0) {
-      console.log('[RuleDetails] Action button selector 1 failed, trying selector 2');
-      actionBtns = qsa('.d-flex button');
+      console.log('[RuleDetails] Inline action button selector failed, trying fallback');
+      actionBtns = qsa('.form-section button.btn-sm.btn-secondary');
       if (actionBtns.length === 0) {
         console.log('[RuleDetails] Action button selector 2 failed, trying selector 3');
-        actionBtns = qsa('button.btn');
+        actionBtns = qsa('button.btn-sm');
         if (actionBtns.length === 0) {
           console.log('[RuleDetails] Action button selector 3 failed, trying all buttons');
           actionBtns = qsa('button');
@@ -128,12 +128,12 @@
     }
 
     // Find side buttons using the correct selector matching the HTML structure
-    const sideButtonsContainer = qs('.card-body.p-2 .d-grid.gap-2');
-    let sideBtns = sideButtonsContainer ? qsa('button', sideButtonsContainer) : [];
+    const sideButtonsContainer = qs('.action-panel .action-buttons');
+    let sideBtns = sideButtonsContainer ? qsa('button[data-action]', sideButtonsContainer) : [];
 
     if (!sideBtns || sideBtns.length === 0) {
       console.log('[RuleDetails] Side buttons container not found, trying fallback selectors');
-      sideBtns = qsa('[data-fa-action], [data-shell-mode]');
+      sideBtns = qsa('.action-panel button[data-action]');
     }
 
     const hasNoRecords = !rdState.rules || rdState.rules.length === 0;
@@ -153,13 +153,13 @@
     if (sideBtns && sideBtns.length > 0) {
       console.log('[RuleDetails] ✓ Found', sideBtns.length, 'side buttons');
 
-      // Side panel buttons - map by text content for reliability
-      const viewBtn = sideBtns.find(btn => btn.textContent.includes('View'));
-      const addBtn = sideBtns.find(btn => btn.textContent.includes('Add'));
-      const editBtn = sideBtns.find(btn => btn.textContent.includes('Edit'));
-      const delBtn = sideBtns.find(btn => btn.textContent.includes('Delete'));
-      const saveBtn = sideBtns.find(btn => btn.textContent.includes('Save'));
-      const cancelBtn = sideBtns.find(btn => btn.textContent.includes('Cancel'));
+      // Side panel buttons - map by data-action attribute for reliability
+      const viewBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'view');
+      const addBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'add');
+      const editBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'edit');
+      const delBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'delete');
+      const saveBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'save');
+      const cancelBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'cancel');
 
       // View button: always enabled
       setButtonDisabled(viewBtn, false);
@@ -183,7 +183,7 @@
     } else {
       console.warn('[RuleDetails] ⚠️ No side buttons found - attempting to enable Add button by direct selection');
       // Direct selector for Add button as fallback
-      const addBtnDirect = qs('button[data-shell-mode="Add"]') || qsa('button').find(b => b.textContent.includes('Add'));
+      const addBtnDirect = qs('button[data-action="add"]');
       if (addBtnDirect) {
         setButtonDisabled(addBtnDirect, false);
         console.log('[RuleDetails] ✓ Add button ENABLED (direct selector):', !addBtnDirect?.disabled);
@@ -203,7 +203,7 @@
     } else {
       console.warn('[RuleDetails] ⚠️ Expected 5+ action buttons but found:', actionBtns.length);
       // Fallback: find New button directly
-      const newBtnDirect = qsa('button').find(b => b.textContent.includes('New'));
+      const newBtnDirect = qs('button[data-inline-action="new"]');
       if (newBtnDirect) {
         setButtonDisabled(newBtnDirect, false);
         console.log('[RuleDetails] ✓ New button ENABLED (direct selector):', !newBtnDirect?.disabled);
@@ -291,13 +291,17 @@
   }
 
   async function loadProductAccountingRule() {
+    // Try URL parameters first, then fallback to state (set from parent)
     const params = getUrlParameters();
-    const acRuleId = params.acRuleId;
+    const acRuleId = params.acRuleId || rdState.accountingRuleId;
 
     if (!acRuleId) {
-      console.log('[RuleDetails] No accounting rule ID provided');
+      console.log('[RuleDetails] No accounting rule ID provided (URL or parent)');
       return;
     }
+
+    // Store in state for later use
+    rdState.accountingRuleId = acRuleId;
 
     // Ensure ProductLgLcService is available
     if (!global.ProductLgLcService) {
@@ -375,7 +379,8 @@
 
       console.log('[RuleDetails] Raw ruleRecord:', ruleRecord);
 
-      const productTypeId = ruleRecord?.ProductTypeID || ruleRecord?.ProductType || '';
+      // Use productTypeId from parent state if available, otherwise from API response
+      const productTypeId = rdState.productTypeId || ruleRecord?.ProductTypeID || ruleRecord?.ProductType || '';
 
       // Product type name - use the mapping from system codes
       let productTypeName = '';
@@ -509,9 +514,10 @@
       console.log('[RuleDetails] Credit account tag data:', creditAccountTagData);
       console.log('[RuleDetails] Event-Component mapping:', eventComponentMapping);
 
-      // Only populate Event dropdown on initial load
-      // Other dropdowns will be populated when View button is clicked
+      // Populate all dropdowns
       populateEventDropdownFromData(eventComboData);
+      populateDebitAccountTagDropdown(debitAccountTagData);
+      populateCreditAccountTagDropdown(creditAccountTagData);
 
       // Store the mapping for later use
       rdState.eventComponentMapping = eventComponentMapping;
@@ -1560,12 +1566,12 @@
   }
 
   function bindActionButtons() {
-    const actionBtns = qsa('.d-flex.justify-content-start.gap-2 button');
+    const actionBtns = qsa('button[data-inline-action]');
 
     console.log('[RuleDetails] ========== BINDING ACTION BUTTONS ==========');
     console.log('[RuleDetails] Found', actionBtns.length, 'action buttons');
     actionBtns.forEach((btn, idx) => {
-      console.log('[RuleDetails] Button[' + idx + ']:', btn.textContent.trim(), 'disabled:', btn.disabled);
+      console.log('[RuleDetails] Button[' + idx + ']:', btn.getAttribute('data-inline-action'), 'disabled:', btn.disabled);
     });
 
     if (actionBtns.length >= 5) {
@@ -2102,18 +2108,11 @@
   }
 
   function bindViewButton() {
-    // Find the View button - it's the first btn-outline-info button in the Actions card
-    const allButtons = qsa('button.btn-outline-info');
-    let viewButton = null;
-    for (let btn of allButtons) {
-      if (btn.textContent.includes('View')) {
-        viewButton = btn;
-        break;
-      }
-    }
+    // Find the View button - use data-action attribute
+    let viewButton = qs('button[data-action="view"]');
     if (!viewButton) {
-      const actionsCard = qs('.card:has(.bi-lightning) .btn-outline-info') || qs('.d-grid.gap-2 .btn-outline-info');
-      viewButton = actionsCard;
+      // Fallback to old selector
+      viewButton = qs('.action-panel button[data-action="view"]');
     }
     if (viewButton) {
       // Remove any existing listeners to prevent duplicates
@@ -2200,15 +2199,15 @@
 
   function bindSideButtons() {
     // Find the side panel buttons using the actual HTML structure
-    // The buttons are in a card-body with class 'p-2' and d-grid gap-2
-    const sideButtonsContainer = qs('.card-body.p-2 .d-grid.gap-2');
+    // The buttons are in .action-panel .action-buttons
+    const sideButtonsContainer = qs('.action-panel .action-buttons');
 
     if (!sideButtonsContainer) {
       console.warn('[RuleDetails] Side buttons container not found');
       return;
     }
 
-    const sideBtns = qsa('button', sideButtonsContainer);
+    const sideBtns = qsa('button[data-action]', sideButtonsContainer);
 
     if (!sideBtns || sideBtns.length === 0) {
       console.warn('[RuleDetails] No side buttons found in container');
@@ -2217,13 +2216,13 @@
 
     console.log('[RuleDetails] Found', sideBtns.length, 'side buttons');
 
-    // Map buttons by their text content for reliability
-    const viewBtn = sideBtns.find(btn => btn.textContent.includes('View'));
-    const addBtn = sideBtns.find(btn => btn.textContent.includes('Add'));
-    const editBtn = sideBtns.find(btn => btn.textContent.includes('Edit'));
-    const delBtn = sideBtns.find(btn => btn.textContent.includes('Delete'));
-    const saveBtn = sideBtns.find(btn => btn.textContent.includes('Save'));
-    const cancelBtn = sideBtns.find(btn => btn.textContent.includes('Cancel'));
+    // Map buttons by their data-action attribute for reliability
+    const viewBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'view');
+    const addBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'add');
+    const editBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'edit');
+    const delBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'delete');
+    const saveBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'save');
+    const cancelBtn = sideBtns.find(btn => btn.getAttribute('data-action') === 'cancel');
 
     console.log('[RuleDetails] Side buttons mapped:', {
       view: !!viewBtn,
@@ -2680,11 +2679,11 @@
     });
   });
 
-  const backBtn = qs('[data-back]');
+  const backBtn = qs('button[data-action="back"]');
   backBtn?.addEventListener('click', () => {
     try {
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'close-rule-details' }, '*');
+        window.parent.postMessage({ action: 'submoduleClosed' }, '*');
         return;
       }
     } catch (e) {
@@ -2713,9 +2712,97 @@
   positionOrderControls();
   window.addEventListener('resize', positionOrderControls);
 
+  // Listen for init message from parent (accounting-rule.html)
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'init' && event.data.data) {
+      const requestData = event.data.data.RequestData || event.data.data;
+      console.log('[RuleDetails] Received init data from parent:', requestData);
+      
+      // Store the accounting rule ID and product type from parent
+      if (requestData.AccountingRuleId) {
+        rdState.accountingRuleId = requestData.AccountingRuleId;
+        console.log('[RuleDetails] Set AccountingRuleId from parent:', rdState.accountingRuleId);
+      }
+      if (requestData.ProductType) {
+        rdState.productTypeId = requestData.ProductType;
+        console.log('[RuleDetails] Set ProductType from parent:', rdState.productTypeId);
+        
+        // Update the Product Type display field if it exists
+        const productTypeField = qs('#ProductType') || qs('input[aria-label*="Product Type"]');
+        if (productTypeField) {
+          productTypeField.value = requestData.ProductTypeDescription || requestData.ProductType;
+        }
+      }
+      
+      // Trigger data load with parent data
+      initWithParentData(requestData);
+    }
+  });
+
+  // Initialize with data from parent
+  async function initWithParentData(requestData) {
+    console.log('[RuleDetails] Initializing with parent data:', requestData);
+    
+    // Update UI fields with parent data
+    const acRuleIdField = qs('#AccountingRuleId') || qs('input[aria-label*="Accounting Rule"]');
+    if (acRuleIdField && requestData.AccountingRuleId) {
+      acRuleIdField.value = requestData.AccountingRuleId;
+    }
+    
+    const productTypeField = qs('#ProductType') || qs('input[aria-label*="Product Type"]');
+    if (productTypeField && requestData.ProductTypeDescription) {
+      productTypeField.value = requestData.ProductTypeDescription;
+    }
+    
+    // Load data based on parent context
+    await loadAndMapProductTypes();
+    await loadProductAccountingRule();
+    bindActionButtons();
+    bindSideButtons();
+    setFormMode(MODES.VIEW);
+    updateRuleDetailsButtons();
+  }
+
   // Initialize on load
   window.addEventListener('load', async () => {
     console.log('[RuleDetails] Initializing Rule Details page');
+    
+    // Check for URL parameters first (for standalone access)
+    const params = getUrlParameters();
+    if (params.acRuleId) {
+      rdState.accountingRuleId = params.acRuleId;
+      console.log('[RuleDetails] Set AccountingRuleId from URL:', rdState.accountingRuleId);
+    }
+    if (params.productTypeId) {
+      rdState.productTypeId = params.productTypeId;
+      console.log('[RuleDetails] Set ProductType from URL:', rdState.productTypeId);
+    }
+    
+    // Also try to get from parent's childFormRequestData (for iframe access)
+    try {
+      if (window.parent && window.parent !== window && window.parent.childFormRequestData) {
+        const parentData = window.parent.childFormRequestData;
+        const requestData = parentData.RequestData || parentData;
+        
+        if (requestData.AccountingRuleId && !rdState.accountingRuleId) {
+          rdState.accountingRuleId = requestData.AccountingRuleId;
+          console.log('[RuleDetails] Set AccountingRuleId from parent window:', rdState.accountingRuleId);
+        }
+        if (requestData.ProductType && !rdState.productTypeId) {
+          rdState.productTypeId = requestData.ProductType;
+          console.log('[RuleDetails] Set ProductType from parent window:', rdState.productTypeId);
+          
+          // Update the Product Type display field
+          const productTypeField = qs('#ProductType') || qs('input[aria-label*="Product Type"]');
+          if (productTypeField) {
+            productTypeField.value = requestData.ProductTypeDescription || requestData.ProductType;
+          }
+        }
+      }
+    } catch (e) {
+      console.log('[RuleDetails] Could not access parent window data:', e.message);
+    }
+    
     await loadAndMapProductTypes();  // Load product types first for mapping
     await loadProductAccountingRule();  // This will call loadAccountingRuleCombos internally
     bindActionButtons();

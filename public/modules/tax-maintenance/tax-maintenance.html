@@ -1,358 +1,322 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tax Maintenance - Kairo Banking Application</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="tax-maintenance.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tax Maintenance</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="../../assets/css/styles.css" />
 </head>
-<body>
-    <div class="kairo-container">
-        <!-- Header -->
-        <header class="kairo-header">
-            <div class="header-title">
-                <i class="bi bi-receipt"></i>
-                <h1>Tax Maintenance</h1>
+<body data-page="tax-maintenance">
+    <div class="window">
+        <div class="am-header" role="banner" aria-label="Window title bar">
+            <div class="am-header__left">
+                <i class="bi bi-receipt am-header__icon" aria-hidden="true"></i>
+                <span class="am-header__title">Tax Maintenance</span>
             </div>
-            <div class="header-actions">
-                <button class="header-btn" title="Minimize">
-                    <i class="bi bi-dash-lg"></i>
-                </button>
-                <button class="header-btn" title="Maximize">
-                    <i class="bi bi-square"></i>
-                </button>
-                <button class="header-btn" title="Close">
-                    <i class="bi bi-x-lg"></i>
-                </button>
+            <div class="am-header__right" role="toolbar" aria-label="Window controls">
+                <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+                <button class="am-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+                <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize"><i class="bi bi-square"></i></button>
+                <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
             </div>
-        </header>
+        </div>
 
-        <!-- Main Layout -->
-        <div class="kairo-layout">
+        <main class="main-container">
             <!-- Left Sidebar -->
-            <aside class="kairo-sidebar">
-                <nav class="sidebar-nav">
-                    <div class="sidebar-item active">
-                        <i class="bi bi-receipt"></i>
-                        <span>Tax Maintenance</span>
-                    </div>
-                    
-                    <button class="sidebar-item sidebar-toggle" onclick="toggleSubmenu(this)">
-                        <i class="bi bi-pencil-square"></i>
-                        <span>DataEntry</span>
-                        <i class="bi bi-chevron-down toggle-icon"></i>
+            <div class="sidebar" id="main-sidebar">
+                <div class="sidebar-header">
+                    <span class="sidebar-header__title"><i class="bi bi-receipt"></i>TAX</span>
+                    <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+                        <i class="bi bi-list"></i>
                     </button>
-                    <div class="sidebar-submenu">
-                        <div class="sidebar-subitem" onclick="openModal('taxRatesModal')">
-                            <i class="bi bi-percent"></i>
-                            <span>Tax Rates</span>
+                </div>
+
+                <div class="sidebar-search">
+                    <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..." aria-label="Search submodules" />
+                    <i class="bi bi-search sidebar-search__icon"></i>
+                    <button type="button" class="sidebar-search__clear" id="submoduleSearchClear" aria-label="Clear search">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </div>
+
+                <div class="sidebar-content" role="navigation" aria-label="Submodules">
+                    <div class="nav-section nav-section--card is-open" data-nav-section data-section-name="Data Entry">
+                        <div class="nav-header nav-header--card" data-tooltip="Data Entry">
+                            <div class="nav-header__content">
+                                <i class="bi bi-folder-fill nav-header__icon"></i>
+                                <span class="nav-label nav-label--card">Data Entry</span>
+                            </div>
+                            <div class="nav-header__badge">
+                                <span class="nav-badge">2</span>
+                                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="true" aria-controls="tm-nav-dataentry">
+                                    <i class="bi bi-chevron-down"></i>
+                                </button>
+                            </div>
                         </div>
-                        <div class="sidebar-subitem" onclick="openModal('taxGlModal')">
-                            <i class="bi bi-wallet2"></i>
-                            <span>Tax GL Interface</span>
+                        <div class="nav-items nav-items--card" id="tm-nav-dataentry">
+                            <div class="sidebar-item sidebar-item--enhanced active" data-tooltip="Tax Maintenance" role="button" tabindex="0" aria-current="page">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-receipt sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Tax Maintenance</div>
+                                        <div class="sidebar-item__description">Maintain taxes</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sidebar-item sidebar-item--enhanced" data-tooltip="Tax Rates" role="button" tabindex="0" data-open-modal="taxRatesModal" aria-label="Open Tax Rates">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-percent sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Tax Rates</div>
+                                        <div class="sidebar-item__description">Maintain rate tiers</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="sidebar-item sidebar-item--enhanced" data-tooltip="Tax GL Interface" role="button" tabindex="0" data-open-modal="taxGlModal" aria-label="Open Tax GL Interface">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-wallet2 sidebar-item__icon"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Tax GL Interface</div>
+                                        <div class="sidebar-item__description">Maintain GL mappings</div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="sidebar-item">
-                        <i class="bi bi-file-earmark-text"></i>
-                        <span>Documents</span>
-                    </div>
-                    <div class="sidebar-item">
-                        <i class="bi bi-clock-history"></i>
-                        <span>Recent Activities</span>
-                    </div>
-                </nav>
-            </aside>
+            <!-- Form Content -->
+            <div class="form-content" role="region" aria-label="Tax Maintenance form">
+                <div class="form-card" data-main-form>
+                    <form id="taxForm" autocomplete="off" novalidate>
+                        <div class="form-section" data-section="tax-detail">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-ui-checks-grid"></i>Tax Detail</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Tax Detail" aria-expanded="true">
+                                    <i class="bi bi-chevron-up"></i>
+                                </button>
+                            </div>
+                            <div class="section-content" data-section-content>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="taxId">Tax ID</label>
+                                        <div class="kairo-control" data-kairo-taxid-control>
+                                            <input type="text" id="taxId" class="kairo-control__id" placeholder="Enter tax ID" disabled />
+                                            <button type="button" class="btn-lookup kairo-control__lookup" data-action="searchTax" aria-label="Search Tax" title="Search"><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue" for="description">Description</label>
+                                        <input type="text" id="description" class="bs-input-text" placeholder="Enter description" disabled />
+                                    </div>
+                                </div>
 
-            <!-- Main Content -->
-            <main class="kairo-content">
-                <!-- Status Message -->
-                <div id="statusMessage" class="status-message"></div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="taxType">Tax Type</label>
+                                        <select id="taxType" class="bs-select" disabled>
+                                            <option value="">--Select--</option>
+                                            <option value="VAT">VAT</option>
+                                            <option value="GST">GST</option>
+                                            <option value="Service Tax">Service Tax</option>
+                                            <option value="Withholding Tax">Withholding Tax</option>
+                                        </select>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue" for="calculationMethod">Calculation Method</label>
+                                        <select id="calculationMethod" class="bs-select" disabled>
+                                            <option value="">--Select--</option>
+                                            <option value="Amount Level">Amount Level</option>
+                                            <option value="Percentage">Percentage</option>
+                                            <option value="Fixed">Fixed</option>
+                                        </select>
+                                    </div>
+                                </div>
 
-                <!-- Tax Detail Form -->
-                <section class="form-section">
-                    <div class="section-header">
-                        <i class="bi bi-file-earmark-text"></i>
-                        <h2>Tax Detail</h2>
-                    </div>
-                    <form id="taxForm" class="kairo-form">
-                        <div class="form-grid">
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-card-text"></i>
-                                    Tax ID
-                                </label>
-                                <div class="input-group">
-                                    <input type="text" id="taxId" class="form-input" placeholder="Enter tax ID" disabled>
-                                    <button type="button" class="btn-search" onclick="searchTax()">
-                                        <i class="bi bi-search"></i>
-                                    </button>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="cessId">Cess ID</label>
+                                        <div class="kairo-control" data-kairo-cessid-control>
+                                            <input type="text" id="cessId" class="kairo-control__id" placeholder="Enter cess ID" disabled />
+                                            <button type="button" class="btn-lookup kairo-control__lookup" data-action="lookupCess" aria-label="Lookup Cess" title="Search" disabled><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue" for="roundingCode">Rounding Code</label>
+                                        <select id="roundingCode" class="bs-select" disabled>
+                                            <option value="">--Select--</option>
+                                            <option value="0.01">Nearest 0.01</option>
+                                            <option value="0.05">Nearest 0.05</option>
+                                            <option value="0.10">Nearest 0.10</option>
+                                            <option value="1.00">Nearest 1.00</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="payableGlId">Payable GL ID</label>
+                                        <div class="kairo-control" data-kairo-payablegl-control>
+                                            <input type="text" id="payableGlId" class="kairo-control__id" placeholder="Enter payable GL ID" disabled />
+                                            <button type="button" class="btn-lookup kairo-control__lookup" data-action="lookupPayableGl" aria-label="Lookup Payable GL" title="Search" disabled><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue" for="paidGlId">Paid GL ID</label>
+                                        <div class="kairo-control" data-kairo-paidgl-control>
+                                            <input type="text" id="paidGlId" class="kairo-control__id" placeholder="Enter paid GL ID" disabled />
+                                            <button type="button" class="btn-lookup kairo-control__lookup" data-action="lookupPaidGl" aria-label="Lookup Paid GL" title="Search" disabled><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="payableFrequency">Payable Frequency</label>
+                                        <select id="payableFrequency" class="bs-select" disabled>
+                                            <option value="">--Select--</option>
+                                            <option value="Monthly">Monthly</option>
+                                            <option value="Quarterly">Quarterly</option>
+                                            <option value="Annually">Annually</option>
+                                        </select>
+                                    </div>
+                                    <div class="col"></div>
+                                </div>
+
+                                <div class="form-row">
+                                    <label class="label-blue" for="remarks">Remarks</label>
+                                    <textarea id="remarks" class="bs-textarea" rows="3" placeholder="Enter remarks" disabled></textarea>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-file-text"></i>
-                                    Description
-                                </label>
-                                <input type="text" id="description" class="form-input" placeholder="Enter description" disabled>
+                        <div class="form-section" data-section="tax-records">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-table"></i>Tax Records</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Tax Records" aria-expanded="true">
+                                    <i class="bi bi-chevron-up"></i>
+                                </button>
                             </div>
+                            <div class="section-content" data-section-content>
+                                <div class="d-flex flex-wrap gap-2 mb-2" role="toolbar" aria-label="Tax records commands">
+                                    <button type="button" class="btn-action" data-action="refreshTable"><i class="bi bi-arrow-clockwise"></i>Refresh</button>
+                                    <button type="button" class="btn-action" data-action="exportTable"><i class="bi bi-download"></i>Export</button>
+                                </div>
 
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-tag"></i>
-                                    Tax Type
-                                </label>
-                                <select id="taxType" class="form-select" disabled>
-                                    <option value="">--Select--</option>
-                                    <option value="VAT">VAT</option>
-                                    <option value="GST">GST</option>
-                                    <option value="Service Tax">Service Tax</option>
-                                    <option value="Withholding Tax">Withholding Tax</option>
-                                </select>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-calculator"></i>
-                                    Calculation Method
-                                </label>
-                                <select id="calculationMethod" class="form-select" disabled>
-                                    <option value="">--Select--</option>
-                                    <option value="Amount Level">Amount Level</option>
-                                    <option value="Percentage">Percentage</option>
-                                    <option value="Fixed">Fixed</option>
-                                </select>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-search"></i>
-                                    Cess ID
-                                </label>
-                                <div class="input-group">
-                                    <input type="text" id="cessId" class="form-input" placeholder="Enter cess ID" disabled>
-                                    <button type="button" class="btn-search" disabled>
-                                        <i class="bi bi-search"></i>
-                                    </button>
+                                <div class="table-responsive">
+                                    <table class="table table-sm cm-lookup__table" aria-label="Tax records">
+                                        <thead>
+                                            <tr>
+                                                <th><input type="checkbox" id="taxSelectAll" aria-label="Select all" /></th>
+                                                <th>Tax ID</th>
+                                                <th>Description</th>
+                                                <th>Tax Type</th>
+                                                <th>Calculation Method</th>
+                                                <th>Rounding Code</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="taxTableBody"></tbody>
+                                    </table>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-123"></i>
-                                    Rounding Code
-                                </label>
-                                <select id="roundingCode" class="form-select" disabled>
-                                    <option value="">--Select--</option>
-                                    <option value="0.01">Nearest 0.01</option>
-                                    <option value="0.05">Nearest 0.05</option>
-                                    <option value="0.10">Nearest 0.10</option>
-                                    <option value="1.00">Nearest 1.00</option>
-                                </select>
+                        <div class="form-section" data-section="behind-scene">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                                    <i class="bi bi-chevron-up"></i>
+                                </button>
                             </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-search"></i>
-                                    Payable GL ID
-                                </label>
-                                <div class="input-group">
-                                    <input type="text" id="payableGlId" class="form-input" placeholder="Enter payable GL ID" disabled>
-                                    <button type="button" class="btn-search" disabled>
-                                        <i class="bi bi-search"></i>
-                                    </button>
+                            <div class="section-content" data-section-content>
+                                <div class="audit-section audit-section--summary">
+                                    <div class="audit-cell">
+                                        <span class="audit-label">Created By</span>
+                                        <span class="audit-value" id="createdBy">-</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="audit-label">Created Date</span>
+                                        <span class="audit-value" id="createdDate">-</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="audit-label">Created Time</span>
+                                        <span class="audit-value" id="createdTime">-</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="audit-label">Modified By</span>
+                                        <span class="audit-value" id="modifiedBy">-</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="audit-label">Modified Date</span>
+                                        <span class="audit-value" id="modifiedDate">-</span>
+                                    </div>
+                                    <div class="audit-cell">
+                                        <span class="audit-label">Modified Time</span>
+                                        <span class="audit-value" id="modifiedTime">-</span>
+                                    </div>
                                 </div>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-search"></i>
-                                    Paid GL ID
-                                </label>
-                                <div class="input-group">
-                                    <input type="text" id="paidGlId" class="form-input" placeholder="Enter paid GL ID" disabled>
-                                    <button type="button" class="btn-search" disabled>
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="form-field">
-                                <label class="form-label">
-                                    <i class="bi bi-calendar-event"></i>
-                                    Payable Frequency
-                                </label>
-                                <select id="payableFrequency" class="form-select" disabled>
-                                    <option value="">--Select--</option>
-                                    <option value="Monthly">Monthly</option>
-                                    <option value="Quarterly">Quarterly</option>
-                                    <option value="Annually">Annually</option>
-                                </select>
-                            </div>
-
-                            <div class="form-field full-width">
-                                <label class="form-label">
-                                    <i class="bi bi-chat-left-text"></i>
-                                    Remarks
-                                </label>
-                                <textarea id="remarks" class="form-textarea" rows="3" placeholder="Enter remarks" disabled></textarea>
                             </div>
                         </div>
                     </form>
-                </section>
+                </div>
+            </div>
 
-                <!-- Data Table -->
-                <section class="table-section">
-                    <div class="table-header">
-                        <h3>Tax Records</h3>
-                        <div class="table-actions">
-                            <button class="btn-table-action" onclick="refreshTable()">
-                                <i class="bi bi-arrow-clockwise"></i>
-                            </button>
-                            <button class="btn-table-action" onclick="exportTable()">
-                                <i class="bi bi-download"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="table-container">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th><input type="checkbox" onclick="toggleSelectAll(this)"></th>
-                                    <th>Tax ID</th>
-                                    <th>Description</th>
-                                    <th>Tax Type</th>
-                                    <th>Calculation Method</th>
-                                    <th>Rounding Code</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody id="taxTableBody">
-                                <tr>
-                                    <td><input type="checkbox"></td>
-                                    <td>TAX001</td>
-                                    <td>Value Added Tax</td>
-                                    <td>VAT</td>
-                                    <td>Percentage</td>
-                                    <td>0.01</td>
-                                    <td><span class="badge badge-active">Active</span></td>
-                                </tr>
-                                <tr>
-                                    <td><input type="checkbox"></td>
-                                    <td>TAX002</td>
-                                    <td>Goods and Services Tax</td>
-                                    <td>GST</td>
-                                    <td>Amount Level</td>
-                                    <td>0.01</td>
-                                    <td><span class="badge badge-active">Active</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- Behind The Scene -->
-                <section class="audit-section">
-                    <div class="audit-header">
-                        <i class="bi bi-clock-history"></i>
-                        <h3>Behind The Scene</h3>
-                    </div>
-                    <div class="audit-grid">
-                        <div class="audit-field">
-                            <label>Created By:</label>
-                            <span id="createdBy">-</span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Created Date:</label>
-                            <span id="createdDate">-</span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Created Time:</label>
-                            <span id="createdTime">-</span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Modified By:</label>
-                            <span id="modifiedBy">-</span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Modified Date:</label>
-                            <span id="modifiedDate">-</span>
-                        </div>
-                        <div class="audit-field">
-                            <label>Modified Time:</label>
-                            <span id="modifiedTime">-</span>
-                        </div>
-                    </div>
-                </section>
-            </main>
-
-            <!-- Right Actions -->
-            <aside class="kairo-actions">
-                <button class="action-btn btn-view" onclick="handleView()" title="View">
-                    <i class="bi bi-eye"></i>
-                    <span>View</span>
-                </button>
-                <button class="action-btn btn-add" onclick="handleAdd()" title="Add New">
-                    <i class="bi bi-plus-circle"></i>
-                    <span>Add</span>
-                </button>
-                <button class="action-btn btn-edit" onclick="handleEdit()" title="Edit">
-                    <i class="bi bi-pencil"></i>
-                    <span>Edit</span>
-                </button>
-                <button class="action-btn btn-delete" onclick="handleDelete()" title="Delete">
-                    <i class="bi bi-trash"></i>
-                    <span>Delete</span>
-                </button>
-                <button class="action-btn btn-save" onclick="handleSave()" title="Save" disabled>
-                    <i class="bi bi-check-circle"></i>
-                    <span>Save</span>
-                </button>
-                <button class="action-btn btn-cancel" onclick="handleCancel()" title="Cancel" disabled>
-                    <i class="bi bi-x-circle"></i>
-                    <span>Cancel</span>
-                </button>
-                <button class="action-btn btn-back" onclick="handleBack()" title="Back">
-                    <i class="bi bi-arrow-left-circle"></i>
-                    <span>Back</span>
-                </button>
+            <!-- Action Panel -->
+            <aside class="action-panel" aria-label="Form actions">
+                <div class="action-buttons">
+                    <button type="button" class="btn-action btn-view" id="btnView" data-action="view" title="View"><i class="bi bi-eye"></i>View</button>
+                    <button type="button" class="btn-action" id="btnAdd" data-action="add" title="Add"><i class="bi bi-plus-circle"></i>Add</button>
+                    <button type="button" class="btn-action" id="btnEdit" data-action="edit" title="Edit"><i class="bi bi-pencil"></i>Edit</button>
+                    <button type="button" class="btn-action" id="btnDelete" data-action="delete" title="Delete"><i class="bi bi-trash"></i>Delete</button>
+                    <button type="button" class="btn-action btn-save" id="btnSave" data-action="save" title="Save" disabled><i class="bi bi-check-circle"></i>Save</button>
+                    <button type="button" class="btn-action btn-cancel" id="btnCancel" data-action="cancel" title="Cancel" disabled><i class="bi bi-x-circle"></i>Cancel</button>
+                    <button type="button" class="btn-action" id="btnBack" data-action="back" title="Back"><i class="bi bi-box-arrow-left"></i>Back</button>
+                </div>
             </aside>
+        </main>
+
+        <div class="am-message-panel" role="alert" aria-live="polite">
+            <i class="bi bi-info-circle"></i>
+            <span></span>
         </div>
     </div>
 
-    <!-- Modal Overlays -->
-    <!-- Tax Rates Modal -->
-    <div id="taxRatesModal" class="kairo-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Tax Rates</h2>
-                <button class="modal-close" onclick="closeModal('taxRatesModal')">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <div class="modal-body">
-                <iframe src="tax-rates.html" frameborder="0"></iframe>
-            </div>
-        </div>
-    </div>
-
-    <!-- Tax GL Interface Modal -->
-    <div id="taxGlModal" class="kairo-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Tax GL Interface</h2>
-                <button class="modal-close" onclick="closeModal('taxGlModal')">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <div class="modal-body">
-                <iframe src="tax-gl-interface.html" frameborder="0"></iframe>
+    <!-- Submodules (iframe) -->
+    <div class="modal fade" id="taxRatesModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header d-none">
+                    <h5 class="modal-title">Tax Rates</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body modal-body--iframe p-0">
+                    <iframe class="legacy-modal__iframe" src="tax-rates.html" title="Tax Rates"></iframe>
+                </div>
             </div>
         </div>
     </div>
 
+    <div class="modal fade" id="taxGlModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header d-none">
+                    <h5 class="modal-title">Tax GL Interface</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body modal-body--iframe p-0">
+                    <iframe class="legacy-modal__iframe" src="tax-gl-interface.html" title="Tax GL Interface"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="tax-maintenance.js"></script>
 </body>
 </html>
