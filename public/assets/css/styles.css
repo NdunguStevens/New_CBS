@@ -891,7 +891,7 @@ textarea.form-control {
 ================================================================ */
 
 :root {
-  --primary: var(--copilot-primary, #4A90E2);
+  --primary: var(--copilot-primary, #3c53e8 );
   --primary-dark: var(--copilot-primary-hover, #357ABD);
   --secondary: var(--kairo-form-actions-bg, #F5F7FA);
   --border: var(--kairo-border-color, #DDE6ED);
@@ -4922,7 +4922,7 @@ body {
 
 .cm-stepper__label {
   font-size: 0.63rem;
-  font-weight: 600;
+  font-weight: 700;
   color: #111633;
   line-height: 1.1;
 }
