@@ -650,6 +650,7 @@ const officerName = document.getElementById('officerName');
 const loanAmount = document.getElementById('loanAmount');
 const currencyId = document.getElementById('currencyId');
 const term = document.getElementById('term');
+const termPeriod = document.getElementById('termPeriod');
 const interestRate = document.getElementById('interestRate');
 const commissionRate = document.getElementById('commissionRate');
 const taxRate = document.getElementById('taxRate');
@@ -733,6 +734,14 @@ initSidebarNavigation();
 initSectionToggles();
 initSidebarToggle();
 collapseAllSubmodules(); // Auto-collapse all submodules on form entry
+
+// Collapse sidebar on form load
+function collapseSidebarOnLoad() {
+    const sidebar = document.getElementById('main-sidebar');
+    if (sidebar) {
+        sidebar.classList.add('collapsed');
+    }
+}
 
 // Collapse all nav-section--card on form entry
 function collapseAllSubmodules() {
@@ -985,6 +994,25 @@ function openLoanUtilizationModal() {
     });
 }
 
+// Function to get loan application data for child modals
+// Expose to window so iframes can access it
+window.getLoanApplicationData = function() {
+    return {
+        branchId: branchId ? branchId.value : '',
+        branchName: branchName ? branchName.value : '',
+        clientId: clientId ? clientId.value : '',
+        clientName: clientName ? clientName.value : '',
+        applicationId: applicationId ? applicationId.value : '',
+        groupId: groupId ? groupId.value : '',
+        groupName: groupName ? groupName.value : '',
+        loanAmount: loanAmount ? loanAmount.value : '',
+        productId: productId ? productId.value : '',
+        productName: productName ? productName.value : '',
+        accountId: repaymentAccountId ? repaymentAccountId.value : '',
+        loanSeries: '' // Account series - can be populated if available in form
+    };
+};
+
 // Open Collateral Modal
 function openCollateralModal() {
     const collateralModalElement = document.getElementById('collateralModal');
@@ -1025,6 +1053,23 @@ function openUserDefinedFieldsModal() {
 function openManualScheduleModal() {
     const manualScheduleModalElement = document.getElementById('manualScheduleModal');
     const manualScheduleModal = new bootstrap.Modal(manualScheduleModalElement);
+    
+    // Listen for modal shown event to send data to iframe
+    manualScheduleModalElement.addEventListener('shown.bs.modal', function () {
+        const iframe = document.getElementById('manualScheduleIframe');
+        if (iframe && iframe.contentWindow) {
+            // Get current loan application data
+            const loanData = window.getLoanApplicationData();
+            console.log('Sending data to Manual Schedule iframe:', loanData);
+            
+            // Send data to iframe
+            iframe.contentWindow.postMessage({
+                action: 'populateFromParent',
+                data: loanData
+            }, '*');
+        }
+    }, { once: true });
+    
     manualScheduleModal.show();
     
     // Reset dropdown when modal is hidden
@@ -1037,6 +1082,23 @@ function openManualScheduleModal() {
 function openRepaymentAccountsModal() {
     const repaymentAccountsModalElement = document.getElementById('repaymentAccountsModal');
     const repaymentAccountsModal = new bootstrap.Modal(repaymentAccountsModalElement);
+    
+    // Listen for modal shown event to send data to iframe
+    repaymentAccountsModalElement.addEventListener('shown.bs.modal', function () {
+        const iframe = document.getElementById('repaymentAccountsIframe');
+        if (iframe && iframe.contentWindow) {
+            // Get current loan application data
+            const loanData = window.getLoanApplicationData();
+            console.log('Sending data to Repayment Accounts iframe:', loanData);
+            
+            // Send data to iframe
+            iframe.contentWindow.postMessage({
+                action: 'populateFromParent',
+                data: loanData
+            }, '*');
+        }
+    }, { once: true });
+    
     repaymentAccountsModal.show();
     
     // Reset dropdown when modal is hidden
@@ -1053,6 +1115,9 @@ taxRate.addEventListener('input', calculateEffectiveRate);
 // Initialize
 document.addEventListener('DOMContentLoaded', async function() {
     disableEdit();
+    
+    // Collapse sidebar on form load
+    collapseSidebarOnLoad();
     
     // Load dropdowns from database
     await loadLineOfBusinessDropdown();
@@ -1944,6 +2009,8 @@ function loadSection(section) {
         openUserDefinedFieldsModal();
     } else if (section === 'manual-schedule') {
         openManualScheduleModal();
+    } else if (section === 'repayment-accounts') {
+        openRepaymentAccountsModal();
     } else if (section === 'dataentry') {
         // Close any open modals
         closeAllModals();
@@ -2123,6 +2190,7 @@ function clearFormKeepBranch() {
 }
 
 function loadApplicationData(data) {
+<<<<<<< Updated upstream
     console.log('[loadApplicationData] Raw data from API:', data);
     
     // Populate form with application data from backend response
@@ -2130,15 +2198,39 @@ function loadApplicationData(data) {
     centerId.value = data.CenterID || '';
     groupId.value = data.GroupID || '';
     applicationId.value = data.ApplicationID || '';
+=======
+    // Helper function to safely set value
+    const setValue = (element, value) => {
+        if (element) {
+            element.value = value || '';
+        }
+    };
+    
+    // Populate form with application data from backend response
+    setValue(branchId, data.OurBranchID);
+    setValue(branchName, ''); // Will be populated by branch lookup
+    
+    setValue(centerId, ''); // Not in response
+    setValue(centerName, data.GroupName); // GroupName maps to center name in some cases
+    
+    setValue(groupId, data.GroupID);
+    setValue(groupName, data.GroupName);
+    
+    setValue(applicationId, data.ApplicationID);
+    setValue(applicationName, data.ProductName); // ProductName can be used as description
+>>>>>>> Stashed changes
     
     // Format date for input field (YYYY-MM-DD)
-    if (data.ApplicationDate) {
-        const appDate = new Date(data.ApplicationDate);
-        applicationDate.value = appDate.toISOString().split('T')[0];
-    } else {
-        applicationDate.value = '';
+    if (applicationDate) {
+        if (data.ApplicationDate) {
+            const appDate = new Date(data.ApplicationDate);
+            applicationDate.value = appDate.toISOString().split('T')[0];
+        } else {
+            applicationDate.value = '';
+        }
     }
     
+<<<<<<< Updated upstream
     clientBranchId.value = data.ClientBranchID || data.OurBranchID || '';
     clientId.value = data.ClientID || '';
     productId.value = data.ProductID || '';
@@ -2162,18 +2254,56 @@ function loadApplicationData(data) {
     fileNumber.value = data.FileNumber || '';
     applicationStatus.value = data.WFAppStatus || data.ApplicationStatus || data.Status || '';
     salesOfficerId.value = data.SalesOfficerID || '';
+=======
+    // Client and Product Details
+    setValue(clientBranchId, data.ClientBranchID || data.OurBranchID);
+    setValue(clientBranchName, ''); // Will be populated by branch lookup
+    
+    setValue(clientId, data.ClientID);
+    setValue(clientName, ''); // Will be populated by client lookup
+    
+    setValue(productId, data.ProductID);
+    setValue(productName, data.ProductName);
+    
+    setValue(repaymentAccountId, data.RepaymentAccountID);
+    setValue(repaymentAccountName, data.RepaymentAccountName);
+    
+    setValue(donorId, data.DonorID);
+    setValue(donorName, data.DonorName);
+    
+    // Loan Details
+    setValue(lineOfBusiness, data.BusinessLineID);
+    setValue(loanPurpose, data.PurposeCodeID);
+    
+    setValue(officerId, data.CreditOfficerID);
+    setValue(officerName, data.CreditOfficerName);
+    
+    setValue(loanAmount, data.LoanAmount);
+    setValue(currencyId, data.CurrencyID);
+    
+    setValue(term, data.LoanTerm);
+    setValue(termPeriod, data.LoanPeriodID || 'M'); // Default to months
+    
+    setValue(interestRate, data.EffectiveRate);
+    setValue(commissionRate, data.CommissionRate);
+    setValue(taxRate, data.TaxRate);
+    setValue(effectiveRate, data.EffectiveRate);
+>>>>>>> Stashed changes
     
     // Format disbursement date
-    if (data.DisbursementDate) {
-        const disbDate = new Date(data.DisbursementDate);
-        disbursementDate.value = disbDate.toISOString().split('T')[0];
-    } else {
-        disbursementDate.value = '';
+    if (disbursementDate) {
+        if (data.DisbursementDate) {
+            const disbDate = new Date(data.DisbursementDate);
+            disbursementDate.value = disbDate.toISOString().split('T')[0];
+        } else {
+            disbursementDate.value = '';
+        }
     }
     
-    // Parse BusinessDetails JSON string
+    // Business Details - can be either JSON string or object
     if (data.BusinessDetails) {
         try {
+<<<<<<< Updated upstream
             // Handle case where it's already an object (not stringified)
             const businessDetails = typeof data.BusinessDetails === 'object' 
                 ? data.BusinessDetails 
@@ -2190,6 +2320,20 @@ function loadApplicationData(data) {
             startupCapital.value = businessDetails.StartUpCapitalCollatelar || businessDetails.StartupCapital || '';
             collateralType.value = businessDetails.CollateralType || '';
             loanLimitType.value = businessDetails.LoanLimitType || '';
+=======
+            const businessDetails = typeof data.BusinessDetails === 'string' 
+                ? JSON.parse(data.BusinessDetails) 
+                : data.BusinessDetails;
+            
+            setValue(monthlyProfit, businessDetails.MonthlyProfit);
+            setValue(monthlyTurnOver, businessDetails.MonthlyTurnOver);
+            setValue(totalAssets, businessDetails.TotalAssets);
+            setValue(businessLocation, businessDetails.BusinessLocation);
+            setValue(businessStatus, businessDetails.BusinessStatus);
+            setValue(startupCapital, businessDetails.StartUpCapitalCollatelar);
+            setValue(collateralType, businessDetails.CollateralType);
+            setValue(loanLimitType, businessDetails.LoanLimitType);
+>>>>>>> Stashed changes
         } catch (error) {
             console.error('Error parsing BusinessDetails:', error);
         }
@@ -2208,6 +2352,7 @@ function loadApplicationData(data) {
         loanLimitType.value = data.LoanLimitType || '';
     }
     
+<<<<<<< Updated upstream
     // Direct name fields from response if available
     if (data.BranchName) branchName.value = data.BranchName;
     if (data.ClientName) clientName.value = data.ClientName;
@@ -2381,6 +2526,39 @@ function loadApplicationData(data) {
             console.warn('[loadApplicationData] Error fetching descriptions:', error);
         }
     })();
+=======
+    // Other fields
+    setValue(spread, '0.00'); // Default value
+    setValue(fileNumber, data.FileNumber);
+    setValue(applicationStatus, data.WFAppStatus);
+    
+    setValue(salesOfficerId, data.SalesOfficerID);
+    setValue(salesOfficerName, data.SalesOfficerName);
+    
+    // Workflow Information
+    if (data.WFAdvTypeID) {
+        // Store workflow info for reference
+        console.log('Workflow Type:', data.WFAdvType);
+        console.log('Workflow Stage:', data.WFAdvStageID);
+    }
+    
+    // Set readonly fields based on application status
+    if (data.AllowEdit === false || data.DataEditable === false) {
+        setFormReadOnly(true);
+        showMessage('This application is not editable at the current stage', 'info');
+    }
+}
+
+// Helper function to set form fields read-only
+function setFormReadOnly(readonly) {
+    const formElements = document.querySelectorAll('#loanApplicationForm input, #loanApplicationForm select, #loanApplicationForm textarea');
+    formElements.forEach(element => {
+        element.readOnly = readonly;
+        if (element.tagName === 'SELECT') {
+            element.disabled = readonly;
+        }
+    });
+>>>>>>> Stashed changes
 }
 
 // Search Handlers - Branch lookup from database
@@ -3136,20 +3314,7 @@ function showMessage(message, type) {
     }
 }
 
-// Loan Utilization Modal Functions
-function openLoanUtilizationModal() {
-    // Close any open modals first
-    closeAllModals();
-    
-    const modalElement = document.getElementById('loanUtilizationModal');
-    const modal = new bootstrap.Modal(modalElement);
-    modal.show();
-    
-    // Reset dropdown when modal closes
-    modalElement.addEventListener('hidden.bs.modal', () => {
-        sectionDropdown.value = 'dataentry';
-    }, { once: true });
-}
+// Loan Utilization Modal Functions (Duplicate removed - using function above)
 
 function closeLoanUtilizationModal() {
     const modalElement = document.getElementById('loanUtilizationModal');
@@ -3195,13 +3360,5 @@ function closeChargeRatesModal() {
     sectionDropdown.value = 'dataentry';
 }
 
-function getLoanApplicationData() {
-    return {
-        branchId: branchId.value,
-        branchName: branchName.value,
-        clientId: clientId.value,
-        applicationId: applicationId.value,
-        groupId: groupId.value
-    };
-}
+// Expose getLoanApplicationData to window (already defined above, remove duplicate)
 })();

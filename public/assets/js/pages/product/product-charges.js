@@ -171,8 +171,9 @@
     const title = typeof titleOrOptions === "string" ? titleOrOptions : titleOrOptions?.title || "Message";
 
     // Try to use parent page modal if available
-    if (window.parent?.uiAlert && window.parent !== window) {
-      return window.parent.uiAlert(message, titleOrOptions);
+    const parentUi = window.parent?.ProductLgLcUi || window.parent;
+    if (parentUi && typeof parentUi.uiAlert === "function") {
+      return parentUi.uiAlert(message, titleOrOptions);
     }
 
     // Fallback to browser alert

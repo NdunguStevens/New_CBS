@@ -9,6 +9,7 @@
       this.modalEl = null;
       this.currentConfig = null;
       this.filteredResults = [];
+      this.selectedIndex = null;
       this.modalReady = this.createModal(); // Store the promise
     }
 
@@ -42,7 +43,13 @@
         console.log(`[SearchModal] Wiring buttons - close: ${!!closeBtn}, ok: ${!!okBtn}, search: ${!!searchBtn}`);
         
         if (closeBtn) closeBtn.addEventListener('click', () => this.close());
-        if (okBtn) okBtn.addEventListener('click', () => this.close());
+        if (okBtn) okBtn.addEventListener('click', () => {
+          if (this.selectedIndex !== null && this.selectedIndex !== undefined) {
+            this.selectResult(this.selectedIndex);
+            return;
+          }
+          this.close();
+        });
         if (searchBtn) searchBtn.addEventListener('click', () => this.executeSearch());
         
         this.modalEl.addEventListener('click', (e) => {
@@ -122,6 +129,7 @@
         // Clear the configuration to prevent stale config from persisting
         this.currentConfig = null;
         this.filteredResults = [];
+        this.selectedIndex = null;
         // Clear search input fields - scope to this modal only
         const criteriaContainer = document.getElementById(`${this.prefix}-criteria`);
         if (criteriaContainer) {
@@ -138,6 +146,22 @@
         if (emptyDiv) emptyDiv.style.display = 'none';
         if (loadingDiv) loadingDiv.style.display = 'none';
       }
+    }
+
+    setSelected(index) {
+      this.selectedIndex = index;
+      const tbody = document.querySelector(`#${this.prefix}-results table tbody`);
+      if (!tbody) return;
+
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      rows.forEach((tr, idx) => {
+        const base = tr.dataset.baseBg || (idx % 2 === 0 ? '#ffffff' : '#e8f4ff');
+        if (idx === index) {
+          tr.style.background = '#bfe0ff';
+        } else {
+          tr.style.background = base;
+        }
+      });
     }
 
     renderCriteria(fields) {
@@ -308,14 +332,32 @@
       table.appendChild(thead);
 
       const tbody = document.createElement('tbody');
+      const autoCloseOnRowClick = this.currentConfig?.autoCloseOnRowClick !== false;
+
       results.forEach((row, idx) => {
         const tr = document.createElement('tr');
         const rowColor = idx % 2 === 0 ? '#ffffff' : '#e8f4ff';
+        tr.dataset.baseBg = rowColor;
         tr.style.background = rowColor;
         tr.style.cursor = 'pointer';
-        tr.onmouseover = () => tr.style.background = '#d0e8ff';
-        tr.onmouseout = () => tr.style.background = rowColor;
-        tr.onclick = () => this.selectResult(idx);
+        tr.onmouseover = () => {
+          if (this.selectedIndex === idx && !autoCloseOnRowClick) return;
+          tr.style.background = '#d0e8ff';
+        };
+        tr.onmouseout = () => {
+          if (this.selectedIndex === idx && !autoCloseOnRowClick) {
+            tr.style.background = '#bfe0ff';
+            return;
+          }
+          tr.style.background = rowColor;
+        };
+        tr.onclick = () => {
+          if (autoCloseOnRowClick) {
+            this.selectResult(idx);
+            return;
+          }
+          this.setSelected(idx);
+        };
 
         const numTd = document.createElement('td');
         numTd.textContent = idx + 1;
