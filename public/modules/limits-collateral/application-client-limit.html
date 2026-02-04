@@ -3,1026 +3,462 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Application Client Limit · Kairo Banking</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="application-client-limit.css">
+  <title>Application Client Limit · Limits & Collateral</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../../assets/css/styles.css?v=20260204">
 </head>
-<body>
-  <div class="kairo-container">
-    <!-- Left Sidebar Navigation -->
-    <aside class="kairo-sidebar">
-      <div class="sidebar-section">
-        <button type="button" class="sidebar-toggle" onclick="toggleSubmenu(this)">
-          <i class="bi bi-caret-down-fill"></i>
-          <span>DataEntry</span>
-        </button>
-        <div class="sidebar-submenu">
-          <button type="button" class="sidebar-subitem" onclick="openLimitClientDetailsModal()">
-            <i class="bi bi-clipboard-check"></i>
-            <span>Collateral Limit Details</span>
+
+<body data-page="application-client-limit">
+  <div class="window">
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <div class="am-header__left">
+        <span class="am-header__icon"><i class="bi bi-graph-up" aria-hidden="true"></i></span>
+        <span class="am-header__title">Application Client Limit</span>
+      </div>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="am-btn" type="button" data-action="minimize" title="Minimize" aria-label="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize"><i class="bi bi-square"></i></button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+
+    <main class="main-container">
+      <!-- Sidebar -->
+      <div class="sidebar" id="main-sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-header__title"><i class="bi bi-shield-check" aria-hidden="true"></i>LIMITS</span>
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+            <i class="bi bi-list" aria-hidden="true"></i>
           </button>
-          <button type="button" class="sidebar-subitem">
-            <i class="bi bi-clock-history"></i>
-            <span>Recent Activities</span>
+        </div>
+
+        <div class="sidebar-search">
+          <input type="text" class="sidebar-search__input" id="submoduleSearch" placeholder="Search submodules..." aria-label="Search submodules" aria-describedby="submoduleSearchClear">
+          <i class="bi bi-search sidebar-search__icon" aria-hidden="true"></i>
+          <button type="button" class="sidebar-search__clear" id="submoduleSearchClear" aria-label="Clear search">
+            <i class="bi bi-x-circle" aria-hidden="true"></i>
           </button>
+        </div>
+
+        <div class="sidebar-content" role="navigation" aria-label="Submodules">
+          <div class="nav-section nav-section--card is-open" data-nav-section data-section-name="Data Entry">
+            <div class="nav-header nav-header--card" data-tooltip="Data Entry">
+              <div class="nav-header__content">
+                <i class="bi bi-folder-fill nav-header__icon" aria-hidden="true"></i>
+                <span class="nav-label nav-label--card">Data Entry</span>
+              </div>
+              <div class="nav-header__badge">
+                <span class="nav-badge">2</span>
+                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="true" aria-controls="acl-nav-dataentry">
+                  <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="nav-items nav-items--card" id="acl-nav-dataentry">
+              <div class="sidebar-item sidebar-item--enhanced active" data-tooltip="Application Client Limit" role="button" tabindex="0" aria-current="page">
+                <div class="sidebar-item__content">
+                  <i class="bi bi-graph-up sidebar-item__icon" aria-hidden="true"></i>
+                  <div class="sidebar-item__text">
+                    <div class="sidebar-item__title">Application Client Limit</div>
+                    <div class="sidebar-item__description">Data entry</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sidebar-item sidebar-item--enhanced" data-tooltip="Collateral Limit Details" role="button" tabindex="0" onclick="openLimitClientDetailsModal()">
+                <div class="sidebar-item__content">
+                  <i class="bi bi-clipboard-check sidebar-item__icon" aria-hidden="true"></i>
+                  <div class="sidebar-item__text">
+                    <div class="sidebar-item__title">Collateral Limit Details</div>
+                    <div class="sidebar-item__description">Open details</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </aside>
 
-    <!-- Main Content Area -->
-    <main class="kairo-content">
-      <div id="statusMessage" class="status-message"></div>
-      
-      <form id="clientLimitForm" autocomplete="off" novalidate>
-        <!-- Client Limit Details Section -->
-        <div class="kairo-card">
-          <div class="card-header">
-            <i class="bi bi-person-lines-fill"></i>
-            <span>Client Limit Details</span>
-          </div>
-          <div class="card-body">
-            <div class="form-grid-2col">
-              <!-- Left Column -->
-              <div class="form-group">
-                <label for="branchId">
-                  <i class="bi bi-building"></i>
-                  <span>Branch ID</span>
-                </label>
-                <div class="input-segmented">
-                  <input type="text" id="branchId" name="branchId" class="segment-id" required>
-                  <div class="segment-divider"></div>
-                  <input type="text" id="branchName" name="branchName" class="segment-desc" readonly>
-                  <button type="button" class="btn-inline-search" data-lookup="branch">
-                    <i class="bi bi-search"></i>
-                  </button>
+      <!-- Form content -->
+      <div class="form-content">
+        <form id="clientLimitForm" autocomplete="off" novalidate>
+          <div class="form-card" data-main-form>
+            <div class="form-section" data-section="client-limit-details">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-card-checklist" aria-hidden="true"></i>Client Limit Details</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Client Limit Details" aria-expanded="true">
+                  <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div class="section-content" data-section-content>
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="branchId">Branch ID</label>
+                    <div class="kairo-branch-control" data-kairo-branch-control>
+                      <input type="text" id="branchId" name="branchId" class="kairo-branch-control__id" aria-label="Branch ID" required>
+                      <input type="text" id="branchName" name="branchName" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly>
+                      <button type="button" class="btn-lookup kairo-branch-control__lookup" data-lookup="branch" aria-label="Search Branch"><i class="bi bi-search" aria-hidden="true"></i></button>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="effectiveDate">Effective Date</label>
+                    <input type="text" id="effectiveDate" name="effectiveDate" class="bs-input-text" placeholder="dd/mmm/yyyy">
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="referenceNo">Reference No.</label>
+                    <input type="text" id="referenceNo" name="referenceNo" class="bs-input-text">
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="expiryDate">Expiry Date</label>
+                    <input type="text" id="expiryDate" name="expiryDate" class="bs-input-text" placeholder="dd/mmm/yyyy">
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="limitId">Limit ID</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input type="text" id="limitId" name="limitId" class="kairo-control__id" aria-label="Limit ID" required>
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-lookup="limit" aria-label="Search Limit" onclick="searchLimit()"><i class="bi bi-search" aria-hidden="true"></i></button>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="dpDefinition">DP Definition</label>
+                    <select id="dpDefinition" name="dpDefinition" class="bs-select" required>
+                      <option value="">--Select--</option>
+                      <option value="ACCEPTANCE">Acceptance</option>
+                      <option value="PAYMENT">Payment</option>
+                      <option value="NEGOTIATION">Negotiation</option>
+                      <option value="MIXED">Mixed</option>
+                      <option value="DEFERRED_PAYMENT">Deferred Payment</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="clientId">Client ID</label>
+                    <div class="kairo-client-control" data-kairo-client-control>
+                      <input type="text" id="clientId" name="clientId" class="kairo-client-control__id" aria-label="Client ID" required>
+                      <button type="button" class="btn-lookup kairo-client-control__lookup" data-lookup="client" aria-label="Search Client" onclick="searchClient()"><i class="bi bi-search" aria-hidden="true"></i></button>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="appliedLimit">Applied Limit</label>
+                    <input type="number" id="appliedLimit" name="appliedLimit" class="bs-input-text" step="0.01">
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="currencyId">Currency ID</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input type="text" id="currencyId" name="currencyId" class="kairo-control__id" aria-label="Currency ID" required>
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-lookup="currency" aria-label="Search Currency" onclick="searchCurrency()"><i class="bi bi-search" aria-hidden="true"></i></button>
+                    </div>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue" for="remarks">Remarks</label>
+                    <textarea id="remarks" name="remarks" class="bs-textarea" rows="3"></textarea>
+                  </div>
+                </div>
+
+                <div class="form-row two-col">
+                  <div class="col">
+                    <label class="label-blue" for="limitType">Limit Type</label>
+                    <select id="limitType" name="limitType" class="bs-select" required>
+                      <option value="">--Select--</option>
+                      <option value="OVERDRAFT">Overdraft</option>
+                      <option value="LOAN">Loan</option>
+                      <option value="CREDIT_CARD">Credit Card</option>
+                      <option value="GUARANTEE">Guarantee</option>
+                      <option value="TRADE_FINANCE">Trade Finance</option>
+                    </select>
+                  </div>
+                  <div class="col"></div>
                 </div>
               </div>
+            </div>
 
-              <!-- Right Column -->
-              <div class="form-group">
-                <label for="effectiveDate">
-                  <i class="bi bi-calendar-check"></i>
-                  <span>Effective Date</span>
-                </label>
-                <div class="input-with-search">
-                  <input type="date" id="effectiveDate" name="effectiveDate">
+            <div class="form-section" data-section="behind-scene">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-gear" aria-hidden="true"></i>Behind The Scene</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                  <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <div class="section-content" data-section-content>
+                <div class="behind-scene">
+                  <div class="form-row two-col">
+                    <div class="col">
+                      <label class="label-blue" for="status">Status</label>
+                      <input type="text" id="status" name="status" aria-label="Status" readonly>
+                    </div>
+                    <div class="col">
+                      <label class="label-blue" for="withdrawnDate">Withdrawn Date</label>
+                      <input type="text" id="withdrawnDate" name="withdrawnDate" aria-label="Withdrawn Date" placeholder="dd/mmm/yyyy" readonly>
+                      <input type="checkbox" id="chkWithdrawnDate" name="chkWithdrawnDate" disabled hidden>
+                    </div>
+                  </div>
+
+                  <div class="form-row two-col">
+                    <div class="col">
+                      <label class="label-blue" for="createdBy">Created By</label>
+                      <input type="text" id="createdBy" name="createdBy" aria-label="Created By" readonly>
+                      <input type="checkbox" id="chkSupervisedBy" name="chkSupervisedBy" disabled hidden>
+                    </div>
+                    <div class="col">
+                      <label class="label-blue" for="createdOn">Created On</label>
+                      <input type="text" id="createdOn" name="createdOn" aria-label="Created On" readonly>
+                      <input type="checkbox" id="chkModifiedOn" name="chkModifiedOn" disabled hidden>
+                    </div>
+                  </div>
+
+                  <div class="form-row two-col">
+                    <div class="col">
+                      <label class="label-blue" for="withdrawnReason">Withdrawn Reason</label>
+                      <input type="text" id="withdrawnReason" name="withdrawnReason" aria-label="Withdrawn Reason" readonly>
+                      <input type="checkbox" id="chkSupervisedOn" name="chkSupervisedOn" disabled hidden>
+                    </div>
+                    <div class="col"></div>
+                  </div>
                 </div>
-              </div>
-
-              <!-- Left Column -->
-              <div class="form-group">
-                <label for="referenceNo">
-                  <i class="bi bi-file-earmark-text"></i>
-                  <span>Reference No.</span>
-                </label>
-                <input type="text" id="referenceNo" name="referenceNo">
-              </div>
-
-              <!-- Right Column -->
-              <div class="form-group">
-                <label for="expiryDate">
-                  <i class="bi bi-calendar-x"></i>
-                  <span>Expiry Date</span>
-                </label>
-                <div class="input-with-search">
-                  <input type="date" id="expiryDate" name="expiryDate">
-                </div>
-              </div>
-
-              <!-- Left Column -->
-              <div class="form-group">
-                <label for="limitId">
-                  <i class="bi bi-hash"></i>
-                  <span>Limit ID</span>
-                </label>
-                <div class="input-with-search">
-                  <input type="text" id="limitId" name="limitId">
-                  <button type="button" class="btn-search" onclick="searchLimit()">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Right Column -->
-              <div class="form-group">
-                <label for="dpDefinition">
-                  <i class="bi bi-list-check"></i>
-                  <span>DP Definition</span>
-                </label>
-                <select id="dpDefinition" name="dpDefinition" required>
-                  <option value="">--Select--</option>
-                </select>
-              </div>
-
-              <!-- Left Column -->
-              <div class="form-group">
-                <label for="clientId">
-                  <i class="bi bi-person"></i>
-                  <span>Client ID</span>
-                </label>
-                <div class="input-segmented">
-                  <input type="text" id="clientId" name="clientId" class="segment-id" required>
-                  <div class="segment-divider"></div>
-                  <input type="text" id="clientName" name="clientName" class="segment-desc" readonly>
-                  <button type="button" class="btn-inline-search" onclick="searchClient()" aria-label="Search client">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Right Column -->
-              <div class="form-group">
-                <label for="appliedLimit">
-                  <i class="bi bi-calculator"></i>
-                  <span>Applied Limit</span>
-                </label>
-                <input type="number" id="appliedLimit" name="appliedLimit" step="0.01">
-              </div>
-
-              <!-- Left Column -->
-              <div class="form-group">
-                <label for="currencyId">
-                  <i class="bi bi-cash-stack"></i>
-                  <span>Currency ID</span>
-                </label>
-                <div class="input-segmented">
-                  <input type="text" id="currencyId" name="currencyId" class="segment-id" required>
-                  <div class="segment-divider"></div>
-                  <input type="text" id="currencyName" name="currencyName" class="segment-desc" readonly>
-                  <button type="button" class="btn-search btn-currency-search" onclick="searchCurrency()" aria-label="Search currency">
-                    <i class="bi bi-search"></i>
-                  </button>
-                </div>
-              </div>
-
-              <!-- Right Column -->
-              <div class="form-group">
-                <label for="remarks">
-                  <i class="bi bi-chat-left-text"></i>
-                  <span>Remarks</span>
-                </label>
-                <textarea id="remarks" name="remarks" rows="3"></textarea>
-              </div>
-
-              <!-- Left Column -->
-              <div class="form-group">
-                <label for="limitType">
-                  <i class="bi bi-tags"></i>
-                  <span>Limit Type</span>
-                </label>
-                <select id="limitType" name="limitType" required>
-                  <option value="">--Select--</option>
-                </select>
               </div>
             </div>
           </div>
+        </form>
+      </div>
+
+      <!-- Action panel -->
+      <div class="action-panel">
+        <div class="nav-group" aria-label="Navigation">
+          <button type="button" class="btn-nav green" aria-label="Previous" onclick="navigatePrevious()"><i class="bi bi-arrow-left" aria-hidden="true"></i></button>
+          <span>Nav</span>
+          <button type="button" class="btn-nav green" aria-label="Next" onclick="navigateNext()"><i class="bi bi-arrow-right" aria-hidden="true"></i></button>
         </div>
 
-        <!-- Behind The Scene Section -->
-        <div class="kairo-card behind-scene-card">
-          <div class="card-header">
-            <h1 class="section-h1">
-              <i class="bi bi-shield-lock" aria-hidden="true"></i>
-              <span>Behind The Scene</span>
-            </h1>
-          </div>
-          <div class="card-body">
-            <div class="behind-scene-grid" role="group" aria-label="Behind The Scene">
-              <!-- Row 1 / Col 1: Status + Withdrawn Date (checkbox + date) -->
-              <fieldset class="behind-scene-cell">
-                <legend>Status</legend>
-                <input type="text" id="status" name="status" placeholder="Status" readonly>
-                <div class="behind-scene-sub">
-                  <div class="checkbox-row">
-                    <input type="checkbox" id="chkWithdrawnDate" name="chkWithdrawnDate" disabled>
-                    <label for="chkWithdrawnDate">Withdrawn Date</label>
-                  </div>
-                  <input type="text" id="withdrawnDate" name="withdrawnDate" placeholder="dd mmm yyyy" readonly>
-                </div>
-              </fieldset>
-
-              <!-- Row 1 / Col 2: Created By + Supervised By checkbox -->
-              <fieldset class="behind-scene-cell">
-                <legend>Created By</legend>
-                <input type="text" id="createdBy" name="createdBy" placeholder="Enter created by" readonly>
-                <div class="behind-scene-sub">
-                  <div class="checkbox-row">
-                    <input type="checkbox" id="chkSupervisedBy" name="chkSupervisedBy" disabled>
-                    <label for="chkSupervisedBy">Supervised By</label>
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- Row 2 / Col 1: Created On + Modified On checkbox -->
-              <fieldset class="behind-scene-cell">
-                <legend>Created On</legend>
-                <input type="text" id="createdOn" name="createdOn" placeholder="dd mmm yyyy" readonly>
-                <div class="behind-scene-sub">
-                  <div class="checkbox-row">
-                    <input type="checkbox" id="chkModifiedOn" name="chkModifiedOn" disabled>
-                    <label for="chkModifiedOn">Modified On</label>
-                  </div>
-                </div>
-              </fieldset>
-
-              <!-- Row 2 / Col 2: Withdrawn Reason + Supervised On checkbox -->
-              <fieldset class="behind-scene-cell">
-                <legend>Withdrawn Reason</legend>
-                <input type="text" id="withdrawnReason" name="withdrawnReason" placeholder="Enter withdrawn reason" readonly>
-                <div class="behind-scene-sub">
-                  <div class="checkbox-row">
-                    <input type="checkbox" id="chkSupervisedOn" name="chkSupervisedOn" disabled>
-                    <label for="chkSupervisedOn">Supervised On</label>
-                  </div>
-                </div>
-              </fieldset>
-            </div>
-          </div>
+        <div class="action-buttons">
+          <button type="button" class="btn-action btn-view" data-form-action="view" onclick="handleView()"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
+          <button type="button" class="btn-action" data-form-action="add" onclick="handleAdd()"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add</button>
+          <button type="button" class="btn-action" data-form-action="edit" onclick="handleEdit()"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Edit</button>
+          <button type="button" class="btn-action" data-form-action="save" onclick="handleSave()"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Save</button>
+          <button type="button" class="btn-action btn-cancel" data-form-action="cancel" onclick="handleCancel()"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button>
         </div>
-      </form>
+      </div>
     </main>
 
-    <!-- Right Action Sidebar -->
-    <aside class="kairo-actions">
-      <button type="button" class="btn-action btn-view" onclick="handleView()">
-        <i class="bi bi-eye-fill"></i>
-        <span>View</span>
-      </button>
-      <button type="button" class="btn-action btn-add" onclick="handleAdd()">
-        <i class="bi bi-plus-circle"></i>
-        <span>Add</span>
-      </button>
-      <button type="button" class="btn-action btn-edit" onclick="handleEdit()">
-        <i class="bi bi-pencil-fill"></i>
-        <span>Edit</span>
-      </button>
-      <button type="button" class="btn-action btn-save" onclick="handleSave()">
-        <i class="bi bi-save-fill"></i>
-        <span>Save</span>
-      </button>
-      <button type="button" class="btn-action btn-cancel" onclick="handleCancel()">
-        <i class="bi bi-x-circle"></i>
-        <span>Cancel</span>
-      </button>
-    </aside>
-  </div>
-
-  <!-- Branch Search Modal -->
-  <div id="branchSearchModal" class="modal-overlay" style="display: none;">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title">
-            <i class="bi bi-building"></i>
-            Branch Search
-          </h2>
-          <button type="button" class="modal-close" onclick="closeBranchSearch()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <!-- Search Filters -->
-          <div class="search-filters">
-            <div class="form-grid-2col">
-              <div class="form-group">
-                <label for="searchBranchId">
-                  <i class="bi bi-building"></i>
-                  <span>Branch ID</span>
-                </label>
-                <input type="text" id="searchBranchId" class="search-input" placeholder="Enter branch ID">
-              </div>
-              <div class="form-group">
-                <label for="searchBranchName">
-                  <i class="bi bi-tag"></i>
-                  <span>Branch Name</span>
-                </label>
-                <input type="text" id="searchBranchName" class="search-input" placeholder="Enter branch name">
-              </div>
-            </div>
-            <div class="search-actions">
-              <button type="button" class="btn-search-modal" onclick="searchBranches()">
-                <i class="bi bi-search"></i>
-                <span>Search</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Search Results -->
-          <div class="search-results">
-            <div class="results-table-container">
-              <table class="results-table">
-                <thead>
-                  <tr>
-                    <th>Branch ID</th>
-                    <th>Branch Name</th>
-                    <th>Region ID</th>
-                  </tr>
-                </thead>
-              </table>
-              <div class="results-table-scroll">
-                <table class="results-table">
-                  <tbody id="branchResultsBody">
-                    <tr>
-                      <td colspan="3" class="no-results">Click Search to load branches</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn-modal-cancel" onclick="closeBranchSearch()">
-            <i class="bi bi-x-circle"></i>
-            <span>Cancel</span>
-          </button>
-        </div>
-      </div>
+    <div class="am-message-panel info" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <span></span>
     </div>
   </div>
 
-  <!-- Limit Search Modal -->
-  <div id="limitSearchModal" class="modal-overlay" style="display: none;">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title">
-            <i class="bi bi-search"></i>
-            Limit Search
-          </h2>
-          <button type="button" class="modal-close" onclick="closeLimitSearch()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <!-- Search Criteria (legacy-parity layout, modern styling) -->
-          <div class="search-filters-vertical limit-search-card">
-            <h3 class="section-subtitle">
-              <i class="bi bi-funnel"></i>
-              <span>Search criteria</span>
-            </h3>
-
-            <form id="limitSearchForm" class="limit-search-form" autocomplete="off" novalidate onsubmit="event.preventDefault(); searchLimits();">
-              <div class="limit-search-grid" role="group" aria-label="Limit search criteria">
-                <div class="limit-search-row">
-                  <label class="limit-search-label" for="searchLimitId">
-                    <i class="bi bi-tag"></i>
-                    <span>Limit ID</span>
-                  </label>
-                  <select id="searchLimitIdOperator" class="operator-select" aria-label="Limit ID operator">
-                    <option value="like" selected>Like</option>
-                    <option value="contains">Contains</option>
-                    <option value="equals">Equals</option>
-                    <option value="startsWith">Starts With</option>
-                  </select>
-                  <input type="text" id="searchLimitId" class="search-input" placeholder="Enter limit ID">
-                </div>
-
-                <div class="limit-search-row">
-                  <label class="limit-search-label" for="searchLimitClientId">
-                    <i class="bi bi-person-badge"></i>
-                    <span>Client ID</span>
-                  </label>
-                  <select id="searchLimitClientIdOperator" class="operator-select" aria-label="Client ID operator">
-                    <option value="like" selected>Like</option>
-                    <option value="contains">Contains</option>
-                    <option value="equals">Equals</option>
-                    <option value="startsWith">Starts With</option>
-                  </select>
-                  <input type="text" id="searchLimitClientId" class="search-input" placeholder="Enter client ID">
-                </div>
-
-                <div class="limit-search-row">
-                  <label class="limit-search-label" for="searchLimitName">
-                    <i class="bi bi-person"></i>
-                    <span>Name</span>
-                  </label>
-                  <select id="searchLimitNameOperator" class="operator-select" aria-label="Name operator">
-                    <option value="like" selected>Like</option>
-                    <option value="contains">Contains</option>
-                    <option value="equals">Equals</option>
-                    <option value="startsWith">Starts With</option>
-                  </select>
-                  <input type="text" id="searchLimitName" class="search-input" placeholder="Enter name">
-                </div>
-              </div>
-
-              <div class="limit-search-actions">
-                <button type="submit" class="btn-search-primary" aria-label="Search limits">
-                  <i class="bi bi-search"></i>
-                  <span>Search</span>
-                </button>
-                <button type="button" class="btn-clear-secondary" onclick="clearLimitSearch()" aria-label="Clear criteria">
-                  <i class="bi bi-arrow-counterclockwise"></i>
-                  <span>Clear</span>
-                </button>
-              </div>
-            </form>
+  <!-- Branch Lookup Modal -->
+  <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content cm-lookup">
+        <div class="modal-header cm-lookup__header">
+          <div>
+            <p class="cm-lookup__eyebrow">Data Search</p>
+            <h5 class="modal-title" id="branchLookupModalLabel">Find Branch</h5>
           </div>
-
-          <!-- Search Results -->
-          <div class="search-results">
-            <h3 class="results-section-title">
-              <i class="bi bi-list-ul"></i>
-              <span>Search results</span>
-              <span class="results-count" id="limitResultsCount"></span>
-            </h3>
-            <div id="limitLoading" class="no-results" style="display:none;">Searching...</div>
-            <div id="limitEmpty" class="no-results" style="display:none;">No results found</div>
-            <div id="limitResults" class="limit-results" style="display:none;">
-              <div class="results-table-container">
-                <div class="results-table-scroll" role="region" aria-label="Limit search results" tabindex="0">
-                  <table class="results-table" aria-label="Limit results table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Limit ID</th>
-                        <th>Client ID</th>
-                        <th>Name</th>
-                        <th>Effective Date</th>
-                      </tr>
-                    </thead>
-                    <tbody id="limitResultsBody">
-                      <tr>
-                        <td colspan="5" class="no-results">Enter criteria and click Search</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body cm-lookup__body">
+          <form class="cm-lookup__filters row g-3 align-items-end" onsubmit="event.preventDefault(); searchBranches();">
+            <div class="col-md-4">
+              <label class="form-label">Branch ID</label>
+              <input type="text" class="form-control" id="searchBranchId" placeholder="e.g. 0101" />
             </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <div class="limit-footer">
-            <button type="button" class="btn-nav-arrow" id="limitPrev" onclick="navigateLimitPrevious()" title="Previous" aria-label="Previous">
-              <i class="bi bi-arrow-left"></i>
-            </button>
-            <button type="button" class="btn-modal-primary" id="limitOk" onclick="selectLimit()" disabled>
-              <i class="bi bi-check-circle"></i>
-              <span>OK</span>
-            </button>
-            <button type="button" class="btn-nav-arrow" id="limitNext" onclick="navigateLimitNext()" title="Next" aria-label="Next">
-              <i class="bi bi-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Client Search Modal -->
-  <div id="clientSearchModal" class="modal-overlay" style="display: none;">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title">
-            <i class="bi bi-search"></i>
-            Client Search
-          </h2>
-          <button type="button" class="modal-close" onclick="closeClientSearch()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <!-- Search Criteria (legacy-parity layout, modern styling) -->
-          <div class="search-filters-vertical client-search-card">
-            <h3 class="section-subtitle">
-              <i class="bi bi-funnel"></i>
-              <span>Search criteria</span>
-            </h3>
-
-            <form id="clientSearchForm" class="client-search-form" autocomplete="off" novalidate onsubmit="event.preventDefault(); searchClients();">
-              <div class="client-search-grid" role="group" aria-label="Client search criteria">
-                <div class="client-search-row">
-                  <label class="client-search-label" for="searchClientId">
-                    <i class="bi bi-person-badge"></i>
-                    <span>Client ID</span>
-                  </label>
-                  <select id="searchClientIdOperator" class="operator-select" aria-label="Client ID operator">
-                    <option value="like" selected>Like</option>
-                    <option value="contains">Contains</option>
-                    <option value="equals">Equals</option>
-                    <option value="startsWith">Starts With</option>
-                  </select>
-                  <input type="text" id="searchClientId" class="search-input" placeholder="Enter client ID">
-                </div>
-
-                <div class="client-search-row">
-                  <label class="client-search-label" for="searchClientName">
-                    <i class="bi bi-person"></i>
-                    <span>Name</span>
-                  </label>
-                  <select id="searchClientNameOperator" class="operator-select" aria-label="Name operator">
-                    <option value="like" selected>Like</option>
-                    <option value="contains">Contains</option>
-                    <option value="equals">Equals</option>
-                    <option value="startsWith">Starts With</option>
-                  </select>
-                  <input type="text" id="searchClientName" class="search-input" placeholder="Enter name">
-                </div>
-              </div>
-
-              <div class="client-search-actions">
-                <button type="submit" class="btn-search-primary" aria-label="Search clients">
-                  <i class="bi bi-search"></i>
-                  <span>Search</span>
-                </button>
-                <button type="button" class="btn-clear-secondary" onclick="clearClientSearch()" aria-label="Clear criteria">
-                  <i class="bi bi-arrow-counterclockwise"></i>
-                  <span>Clear</span>
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <!-- Search Results -->
-          <div class="search-results">
-            <h3 class="results-section-title">
-              <i class="bi bi-list-ul"></i>
-              <span>Search results</span>
-              <span class="results-count" id="clientResultsCount"></span>
-            </h3>
-            <div id="clientLoading" class="no-results" style="display:none;">Searching...</div>
-            <div id="clientEmpty" class="no-results" style="display:none;">No results found</div>
-            <div id="clientResults" class="client-results" style="display:none;">
-              <div class="results-table-container">
-                <div class="results-table-scroll" role="region" aria-label="Client search results" tabindex="0">
-                  <table class="results-table" aria-label="Client results table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>Client ID</th>
-                        <th>Client Name</th>
-                      </tr>
-                    </thead>
-                    <tbody id="clientResultsBody">
-                      <tr>
-                        <td colspan="3" class="no-results">Enter criteria and click Search</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+            <div class="col-md-4">
+              <label class="form-label">Branch Name</label>
+              <input type="text" class="form-control" id="searchBranchName" placeholder="e.g. Head Office" />
             </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <div class="client-footer">
-            <button type="button" class="btn-nav-arrow" id="clientPrev" onclick="navigateClientPrevious()" title="Previous" aria-label="Previous">
-              <i class="bi bi-arrow-left"></i>
-            </button>
-            <button type="button" class="btn-modal-primary" id="clientOk" onclick="selectClient()" disabled>
-              <i class="bi bi-check-circle"></i>
-              <span>OK</span>
-            </button>
-            <button type="button" class="btn-nav-arrow" id="clientNext" onclick="navigateClientNext()" title="Next" aria-label="Next">
-              <i class="bi bi-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Currency Search Modal -->
-  <div id="currencySearchModal" class="modal-overlay" style="display: none;">
-    <div class="modal-dialog modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title">
-            <i class="bi bi-currency-exchange"></i>
-            Currency Search
-          </h2>
-          <button type="button" class="modal-close" onclick="closeCurrencySearch()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <div class="modal-body">
-          <div class="search-filters-vertical client-search-card">
-            <h3 class="section-subtitle">
-              <i class="bi bi-funnel"></i>
-              <span>Search criteria</span>
-            </h3>
-
-            <form id="currencySearchForm" class="client-search-form" autocomplete="off" novalidate onsubmit="event.preventDefault(); searchCurrencies();">
-              <div class="client-search-grid" role="group" aria-label="Currency search criteria">
-                <div class="client-search-row">
-                  <label class="client-search-label" for="searchCurrencyId">
-                    <i class="bi bi-currency-dollar"></i>
-                    <span>Currency ID</span>
-                  </label>
-                  <select id="searchCurrencyIdOperator" class="operator-select" aria-label="Currency ID operator">
-                    <option value="like" selected>Like</option>
-                    <option value="contains">Contains</option>
-                    <option value="equals">Equals</option>
-                    <option value="startsWith">Starts With</option>
-                  </select>
-                  <input type="text" id="searchCurrencyId" class="search-input" placeholder="Enter currency ID">
-                </div>
-
-                <div class="client-search-row">
-                  <label class="client-search-label" for="searchCurrencyName">
-                    <i class="bi bi-card-text"></i>
-                    <span>Description</span>
-                  </label>
-                  <select id="searchCurrencyNameOperator" class="operator-select" aria-label="Description operator">
-                    <option value="like" selected>Like</option>
-                    <option value="contains">Contains</option>
-                    <option value="equals">Equals</option>
-                    <option value="startsWith">Starts With</option>
-                  </select>
-                  <input type="text" id="searchCurrencyName" class="search-input" placeholder="Enter description">
-                </div>
-              </div>
-
-              <div class="limit-search-actions">
-                <button type="submit" class="btn-search">
-                  <i class="bi bi-search"></i>
-                  <span>Search</span>
-                </button>
-                <button type="button" class="btn-search" onclick="clearCurrencySearch()" title="Clear">
-                  <i class="bi bi-eraser"></i>
-                  <span>Clear</span>
-                </button>
-              </div>
-            </form>
-          </div>
-
-          <div class="search-results">
-            <h3 class="results-section-title">
-              <i class="bi bi-table"></i>
-              <span>Search results</span>
-            </h3>
-            <div id="currencyLoading" class="no-results" style="display:none;">Searching...</div>
-            <div id="currencyEmpty" class="no-results" style="display:none;">No results found</div>
-            <div id="currencyResults" class="limit-results" style="display:none;">
-              <div class="results-table-container">
-                <div class="results-table-scroll" role="region" aria-label="Currency search results" tabindex="0">
-                  <table class="results-table" aria-label="Currency results table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>CurrencyID</th>
-                        <th>Description</th>
-                      </tr>
-                    </thead>
-                    <tbody id="currencyResultsBody">
-                      <tr>
-                        <td colspan="3" class="no-results">Enter criteria and click Search</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <div class="limit-footer">
-            <button type="button" class="btn-nav-arrow" id="currencyPrev" onclick="navigateCurrencyPrevious()" title="Previous" aria-label="Previous">
-              <i class="bi bi-arrow-left"></i>
-            </button>
-            <button type="button" class="btn-modal-primary" id="currencyOk" onclick="selectCurrency()" disabled>
-              <i class="bi bi-check-circle"></i>
-              <span>OK</span>
-            </button>
-            <button type="button" class="btn-nav-arrow" id="currencyNext" onclick="navigateCurrencyNext()" title="Next" aria-label="Next">
-              <i class="bi bi-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Collateral Details Modal -->
-  <div id="collateralDetailsModal" class="modal-overlay" style="display: none;">
-    <div class="modal-dialog modal-xl">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title">
-            <i class="bi bi-shield-check"></i>
-            Collateral Details
-          </h2>
-          <button type="button" class="modal-close" onclick="closeCollateralDetails()">
-            <i class="bi bi-x-lg"></i>
-          </button>
-        </div>
-        <div class="modal-body-wrapper">
-          <div class="modal-body collateral-modal-body">
-            <form id="col_collateralDetailsForm" autocomplete="off" novalidate>
-            <!-- Collateral Information Section -->
-            <div class="kairo-card">
-              <div class="card-header">
-                <i class="bi bi-shield-check"></i>
-                <span>Collateral Details</span>
-              </div>
-              <div class="card-body">
-                <div class="form-grid-3col">
-                  <div class="form-group">
-                    <label for="col_collateralId">
-                      <i class="bi bi-tag"></i>
-                      <span>Collateral ID</span>
-                    </label>
-                    <div class="input-with-search">
-                      <input type="text" id="col_collateralId" name="col_collateralId">
-                      <button type="button" class="btn-search" onclick="searchCollateral()">
-                        <i class="bi bi-search"></i>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralReferenceNo">
-                      <i class="bi bi-file-earmark-text"></i>
-                      <span>Reference No.</span>
-                    </label>
-                    <input type="text" id="col_collateralReferenceNo" name="col_collateralReferenceNo">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_apportionedRatio">
-                      <i class="bi bi-percent"></i>
-                      <span>Apportioned Ratio</span>
-                    </label>
-                    <input type="number" id="col_apportionedRatio" name="col_apportionedRatio" step="0.01" min="0" max="100">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_margin">
-                      <i class="bi bi-calculator"></i>
-                      <span>Margin</span>
-                    </label>
-                    <input type="number" id="col_margin" name="col_margin" step="0.01" min="0">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_apportionedValue">
-                      <i class="bi bi-currency-dollar"></i>
-                      <span>$ Apportioned Value</span>
-                    </label>
-                    <input type="number" id="col_apportionedValue" name="col_apportionedValue" step="0.01" min="0">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_apportionedCollateralValue">
-                      <i class="bi bi-currency-dollar"></i>
-                      <span>$ Apportioned Collateral Value</span>
-                    </label>
-                    <input type="number" id="col_apportionedCollateralValue" name="col_apportionedCollateralValue" step="0.01" min="0" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_assignedDate">
-                      <i class="bi bi-calendar-check"></i>
-                      <span>Assigned Date</span>
-                    </label>
-                    <input type="text" id="col_assignedDate" name="col_assignedDate" placeholder="dd mmm yyyy" data-date-format="dd mmm yyyy">
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_netCollateralValue">
-                      <i class="bi bi-cash-coin"></i>
-                      <span>Net Collateral Value</span>
-                    </label>
-                    <input type="number" id="col_netCollateralValue" name="col_netCollateralValue" step="0.01" min="0" readonly>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Collateral Items Table with Action Buttons -->
-            <div class="kairo-card">
-              <div class="card-header">
-                <i class="bi bi-table"></i>
-                <span>Collateral Items</span>
-              </div>
-              <div class="card-body">
-                <!-- Table Action Buttons (New, Alter, Update, Remove, Clear, Withdraw) -->
-                <div class="collateral-actions">
-                  <button type="button" class="btn-table-action btn-new" onclick="addCollateralRecord()">
-                    <i class="bi bi-plus-circle"></i>
-                    <span>New</span>
-                  </button>
-                  <button type="button" class="btn-table-action btn-alter" onclick="editCollateralRecord()">
-                    <i class="bi bi-pencil"></i>
-                    <span>Alter</span>
-                  </button>
-                  <button type="button" class="btn-table-action btn-update" onclick="saveCollateralDetails()">
-                    <i class="bi bi-arrow-up-circle"></i>
-                    <span>Update</span>
-                  </button>
-                  <button type="button" class="btn-table-action btn-remove" onclick="removeCollateralItem()">
-                    <i class="bi bi-trash"></i>
-                    <span>Remove</span>
-                  </button>
-                  <button type="button" class="btn-table-action btn-clear" onclick="clearCollateralSelection()">
-                    <i class="bi bi-eraser"></i>
-                    <span>Clear</span>
-                  </button>
-                  <button type="button" class="btn-table-action btn-withdraw" onclick="withdrawCollateralItem()">
-                    <i class="bi bi-x-circle"></i>
-                    <span>Withdraw</span>
-                  </button>
-                </div>
-                <div class="collateral-table-container">
-                  <table class="collateral-table">
-                    <thead>
-                      <tr>
-                        <th>Collateral ID</th>
-                        <th>Reference No.</th>
-                        <th class="text-right">Apportioned Ratio (%)</th>
-                        <th class="text-right">Apportioned Value</th>
-                        <th class="text-right">Margin (%)</th>
-                        <th class="text-right">Net Collateral Value</th>
-                      </tr>
-                    </thead>
-                    <tbody id="col_collateralTableBody">
-                      <tr class="empty-row">
-                        <td colspan="6">No records to display.</td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- Owner Details Section -->
-            <div class="kairo-card">
-              <div class="card-header">
-                <i class="bi bi-person-badge"></i>
-                <span>Owner Details</span>
-              </div>
-              <div class="card-body">
-                <div class="form-grid-3col">
-                  <div class="form-group form-group-wide">
-                    <label for="col_collateralOwner">
-                      <i class="bi bi-person"></i>
-                      <span>Owner</span>
-                    </label>
-                    <div class="input-group-dual">
-                      <input type="text" id="col_collateralOwner" name="col_collateralOwner" class="input-id" readonly>
-                      <input type="text" id="col_collateralOwnerName" name="col_collateralOwnerName" class="input-name" readonly>
-                    </div>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_limitCollateralValue">
-                      <i class="bi bi-cash-stack"></i>
-                      <span>Limit Collateral Value</span>
-                    </label>
-                    <input type="number" id="col_limitCollateralValue" name="col_limitCollateralValue" step="0.01" min="0" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_usedCollateralValue">
-                      <i class="bi bi-cash"></i>
-                      <span>Used Collateral Value</span>
-                    </label>
-                    <input type="number" id="col_usedCollateralValue" name="col_usedCollateralValue" step="0.01" min="0" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralType">
-                      <i class="bi bi-diagram-3"></i>
-                      <span>Collateral Type</span>
-                    </label>
-                    <input type="text" id="col_collateralType" name="col_collateralType" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralValue">
-                      <i class="bi bi-currency-exchange"></i>
-                      <span>Collateral Value</span>
-                    </label>
-                    <input type="number" id="col_collateralValue" name="col_collateralValue" step="0.01" min="0" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralStatus">
-                      <i class="bi bi-info-circle"></i>
-                      <span>Status</span>
-                    </label>
-                    <input type="text" id="col_collateralStatus" name="col_collateralStatus" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralWithdrawnReason">
-                      <i class="bi bi-chat-left-text"></i>
-                      <span>Withdrawn Reason</span>
-                    </label>
-                    <input type="text" id="col_collateralWithdrawnReason" name="col_collateralWithdrawnReason" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralWithdrawnDate">
-                      <i class="bi bi-calendar-x"></i>
-                      <span>Withdrawn Date</span>
-                    </label>
-                    <input type="text" id="col_collateralWithdrawnDate" name="col_collateralWithdrawnDate" placeholder="dd mmm yyyy" readonly>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Behind The Scene Section -->
-            <div class="kairo-card">
-              <div class="card-header card-header-secondary">
-                <i class="bi bi-gear"></i>
-                <span>Behind The Scene</span>
-              </div>
-              <div class="card-body">
-                <div class="form-grid-3col">
-                  <div class="form-group">
-                    <label for="col_collateralCreatedBy">
-                      <i class="bi bi-person-plus"></i>
-                      <span>Created By</span>
-                    </label>
-                    <input type="text" id="col_collateralCreatedBy" name="col_collateralCreatedBy" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralModifiedBy">
-                      <i class="bi bi-person-gear"></i>
-                      <span>Modified By</span>
-                    </label>
-                    <input type="text" id="col_collateralModifiedBy" name="col_collateralModifiedBy" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralSupervisedBy">
-                      <i class="bi bi-person-check"></i>
-                      <span>Supervised By</span>
-                    </label>
-                    <input type="text" id="col_collateralSupervisedBy" name="col_collateralSupervisedBy" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralCreatedOn">
-                      <i class="bi bi-calendar-plus"></i>
-                      <span>Created On</span>
-                    </label>
-                    <input type="text" id="col_collateralCreatedOn" name="col_collateralCreatedOn" placeholder="dd mmm yyyy" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralModifiedOn">
-                      <i class="bi bi-calendar-range"></i>
-                      <span>Modified On</span>
-                    </label>
-                    <input type="text" id="col_collateralModifiedOn" name="col_collateralModifiedOn" placeholder="dd mmm yyyy" readonly>
-                  </div>
-
-                  <div class="form-group">
-                    <label for="col_collateralSupervisedOn">
-                      <i class="bi bi-calendar-check"></i>
-                      <span>Supervised On</span>
-                    </label>
-                    <input type="text" id="col_collateralSupervisedOn" name="col_collateralSupervisedOn" placeholder="dd mmm yyyy" readonly>
-                  </div>
-                </div>
-              </div>
+            <div class="col-md-4 text-md-end cm-lookup__actions">
+              <button type="button" class="btn btn-outline-secondary" onclick="clearBranchSearch()">Reset</button>
+              <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
             </div>
           </form>
-          </div>
-          <!-- Right Sidebar with Form Control Buttons (Add, Edit, Save, Cancel, Back) -->
-          <aside class="collateral-modal-sidebar">
-            <div class="sidebar-spacer"></div>
-            <div class="sidebar-actions">
-              <button type="button" class="btn-action btn-add" onclick="addCollateralRecord()">
-                <i class="bi bi-plus-circle"></i>
-                <span>Add</span>
-              </button>
-              <button type="button" class="btn-action btn-edit" onclick="editCollateralRecord()">
-                <i class="bi bi-pencil-fill"></i>
-                <span>Edit</span>
-              </button>
-              <button type="button" class="btn-action btn-save" onclick="saveCollateralDetails()">
-                <i class="bi bi-save-fill"></i>
-                <span>Save</span>
-              </button>
-              <button type="button" class="btn-action btn-cancel" onclick="cancelCollateralChanges()">
-                <i class="bi bi-x-circle"></i>
-                <span>Cancel</span>
-              </button>
-              <button type="button" class="btn-action btn-back" onclick="closeCollateralDetails()">
-                <i class="bi bi-arrow-left"></i>
-                <span>Back</span>
-              </button>
+
+          <div class="cm-lookup__results card-surface mt-3 position-relative">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0 cm-lookup__table">
+                <thead>
+                  <tr>
+                    <th scope="col">Branch ID</th>
+                    <th scope="col">Branch Name</th>
+                    <th scope="col">Region ID</th>
+                    <th scope="col" class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="branchResultsBody"></tbody>
+              </table>
             </div>
-          </aside>
+            <div class="cm-lookup__empty" id="branchEmpty">Enter filters and click Search.</div>
+            <div class="cm-lookup__loading d-none" id="branchLoading">
+              <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer cm-lookup__footer">
+          <small class="text-muted me-auto">Results from Core Banking.</small>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="../../../assets/js/environment.js"></script>
-  <script src="../../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../../assets/js/services/shared/lookupService.js"></script>
-  <script src="../../../assets/js/services/trade-finance/tradeFinanceService.js"></script>
-  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="application-client-limit.js?v=1.1.1"></script>
+  <!-- Limit Lookup Modal -->
+  <div class="modal fade" id="limitLookupModal" tabindex="-1" aria-labelledby="limitLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content cm-lookup">
+        <div class="modal-header cm-lookup__header">
+          <div>
+            <p class="cm-lookup__eyebrow">Data Search</p>
+            <h5 class="modal-title" id="limitLookupModalLabel">Find Limit</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body cm-lookup__body">
+          <form class="cm-lookup__filters row g-3 align-items-end" onsubmit="event.preventDefault(); searchLimits();">
+            <div class="col-md-4">
+              <label class="form-label">Limit ID</label>
+              <input type="text" class="form-control" id="searchLimitId" placeholder="e.g. LMT001" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Client ID</label>
+              <input type="text" class="form-control" id="searchLimitClientId" placeholder="e.g. CLI001" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Client Name</label>
+              <input type="text" class="form-control" id="searchLimitName" placeholder="e.g. ABC" />
+            </div>
+            <div class="col-12 text-md-end cm-lookup__actions">
+              <span class="text-muted me-3" id="limitResultsCount"></span>
+              <button type="button" class="btn btn-outline-secondary" onclick="clearLimitSearch()">Reset</button>
+              <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+            </div>
+          </form>
+
+          <div class="cm-lookup__results card-surface mt-3 position-relative">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0 cm-lookup__table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Limit ID</th>
+                    <th scope="col">Client ID</th>
+                    <th scope="col">Client Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col" class="text-end">Amount</th>
+                    <th scope="col" class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="limitResultsBody"></tbody>
+              </table>
+            </div>
+            <div class="cm-lookup__empty" id="limitEmpty">Enter filters and click Search.</div>
+            <div class="cm-lookup__loading d-none" id="limitLoading">
+              <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer cm-lookup__footer">
+          <small class="text-muted me-auto">Mock results (backend search not wired).</small>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client Lookup Modal -->
+  <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content cm-lookup">
+        <div class="modal-header cm-lookup__header">
+          <div>
+            <p class="cm-lookup__eyebrow">Data Search</p>
+            <h5 class="modal-title" id="clientLookupModalLabel">Find Client</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body cm-lookup__body">
+          <form class="cm-lookup__filters row g-3 align-items-end" onsubmit="event.preventDefault(); searchClients();">
+            <div class="col-md-6">
+              <label class="form-label">Client ID</label>
+              <input type="text" class="form-control" id="searchClientId" placeholder="e.g. CLI001" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Client Name</label>
+              <input type="text" class="form-control" id="searchClientName" placeholder="e.g. ABC" />
+            </div>
+            <div class="col-12 text-md-end cm-lookup__actions">
+              <span class="text-muted me-3" id="clientResultsCount"></span>
+              <button type="button" class="btn btn-outline-secondary" onclick="clearClientSearch()">Reset</button>
+              <button type="submit" class="btn btn-primary"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+            </div>
+          </form>
+
+          <div class="cm-lookup__results card-surface mt-3 position-relative">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0 cm-lookup__table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Client ID</th>
+                    <th scope="col">Client Name</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="clientResultsBody"></tbody>
+              </table>
+            </div>
+            <div class="cm-lookup__empty" id="clientEmpty">Enter filters and click Search.</div>
+            <div class="cm-lookup__loading d-none" id="clientLoading">
+              <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer cm-lookup__footer">
+          <small class="text-muted me-auto">Mock results (backend search not wired).</small>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collateral Limit Details (iframe) -->
+  <div class="modal fade" id="limitClientDetailsModal" tabindex="-1" aria-labelledby="limitClientDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="limitClientDetailsModalLabel">Collateral Limit Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <iframe id="limitClientDetailsFrame" title="Collateral Limit Details" class="w-100 border-0" height="600"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/services/shared/lookupService.js"></script>
+
+  <script src="application-client-limit.js"></script>
 </body>
 </html>
