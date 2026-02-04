@@ -1,4 +1,10 @@
 @import "../../assets/css/maincss.css";
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
+}
+
 /* Sanction Details modal: enforce compact width */
 #billSanctionDetailsModal .modal-dialog {
   max-width: 35vw !important;
@@ -631,6 +637,84 @@ textarea.form-control {
   line-height: 1.35;
 }
 
+/* ===== AM Message Panel (Toast Notification) ===== */
+.am-message-panel {
+  position: fixed;
+  top: 60px;
+  left: 20px;
+  transform: translateX(-100%);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #3b82f6;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  font-size: 13px;
+  color: #1e293b;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.am-message-panel.show {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.am-message-panel.hidden {
+  display: none;
+}
+
+.am-message-panel i {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.am-message-panel .message-text {
+  flex: 1;
+}
+
+/* Info (default) */
+.am-message-panel.info {
+  border-left-color: #3b82f6;
+}
+
+.am-message-panel.info i {
+  color: #3b82f6;
+}
+
+/* Success */
+.am-message-panel.success {
+  border-left-color: #22c55e;
+}
+
+.am-message-panel.success i {
+  color: #22c55e;
+}
+
+/* Warning */
+.am-message-panel.warning {
+  border-left-color: #f59e0b;
+}
+
+.am-message-panel.warning i {
+  color: #f59e0b;
+}
+
+/* Error */
+.am-message-panel.error {
+  border-left-color: #ef4444;
+}
+
+.am-message-panel.error i {
+  color: #ef4444;
+}
+
 /* ================================================================
    Account Maintenance Module CSS - Moved to Global Styles
    These styles are used throughout the application for form layouts,
@@ -685,60 +769,68 @@ textarea.form-control {
 }
 
 .title-bar {
-  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
-  color: var(--white);
-  padding: 5px 10px;
+  background: linear-gradient(180deg, #4a7c9b 0%, #3d6a85 100%);
+  color: #ffffff;
+  padding: 10px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: var(--title-bar-height);
+  min-height: 40px;
+  border-bottom: none;
+  position: relative;
+  z-index: 10;
 }
 
 .title-bar-left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 
 .title-icon {
-  font-size: 12px;
+  font-size: 16px;
+  color: #ffffff;
 }
 
 .title-text {
-  font-weight: 700;
-  font-size: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #ffffff;
 }
 
 .title-bar-right {
   display: flex;
-  gap: 2px;
+  gap: 6px;
 }
 
 .title-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--white);
-  width: 20px;
-  height: 18px;
-  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  width: 28px;
+  height: 26px;
+  border-radius: 4px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   transition: var(--transition);
   line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .title-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .title-btn.close:hover {
-  background: var(--danger);
-  border-color: var(--danger);
+  background: #dc2626;
+  border-color: #dc2626;
 }
 
 .title-btn.refresh {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* Main Container */
@@ -1468,16 +1560,21 @@ textarea.form-control {
 }
 
 .form-row.two-col .col {
-  display: flex;
-  align-items: center;
   flex: 1;
-  gap: 8px;
   min-width: 0;
 }
 
+.form-row.two-col .col > label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .form-row.two-col .col label {
-  min-width: 120px;
-  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
 }
 
 .form-row.two-col .col input,
@@ -1508,6 +1605,191 @@ textarea.form-control {
 .form-row.three-col .col select {
   flex: 0 0 120px;
   max-width: 120px;
+}
+
+/* Four Column Layout */
+.form-row.four-col {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row.four-col .col {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-row.four-col .col > label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.form-row.four-col .col input,
+.form-row.four-col .col select {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Lookup Group - inline input with button */
+.lookup-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.lookup-group input {
+  flex: 1;
+  min-width: 0;
+}
+
+.lookup-group .input-code {
+  flex: 0 0 80px;
+  max-width: 80px;
+}
+
+.btn-lookup {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border, #dde6ed);
+  background: var(--primary, #4a90e2);
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.btn-lookup:hover {
+  background: var(--primary-dark, #3a7bc8);
+}
+
+.btn-lookup i {
+  font-size: 12px;
+}
+
+/* Row Divider - faint grey line */
+.row-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 16px 0;
+  border: none;
+}
+
+/* ===== DATA GRID TABLE STYLES ===== */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table thead {
+  background: linear-gradient(180deg, #4a7c9b 0%, #3d6a85 100%);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.data-table thead th {
+  padding: 8px 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.data-table thead th:last-child {
+  border-right: none;
+}
+
+.data-table tbody tr {
+  border-bottom: 1px solid #e5e7eb;
+  transition: background 0.15s ease;
+}
+
+.data-table tbody tr:hover {
+  background: #f0f7ff;
+}
+
+.data-table tbody tr.selected {
+  background: #dbeafe;
+}
+
+.data-table tbody td {
+  padding: 8px 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.data-table .text-right {
+  text-align: right;
+}
+
+.data-table .text-center {
+  text-align: center;
+}
+
+/* Table Action Buttons */
+.table-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 0;
+  margin-top: 8px;
+}
+
+.table-actions .btn-secondary {
+  min-width: 100px;
+  padding: 8px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.table-actions .btn-secondary:hover:not(:disabled) {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+}
+
+.table-actions .btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.table-actions .btn-secondary.btn-primary-action {
+  background: linear-gradient(180deg, #4a7c9b 0%, #3d6a85 100%);
+  color: #fff;
+  border-color: #3d6a85;
+}
+
+.table-actions .btn-secondary.btn-primary-action:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3d6a85 0%, #325a72 100%);
 }
 
 /* Money/Balance fields - right align */
@@ -1624,31 +1906,84 @@ input[data-format="currency"] {
 
 /* Section Header - Modern Card Style */
 .section-header {
-  background: #ffffff;
-  color: #1e293b;
+  background: linear-gradient(180deg, #4a7c9b 0%, #3d6a85 100%);
+  color: #ffffff;
   padding: 12px 16px;
   font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0;
-  margin: 20px 0 16px 0;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  text-transform: none;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.section-header:hover {
+  background: linear-gradient(180deg, #3d6a85 0%, #325a72 100%);
+}
+
+.section-header__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-header__title i {
+  font-size: 14px;
 }
 
 .section-header::before {
-  content: '';
-  display: block;
-  width: 4px;
-  height: 24px;
-  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-  border-radius: 2px;
-  position: static;
+  display: none;
+}
+
+/* Section Content */
+.section-content {
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-top: none;
+  transition: all 0.25s ease;
+}
+
+/* Section Toggle Button */
+.section-toggle-btn {
+  margin-left: auto;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.section-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.section-toggle-btn i {
+  font-size: 14px;
+  transition: transform 0.25s ease;
+}
+
+/* Collapsed Form Card State */
+.form-card.collapsed .section-content {
+  display: none;
+}
+
+.form-card.collapsed .section-header {
+  margin-bottom: 0;
 }
 
 /* Audit Section - Card Style */

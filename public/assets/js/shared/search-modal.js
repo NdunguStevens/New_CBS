@@ -158,13 +158,18 @@
     }
 
     buildWhereStmt(baseWhere) {
-      const criteriaInputs = document.querySelectorAll(`[data-search-field]`);
+      // Scope to this modal's criteria container only
+      const criteriaContainer = document.getElementById(`${this.prefix}-criteria`);
+      if (!criteriaContainer) return baseWhere || '';
+      
+      const criteriaInputs = criteriaContainer.querySelectorAll(`[data-search-field]`);
       const filters = [];
       criteriaInputs.forEach(input => {
         const value = input.value?.trim();
         if (value) {
           const column = input.dataset.searchColumn;
-          const mode = document.querySelector(`[data-search-mode="${input.dataset.searchField}"]`)?.value || 'Like';
+          const modeEl = criteriaContainer.querySelector(`[data-search-mode="${input.dataset.searchField}"]`);
+          const mode = modeEl?.value || 'Like';
           const sanitized = value.replace(/'/g, "''");
           filters.push(mode === 'Exact' ? `${column} = '${sanitized}'` : `${column} LIKE '%${sanitized}%'`);
         }
