@@ -1,143 +1,151 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account Charge Rates</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
-  <link rel="stylesheet" href="account-charge-rates.css?v=20250128" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201" />
 </head>
 <body>
-  <div class="de-window am-form">
-    <div class="de-title-bar" role="banner">
-      <div class="de-title-bar__left">
-        <i class="bi bi-currency-dollar de-title-bar__icon"></i>
-        <span class="de-title-bar__text">Account Charge Rates</span>
+  <div class="window">
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <div class="am-header__left">
+        <i class="bi bi-currency-dollar am-header__icon" aria-hidden="true"></i>
+        <span class="am-header__title">Account Charge Rates</span>
       </div>
-      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
         <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
         <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
         <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <main class="de-main de-main--with-panel">
-      <div class="de-form-shell" role="region">
-        <section class="de-card am-section">
-          <header class="de-card__header"><span class="de-card__title">Charge Selection</span></header>
-          <form class="de-card__body" autocomplete="off">
-            <div class="de-form-grid">
-              <div class="de-field de-field--span2">
-                <label class="de-label de-label--blue am-label" for="chargeId">Charge ID</label>
-                <div class="de-input-group">
-                  <input id="chargeId" name="chargeId" type="text" class="de-input bs-input-text am-input" />
-                  <input id="chargeName" name="chargeName" type="text" class="de-input bs-input-text am-input" readonly />
-                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="chargeId" title="Lookup Charge"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="effectiveDate">Effective Date</label>
-                <div class="de-input-group">
-                  <select id="effectiveDate" name="effectiveDate" class="de-select bs-select am-select"><option>--Select--</option></select>
-                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="effectiveDate"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="expiryDate">Expiry Date</label>
-                <select id="expiryDate" name="expiryDate" class="de-select bs-select am-select"><option>--Select--</option></select>
-              </div>
+    <main class="main-container">
+      <div class="form-content" role="region" aria-label="Account Charge Rates form">
+        <div class="form-card" data-main-form>
+          <div class="form-section" data-section="charge-selection">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-currency-dollar"></i>Charge Selection</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Charge Selection" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
             </div>
-          </form>
-        </section>
+            <div class="section-content" data-section-content>
+              <form autocomplete="off">
+                <div class="row g-2 mb-2">
+                  <div class="col-12">
+                    <label class="label-blue">Charge ID / Name</label>
+                    <div class="d-flex gap-2">
+                      <input id="chargeId" name="chargeId" type="text" class="bs-input-text form-control" placeholder="Charge ID" />
+                      <input id="chargeName" name="chargeName" type="text" class="bs-input-text form-control" placeholder="Charge Name" readonly />
+                      <button class="btn-lookup" type="button" data-lookup="chargeId" title="Lookup Charge" aria-label="Lookup Charge"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                </div>
 
-        <section class="de-card am-section">
-          <header class="de-card__header"><span class="de-card__title">Charge Settings</span></header>
-          <div class="de-card__body">
-            <div class="de-form-grid de-form-grid--3col">
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="ceilingAmount">Ceiling Amount</label>
-                <div class="de-input-group">
-                  <select id="ceilingAmount" name="ceilingAmount" class="de-select bs-select am-select"><option>--Select--</option></select>
-                  <input id="fixedAmount" name="fixedAmount" type="text" class="de-input bs-input-text am-input" />
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="label-blue" for="effectiveDate">Effective Date</label>
+                    <div class="d-flex gap-2">
+                      <select id="effectiveDate" name="effectiveDate" class="bs-select form-control">
+                        <option>--Select--</option>
+                      </select>
+                      <button class="btn-lookup" type="button" data-lookup="effectiveDate"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="expiryDate">Expiry Date</label>
+                    <select id="expiryDate" name="expiryDate" class="bs-select form-control"><option>--Select--</option></select>
+                  </div>
                 </div>
-              </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="calculationMethod">Calculation Method</label>
-                <select id="calculationMethod" name="calculationMethod" class="de-select bs-select am-select"><option>--Select--</option></select>
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="value">Value</label>
-                <input id="value" name="value" type="text" class="de-input bs-input-text am-input" />
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="minCharge">Min Charge</label>
-                <input id="minCharge" name="minCharge" type="text" class="de-input bs-input-text am-input" />
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="maximumCharge">Maximum Charge</label>
-                <input id="maximumCharge" name="maximumCharge" type="text" class="de-input bs-input-text am-input" />
-              </div>
-            </div>
-            <div class="de-toolbar">
-              <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="gridNew"><i class="bi bi-plus-circle"></i>New</button>
-              <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="gridAlter"><i class="bi bi-pencil"></i>Alter</button>
-              <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="gridRemove"><i class="bi bi-trash"></i>Remove</button>
-              <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="gridUpdate"><i class="bi bi-arrow-repeat"></i>Update</button>
-              <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="gridClear"><i class="bi bi-eraser"></i>Clear</button>
+              </form>
             </div>
           </div>
-        </section>
 
-        <section class="de-card de-card--grid am-section">
-          <header class="de-card__header"><span class="de-card__title">Charge Rates</span><span class="de-record-count" id="recordCount">0 records</span></header>
-          <div class="de-card__body de-card__body--grid">
-            <div class="de-table-wrap">
-              <table class="de-table" id="chargeRatesGrid">
-                <thead><tr><th>Ceiling</th><th>Min</th><th>Max</th><th>Method</th><th>Value</th><th>Fixed</th></tr></thead>
-                <tbody><tr class="de-table__empty"><td colspan="6">No records to display.</td></tr></tbody>
-              </table>
+          <!-- Behind the Scene Section -->
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind the Scene</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind the Scene" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell">
+                  <span class="audit-label">Created By</span>
+                  <span class="audit-value" id="MakerID">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Created On</span>
+                  <span class="audit-value" id="MakerDT">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Checked By</span>
+                  <span class="audit-value" id="CheckerID">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Checked On</span>
+                  <span class="audit-value" id="CheckerDT">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified By</span>
+                  <span class="audit-value" id="ModifierID">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified On</span>
+                  <span class="audit-value" id="ModifierDT">-</span>
+                </div>
+              </div>
             </div>
           </div>
-        </section>
-
-        <section class="de-card de-card--bts am-section" id="btsSection">
-          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
-            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle am-btn am-btn-secondary"><i class="bi bi-chevron-up"></i></button>
-          </header>
-          <div class="de-card__body de-card__body--bts" id="btsBody">
-            <div class="de-audit-grid">
-              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
-            </div>
-          </div>
-        </section>
+        </div>
       </div>
 
-      <aside class="de-action-panel">
-        <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn de-action-btn--default am-btn am-btn-secondary" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
-          <button class="de-action-btn am-btn am-btn-primary" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
-          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
-          <button class="de-action-btn de-action-btn--save am-btn am-btn-primary" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
-          <button class="de-action-btn de-action-btn--delete am-btn am-btn-secondary" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
-          <button class="de-action-btn de-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
-          <button class="de-action-btn de-action-btn--close am-btn am-btn-secondary" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i><span>Close</span>
+      <!-- Action Panel -->
+      <div class="action-panel" aria-label="Form actions">
+        <div class="action-buttons">
+          <button class="btn-action btn-view" type="button" data-action="view" title="View">
+            <i class="bi bi-eye"></i>View
+          </button>
+          <button class="btn-action" type="button" data-action="add" title="Add New">
+            <i class="bi bi-plus-circle"></i>Add
+          </button>
+          <button class="btn-action" type="button" data-action="edit" title="Edit">
+            <i class="bi bi-pencil-square"></i>Edit
+          </button>
+          <button class="btn-action" type="button" data-action="save" title="Save">
+            <i class="bi bi-check-lg"></i>Save
+          </button>
+          <button class="btn-action" type="button" data-action="delete" title="Delete">
+            <i class="bi bi-trash3"></i>Delete
+          </button>
+          <button class="btn-action btn-cancel" type="button" data-action="cancel" title="Cancel">
+            <i class="bi bi-x-lg"></i>Cancel
+          </button>
+          <button class="btn-action" type="button" data-action="close" title="Close">
+            <i class="bi bi-box-arrow-right"></i>Close
           </button>
         </div>
-      </aside>
+      </div>
     </main>
 
-    <div class="de-message-bar am-message-panel" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
-    <footer class="de-status-bar" role="status">Ready</footer>
-    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+    <div class="am-message-panel" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span></span>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay" hidden>
+      <div class="loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading charge rates...</span>
+      </div>
+    </div>
   </div>
+
+  <!-- Service Scripts -->
   <script src="../../../assets/js/config.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/services/shared/coreApi.js"></script>
@@ -148,6 +156,110 @@
   <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
   <script src="account-charge-rates.js?v=20250128"></script>
+
+  <!-- Window Controls & Blur Behavior -->
+  <script>
+    (function() {
+      /**
+       * Send message to parent when form opens
+       */
+      function notifyParentFormOpened() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleOpened',
+              source: 'Account Charge Rates'
+            }, '*');
+          }
+        } catch (error) {
+          console.error('Error notifying parent of form open:', error);
+        }
+      }
+
+      /**
+       * Close the child form by notifying parent
+       */
+      function closeChildForm() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleClosed',
+              source: 'Account Charge Rates'
+            }, '*');
+          } else {
+            window.close();
+          }
+        } catch (error) {
+          console.error('Error closing form:', error);
+        }
+      }
+
+      /**
+       * Handle window control actions
+       */
+      function handleWindowAction(action, btn) {
+        const windowEl = document.querySelector('.window');
+        
+        switch (action) {
+          case 'refresh':
+            // Clear all validation errors before refresh
+            document.querySelectorAll('[class*="invalid"]').forEach(el => {
+              el.classList.remove(...Array.from(el.classList).filter(c => c.includes('invalid')));
+            });
+            window.location.reload();
+            break;
+
+          case 'maximize':
+            if (windowEl) {
+              const isMaximized = windowEl.classList.toggle('maximized');
+              const icon = btn.querySelector('i');
+              if (icon) {
+                icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+              }
+              btn.title = isMaximized ? 'Restore' : 'Maximize';
+              btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+              
+              // Notify parent to collapse/expand sidebar
+              if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ 
+                  action: 'toggleSidebarForMaximize',
+                  maximize: isMaximized
+                }, '*');
+              }
+            }
+            break;
+
+          case 'close':
+            closeChildForm();
+            break;
+        }
+      }
+
+      /**
+       * Initialize window control buttons
+       */
+      function initWindowControls() {
+        document.querySelectorAll('.de-title-btn[data-action]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const action = btn.getAttribute('data-action');
+            handleWindowAction(action, btn);
+          });
+        });
+      }
+
+      // Initialize on DOM ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initWindowControls();
+          notifyParentFormOpened();
+        });
+      } else {
+        initWindowControls();
+        notifyParentFormOpened();
+      }
+    })();
+  </script>
 </body>
 </html>
 
