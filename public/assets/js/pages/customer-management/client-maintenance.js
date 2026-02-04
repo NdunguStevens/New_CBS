@@ -332,6 +332,11 @@
   const disableFieldsInNode = (node, shouldDisable) => {
     const selectors = node.matches?.("input, select, textarea") ? [node] : Array.from(node.querySelectorAll("input, select, textarea"));
     selectors.forEach((field) => {
+      // Skip fields that are part of collection forms (address, relations, documents)
+      // These are managed separately by setXFormEnabled methods
+      if (field.dataset.addressField || field.dataset.relationField || field.dataset.documentField) {
+        return;
+      }
       if (shouldDisable) {
         if (!field.disabled) {
           field.dataset.prevDisabled = "true";
@@ -1233,7 +1238,9 @@
         scope: CLIENT_SCOPE.INDIVIDUAL,
         scopeTokens: deriveScopeTokens(),
         posting: false,
-        editing: { relations: null, employment: null, documents: null },
+        editing: { addresses: null, relations: null, employment: null, documents: null },
+        formEnabled: { addresses: false, relations: false, documents: false, photoSignatures: false },
+        selectedAddressIndex: null,
         selectedRelationIndex: null,
         selectedDocumentIndex: null,
         currentDocumentData: null,
@@ -1247,6 +1254,8 @@
         loadedClientId: "",
         // Flag to track if we're continuing a pipeline application (no real ClientID yet)
         isPipelineApplication: false,
+        // Track if client type has been selected (required before populating fields in Add mode)
+        clientTypeSelected: false,
         // Track which steps have existing data (for pipeline applications - use UPDATE instead of CREATE)
         existingStepData: {
           basicDetails: false,
@@ -1271,6 +1280,7 @@
       };
 
       this.collections = {
+        addresses: [],
         relations: [],
         employment: [],
         documents: [],
@@ -1962,10 +1972,47 @@
     setPageFunction(mode) {
       if (!mode) return;
       const normalized = mode === "Edit" ? "Update" : mode;
+      console.log("[setPageFunction] Changing from", this.state.pageFunction, "to", normalized);
       if (this.state.pageFunction === normalized) return;
       this.state.pageFunction = normalized;
       this.syncActionButtons();
       this.updateWindowBadges();
+      // Reset collection forms to disabled state when mode changes
+      this.resetAllCollectionForms();
+    }
+
+    resetAllCollectionForms() {
+      console.log("[resetAllCollectionForms] Disabling all collection forms");
+      // Disable all collection form fields when page mode changes
+      // User must click New or Alter to enable
+      if (typeof this.setAddressFormEnabled === 'function') {
+        console.log("[resetAllCollectionForms] Disabling address form");
+        this.setAddressFormEnabled(false);
+      }
+      if (typeof this.setRelationsFormEnabled === 'function') {
+        console.log("[resetAllCollectionForms] Disabling relations form");
+        this.setRelationsFormEnabled(false);
+      }
+      if (typeof this.setDocumentsFormEnabled === 'function') {
+        console.log("[resetAllCollectionForms] Disabling documents form");
+        this.setDocumentsFormEnabled(false);
+      }
+      // Reset editing states
+      if (this.state.editing) {
+        this.state.editing.addresses = null;
+        this.state.editing.relations = null;
+        this.state.editing.documents = null;
+      }
+      // Clear selections
+      this.state.selectedAddressIndex = null;
+      this.state.selectedRelationIndex = null;
+      this.state.selectedDocumentIndex = null;
+      // Reset form enabled states
+      if (this.state.formEnabled) {
+        this.state.formEnabled.addresses = false;
+        this.state.formEnabled.relations = false;
+        this.state.formEnabled.documents = false;
+      }
     }
 
     toggleShellNavVisibility() {
@@ -2121,11 +2168,21 @@
       // View button: disabled in Add mode (to prevent leaving unsaved new record)
       if (viewBtn) viewBtn.disabled = this.state.pageFunction === "Add";
 
-      // New button: enabled only in View mode (to start fresh entry)
-      if (newBtn) newBtn.disabled = this.state.pageFunction !== "View";
+      // New button: disabled when client data is loaded, or when in Update mode
+      // (once you load a client or are editing, you can't start a fresh one without clearing first)
+      if (newBtn) newBtn.disabled = this.state.clientDataLoaded || this.state.pageFunction === "Update";
 
       // Edit button: enabled only when client data is loaded and in View mode
       if (editBtn) editBtn.disabled = !this.state.clientDataLoaded || this.state.pageFunction !== "View";
+
+      // Client ID input and lookup buttons: disabled in Add mode
+      const clientIdInput = this.form.elements.ClientID;
+      const clientLookupBtn = document.querySelector('[data-client-search]');
+      const appLookupBtn = document.querySelector('[data-application-search]');
+      const isAddMode = this.state.pageFunction === "Add";
+      if (clientIdInput) clientIdInput.disabled = isAddMode;
+      if (clientLookupBtn) clientLookupBtn.disabled = isAddMode;
+      if (appLookupBtn) appLookupBtn.disabled = isAddMode;
 
       // Record navigation buttons: enabled only when client data is loaded AND not a pipeline application
       // (pipeline apps don't have a real ClientID for navigation)
@@ -2154,13 +2211,29 @@
     toggleReadOnlyMode() {
       const lockModes = ["View", "Supervise"];
       const shouldLock = lockModes.includes(this.state.pageFunction);
-      // ClientTypeID should always be editable to allow switching client types before loading data
-      const exemptFields = new Set(["ClientID", "ClientTypeID"]);
+      
+      // In Add mode, also lock fields if client type hasn't been selected yet
+      const isAddModeWithoutType = this.state.pageFunction === "Add" && !this.state.clientTypeSelected;
+      
+      // ClientTypeID should always be editable to allow switching client types
+      // ClientGroupID should also remain editable in Add mode
+      const exemptFields = new Set(["ClientID", "ClientTypeID", "ClientGroupID"]);
+      
       // Only toggle input, select, textarea - NOT buttons (so search buttons remain active)
       this.form.querySelectorAll("input:not([type='button']), select, textarea").forEach((field) => {
         if (exemptFields.has(field.name)) return;
+        
+        // Skip collection form fields (Address, Relations, Documents have their own enable/disable logic)
+        if (field.hasAttribute('data-address-field') || 
+            field.hasAttribute('data-relation-field') || 
+            field.hasAttribute('data-document-field')) {
+          return;
+        }
+        
         const key = "prevDisabledMode";
-        if (shouldLock) {
+        const shouldDisable = shouldLock || isAddModeWithoutType;
+        
+        if (shouldDisable) {
           if (!field.disabled) {
             field.dataset[key] = "true";
             field.disabled = true;
@@ -2189,8 +2262,14 @@
 
       const clientTypeField = this.form.elements.ClientTypeID;
       clientTypeField?.addEventListener("change", () => {
+        const hasValue = !!clientTypeField.value;
+        if (hasValue && !this.state.clientTypeSelected) {
+          this.state.clientTypeSelected = true;
+        }
         this.updateScope();
         this.resetProductsAndServices();
+        // Re-sync form state in case we're in Add mode and type was just selected
+        this.syncActionButtons();
       });
 
       // RelationshipManager may have multiple elements (Personal and Corporate steppers)
@@ -2358,6 +2437,7 @@
         button.addEventListener("click", handler, { once: false });
       });
 
+      this.bindAddressEvents();
       this.bindRelationsEvents();
       this.bindEmploymentEvents();
       this.bindDocumentEvents();
@@ -2768,6 +2848,7 @@
 
         // Mark that data has been loaded (enables Edit button, record navigation)
         this.state.clientDataLoaded = true;
+        this.state.clientTypeSelected = true; // Client type is known from loaded data
         this.state.loadedClientId = ""; // Pipeline apps don't have a ClientID yet
         this.syncActionButtons();
 
@@ -2786,6 +2867,284 @@
       }
     }
 
+    // =========================================================================
+    // ADDRESS FORM + TABLE HANDLERS
+    // =========================================================================
+    bindAddressEvents() {
+      if (this.addressEventsBound) return;
+      const root = this.form.querySelector("[data-address-form]");
+      if (!root) return;
+
+      this.addressEventsBound = true;
+
+      // Forms always start disabled - user must click New or Alter to enable
+      this.setAddressFormEnabled(false);
+
+      root.querySelector("[data-address-action='new']")?.addEventListener("click", () => {
+        console.log("[Address] New button clicked");
+        this.state.selectedAddressIndex = null;
+        this.resetAddressForm();
+        this.state.editing.addresses = null;
+        this.setAddressFormEnabled(true);
+      });
+      root.querySelector("[data-address-action='clear']")?.addEventListener("click", () => {
+        console.log("[Address] Clear button clicked");
+        this.state.selectedAddressIndex = null;
+        this.resetAddressForm();
+        this.state.editing.addresses = null;
+        this.setAddressFormEnabled(false);
+      });
+      root.querySelector("[data-address-action='alter']")?.addEventListener("click", () => {
+        console.log("[Address] Alter button clicked");
+        this.alterSelectedAddress();
+      });
+      root.querySelector("[data-address-action='remove']")?.addEventListener("click", () => {
+        console.log("[Address] Remove button clicked");
+        this.removeSelectedAddress();
+      });
+      root.querySelector("[data-address-action='update']")?.addEventListener("click", () => {
+        console.log("[Address] Update button clicked");
+        this.saveAddressFromForm();
+      });
+
+      const table = this.form.querySelector('[data-table="addresses"]');
+      table?.addEventListener("click", (event) => {
+        const row = event.target.closest("tr[data-index]");
+        if (!row) return;
+        this.setSelectedAddressIndex(Number(row.dataset.index));
+        this.patchAddressFormFromSelection();
+        // Form stays disabled until Alter is clicked
+        this.setAddressFormEnabled(false);
+      });
+
+      table?.addEventListener("dblclick", (event) => {
+        const row = event.target.closest("tr[data-index]");
+        if (!row) return;
+        this.setSelectedAddressIndex(Number(row.dataset.index));
+        this.alterSelectedAddress();
+      });
+    }
+
+    setAddressFormEnabled(enabled) {
+      this.state.formEnabled.addresses = enabled;
+      const root = this.form.querySelector("[data-address-form]");
+      if (!root) return;
+      root.querySelectorAll("[data-address-field]").forEach((field) => {
+        field.disabled = !enabled;
+      });
+    }
+
+    patchAddressFormFromSelection() {
+      const index = this.state.selectedAddressIndex;
+      if (index === null || index === undefined || index < 0) return;
+      const entry = this.collections.addresses[index];
+      if (!entry) return;
+
+      const root = this.form.querySelector("[data-address-form]");
+      if (!root) return;
+
+      const setField = (fieldName, value) => {
+        const el = root.querySelector(`[data-address-field="${fieldName}"]`);
+        if (!el) return;
+        if (el.type === "checkbox") {
+          el.checked = !!value;
+        } else {
+          el.value = value || "";
+        }
+      };
+
+      setField("AddressTypeID", entry.AddressTypeID);
+      setField("IsMailingAddress", entry.IsMailingAddress);
+      setField("Address1", entry.Address1);
+      setField("Address2", entry.Address2);
+      setField("CityID", entry.CityID);
+      setField("CountryID", entry.CountryID);
+      setField("Region", entry.Region);
+      setField("SubCityZone", entry.SubCityZone);
+      setField("Wereda", entry.Wereda);
+      setField("Kebele", entry.Kebele);
+      setField("HouseNumber", entry.HouseNumber);
+      setField("ZipCode", entry.ZipCode);
+      setField("Language", entry.Language);
+      setField("LandMark", entry.LandMark);
+      setField("PhoneWork", entry.PhoneWork);
+      setField("PhoneHome", entry.PhoneHome);
+      setField("Mobile", entry.Mobile);
+      setField("Email", entry.Email);
+      // NOTE: This function only patches data, does NOT change enabled state
+      // Caller is responsible for enabling/disabling form
+    }
+
+    setSelectedAddressIndex(index) {
+      if (Number.isNaN(index)) return;
+      this.state.selectedAddressIndex = index;
+      const tbody = this.form.querySelector('[data-table="addresses"] tbody');
+      if (!tbody) return;
+      Array.from(tbody.querySelectorAll("tr[data-index]")).forEach((tr) => {
+        tr.classList.toggle("is-selected", tr.dataset.index === String(index));
+      });
+    }
+
+    resetAddressForm() {
+      const root = this.form.querySelector("[data-address-form]");
+      if (!root) return;
+      root.querySelectorAll("[data-address-field]").forEach((field) => {
+        if (field.type === "checkbox") {
+          field.checked = false;
+        } else {
+          field.value = "";
+        }
+      });
+      this.state.editing.addresses = null;
+    }
+
+    alterSelectedAddress() {
+      const index = this.state.selectedAddressIndex;
+      if (index === null || index === undefined || index < 0) {
+        this.showToast("Select an address row to alter.", "warning");
+        return;
+      }
+      const entry = this.collections.addresses[index];
+      if (!entry) return;
+
+      // Patch form from selection if not already done
+      this.patchAddressFormFromSelection();
+
+      // Enable form for editing and set editing index
+      this.state.editing.addresses = index;
+      this.state.formEnabled.addresses = true; // Explicitly set state
+      this.setAddressFormEnabled(true);
+      console.log("[alterSelectedAddress] Set editing.addresses to:", index, "formEnabled.addresses:", this.state.formEnabled.addresses);
+    }
+
+    removeSelectedAddress() {
+      const index = this.state.selectedAddressIndex;
+      if (index === null || index === undefined || index < 0) {
+        this.showToast("Select an address row to remove.", "warning");
+        return;
+      }
+      const entry = this.collections.addresses[index];
+      if (!entry) return;
+
+      if (this.state.pageFunction === "Update" && entry.ID) {
+        entry.__deleted = true;
+      } else {
+        this.collections.addresses.splice(index, 1);
+      }
+
+      this.state.selectedAddressIndex = null;
+      this.state.editing.addresses = null;
+      this.resetAddressForm();
+      this.renderAddressTable();
+    }
+
+    saveAddressFromForm() {
+      // Form must be enabled (user clicked New or Alter)
+      if (!this.state.formEnabled.addresses) {
+        this.showToast("Click 'New' to add or select a row and click 'Alter' to edit.", "warning");
+        return;
+      }
+
+      const root = this.form.querySelector("[data-address-form]");
+      if (!root) return;
+
+      const getField = (fieldName) => {
+        const el = root.querySelector(`[data-address-field="${fieldName}"]`);
+        if (!el) return "";
+        if (el.type === "checkbox") return el.checked;
+        return el.value?.trim() || "";
+      };
+
+      const addressTypeId = getField("AddressTypeID");
+      const address1 = getField("Address1");
+
+      if (!addressTypeId || !address1) {
+        this.showToast("Address Type and Address 1 are required.", "danger");
+        return;
+      }
+
+      const previous = this.state.editing.addresses !== null ? this.collections.addresses[this.state.editing.addresses] : null;
+
+      const addressTypeSelect = root.querySelector('[data-address-field="AddressTypeID"]');
+      const citySelect = root.querySelector('[data-address-field="CityID"]');
+      const countrySelect = root.querySelector('[data-address-field="CountryID"]');
+      const regionSelect = root.querySelector('[data-address-field="Region"]');
+
+      const entry = {
+        ID: previous?.ID ?? null,
+        AddressTypeID: addressTypeId,
+        AddressTypeLabel: addressTypeSelect?.selectedOptions?.[0]?.textContent?.trim() || "",
+        IsMailingAddress: getField("IsMailingAddress"),
+        Address1: address1,
+        Address2: getField("Address2"),
+        CityID: getField("CityID"),
+        CityLabel: citySelect?.selectedOptions?.[0]?.textContent?.trim() || "",
+        CountryID: getField("CountryID"),
+        CountryLabel: countrySelect?.selectedOptions?.[0]?.textContent?.trim() || "",
+        Region: getField("Region"),
+        RegionLabel: regionSelect?.selectedOptions?.[0]?.textContent?.trim() || "",
+        SubCityZone: getField("SubCityZone"),
+        Wereda: getField("Wereda"),
+        Kebele: getField("Kebele"),
+        HouseNumber: getField("HouseNumber"),
+        ZipCode: getField("ZipCode"),
+        Language: getField("Language"),
+        LandMark: getField("LandMark"),
+        PhoneWork: getField("PhoneWork"),
+        PhoneHome: getField("PhoneHome"),
+        Mobile: getField("Mobile"),
+        Email: getField("Email"),
+        UpdateCount: previous?.UpdateCount ?? null
+      };
+
+      const editingIndex = this.state.editing.addresses;
+      const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
+
+      if (isEditing && editingIndex < this.collections.addresses.length) {
+        entry.__rowId = this.collections.addresses[editingIndex].__rowId;
+        this.collections.addresses[editingIndex] = entry;
+      } else {
+        entry.__rowId = `addr_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        this.collections.addresses.push(entry);
+      }
+
+      this.resetAddressForm();
+      this.setAddressFormEnabled(false);
+      this.renderAddressTable();
+      this.showToast("Address saved.", "success");
+    }
+
+    renderAddressTable() {
+      const tbody = this.form.querySelector('[data-table="addresses"] tbody');
+      if (!tbody) {
+        console.warn("[renderAddressTable] tbody not found for addresses table");
+        return;
+      }
+      tbody.innerHTML = "";
+
+      const rows = this.collections.addresses || [];
+      console.log("[renderAddressTable] Rendering", rows.length, "addresses");
+      
+      rows.forEach((entry, index) => {
+        if (entry.__deleted) return; // Skip deleted rows in display
+        const tr = document.createElement("tr");
+        tr.dataset.index = String(index);
+        tr.classList.toggle("is-selected", this.state.selectedAddressIndex === index);
+
+        const addressDisplay = [entry.Address1, entry.Address2].filter(Boolean).join(", ");
+
+        tr.innerHTML = `
+          <td class="ps-2">${entry.AddressTypeLabel || entry.AddressTypeID || ""}</td>
+          <td>${addressDisplay}</td>
+          <td>${entry.CityLabel || entry.CityID || ""}</td>
+          <td>${entry.RegionLabel || entry.Region || ""}</td>
+          <td>${entry.Mobile || ""}</td>
+          <td class="text-center">${entry.IsMailingAddress ? '<i class="bi bi-check-circle-fill text-success"></i>' : ""}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     bindRelationsEvents() {
       if (this.relationsEventsBound) return;
       const root = this.form.querySelector("[data-relations-form]");
@@ -2793,19 +3152,32 @@
 
       this.relationsEventsBound = true;
 
+      // Forms always start disabled - user must click New or Alter to enable
+      this.setRelationsFormEnabled(false);
+
       root.querySelector("[data-relation-action='lookup']")?.addEventListener("click", (event) => {
         event.preventDefault();
+        if (!this.state.formEnabled.relations) {
+          this.showToast("Click 'New' first to add a new relation.", "warning");
+          return;
+        }
         const prefill = root.querySelector('[data-relation-field="RelatedClientID"]')?.value || "";
         this.openLookupForRelatedClient(prefill);
       });
 
       root.querySelector("[data-relation-action='new']")?.addEventListener("click", () => {
         console.log("[Relations] New button clicked");
+        this.state.selectedRelationIndex = null;
         this.resetRelationsForm(true);
+        this.state.editing.relations = null;
+        this.setRelationsFormEnabled(true);
       });
       root.querySelector("[data-relation-action='clear']")?.addEventListener("click", () => {
         console.log("[Relations] Clear button clicked");
-        this.resetRelationsForm(false);
+        this.state.selectedRelationIndex = null;
+        this.resetRelationsForm(true);
+        this.state.editing.relations = null;
+        this.setRelationsFormEnabled(false);
       });
       root.querySelector("[data-relation-action='alter']")?.addEventListener("click", () => {
         console.log("[Relations] Alter button clicked");
@@ -2822,6 +3194,7 @@
 
       const relatedIdField = root.querySelector('[data-relation-field="RelatedClientID"]');
       relatedIdField?.addEventListener("blur", () => {
+        if (!this.state.formEnabled.relations) return;
         const value = relatedIdField.value?.trim();
         if (value) this.hydrateRelationFormFromRelatedClientId(value);
       });
@@ -2831,6 +3204,9 @@
         const row = event.target.closest("tr[data-index]");
         if (!row) return;
         this.setSelectedRelationIndex(Number(row.dataset.index));
+        this.patchRelationsFormFromSelection();
+        // Form stays disabled until Alter is clicked
+        this.setRelationsFormEnabled(false);
       });
 
       table?.addEventListener("dblclick", (event) => {
@@ -2839,6 +3215,57 @@
         this.setSelectedRelationIndex(Number(row.dataset.index));
         this.alterSelectedRelation();
       });
+    }
+
+    setRelationsFormEnabled(enabled) {
+      console.log("[setRelationsFormEnabled] Setting to:", enabled);
+      this.state.formEnabled.relations = enabled;
+      const root = this.form.querySelector("[data-relations-form]");
+      if (!root) {
+        console.warn("[setRelationsFormEnabled] Relations form root not found");
+        return;
+      }
+      const fields = root.querySelectorAll("[data-relation-field]");
+      console.log("[setRelationsFormEnabled] Found", fields.length, "fields to", enabled ? "enable" : "disable");
+      fields.forEach((field) => {
+        field.disabled = !enabled;
+      });
+      // Also handle the lookup button
+      const lookupBtn = root.querySelector("[data-relation-action='lookup']");
+      if (lookupBtn) lookupBtn.disabled = !enabled;
+    }
+
+    patchRelationsFormFromSelection() {
+      const index = this.state.selectedRelationIndex;
+      if (index === null || index === undefined || index < 0) return;
+      const entry = this.collections.relations[index];
+      if (!entry) return;
+
+      const root = this.form.querySelector("[data-relations-form]");
+      if (!root) return;
+
+      // Helper to safely set field value
+      const setField = (fieldName, value) => {
+        const el = root.querySelector(`[data-relation-field="${fieldName}"]`);
+        if (el) el.value = value ?? "";
+      };
+
+      setField("RelatedClientID", entry.RelatedClientID);
+      setField("TitleID", entry.TitleID);
+      setField("FirstName", entry.FirstName);
+      setField("MiddleName", entry.MiddleName);
+      setField("LastName", entry.LastName);
+      setField("Email", entry.Email);
+      setField("GenderID", entry.GenderID);
+      setField("Mobile", entry.Mobile);
+      setField("RelationTypeID", entry.RelationTypeID ?? entry.RelationType);
+      setField("RelationID", entry.RelationID);
+      setField("IdentificationTypeID", entry.IdentificationTypeID);
+      setField("IdentificationNo", entry.IdentificationNo);
+      setField("SharePercent", entry.SharePercent);
+      setField("Remarks", entry.Remarks);
+      // NOTE: This function only patches data, does NOT change enabled state
+      // Caller is responsible for enabling/disabling form
     }
 
     openLookupForRelatedClient(prefill = "") {
@@ -2897,26 +3324,14 @@
         return;
       }
 
-      const root = this.form.querySelector("[data-relations-form]");
-      if (!root) return;
+      // Patch form from selection if not already done
+      this.patchRelationsFormFromSelection();
 
-      root.querySelector('[data-relation-field="RelatedClientID"]').value = entry.RelatedClientID || "";
-      root.querySelector('[data-relation-field="TitleID"]').value = entry.TitleID || "";
-      root.querySelector('[data-relation-field="FirstName"]').value = entry.FirstName || "";
-      root.querySelector('[data-relation-field="MiddleName"]').value = entry.MiddleName || "";
-      root.querySelector('[data-relation-field="LastName"]').value = entry.LastName || "";
-      root.querySelector('[data-relation-field="Email"]').value = entry.Email || "";
-      root.querySelector('[data-relation-field="GenderID"]').value = entry.GenderID || "";
-      root.querySelector('[data-relation-field="Mobile"]').value = entry.Mobile || "";
-      root.querySelector('[data-relation-field="RelationTypeID"]').value = entry.RelationTypeID ?? entry.RelationType ?? "";
-      root.querySelector('[data-relation-field="RelationID"]').value = entry.RelationID || "";
-      root.querySelector('[data-relation-field="IdentificationTypeID"]').value = entry.IdentificationTypeID || "";
-      root.querySelector('[data-relation-field="IdentificationNo"]').value = entry.IdentificationNo || "";
-      root.querySelector('[data-relation-field="SharePercent"]').value = entry.SharePercent ?? "";
-      root.querySelector('[data-relation-field="Remarks"]').value = entry.Remarks || "";
-
+      // Enable form for editing and set editing index
       this.state.editing.relations = index;
-      console.log("[alterSelectedRelation] Set editing.relations to:", index);
+      this.state.formEnabled.relations = true; // Explicitly set state
+      this.setRelationsFormEnabled(true);
+      console.log("[alterSelectedRelation] Set editing.relations to:", index, "formEnabled.relations:", this.state.formEnabled.relations);
     }
 
     removeSelectedRelation() {
@@ -2965,10 +3380,21 @@
     }
 
     saveRelationFromForm() {
-      if (this.isSavingRelation) return;
+      if (this.isSavingRelation) {
+        console.log("[saveRelationFromForm] Already saving, skipping");
+        return;
+      }
       this.isSavingRelation = true;
 
       try {
+        // Form must be enabled (user clicked New or Alter)
+        console.log("[saveRelationFromForm] pageFunction:", this.state.pageFunction, "formEnabled.relations:", this.state.formEnabled.relations);
+        if (!this.state.formEnabled.relations) {
+          this.showToast("Click 'New' to add or select a row and click 'Alter' to edit.", "warning");
+          this.isSavingRelation = false;
+          return;
+        }
+
         const root = this.form.querySelector("[data-relations-form]");
         if (!root) {
           console.warn("[ClientMaintenance] Relations form root not found");
@@ -3049,6 +3475,7 @@
         }
 
         this.resetRelationsForm(true);
+        this.setRelationsFormEnabled(false);
         this.renderRelationsTable();
       } catch (err) {
         console.error("[saveRelationFromForm] Error:", err);
@@ -3172,24 +3599,47 @@
 
       this.documentEventsBound = true;
 
+      // Forms always start disabled - user must click New or Alter to enable
+      this.setDocumentsFormEnabled(false);
+
       // Initialize lookups for the document form
       window.initLookupFields?.(root);
 
       root.querySelector("[data-document-action='lookup-document']")?.addEventListener("click", (event) => {
         event.preventDefault();
+        if (!this.state.formEnabled.documents) {
+          this.showToast("Click 'New' first to add a new document.", "warning");
+          return;
+        }
         // TODO: Implement document lookup if needed
         this.showToast("Document lookup not yet implemented.", "info");
       });
 
       root.querySelector("[data-document-action='lookup-receiver']")?.addEventListener("click", (event) => {
         event.preventDefault();
+        if (!this.state.formEnabled.documents) {
+          this.showToast("Click 'New' first to add a new document.", "warning");
+          return;
+        }
         // Open client lookup for Received By field
         const prefill = root.querySelector('[data-document-field="ReceivedBy"]')?.value || "";
         this.openLookupForDocumentReceiver(prefill);
       });
 
-      root.querySelector("[data-document-action='new']")?.addEventListener("click", () => this.resetDocumentsForm(true));
-      root.querySelector("[data-document-action='clear']")?.addEventListener("click", () => this.resetDocumentsForm(false));
+      root.querySelector("[data-document-action='new']")?.addEventListener("click", () => {
+        console.log("[Documents] New button clicked");
+        this.state.selectedDocumentIndex = null;
+        this.resetDocumentsForm(true);
+        this.state.editing.documents = null;
+        this.setDocumentsFormEnabled(true);
+      });
+      root.querySelector("[data-document-action='clear']")?.addEventListener("click", () => {
+        console.log("[Documents] Clear button clicked");
+        this.state.selectedDocumentIndex = null;
+        this.resetDocumentsForm(true);
+        this.state.editing.documents = null;
+        this.setDocumentsFormEnabled(false);
+      });
       root.querySelector("[data-document-action='alter']")?.addEventListener("click", () => this.alterSelectedDocument());
       root.querySelector("[data-document-action='remove']")?.addEventListener("click", () => this.removeSelectedDocument());
       root.querySelector("[data-document-action='update']")?.addEventListener("click", () => this.saveDocumentFromForm());
@@ -3224,6 +3674,9 @@
         }
 
         this.setSelectedDocumentIndex(index);
+        this.patchDocumentsFormFromSelection();
+        // Form stays disabled until Alter is clicked
+        this.setDocumentsFormEnabled(false);
       });
 
       table?.addEventListener("dblclick", (event) => {
@@ -3848,6 +4301,43 @@
       });
     }
 
+    setDocumentsFormEnabled(enabled) {
+      this.state.formEnabled.documents = enabled;
+      const root = this.form.querySelector("[data-documents-form]");
+      if (!root) return;
+      root.querySelectorAll("[data-document-field]").forEach((field) => {
+        field.disabled = !enabled;
+      });
+      // Also handle lookup buttons
+      root.querySelector("[data-document-action='lookup-document']")?.toggleAttribute('disabled', !enabled);
+      root.querySelector("[data-document-action='lookup-receiver']")?.toggleAttribute('disabled', !enabled);
+    }
+
+    patchDocumentsFormFromSelection() {
+      const index = this.state.selectedDocumentIndex;
+      if (index === null || index === undefined || index < 0) return;
+      const entry = this.collections.documents[index];
+      if (!entry) return;
+
+      const root = this.form.querySelector("[data-documents-form]");
+      if (!root) return;
+
+      const setField = (fieldName, value) => {
+        const el = root.querySelector(`[data-document-field="${fieldName}"]`);
+        if (el) el.value = value ?? "";
+      };
+
+      setField("DocumentID", entry.DocumentID);
+      setField("DocumentTypeID", entry.DocumentTypeID);
+      setField("LocationID", entry.LocationID);
+      setField("Remarks", entry.Remarks);
+      setField("ReceivedBy", entry.ReceivedBy);
+      setDateFieldValue(root.querySelector('[data-document-field="ReceivedDate"]'), entry.ReceivedDate);
+
+      this.state.currentDocumentData = { ...entry };
+      this.updateDocumentFileActionsVisibility();
+    }
+
     resetDocumentsForm(resetAll = false) {
       const root = this.form.querySelector("[data-documents-form]");
       if (!root) return;
@@ -3872,19 +4362,13 @@
       const entry = this.collections.documents[index];
       if (!entry) return;
 
-      const root = this.form.querySelector("[data-documents-form]");
-      if (!root) return;
+      // Patch form from selection
+      this.patchDocumentsFormFromSelection();
 
-      root.querySelector('[data-document-field="DocumentID"]').value = entry.DocumentID || "";
-      root.querySelector('[data-document-field="DocumentTypeID"]').value = entry.DocumentTypeID || "";
-      root.querySelector('[data-document-field="LocationID"]').value = entry.LocationID || "";
-      root.querySelector('[data-document-field="Remarks"]').value = entry.Remarks || "";
-      root.querySelector('[data-document-field="ReceivedBy"]').value = entry.ReceivedBy || "";
-      setDateFieldValue(root.querySelector('[data-document-field="ReceivedDate"]'), entry.ReceivedDate);
-
+      // Enable form for editing and set editing index
       this.state.editing.documents = index;
-      this.state.currentDocumentData = { ...entry };
-      this.updateDocumentFileActionsVisibility();
+      this.setDocumentsFormEnabled(true);
+      console.log("[alterSelectedDocument] Set editing.documents to:", index);
     }
 
     removeSelectedDocument() {
@@ -3930,6 +4414,12 @@
     }
 
     saveDocumentFromForm() {
+      // Form must be enabled (user clicked New or Alter)
+      if (!this.state.formEnabled.documents) {
+        this.showToast("Click 'New' to add or select a row and click 'Alter' to edit.", "warning");
+        return;
+      }
+
       const root = this.form.querySelector("[data-documents-form]");
       if (!root) return;
 
@@ -3998,6 +4488,7 @@
       }
 
       this.resetDocumentsForm(true);
+      this.setDocumentsFormEnabled(false);
       this.renderDocumentsTable();
     }
 
@@ -4124,63 +4615,53 @@
     }
 
     bootstrapAddresses(addresses = null) {
-      if (!this.addressContainer) return;
-      this.addressContainer.innerHTML = "";
+      // If addresses data is provided, load it into the collection
       if (addresses && Array.isArray(addresses) && addresses.length) {
-        addresses.forEach((address) => this.addAddressCard(address));
+        this.collections.addresses = addresses.map((addr, idx) => ({
+          ...addr,
+          __rowId: `addr_${Date.now()}_${idx}`
+        }));
+        this.state.selectedAddressIndex = null;
+        this.state.editing.addresses = null;
+        console.log("[bootstrapAddresses] Loaded", this.collections.addresses.length, "addresses");
+      } else if (!this.collections.addresses || this.collections.addresses.length === 0) {
+        // Only clear if no data was passed AND collection is empty
+        // This prevents clearing data that was previously loaded
+        this.collections.addresses = [];
+        this.state.selectedAddressIndex = null;
+        this.state.editing.addresses = null;
+        console.log("[bootstrapAddresses] Initialized empty addresses collection");
       } else {
-        this.addAddressCard();
+        console.log("[bootstrapAddresses] Keeping existing", this.collections.addresses.length, "addresses");
       }
+
+      this.renderAddressTable();
+      this.resetAddressForm();
     }
 
-    addAddressCard(data = {}) {
-      const template = document.getElementById("address-template");
-      if (!template || !this.addressContainer) return;
-      const clone = template.content.firstElementChild.cloneNode(true);
-      this.addressContainer.appendChild(clone);
-      window.initLookupFields?.(clone);
-      Object.entries(data || {}).forEach(([key, value]) => {
-        const field = clone.querySelector(`[name='${key}']`);
-        if (!field) return;
-        if (field.type === "checkbox") {
-          field.checked = Boolean(value);
-        } else {
-          field.value = value || "";
-        }
-      });
-      this.renumberAddressCards();
-    }
-
-    renumberAddressCards() {
-      if (!this.addressContainer) return;
-      Array.from(this.addressContainer.children).forEach((card, index) => {
-        const label = card.querySelector("[data-address-index]");
-        if (label) label.textContent = index + 1;
-      });
-    }
-
+    // Legacy method kept for compatibility - now reads from collections
     getAddresses() {
-      if (!this.addressContainer) return [];
-      return Array.from(this.addressContainer.querySelectorAll("[data-collection-item]")).map((card) => ({
-        AddressTypeID: card.querySelector("[name='AddressTypeID']")?.value || "M",
-        Address1: card.querySelector("[name='Address1']")?.value || "",
-        Address2: card.querySelector("[name='Address2']")?.value || "",
-        ZipCode: card.querySelector("[name='ZipCode']")?.value || "",
-        CityID: card.querySelector("[name='CityID']")?.value || "",
-        CountryID: card.querySelector("[name='CountryID']")?.value || "",
-        Region: card.querySelector("[name='Region']")?.value || "",
-        SubCityZone: card.querySelector("[name='SubCityZone']")?.value || "",
-        Wereda: card.querySelector("[name='Wereda']")?.value || "",
-        Kebele: card.querySelector("[name='Kebele']")?.value || "",
-        HouseNumber: card.querySelector("[name='HouseNumber']")?.value || "",
-        Language: card.querySelector("[name='Language']")?.value || "",
-        PhoneWork: card.querySelector("[name='PhoneWork']")?.value || "",
-        PhoneHome: card.querySelector("[name='PhoneHome']")?.value || "",
-        Mobile: card.querySelector("[name='Mobile']")?.value || "",
-        Email: card.querySelector("[name='Email']")?.value || "",
-        FaxNo: card.querySelector("[name='FaxNo']")?.value || "",
-        TINNumber: card.querySelector("[name='TINNumber']")?.value || "",
-        IsMailingAddress: card.querySelector("[name='IsMailingAddress']")?.checked || false
+      return this.collections.addresses.filter(a => !a.__deleted).map((addr) => ({
+        AddressTypeID: addr.AddressTypeID || "M",
+        Address1: addr.Address1 || "",
+        Address2: addr.Address2 || "",
+        ZipCode: addr.ZipCode || "",
+        CityID: addr.CityID || "",
+        CountryID: addr.CountryID || "",
+        Region: addr.Region || "",
+        SubCityZone: addr.SubCityZone || "",
+        Wereda: addr.Wereda || "",
+        Kebele: addr.Kebele || "",
+        HouseNumber: addr.HouseNumber || "",
+        Language: addr.Language || "",
+        PhoneWork: addr.PhoneWork || "",
+        PhoneHome: addr.PhoneHome || "",
+        Mobile: addr.Mobile || "",
+        Email: addr.Email || "",
+        FaxNo: addr.FaxNo || "",
+        TINNumber: addr.TINNumber || "",
+        LandMark: addr.LandMark || "",
+        IsMailingAddress: addr.IsMailingAddress || false
       }));
     }
 
@@ -4590,6 +5071,7 @@
 
         // Client loaded successfully
         this.state.clientDataLoaded = true;
+        this.state.clientTypeSelected = true; // Client type is known from loaded data
         this.state.loadedClientId = clientId;
         this.syncActionButtons();
         this.showInlineMessage(`Client ${clientId} loaded successfully.`, "success");
@@ -4816,7 +5298,7 @@
             LanguageID: this.form.elements.LanguageID?.value || "",
             RecommendedBy: this.form.elements.RecommendedBy?.value || "",
             KnowFrom: this.form.elements.KnowFrom?.value || "",
-            RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || (this.form.elements.RelationshipManager?.length ? this.form.elements.RelationshipManager[0]?.value : this.form.elements.RelationshipManager?.value) || "",
+            RelationshipManagerID: (isCorporate ? this.form.querySelector('#corpRelationshipManager')?.value : this.form.querySelector('#relationshipManager')?.value) || "",
             IdentificationTypeID: this.form.querySelector('#idType')?.value || "",
             AMLStatusID: this.form.elements.AMLStatusID?.value || ""
           }
@@ -4882,17 +5364,18 @@
             PassportIssuedCityID: "",
             PassportExpiryDate: this.form.elements.IDExpiryDate?.value || "",
             MaritalStatusID: this.form.elements.MaritalStatus?.value || "",
+            MotherName: this.form.elements.MotherName?.value || "",
             SpouseID: "",
             NextOfKinID: "",
             NumberOfHouseMembers: String(readNumber(this.form.elements.NumberOfHouseMembers?.value, 0)),
             NumberOfChildren: String(readNumber(this.form.elements.NumberOfChildren?.value, 0)),
             NumberOfDependents: String(readNumber(this.form.elements.NumberOfDependents?.value, 0)),
             IsSalaried: isSalaried ? "1" : "0",
-            OccupationID: this.form.elements.Occupation?.value || "",
-            DesignationID: this.form.elements.Designation?.value || "",
-            CompanyTypeID: this.form.elements.CompanyType?.value || "",
-            EmployerName: this.form.elements.EmploymentCompanyName?.value || "",
-            EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
+            OccupationID: this.form.querySelector('#Occupation')?.value || "",
+            DesignationID: this.form.querySelector('#Designation')?.value || "",
+            CompanyTypeID: this.form.querySelector('#CompanyType')?.value || "",
+            EmployerName: this.form.querySelector('#EmploymentCompanyName')?.value || "",
+            EmployerCode: this.form.querySelector('#EmploymentCompanyCode')?.value || "",
             WorkingSince: this.form.elements.WorkingSince?.value || "",
             Salary: String(readNumber(this.form.elements.MonthlyIncome?.value, 0)),
             FamilyIncome: String(readNumber(this.form.elements.FamilyIncome?.value, 0)),
@@ -4936,7 +5419,7 @@
             UpdateCount: this.form.elements.UpdateCount?.value || "0",
             ClientClassID: "",
             BaseID: "",
-            RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || (this.form.elements.RelationshipManager?.length ? this.form.elements.RelationshipManager[0]?.value : this.form.elements.RelationshipManager?.value) || "",
+            RelationshipManagerID: (isCorporate ? this.form.querySelector('#corpRelationshipManager')?.value : this.form.querySelector('#relationshipManager')?.value) || "",
             Region: "",
             Street: "",
             KRAPin: "",
@@ -4972,17 +5455,18 @@
             PassportIssuedCityID: "",
             PassportExpiryDate: this.form.elements.IDExpiryDate?.value || "",
             MaritalStatusID: this.form.elements.MaritalStatus?.value || "",
+            MotherName: this.form.elements.MotherName?.value || "",
             SpouseID: "",
             NextOfKinID: "",
             NumberOfHouseMembers: String(readNumber(this.form.elements.NumberOfHouseMembers?.value, 0)),
             NumberOfChildren: String(readNumber(this.form.elements.NumberOfChildren?.value, 0)),
             NumberOfDependents: String(readNumber(this.form.elements.NumberOfDependents?.value, 0)),
             IsSalaried: isSalaried ? "1" : "0",
-            OccupationID: this.form.elements.Occupation?.value || "",
-            DesignationID: this.form.elements.Designation?.value || "",
-            CompanyTypeID: this.form.elements.CompanyType?.value || "",
-            EmployerName: this.form.elements.EmploymentCompanyName?.value || "",
-            EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
+            OccupationID: this.form.querySelector('#Occupation')?.value || "",
+            DesignationID: this.form.querySelector('#Designation')?.value || "",
+            CompanyTypeID: this.form.querySelector('#CompanyType')?.value || "",
+            EmployerName: this.form.querySelector('#EmploymentCompanyName')?.value || "",
+            EmployerCode: this.form.querySelector('#EmploymentCompanyCode')?.value || "",
             WorkingSince: this.form.elements.WorkingSince?.value || "",
             Salary: String(readNumber(this.form.elements.MonthlyIncome?.value, 0)),
             FamilyIncome: String(readNumber(this.form.elements.FamilyIncome?.value, 0)),
@@ -5185,12 +5669,15 @@
           RentExpense: readNumber(this.form.elements.RentExpenses?.value, 0),
           OtherExpenses: readNumber(this.form.elements.OtherExpenses?.value, 0),
           WorkPermitNo: this.form.elements.WorkPermitNo?.value || "",
-          EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
+          EmployerCode: this.form.querySelector('#EmploymentCompanyCode')?.value || "",
           AverageMonthlyIncome: monthlyIncome,
           AverageAnnualIncome: annualIncome,
           Occupationdescription: "",
           DesignationDescription: "",
           CompanytypeDescription: "",
+          OccupationID: this.form.querySelector('#Occupation')?.value || "",
+          DesignationID: this.form.querySelector('#Designation')?.value || "",
+          CompanyTypeID: this.form.querySelector('#CompanyType')?.value || "",
           CreatedBy: createdBy,
           CreatedOn: createdOn,
           ModifiedBy: modifiedBy,
@@ -6119,7 +6606,10 @@
       setFormFieldValue(this.form, "OtherExpenses", row.OtherExpenses);
       setFormFieldValue(this.form, "AverageAnnualIncome", row.AverageAnnualIncome);
 
-      // Dropdown IDs are not provided by this proc sample (it provides descriptions), so leave them.
+      // Dropdown IDs for Occupation, Position (Designation), Company Type
+      setFormFieldValue(this.form, "Occupation", row.OccupationID);
+      setFormFieldValue(this.form, "Designation", row.DesignationID);
+      setFormFieldValue(this.form, "CompanyType", row.CompanyTypeID);
     }
 
     applySpecialOffersStepper(details) {
@@ -6594,6 +7084,7 @@
           if (isAddMode) {
             this.state.pageFunction = "Update";
             this.state.clientDataLoaded = true;
+            this.state.clientTypeSelected = true;
             this.syncActionButtons();
           }
           this.updateSummaryMeta();
@@ -6739,6 +7230,9 @@
       // Reset client data loaded state
       this.state.clientDataLoaded = false;
       this.state.loadedClientId = "";
+      
+      // Reset client type selection state (user must select type again in Add mode)
+      this.state.clientTypeSelected = false;
 
       // Reset existing step data tracking
       this.state.existingStepData = {
