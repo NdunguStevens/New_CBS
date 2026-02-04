@@ -22,6 +22,21 @@
   
   const CoreApi = global.CoreApi;
   const BASE_URL = (global.Environment.baseUrlCommon || "http://localhost:8080").replace(/\/+$/, "");
+
+  function pad2(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  // OldAPI samples commonly show: MM/DD/YYYY HH:mm:ss
+  function formatRequestTime(date = new Date()) {
+    const mm = pad2(date.getMonth() + 1);
+    const dd = pad2(date.getDate());
+    const yyyy = String(date.getFullYear());
+    const hh = pad2(date.getHours());
+    const mi = pad2(date.getMinutes());
+    const ss = pad2(date.getSeconds());
+    return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+  }
   
   console.log('[MicrofinanceService] BASE_URL:', BASE_URL);
 
@@ -110,6 +125,34 @@
      */
     searchSystemBranches(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.pc_SearchSystemBranches", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * View Center Loan / Disbursement Reversal
+     * Calls dbo.p_GetGroupLoanReversals
+     * @param {Object} requestData - { OurBranchID, GroupID, LoanSchemeID, OperatorID }
+     * @returns {Promise<Object>} Normalized response
+     */
+    viewCenterLoanDisbursementReversal(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupLoanReversals", requestData);
+      // Match sample RequestTime format
+      envelope.RequestTime = formatRequestTime(new Date());
+      // Match requested AppName
+      envelope.AppName = "PROJECT_KAIRO";
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Save Center Loan / Disbursement Reversal
+     * Calls dbo.p_AddLoanReversalTrx
+     * @param {Object} requestData - { OurBranchID, GroupID, LoanSchemeID, LoanRevAppList, LoanReversalReasonID, Remarks, OperatorID, ModuleID }
+     * @returns {Promise<Object>} Normalized response
+     */
+    saveCenterLoanDisburseReversal(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddLoanReversalTrx", requestData);
+      envelope.RequestTime = formatRequestTime(new Date());
+      envelope.AppName = "PROJECT_KAIRO";
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };

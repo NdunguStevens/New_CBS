@@ -24,6 +24,51 @@ const disbursalData = [
 let currentData = null;
 let editMode = false;
 let servicesReady = false;
+let currentAccounts = [];
+
+// SearchModal instance for group search
+let groupSearchModal = null;
+
+// SearchModal instances for branch/center/scheme search (to match Group lookup UX)
+let branchSearchModal = null;
+let centerSearchModal = null;
+let schemeSearchModal = null;
+
+// Session helpers (match working SearchModal implementations like CPIW)
+const getSession = () => window.getAuthSession?.() || {};
+
+function getOperatorId() {
+    const session = getSession();
+    return (
+        session?.operatorId ||
+        session?.OperatorID ||
+        session?.name ||
+        session?.Name ||
+        window.Environment?.OperatorID ||
+        window.CurrentUser?.OperatorID ||
+        'CSADM'
+    );
+}
+
+function getLoggedBranchId() {
+    const session = getSession();
+    return (
+        session?.branchId ||
+        session?.BranchID ||
+        window.Environment?.OurBranchID ||
+        window.Environment?.branchId ||
+        ''
+    );
+}
+
+function getOurBranchIdForLookup() {
+    const fromField = String(document.getElementById('branchId')?.value || '').trim();
+    return fromField || getLoggedBranchId() || '0101';
+}
+
+function escapeSqlString(value) {
+    return String(value ?? '').replace(/'/g, "''");
+}
 
 // Context for passing to search dialogs
 const parentContext = {
@@ -42,6 +87,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     await initializeServices();
     setupEventListeners();
     initializeDefaultValues();
+    applyInitialUiState();
 });
 
 /**
@@ -51,14 +97,70 @@ async function initializeServices() {
     if (window.ServiceLoader) {
         try {
             await window.ServiceLoader.loadCore();
-            await window.ServiceLoader.loadScript('../../../assets/js/services/shared/lookupService.js');
-            await window.ServiceLoader.loadScript('../../../assets/js/services/microfinance/groupService.js');
-            console.log('[Disbursement Reversal] Services loaded successfully');
+            // Prefer ServiceLoader helpers when available; fall back to explicit script paths.
+            if (window.ServiceLoader.loadSearchService) {
+                await window.ServiceLoader.loadSearchService();
+            } else {
+                await window.ServiceLoader.loadScript('../../../assets/js/services/shared/searchService.js');
+            }
+
+            // SearchModal isn't wrapped by ServiceLoader, load it directly (relative + absolute fallback)
+            try {
+                await window.ServiceLoader.loadScript('../../../assets/js/shared/search-modal.js');
+            } catch {
+                await window.ServiceLoader.loadScript('/assets/js/shared/search-modal.js');
+            }
+
+            if (window.ServiceLoader.loadLookupService) {
+                await window.ServiceLoader.loadLookupService();
+            } else {
+                await window.ServiceLoader.loadScript('../../../assets/js/services/shared/lookupService.js');
+            }
+
+            // MicrofinanceService (for View action)
+            try {
+                await window.ServiceLoader.loadScript('../../../assets/js/services/microfinance/microfinanceService.js');
+            } catch {
+                await window.ServiceLoader.loadScript('/assets/js/services/microfinance/microfinanceService.js');
+            }
+
+            // Optional (kept for parity with older code paths)
+            try {
+                await window.ServiceLoader.loadScript('../../../assets/js/services/microfinance/groupService.js');
+            } catch {
+                // ignore if not present/needed for this page
+            }
+
+            servicesReady = !!(window.SearchModal && window.SearchService && window.LookupService);
+            console.log('[Disbursement Reversal] Services loaded successfully', {
+                SearchModal: !!window.SearchModal,
+                SearchService: !!window.SearchService,
+                LookupService: !!window.LookupService,
+                MicrofinanceService: !!window.MicrofinanceService,
+                baseUrlCommon: window.Environment?.baseUrlCommon
+            });
         } catch (error) {
             console.error('[Disbursement Reversal] Error loading services:', error);
             showStatus('Failed to load required services', 'error');
+            servicesReady = false;
         }
     }
+}
+
+async function ensureSearchModalServicesLoaded() {
+    if (window.SearchModal && window.SearchService && window.LookupService) {
+        servicesReady = true;
+        return true;
+    }
+
+    await initializeServices();
+    servicesReady = !!(window.SearchModal && window.SearchService && window.LookupService);
+    return servicesReady;
+}
+
+// Backward-compatible alias used by existing blur/enter view handlers
+async function ensureServicesLoaded() {
+    return ensureSearchModalServicesLoaded();
 }
 
 /**
@@ -92,6 +194,92 @@ function setupEventListeners() {
 
     // Listen for messages from search dialogs
     window.addEventListener('message', handleSearchMessage);
+
+    // Action panel buttons
+    document.querySelectorAll('.action-button[data-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const action = btn.dataset.action;
+            switch (action) {
+                case 'view':
+                    handleView();
+                    break;
+                case 'edit':
+                    handleEdit();
+                    break;
+                case 'delete':
+                    handleDelete();
+                    break;
+                case 'save':
+                    handleSave();
+                    break;
+                case 'cancel':
+                    handleCancel();
+                    break;
+            }
+        });
+    });
+}
+
+function setActionButtonEnabled(action, enabled) {
+    const btn = document.querySelector(`.action-button[data-action="${action}"]`);
+    if (!btn) return;
+    btn.disabled = !enabled;
+    btn.classList.toggle('disabled', !enabled);
+}
+
+function setLookupControlsEnabled(enabled) {
+    ['branchId', 'centerId', 'groupId', 'schemeId'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !enabled;
+    });
+
+    document.querySelectorAll('button[data-search]').forEach(btn => {
+        btn.disabled = !enabled;
+    });
+}
+
+function applyInitialUiState() {
+    // Default state on form load: View enabled; Edit/Save/Cancel disabled.
+    setLookupControlsEnabled(true);
+    setActionButtonEnabled('view', true);
+    setActionButtonEnabled('edit', false);
+    setActionButtonEnabled('save', false);
+    setActionButtonEnabled('cancel', false);
+    setActionButtonEnabled('delete', false);
+
+    editMode = false;
+    setEditMode(false);
+    setGridSelectionEnabled(false);
+}
+
+function bindBehindTheScene(details01 = [], details = []) {
+    const bts = Array.isArray(details01) ? details01[0] : null;
+    if (bts) {
+        document.getElementById('productId').value = bts.ProductID || '';
+        document.getElementById('currencyId').value = bts.CurrencyID || '';
+        document.getElementById('disbursementType').value = bts.GrpDisbType || '';
+    }
+
+    // Prefer first detail row for reversal type display
+    const first = Array.isArray(details) ? details[0] : null;
+    if (first) {
+        document.getElementById('reversalType').value = first.ReversalType || '';
+    }
+}
+
+function bindReversalDetailsToGrid(details) {
+    const rows = Array.isArray(details) ? details : [];
+    const accounts = rows.map(r => ({
+        clientId: r.ClientID,
+        clientName: r.ClientName,
+        appId: r.ApplicationID,
+        loanAcctId: r.LoanAccountID,
+        loanAmount: r.LoanAmount,
+        disbursedAmount: r.DisbursedAmount,
+        disbursedBy: r.DisbursedBy,
+        raw: r
+    }));
+    loadLoanAccountsTable(accounts);
 }
 
 /**
@@ -143,20 +331,78 @@ function handleSearchClick(event) {
 // ═══════════════════════════════════════════════════════════════
 
 function openBranchSearch() {
-    console.log('[Disbursement Reversal] Opening branch search dialog');
+    // migrated to SearchModal (async)
+    return openBranchSearchModal();
+}
 
-    const modal = document.getElementById('branchSearchModal');
-    const iframe = document.getElementById('branchSearchFrame');
+async function openBranchSearchModal() {
+    console.log('[Disbursement Reversal] Opening branch search');
 
-    if (!modal || !iframe) {
-        console.error('[Disbursement Reversal] Branch search modal elements not found');
-        return;
+    try {
+        const ok = await ensureSearchModalServicesLoaded();
+        if (!ok || !window.SearchModal || !window.SearchService) {
+            throw new Error('Search modal services not loaded');
+        }
+
+        if (!branchSearchModal) {
+            branchSearchModal = new window.SearchModal({
+                prefix: 'cldr-branch',
+                moduleID: '4560',
+                getOperatorId,
+                getOurBranchId: getOurBranchIdForLookup,
+                onError: (err) => {
+                    console.error('[CLDR] Branch search error:', err);
+                    showStatus('Failed to open branch search', 'error');
+                }
+            });
+        }
+
+        await branchSearchModal.open({
+            title: 'Branch Search',
+            tableID: 'BranchID',
+            whereStmt: '',
+            advFilterString: '',
+            autoCloseOnRowClick: true,
+            searchFields: [
+                // NOTE: Branch search returns OurBranchID as the branch identifier (see working CPIW config)
+                { label: 'Branch ID', name: 'OurBranchID', column: 'OurBranchID' },
+                { label: 'Branch Name', name: 'BranchName', column: 'BranchName' }
+            ],
+            displayFields: [
+                { key: 'OurBranchID', label: 'Branch ID' },
+                { key: 'BranchName', label: 'Branch Name' },
+                { key: 'CurrencyID', label: 'Currency ID' }
+            ],
+            onSelect: (record) => {
+                const rowKeys = Object.keys(record || {});
+                const pick = (k) => {
+                    const actual = rowKeys.find(rk => rk.toLowerCase() === String(k).toLowerCase());
+                    return actual ? record[actual] : '';
+                };
+
+                const branchId = String(pick('OurBranchID') || pick('BranchID') || '').trim();
+                const branchName = String(pick('BranchName') || '').trim();
+                if (!branchId) {
+                    showStatus('Invalid branch selection', 'warning');
+                    return;
+                }
+
+                document.getElementById('branchId').value = branchId;
+                document.getElementById('branchName').value = branchName;
+                parentContext.branchId = branchId;
+
+                // Clear dependent fields
+                clearCenterFields();
+                clearGroupFields();
+                clearSchemeFields();
+
+                showStatus(`Branch '${branchName || branchId}' selected`, 'success');
+            }
+        });
+    } catch (error) {
+        console.error('❌ Branch search init failed:', error);
+        showStatus('Service not available. Please refresh the page.', 'error');
     }
-
-    iframe.src = '../../common/searchDialogs/branch-search/branch-search.html';
-
-    const bsModal = new bootstrap.Modal(modal);
-    bsModal.show();
 }
 
 function openCenterSearch() {
@@ -167,23 +413,83 @@ function openCenterSearch() {
         return;
     }
 
-    console.log('[Disbursement Reversal] Opening center search dialog');
-
-    const modal = document.getElementById('centerSearchModal');
-    const iframe = document.getElementById('centerSearchFrame');
-
-    if (!modal || !iframe) {
-        console.error('[Disbursement Reversal] Center search modal elements not found');
-        return;
-    }
-
-    iframe.src = '../../common/searchDialogs/group-search/group-search.html';
-
-    const bsModal = new bootstrap.Modal(modal);
-    bsModal.show();
+    // migrated to SearchModal (async)
+    return openCenterSearchModal(branchId);
 }
 
-function openGroupSearch() {
+async function openCenterSearchModal(branchId) {
+    console.log('[Disbursement Reversal] Opening center search');
+
+    try {
+        const ok = await ensureSearchModalServicesLoaded();
+        if (!ok || !window.SearchModal || !window.SearchService) {
+            throw new Error('Search modal services not loaded');
+        }
+
+        if (!centerSearchModal) {
+            centerSearchModal = new window.SearchModal({
+                prefix: 'cldr-center',
+                moduleID: '4560',
+                getOperatorId,
+                getOurBranchId: getOurBranchIdForLookup,
+                onError: (err) => {
+                    console.error('[CLDR] Center search error:', err);
+                    showStatus('Failed to open center search', 'error');
+                }
+            });
+        }
+
+        // Match known-working behavior: do not over-filter centers by branch to avoid empty results
+        const advFilterString = '';
+
+        await centerSearchModal.open({
+            title: 'Center Search',
+            tableID: 'GroupID',
+            whereStmt: '',
+            advFilterString,
+            autoCloseOnRowClick: true,
+            searchFields: [
+                { label: 'Center ID', name: 'GroupID', column: 'GroupID' },
+                { label: 'Center Name', name: 'GroupName', column: 'GroupName' }
+            ],
+            displayFields: [
+                { key: 'GroupID', label: 'Center ID' },
+                { key: 'GroupName', label: 'Center Name' },
+                { key: 'OurBranchID', label: 'Branch ID' }
+            ],
+            onSelect: (record) => {
+                const rowKeys = Object.keys(record || {});
+                const pick = (k) => {
+                    const actual = rowKeys.find(rk => rk.toLowerCase() === String(k).toLowerCase());
+                    return actual ? record[actual] : '';
+                };
+
+                const centerId = String(pick('GroupID') || '').trim();
+                const centerName = String(pick('GroupName') || '').trim();
+                if (!centerId) {
+                    showStatus('Invalid center selection', 'warning');
+                    return;
+                }
+
+                document.getElementById('centerId').value = centerId;
+                document.getElementById('centerName').value = centerName;
+                parentContext.centerId = centerId;
+                parentContext.centerName = centerName;
+
+                // Clear dependent fields
+                clearGroupFields();
+                clearSchemeFields();
+
+                showStatus(`Center '${centerName || centerId}' selected`, 'success');
+            }
+        });
+    } catch (error) {
+        console.error('❌ Center search init failed:', error);
+        showStatus('Service not available. Please refresh the page.', 'error');
+    }
+}
+
+async function openGroupSearch() {
     const centerId = document.getElementById('centerId').value.trim();
     
     if (!centerId) {
@@ -191,20 +497,68 @@ function openGroupSearch() {
         return;
     }
 
-    console.log('[Disbursement Reversal] Opening group search dialog');
+    try {
+        const ok = await ensureSearchModalServicesLoaded();
+        if (!ok || !window.SearchModal || !window.SearchService) {
+            throw new Error('Search modal services not loaded');
+        }
 
-    const modal = document.getElementById('groupSearchModal');
-    const iframe = document.getElementById('groupSearchFrame');
+        if (!groupSearchModal) {
+            groupSearchModal = new window.SearchModal({
+                prefix: 'cldr-group',
+                moduleID: '4560',
+                getOperatorId,
+                getOurBranchId: getOurBranchIdForLookup,
+                onError: (err) => {
+                    console.error('[CLDR] Group search error:', err);
+                    showStatus('Failed to open group search', 'error');
+                }
+            });
+        }
 
-    if (!modal || !iframe) {
-        console.error('[Disbursement Reversal] Group search modal elements not found');
-        return;
+        const branchId = String(document.getElementById('branchId')?.value || '').trim() || '0101';
+        // Correct filter (see subgroup-search-modal.js): OurBranchID + GroupID
+        const advFilterString = `OurBranchID='${escapeSqlString(branchId)}' AND GroupID='${escapeSqlString(centerId)}'`;
+
+        await groupSearchModal.open({
+            title: 'Search Groups',
+            tableID: 'SubGroupID',
+            whereStmt: '',
+            advFilterString: advFilterString,
+            autoCloseOnRowClick: true,
+            searchFields: [
+                { label: 'Group ID', name: 'SubGroupID', column: 'SubGroupID' },
+                { label: 'Group Name', name: 'SubGroupName', column: 'SubGroupName' }
+            ],
+            displayFields: [
+                { key: 'SubGroupID', label: 'Group ID' },
+                { key: 'SubGroupName', label: 'Group Name' }
+            ],
+            onSelect: (record) => {
+                const rowKeys = Object.keys(record || {});
+                const pick = (k) => {
+                    const actual = rowKeys.find(rk => rk.toLowerCase() === String(k).toLowerCase());
+                    return actual ? record[actual] : '';
+                };
+
+                const groupId = String(pick('SubGroupID') || '').trim();
+                const groupName = String(pick('SubGroupName') || '').trim();
+                if (!groupId) {
+                    showStatus('Invalid group selection', 'warning');
+                    return;
+                }
+                
+                document.getElementById('groupId').value = groupId;
+                document.getElementById('groupName').value = groupName;
+                parentContext.groupId = groupId;
+                parentContext.groupName = groupName;
+                showStatus(`Selected Group: ${groupId} - ${groupName}`, 'success');
+            }
+        });
+    } catch (error) {
+        console.error('❌ Group search init failed:', error);
+        showStatus('Service not available. Please refresh the page.', 'error');
     }
-
-    iframe.src = '../../common/searchDialogs/subgroup-search/subgroup-search.html';
-
-    const bsModal = new bootstrap.Modal(modal);
-    bsModal.show();
 }
 
 function openSchemeSearch() {
@@ -215,20 +569,82 @@ function openSchemeSearch() {
         return;
     }
 
-    console.log('[Disbursement Reversal] Opening scheme search dialog');
+    // migrated to SearchModal (async)
+    return openSchemeSearchModal();
+}
 
-    const modal = document.getElementById('schemeSearchModal');
-    const iframe = document.getElementById('schemeSearchFrame');
+async function openSchemeSearchModal() {
+    const branchId = document.getElementById('branchId')?.value?.trim() || '';
+    const centerId = document.getElementById('centerId')?.value?.trim() || '';
 
-    if (!modal || !iframe) {
-        console.error('[Disbursement Reversal] Scheme search modal elements not found');
+    if (!centerId) {
+        showStatus('Please select a Center first', 'error');
         return;
     }
 
-    iframe.src = '../../common/searchDialogs/group-loan-scheme-search/group-loan-scheme-search.html';
+    try {
+        const ok = await ensureSearchModalServicesLoaded();
+        if (!ok || !window.SearchModal || !window.SearchService) {
+            throw new Error('Search modal services not loaded');
+        }
 
-    const bsModal = new bootstrap.Modal(modal);
-    bsModal.show();
+        if (!schemeSearchModal) {
+            schemeSearchModal = new window.SearchModal({
+                prefix: 'cldr-scheme',
+                moduleID: '4560',
+                getOperatorId,
+                // Scheme search must use the selected BranchId as OurBranchID
+                getOurBranchId: getOurBranchIdForLookup,
+                onError: (err) => {
+                    console.error('[CLDR] Scheme search error:', err);
+                    showStatus('Failed to open scheme search', 'error');
+                }
+            });
+        }
+
+        const advFilterString = `GroupID = '${escapeSqlString(centerId)}' AND OurBranchID = '${escapeSqlString(branchId)}'`;
+
+        await schemeSearchModal.open({
+            title: 'Loan Scheme Search',
+            tableID: 'GroupLoanSchemeID',
+            whereStmt: '',
+            advFilterString,
+            autoCloseOnRowClick: true,
+            searchFields: [
+                // Match working CPIW config/returned columns for GroupLoanSchemeID table
+                { label: 'Scheme ID', name: 'LoanSchemeID', column: 'LoanSchemeID' },
+                { label: 'Description', name: 'Description', column: 'Description' }
+            ],
+            displayFields: [
+                { key: 'LoanSchemeID', label: 'Scheme ID' },
+                { key: 'Description', label: 'Description' }
+            ],
+            onSelect: (record) => {
+                const rowKeys = Object.keys(record || {});
+                const pick = (k) => {
+                    const actual = rowKeys.find(rk => rk.toLowerCase() === String(k).toLowerCase());
+                    return actual ? record[actual] : '';
+                };
+
+                const schemeId = String(pick('LoanSchemeID') || '').trim();
+                const schemeName = String(pick('Description') || '').trim();
+                if (!schemeId) {
+                    showStatus('Invalid scheme selection', 'warning');
+                    return;
+                }
+
+                document.getElementById('schemeId').value = schemeId;
+                document.getElementById('schemeName').value = schemeName;
+                parentContext.schemeId = schemeId;
+
+                showStatus(`Scheme '${schemeName || schemeId}' selected`, 'success');
+                loadLoanAccountsForScheme(schemeId);
+            }
+        });
+    } catch (error) {
+        console.error('❌ Scheme search init failed:', error);
+        showStatus('Service not available. Please refresh the page.', 'error');
+    }
 }
 
 /**
@@ -314,6 +730,11 @@ function handleSearchMessage(event) {
 // ═══════════════════════════════════════════════════════════════
 
 function closeBranchSearchModal() {
+    if (branchSearchModal?.close) {
+        branchSearchModal.close();
+        return;
+    }
+
     const modal = document.getElementById('branchSearchModal');
     if (modal) {
         const bsModal = bootstrap.Modal.getInstance(modal);
@@ -322,6 +743,11 @@ function closeBranchSearchModal() {
 }
 
 function closeCenterSearchModal() {
+    if (centerSearchModal?.close) {
+        centerSearchModal.close();
+        return;
+    }
+
     const modal = document.getElementById('centerSearchModal');
     if (modal) {
         const bsModal = bootstrap.Modal.getInstance(modal);
@@ -330,6 +756,11 @@ function closeCenterSearchModal() {
 }
 
 function closeGroupSearchModal() {
+    if (groupSearchModal?.close) {
+        groupSearchModal.close();
+        return;
+    }
+
     const modal = document.getElementById('groupSearchModal');
     if (modal) {
         const bsModal = bootstrap.Modal.getInstance(modal);
@@ -338,6 +769,11 @@ function closeGroupSearchModal() {
 }
 
 function closeSchemeSearchModal() {
+    if (schemeSearchModal?.close) {
+        schemeSearchModal.close();
+        return;
+    }
+
     const modal = document.getElementById('schemeSearchModal');
     if (modal) {
         const bsModal = bootstrap.Modal.getInstance(modal);
@@ -675,34 +1111,121 @@ function loadForm(data) {
 
 function loadLoanAccountsTable(accounts) {
     const tbody = document.querySelector('#loanAccountsTable tbody');
+    currentAccounts = Array.isArray(accounts) ? accounts : [];
     if (!accounts || accounts.length === 0) {
         tbody.innerHTML = '<tr class="empty-row"><td colspan="8">No records to display</td></tr>';
         return;
     }
     tbody.innerHTML = accounts.map((a, i) => `
         <tr>
-            <td><input type="checkbox" value="${i}" onchange="handleRowSelect()"></td>
+            <td><input type="checkbox" value="${i}" data-allow-reversal="${a?.raw?.AllowReversal ?? a?.allowReversal ?? a?.AllowReversal ?? ''}" onchange="handleRowSelect(event)"></td>
             <td>${a.clientId || ''}</td>
             <td>${a.clientName || ''}</td>
             <td>${a.appId || ''}</td>
             <td>${a.loanAcctId || ''}</td>
-            <td>${a.loanAmount || ''}</td>
-            <td>${a.disbursedAmount || ''}</td>
+            <td class="text-end">${a.loanAmount ?? ''}</td>
+            <td class="text-end">${a.disbursedAmount ?? ''}</td>
             <td>${a.disbursedBy || ''}</td>
         </tr>
     `).join('');
 }
 
 function handleSelectAll() {
-    const all = document.getElementById('selectAll').checked;
-    document.querySelectorAll('#loanAccountsTable input[type="checkbox"]:not(#selectAll)').forEach(cb => {
-        cb.checked = all;
+    const selectAll = document.getElementById('selectAll');
+    const all = !!selectAll?.checked;
+    const rowCheckboxes = Array.from(document.querySelectorAll('#loanAccountsTable input[type="checkbox"]:not(#selectAll)'));
+
+    if (!editMode) {
+        if (selectAll) selectAll.checked = false;
+        return;
+    }
+
+    let blocked = 0;
+    rowCheckboxes.forEach(cb => {
+        if (!all) {
+            cb.checked = false;
+            return;
+        }
+
+        const allow = cb.dataset.allowReversal;
+        if (isReversalAllowed(allow)) {
+            cb.checked = true;
+        } else {
+            cb.checked = false;
+            blocked++;
+        }
     });
+
+    if (blocked > 0) {
+        showStatus('Reversal Not Allowed', 'error');
+    }
+
     updateActionButtons();
 }
 
-function handleRowSelect() {
+function handleRowSelect(evt) {
+    if (editMode) {
+        const cb = evt?.target;
+        if (cb && cb.checked) {
+            const allow = cb.dataset.allowReversal;
+            if (!isReversalAllowed(allow)) {
+                cb.checked = false;
+                showStatus('Reversal Not Allowed', 'error');
+            }
+        }
+    }
+
     updateActionButtons();
+}
+
+function isReversalAllowed(value) {
+    if (value === true) return true;
+    if (value === false || value == null) return false;
+    if (typeof value === 'number') return value === 1;
+
+    const s = String(value).trim().toLowerCase();
+    return s === '1' || s === 'true' || s === 'tru';
+}
+
+function escapeXml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+}
+
+function buildLoanRevAppListXml(selectedRows) {
+    const items = selectedRows.map(r => {
+        const appId = r.ApplicationID ?? r.applicationId;
+        const loanSeries = r.LoanSeries ?? r.loanSeries;
+        const reversalTypeId = r.ReversalTypeID ?? r.reversalTypeId;
+        const trxDate = r.DisbursedDate ?? r.TrxDate ?? r.disbursedDate;
+        const loanAccountId = r.LoanAccountID ?? r.loanAcctId ?? r.LoanAcctId;
+
+        return (
+            `<dt_GroupLoanReversals>` +
+            `<ApplicationID>${escapeXml(appId)}</ApplicationID>` +
+            `<LoanSeries>${escapeXml(loanSeries)}</LoanSeries>` +
+            `<ReversalTypeID>${escapeXml(reversalTypeId)}</ReversalTypeID>` +
+            `<TrxDate>${escapeXml(trxDate)}</TrxDate>` +
+            `<TrxBatchID>0</TrxBatchID>` +
+            `<LoanAccountID>${escapeXml(loanAccountId)}</LoanAccountID>` +
+            `</dt_GroupLoanReversals>`
+        );
+    }).join('');
+
+    // Ensure valid XML document (single root)
+    return `<NewDataSet>${items}</NewDataSet>`;
+}
+
+function setGridSelectionEnabled(enabled) {
+    const selectAll = document.getElementById('selectAll');
+    if (selectAll) selectAll.disabled = !enabled;
+    document.querySelectorAll('#loanAccountsTable input[type="checkbox"]:not(#selectAll)').forEach(cb => {
+        cb.disabled = !enabled;
+    });
 }
 
 function updateActionButtons() {
@@ -711,18 +1234,123 @@ function updateActionButtons() {
     console.log(`[Disbursement Reversal] ${checked} row(s) selected`);
 }
 
-function handleView() {
-    if (!currentData) {
-        showStatus('Load scheme first', 'error');
+async function handleView() {
+    const branchId = String(document.getElementById('branchId')?.value || '').trim();
+    const centerId = String(document.getElementById('centerId')?.value || '').trim();
+    const groupId = String(document.getElementById('groupId')?.value || '').trim();
+    const schemeId = String(document.getElementById('schemeId')?.value || '').trim();
+
+    if (!branchId || !centerId || !groupId || !schemeId) {
+        showStatus('Branch ID, Center ID, Group ID and Scheme ID are required', 'error');
         return;
     }
-    showStatus(`Viewing disbursements for scheme '${currentData.schemeId}'`, 'info');
+
+    const ok = await ensureSearchModalServicesLoaded();
+    if (!ok) {
+        showStatus('Services not available. Please refresh the page.', 'error');
+        return;
+    }
+
+    // Ensure MicrofinanceService exists
+    if (!window.MicrofinanceService) {
+        try {
+            await window.ServiceLoader?.loadScript?.('../../../assets/js/services/microfinance/microfinanceService.js');
+        } catch {
+            // ignore
+        }
+    }
+
+    if (!window.MicrofinanceService?.viewCenterLoanDisbursementReversal) {
+        showStatus('MicrofinanceService.viewCenterLoanDisbursementReversal not available', 'error');
+        return;
+    }
+
+    try {
+        showStatus('Loading loan reversals...', 'info');
+
+        const requestData = {
+            OurBranchID: branchId,
+            GroupID: centerId,
+            LoanSchemeID: schemeId,
+            OperatorID: getOperatorId()
+        };
+
+        const resp = await window.MicrofinanceService.viewCenterLoanDisbursementReversal(requestData);
+
+        if (!resp?.success) {
+            showStatus(resp?.message || 'Request failed', 'error');
+            return;
+        }
+
+        // Some procedures return Status/Message even when HTTP succeeded
+        const data = resp?.data;
+        const status = data?.Status;
+        if (status !== undefined && !(status === '00' || status === '0' || status === 0)) {
+            showStatus(data?.Message || resp?.message || 'Request failed', 'error');
+            return;
+        }
+
+        const details = data?.Details || resp?.Details || [];
+        const details01 = data?.Details01 || [];
+
+        bindReversalDetailsToGrid(details);
+        bindBehindTheScene(details01, details);
+
+        // Lock lookups and set button states as requested
+        setLookupControlsEnabled(false);
+        setActionButtonEnabled('view', false);
+        setActionButtonEnabled('save', false);
+        setActionButtonEnabled('edit', true);
+        setActionButtonEnabled('cancel', true);
+        setActionButtonEnabled('delete', false);
+
+        // View-only: disable grid selection until Edit
+        setGridSelectionEnabled(false);
+
+        editMode = false;
+        setEditMode(false);
+
+        // Ensure edit fields are disabled until Edit is clicked
+        editMode = false;
+        setEditMode(false);
+
+        currentData = {
+            branchId,
+            centerId,
+            groupId,
+            schemeId,
+            details,
+            details01
+        };
+
+        showStatus('Loaded loan reversals successfully', 'success');
+    } catch (err) {
+        console.error('[CLDR] View failed:', err);
+        showStatus(err?.message || 'View failed', 'error');
+    }
 }
 
 function handleEdit() {
-    editMode = !editMode;
-    setEditMode(editMode);
-    showStatus(editMode ? 'Edit mode enabled' : 'Edit mode disabled', 'info');
+    if (!currentData) {
+        showStatus('Click View first', 'error');
+        return;
+    }
+
+    if (editMode) {
+        // Already editing; ignore repeat clicks
+        return;
+    }
+
+    editMode = true;
+    setEditMode(true);
+
+    // Enable edit workflow
+    setActionButtonEnabled('save', true);
+    setActionButtonEnabled('cancel', true);
+    setActionButtonEnabled('edit', false);
+    setGridSelectionEnabled(true);
+
+    showStatus('Edit mode enabled', 'info');
 }
 
 function handleDelete() {
@@ -734,23 +1362,172 @@ function handleDelete() {
     clearForm();
 }
 
-function handleSave() {
-    const checked = document.querySelectorAll('#loanAccountsTable input[type="checkbox"]:not(#selectAll):checked');
-    if (checked.length === 0) {
-        showStatus('Select loan account(s) to reverse', 'error');
+async function handleSave() {
+    if (!editMode) {
+        showStatus('Click Edit first', 'error');
         return;
     }
-    if (!document.getElementById('cancellationReason').value) {
+
+    const reasonId = String(document.getElementById('cancellationReason')?.value || '').trim();
+    if (!reasonId) {
         showStatus('Select cancellation reason', 'error');
         return;
     }
-    showStatus(`${checked.length} loan account(s) reversed`, 'success');
-    editMode = false;
-    setEditMode(false);
+
+    const checkedBoxes = Array.from(document.querySelectorAll('#loanAccountsTable input[type="checkbox"]:not(#selectAll):checked'));
+    if (checkedBoxes.length === 0) {
+        showStatus('Select loan account(s) to reverse', 'error');
+        return;
+    }
+
+    const ok = await ensureSearchModalServicesLoaded();
+    if (!ok) {
+        showStatus('Services not available. Please refresh the page.', 'error');
+        return;
+    }
+
+    // Ensure MicrofinanceService exists
+    if (!window.MicrofinanceService) {
+        try {
+            await window.ServiceLoader?.loadScript?.('../../../assets/js/services/microfinance/microfinanceService.js');
+        } catch {
+            // ignore
+        }
+    }
+
+    if (!window.MicrofinanceService?.saveCenterLoanDisburseReversal) {
+        showStatus('MicrofinanceService.saveCenterLoanDisburseReversal not available', 'error');
+        return;
+    }
+
+    const branchId = String(document.getElementById('branchId')?.value || '').trim();
+    const centerId = String(document.getElementById('centerId')?.value || '').trim();
+    const schemeId = String(document.getElementById('schemeId')?.value || '').trim();
+    const remarks = String(document.getElementById('remarks')?.value || '').trim();
+
+    const selectedRows = checkedBoxes
+        .map(cb => Number(cb.value))
+        .filter(i => Number.isFinite(i) && i >= 0 && i < currentAccounts.length)
+        .map(i => currentAccounts[i])
+        .map(a => a?.raw || a)
+        .filter(Boolean);
+
+    if (selectedRows.length === 0) {
+        showStatus('Select loan account(s) to reverse', 'error');
+        return;
+    }
+
+    // Validate required XML fields exist
+    const missing = selectedRows.find(r =>
+        (r.ApplicationID ?? r.applicationId) == null ||
+        (r.LoanSeries ?? r.loanSeries) == null ||
+        (r.ReversalTypeID ?? r.reversalTypeId) == null ||
+        (r.DisbursedDate ?? r.TrxDate ?? r.disbursedDate) == null ||
+        (r.LoanAccountID ?? r.loanAcctId ?? r.LoanAcctId) == null
+    );
+    if (missing) {
+        showStatus('Selected record missing required reversal fields', 'error');
+        return;
+    }
+
+    const xmlData = buildLoanRevAppListXml(selectedRows);
+
+    // Lock save while posting
+    setActionButtonEnabled('save', false);
+    showStatus('Saving reversal...', 'info');
+
+    try {
+        const requestData = {
+            OurBranchID: branchId,
+            GroupID: centerId,
+            LoanSchemeID: schemeId,
+            LoanRevAppList: xmlData,
+            LoanReversalReasonID: reasonId,
+            Remarks: remarks,
+            OperatorID: getOperatorId(),
+            ModuleID: 5092
+        };
+
+        const resp = await window.MicrofinanceService.saveCenterLoanDisburseReversal(requestData);
+
+        if (!resp?.success) {
+            showStatus(resp?.message || 'Request failed', 'error');
+            setActionButtonEnabled('save', true);
+            return;
+        }
+
+        const data = resp?.data;
+        const status = data?.Status;
+        if (status !== undefined && !(status === '00' || status === '0' || status === 0)) {
+            showStatus(data?.Message || resp?.message || 'Error in reversal', 'error');
+            setActionButtonEnabled('save', true);
+            return;
+        }
+
+        const details = data?.Details || resp?.Details || [];
+        const trxBatchId = details?.[0]?.TrxBatchID;
+
+        showStatus(`Successful Reversal${trxBatchId ? ` (TrxBatchID: ${trxBatchId})` : ''}`, 'success');
+
+        // Reset screen like Cancel
+        handleCancel({ silent: true });
+    } catch (err) {
+        console.error('[CLDR] Save failed:', err);
+        showStatus(err?.message || 'Error in reversal', 'error');
+        setActionButtonEnabled('save', true);
+    }
 }
 
-function handleCancel() {
-    clearForm();
+function handleCancel(opts) {
+    // Clear all controls except Branch ID/Branch Name, restore initial UI state, focus Center ID
+    const silent = !!opts?.silent;
+    const branchId = document.getElementById('branchId')?.value || '0101';
+    const branchName = document.getElementById('branchName')?.value || '';
+
+    // Preserve branch fields
+    document.getElementById('branchId').value = branchId;
+    document.getElementById('branchName').value = branchName;
+
+    // Clear the rest
+    document.getElementById('centerId').value = '';
+    document.getElementById('centerName').value = '';
+    document.getElementById('groupId').value = '';
+    document.getElementById('groupName').value = '';
+    document.getElementById('schemeId').value = '';
+    document.getElementById('schemeName').value = '';
+    document.getElementById('cancellationReason').value = '';
+    document.getElementById('remarks').value = '';
+    document.getElementById('productId').value = '';
+    document.getElementById('currencyId').value = '';
+    const reversalType = document.getElementById('reversalType');
+    if (reversalType) reversalType.value = '';
+    const disbursementType = document.getElementById('disbursementType');
+    if (disbursementType) disbursementType.value = '';
+
+    // Reset grid
+    document.querySelector('#loanAccountsTable tbody').innerHTML = '<tr class="empty-row"><td colspan="8">No records to display</td></tr>';
+    const selectAll = document.getElementById('selectAll');
+    if (selectAll) selectAll.checked = false;
+
+    // Reset context, preserve branch
+    parentContext.branchId = branchId;
+    parentContext.centerId = '';
+    parentContext.centerName = '';
+    parentContext.groupId = '';
+    parentContext.groupName = '';
+    parentContext.schemeId = '';
+    currentData = null;
+
+    // Restore requested UI state
+    applyInitialUiState();
+    setActionButtonEnabled('view', true);
+
+    // Focus Center ID
+    document.getElementById('centerId')?.focus();
+
+    if (!silent) {
+        showStatus('Cancelled', 'info');
+    }
 }
 
 function clearForm() {
@@ -778,6 +1555,9 @@ function clearForm() {
     parentContext.groupName = '';
     parentContext.schemeId = '';
     currentData = null;
+
+    // Restore default UI state
+    applyInitialUiState();
     
     showStatus('Cancelled', 'info');
 }
@@ -796,6 +1576,31 @@ function showStatus(message, type = 'info') {
     const iconEl = statusEl?.querySelector('i');
 
     if (!statusEl || !textEl) {
+        // Fallback: use toast container if present, otherwise console.
+        const toastContainer = document.getElementById('toastContainer');
+        if (toastContainer) {
+            const toastType = type === 'error' ? 'danger' : type;
+            const toast = document.createElement('div');
+            toast.className = `kairo-toast kairo-toast--${toastType}`;
+            toast.setAttribute('role', 'status');
+
+            toast.innerHTML = `
+                <div class="kairo-toast__title">
+                    <span>${toastType === 'danger' ? 'Error' : toastType === 'success' ? 'Success' : toastType === 'warning' ? 'Warning' : 'Info'}</span>
+                    <button type="button" class="kairo-toast__close" aria-label="Close">&times;</button>
+                </div>
+                <div class="kairo-toast__body">${String(message ?? '')}</div>
+            `;
+
+            toast.querySelector('.kairo-toast__close')?.addEventListener('click', () => toast.remove());
+            toastContainer.appendChild(toast);
+
+            // Global CSS keeps toasts hidden until .is-show is added.
+            requestAnimationFrame(() => toast.classList.add('is-show'));
+            setTimeout(() => toast.remove(), 4500);
+            return;
+        }
+
         console.log(`[Status] ${type}: ${message}`);
         return;
     }

@@ -216,6 +216,14 @@
       return getSystemCodeOptions("SubCityID");
     }
 
+    async getSectors() {
+      return getSystemCodeOptions("SectorID");
+    }
+
+    async getSubSectors() {
+      return getSystemCodeOptions("SubSectorID");
+    }
+
     async getLanguages() {
       return getSystemCodeOptions("LanguageID");
     }

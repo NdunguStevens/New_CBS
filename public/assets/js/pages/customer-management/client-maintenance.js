@@ -1182,8 +1182,8 @@
       }
       console.log('[ClientMaintenance] Form found, initializing...');
       this.stepper = new Stepper(this.form.querySelector("[data-stepper]"));
-      this.nameField = this.form.querySelector("[data-client-name-field]");
-      this.addressContainer = this.form.querySelector("[data-collection='addresses'] [data-collection-items]");
+      this.nameField = this.form.querySelector("#ClientNameDisplay");
+      this.addressContainer = this.form.querySelector("[data-collection='addresses']");
       this.toast = document.getElementById("formToast");
       this.summaryTargets = {
         headline: document.querySelector("[data-client-name]"),
@@ -1319,7 +1319,7 @@
       stepperRoot?.addEventListener("stepchange", (event) => this.syncShellNav(event.detail?.step));
 
       // Mode switch buttons (View, New, Edit)
-      const modeButtons = this.form.querySelectorAll("[data-shell-mode]");
+      const modeButtons = document.querySelectorAll("[data-shell-mode]");
       modeButtons.forEach((button) => {
         button.addEventListener("click", () => {
           const mode = button.dataset.shellMode;
@@ -1363,7 +1363,7 @@
       });
 
       // Record navigation buttons (Previous Record, Next Record)
-      const recordNavButtons = this.form.querySelectorAll("[data-record-nav]");
+      const recordNavButtons = document.querySelectorAll("[data-record-nav]");
       recordNavButtons.forEach((button) => {
         button.addEventListener("click", () => {
           const direction = button.dataset.recordNav;
@@ -1765,6 +1765,8 @@
     }
 
     bindProductsServicesEvents() {
+      if (this.productsServicesEventsBound) return;
+      this.productsServicesEventsBound = true;
       if (this.selectAllServicesCheckbox) {
         this.selectAllServicesCheckbox.addEventListener("change", () => {
           const checked = this.selectAllServicesCheckbox.checked;
@@ -2082,19 +2084,19 @@
     }
 
     syncActionButtons() {
-      const saveBtn = this.form.querySelector('[data-submit-action="save"]');
-      const approveBtn = this.form.querySelector('[data-submit-action="approve"]');
-      const clearBtn = this.form.querySelector('[data-submit-action="clear"]');
-      const cancelBtn = this.form.querySelector('[data-submit-action="cancel"]');
+      const saveBtn = document.querySelector('[data-submit-action="save"]');
+      const approveBtn = document.querySelector('[data-submit-action="approve"]');
+      const clearBtn = document.querySelector('[data-submit-action="clear"]');
+      const cancelBtn = document.querySelector('[data-submit-action="cancel"]');
 
       // Mode switch buttons
-      const viewBtn = this.form.querySelector('[data-action-btn="view"]');
-      const newBtn = this.form.querySelector('[data-action-btn="new"]');
-      const editBtn = this.form.querySelector('[data-action-btn="edit"]');
+      const viewBtn = document.querySelector('[data-action-btn="view"]');
+      const newBtn = document.querySelector('[data-action-btn="new"]');
+      const editBtn = document.querySelector('[data-action-btn="edit"]');
 
       // Record navigation buttons
-      const prevRecordBtn = this.form.querySelector('[data-record-nav="prev"]');
-      const nextRecordBtn = this.form.querySelector('[data-record-nav="next"]');
+      const prevRecordBtn = document.querySelector('[data-record-nav="prev"]');
+      const nextRecordBtn = document.querySelector('[data-record-nav="next"]');
 
       // Workflow buttons based on page function
       if (this.state.pageFunction === "Supervise") {
@@ -2274,7 +2276,7 @@
 
       this.bindShellChromeEvents();
 
-      this.form.querySelectorAll("[data-submit-action]").forEach((button) => {
+      document.querySelectorAll("[data-submit-action]").forEach((button) => {
         button.addEventListener("click", () => this.handlePrimaryAction(button.dataset.submitAction));
       });
 
@@ -2295,7 +2297,7 @@
       });
 
       // Bind DataEntry nav links (Address, Introducer, etc.)
-      const navButtons = this.form.querySelectorAll("[data-dataentry-link]");
+      const navButtons = document.querySelectorAll("[data-dataentry-link]");
       console.log("Found DataEntry buttons:", navButtons.length, navButtons);
       navButtons.forEach((button) => {
         const handler = (event) => {
@@ -2340,7 +2342,7 @@
       });
 
       // Bind View nav links (Signature and Photograph, etc.)
-      const viewButtons = this.form.querySelectorAll("[data-view-link]");
+      const viewButtons = document.querySelectorAll("[data-view-link]");
       console.log("Found View buttons:", viewButtons.length, viewButtons);
       viewButtons.forEach((button) => {
         const handler = (event) => {
@@ -2785,8 +2787,11 @@
     }
 
     bindRelationsEvents() {
+      if (this.relationsEventsBound) return;
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) return;
+
+      this.relationsEventsBound = true;
 
       root.querySelector("[data-relation-action='lookup']")?.addEventListener("click", (event) => {
         event.preventDefault();
@@ -2960,89 +2965,99 @@
     }
 
     saveRelationFromForm() {
-      const root = this.form.querySelector("[data-relations-form]");
-      if (!root) {
-        console.warn("[ClientMaintenance] Relations form root not found");
-        return;
+      if (this.isSavingRelation) return;
+      this.isSavingRelation = true;
+
+      try {
+        const root = this.form.querySelector("[data-relations-form]");
+        if (!root) {
+          console.warn("[ClientMaintenance] Relations form root not found");
+          return;
+        }
+
+        const previous = this.state.editing.relations !== null ? this.collections.relations[this.state.editing.relations] : null;
+
+        const relatedClientIdEl = root.querySelector('[data-relation-field="RelatedClientID"]');
+        const relationIdEl = root.querySelector('[data-relation-field="RelationID"]');
+
+        const relatedClientId = relatedClientIdEl?.value?.trim() || "";
+        const relationId = relationIdEl?.value || "";
+
+        if (!relatedClientId || !relationId) {
+          this.showToast("Client Relation and Relation are required.", "danger");
+          return;
+        }
+
+        const nextRefNo = () => {
+          const max = this.collections.relations.reduce((acc, r) => Math.max(acc, Number(r.RelationRefNo) || 0), 0);
+          return max + 1;
+        };
+
+        const titleSelect = root.querySelector('[data-relation-field="TitleID"]');
+        const genderSelect = root.querySelector('[data-relation-field="GenderID"]');
+        const idTypeSelect = root.querySelector('[data-relation-field="IdentificationTypeID"]');
+        const titleLabel = titleSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+        const genderLabel = genderSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+        const idTypeLabel = idTypeSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+
+        const entry = {
+          ID: previous?.ID ?? previous?.ClientToRelationID ?? null,
+          ClientToRelationID: previous?.ClientToRelationID ?? previous?.ID ?? null,
+          RelatedClientID: relatedClientId,
+          RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]')?.value || "",
+          RelationID: relationId,
+          IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]')?.value || "",
+          IdentificationTypeLabel: idTypeLabel,
+          IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]')?.value?.trim() || "",
+          RelationRefNo: previous?.RelationRefNo ?? nextRefNo(),
+          SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]')?.value, 0),
+          Remarks: root.querySelector('[data-relation-field="Remarks"]')?.value?.trim() || "",
+          UpdateCount: previous?.UpdateCount ?? null,
+
+          TitleID: root.querySelector('[data-relation-field="TitleID"]')?.value || "",
+          TitleLabel: titleLabel,
+          FirstName: root.querySelector('[data-relation-field="FirstName"]')?.value?.trim() || "",
+          MiddleName: root.querySelector('[data-relation-field="MiddleName"]')?.value?.trim() || "",
+          LastName: root.querySelector('[data-relation-field="LastName"]')?.value?.trim() || "",
+          GenderID: root.querySelector('[data-relation-field="GenderID"]')?.value || "",
+          GenderLabel: genderLabel,
+          Email: root.querySelector('[data-relation-field="Email"]')?.value?.trim() || "",
+          Mobile: root.querySelector('[data-relation-field="Mobile"]')?.value?.trim() || ""
+        };
+
+        if (entry.SharePercent < 0 || entry.SharePercent > 100) {
+          this.showToast("Share percentage must be between 0 and 100.", "danger");
+          return;
+        }
+
+        // Validate editing index again
+        const editingIndex = this.state.editing.relations;
+        const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
+
+        console.log("[saveRelationFromForm] state.editing.relations:", editingIndex, "isEditing:", isEditing);
+
+        if (isEditing && editingIndex < this.collections.relations.length) {
+          console.log("[saveRelationFromForm] Updating existing entry at index:", editingIndex);
+          entry.__rowId = this.collections.relations[editingIndex].__rowId;
+          this.collections.relations[editingIndex] = entry;
+        } else {
+          console.log("[saveRelationFromForm] Adding new entry");
+          entry.__rowId = `rel_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+          // Prevent accidental duplicate if user spam clicks and method guard failed? 
+          // (Guard is active so this shouldn't happen)
+          this.collections.relations.push(entry);
+        }
+
+        this.resetRelationsForm(true);
+        this.renderRelationsTable();
+      } catch (err) {
+        console.error("[saveRelationFromForm] Error:", err);
+      } finally {
+        // Unlock after a short delay to prevent bounce
+        setTimeout(() => {
+          this.isSavingRelation = false;
+        }, 500);
       }
-
-      const previous = this.state.editing.relations !== null ? this.collections.relations[this.state.editing.relations] : null;
-
-      const relatedClientIdEl = root.querySelector('[data-relation-field="RelatedClientID"]');
-      const relationIdEl = root.querySelector('[data-relation-field="RelationID"]');
-
-      const relatedClientId = relatedClientIdEl?.value?.trim() || "";
-      const relationId = relationIdEl?.value || "";
-
-      if (!relatedClientId || !relationId) {
-        this.showToast("Client Relation and Relation are required.", "danger");
-        return;
-      }
-
-      const nextRefNo = () => {
-        const max = this.collections.relations.reduce((acc, r) => Math.max(acc, Number(r.RelationRefNo) || 0), 0);
-        return max + 1;
-      };
-
-      const titleSelect = root.querySelector('[data-relation-field="TitleID"]');
-      const genderSelect = root.querySelector('[data-relation-field="GenderID"]');
-      const idTypeSelect = root.querySelector('[data-relation-field="IdentificationTypeID"]');
-      const titleLabel = titleSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
-      const genderLabel = genderSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
-      const idTypeLabel = idTypeSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
-
-      const entry = {
-        ID: previous?.ID ?? previous?.ClientToRelationID ?? null,
-        ClientToRelationID: previous?.ClientToRelationID ?? previous?.ID ?? null,
-        RelatedClientID: relatedClientId,
-        RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]')?.value || "",
-        RelationID: relationId,
-        IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]')?.value || "",
-        IdentificationTypeLabel: idTypeLabel,
-        IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]')?.value?.trim() || "",
-        RelationRefNo: previous?.RelationRefNo ?? nextRefNo(),
-        SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]')?.value, 0),
-        Remarks: root.querySelector('[data-relation-field="Remarks"]')?.value?.trim() || "",
-        UpdateCount: previous?.UpdateCount ?? null,
-
-        TitleID: root.querySelector('[data-relation-field="TitleID"]')?.value || "",
-        TitleLabel: titleLabel,
-        FirstName: root.querySelector('[data-relation-field="FirstName"]')?.value?.trim() || "",
-        MiddleName: root.querySelector('[data-relation-field="MiddleName"]')?.value?.trim() || "",
-        LastName: root.querySelector('[data-relation-field="LastName"]')?.value?.trim() || "",
-        GenderID: root.querySelector('[data-relation-field="GenderID"]')?.value || "",
-        GenderLabel: genderLabel,
-        Email: root.querySelector('[data-relation-field="Email"]')?.value?.trim() || "",
-        Mobile: root.querySelector('[data-relation-field="Mobile"]')?.value?.trim() || ""
-      };
-
-      if (entry.SharePercent < 0 || entry.SharePercent > 100) {
-        this.showToast("Share percentage must be between 0 and 100.", "danger");
-        return;
-      }
-
-      const editingIndex = this.state.editing.relations;
-      const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
-
-      console.log("[saveRelationFromForm] state.editing.relations:", editingIndex, "isEditing:", isEditing);
-      console.log("[saveRelationFromForm] collections.relations before:", this.collections.relations.length);
-
-      if (isEditing && editingIndex < this.collections.relations.length) {
-        console.log("[saveRelationFromForm] Updating existing entry at index:", editingIndex);
-        // Preserve the __rowId if it exists
-        entry.__rowId = this.collections.relations[editingIndex].__rowId;
-        this.collections.relations[editingIndex] = entry;
-      } else {
-        console.log("[saveRelationFromForm] Adding new entry");
-        // Assign a unique row ID for new entries
-        entry.__rowId = `rel_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        this.collections.relations.push(entry);
-      }
-
-      console.log("[saveRelationFromForm] collections.relations after:", this.collections.relations.length);
-
-      this.resetRelationsForm(true);
-      this.renderRelationsTable();
     }
 
     renderRelationsTable() {
@@ -3058,26 +3073,40 @@
         if (entry.__deleted) {
           tr.style.opacity = "0.6";
         }
+
+        // Construct Name (Title First Middle Last)
+        const nameParts = [
+          entry.TitleLabel || entry.TitleID,
+          entry.FirstName,
+          entry.MiddleName,
+          entry.LastName
+        ].filter(p => !!p).join(" ");
+
+        // Construct ID Info (Type No)
+        const idInfo = [
+          entry.IdentificationTypeLabel || entry.IdentificationTypeID,
+          entry.IdentificationNo
+        ].filter(p => !!p).join(" ");
+
         tr.innerHTML = `
-          <td>${entry.TitleLabel || entry.TitleID || ""}</td>
-          <td>${entry.FirstName || ""}</td>
-          <td>${entry.MiddleName || ""}</td>
-          <td>${entry.LastName || ""}</td>
-          <td>${entry.GenderLabel || entry.GenderID || ""}</td>
-          <td>${entry.Email || ""}</td>
-          <td>${entry.Mobile || ""}</td>
-          <td>${this.resolveRelationTypeLabel?.(entry.RelationTypeID ?? entry.RelationType) || entry.RelationTypeID || entry.RelationType || ""}</td>
-          <td>${this.resolveRelationLabel(entry.RelationID)}</td>
-          <td>${entry.IdentificationTypeLabel || entry.IdentificationTypeID || ""}</td>
-          <td>${entry.IdentificationNo || ""}</td>
-          <td>${readNumber(entry.SharePercent, 0)}</td>
+          <td class="ps-2">${nameParts || "-"}</td>
+          <td>${this.resolveRelationLabel(entry.RelationID) || "-"}</td>
+          <td>${idInfo || "-"}</td>
+          <td>${readNumber(entry.SharePercent, 0)}%</td>
+          <td>${entry.Mobile || "-"}</td>
         `;
+
+        if (entry.__deleted) {
+          // Optional: Strike through or red text
+          tr.classList.add('text-danger');
+        }
+
         tbody.appendChild(tr);
       });
 
       if (!rows.length) {
         const empty = document.createElement("tr");
-        empty.innerHTML = `<td colspan="12" class="text-center text-muted">No records to display.</td>`;
+        empty.innerHTML = `<td colspan="5" class="text-center text-muted">No records to display.</td>`;
         tbody.appendChild(empty);
       }
     }
@@ -3100,7 +3129,9 @@
     }
 
     bindEmploymentEvents() {
+      if (this.employmentEventsBound) return;
       const employmentForm = this.form.querySelector("[data-employment-form]");
+      this.employmentEventsBound = true;
       employmentForm?.querySelector("[data-employment-action='save']")?.addEventListener("click", () => this.saveEmployment());
       employmentForm?.querySelector("[data-employment-action='cancel']")?.addEventListener("click", () => this.resetEmploymentForm());
       const employmentTable = this.form.querySelector('[data-table="employment"]');
@@ -3135,8 +3166,11 @@
     }
 
     bindDocumentEvents() {
+      if (this.documentEventsBound) return;
       const root = this.form.querySelector("[data-documents-form]");
       if (!root) return;
+
+      this.documentEventsBound = true;
 
       // Initialize lookups for the document form
       window.initLookupFields?.(root);
@@ -3205,8 +3239,11 @@
     // ========================================================================
 
     bindPhotoSignatureEvents() {
+      if (this.photoSignatureEventsBound) return;
       const root = this.form.querySelector("[data-photo-signature-form]");
       if (!root) return;
+
+      this.photoSignatureEventsBound = true;
 
       // Initialize ImageType lookup from system codes
       this.initPhotoSignatureLookups();
@@ -4528,8 +4565,21 @@
 
     async loadClient(clientId) {
       try {
-        this.showToast(`Loading ${clientId}...`, "info");
+        // Use page loader instead of toast for loading state
+        const overlay = document.getElementById("pageLoadingOverlay");
+        if (overlay) {
+          overlay.hidden = false;
+          const text = document.getElementById("pageLoadingText");
+          if (text) text.textContent = `Loading ${clientId}...`;
+        }
+
+        // Clear previous messages
+        this.hideInlineMessage();
+
         const loaded = await this.loadClientViaSteppers(clientId);
+
+        if (overlay) overlay.hidden = true;
+
         if (!loaded) {
           // Client not found
           this.state.clientDataLoaded = false;
@@ -4537,17 +4587,70 @@
           this.syncActionButtons();
           throw new Error("Client not found or failed to load. Please check the Client ID.");
         }
+
         // Client loaded successfully
         this.state.clientDataLoaded = true;
         this.state.loadedClientId = clientId;
         this.syncActionButtons();
-        this.showToast(`Client ${clientId} loaded successfully.`, "success");
+        this.showInlineMessage(`Client ${clientId} loaded successfully.`, "success");
       } catch (error) {
         console.error(error);
+        const overlay = document.getElementById("pageLoadingOverlay");
+        if (overlay) overlay.hidden = true;
+
         this.state.clientDataLoaded = false;
         this.state.loadedClientId = "";
         this.syncActionButtons();
         this.showToast(error.message || "Unable to load client", "danger");
+      }
+    }
+
+    showInlineMessage(message, type = "success") {
+      const section = this.form.querySelector('[data-section="client-search"] .section-content');
+      if (!section) return;
+
+      let summary = section.querySelector(".validation-summary");
+      if (!summary) {
+        summary = document.createElement("div");
+        summary.setAttribute("role", "status");
+        summary.setAttribute("aria-live", "polite");
+        section.insertBefore(summary, section.firstChild);
+      }
+
+      // Reset style and visibility
+      summary.className = "validation-summary is-visible";
+
+      let iconClass = "bi-info-circle";
+      if (type === "success") {
+        summary.classList.add("validation-summary--success");
+        iconClass = "bi-check-circle";
+      } else if (type === "error" || type === "danger") {
+        // Assuming validation-summary--error exists or default is sufficient, 
+        // usually maincss handles success specifically. 
+        // Let's use generic style if no error class, but typically --error might exist?
+        // Checked maincss: .validation-summary--success exists. Didn't see --error in grep.
+        // But for success case match account-maintenance is priority.
+      }
+
+      summary.innerHTML = `
+        <i class="bi ${iconClass} validation-summary__icon"></i>
+        <span class="validation-summary__text">${message}</span>
+        <button type="button" class="validation-summary__close" aria-label="Close notification">
+          <i class="bi bi-x"></i>
+        </button>
+      `;
+
+      summary.querySelector(".validation-summary__close").addEventListener("click", () => {
+        this.hideInlineMessage();
+      });
+    }
+
+    hideInlineMessage() {
+      const summary = this.form.querySelector('[data-section="client-search"] .section-content .validation-summary');
+      if (summary) {
+        summary.classList.remove("is-visible");
+        // Optional: remove from DOM after transition or immediately
+        setTimeout(() => summary.remove(), 200);
       }
     }
 
@@ -4937,7 +5040,9 @@
           NoOfEmployees: getVal("corpNoOfEmployees"),
           Comments: getVal("corpComments"),
           OpenedBy: getVal("corpOpenedBy") || userCode,
-          OpenedOn: getVal("corpOpenedOn") || nowIso()
+          OpenedOn: getVal("corpOpenedOn") || nowIso(),
+          SectorID: getVal("corpSector"),
+          SubSectorID: getVal("corpSubSector")
         };
 
         // Debug log to verify values are being captured
@@ -5996,6 +6101,10 @@
       }
 
       setById("corpOpenedOn", row.OpenedOn || basic.OpenedDate);
+
+      // Row 8: Sector, Sub-Sector
+      setById("corpSector", row.SectorID);
+      setById("corpSubSector", row.SubSectorID);
     }
 
     applyEmploymentStepper(row) {
@@ -6520,805 +6629,88 @@
       }
     }
 
-    loadAddressPanel() {
-      console.log("loadAddressPanel called");
-      // Create a modal or overlay to load the address form
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
+    openDataEntryModal(title, url) {
+      const modalEl = document.getElementById("dataEntryModal");
+      if (!modalEl) {
+        console.warn("DataEntryModal not found in DOM");
+        return;
+      }
+      const titleEl = modalEl.querySelector(".modal-title");
+      const iframe = document.getElementById("dataEntryFrame");
 
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647; /* ensure on top */
-      padding: 8px;
-    `;
+      if (titleEl) titleEl.textContent = title;
+      if (iframe) iframe.src = url;
 
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 0.5rem;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-      width: 78%;
-      max-width: 1200px;
-      height: 96vh;
-      max-height: 96vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    `;
+      // Use bootstrap from global scope if available, or try window.bootstrap
+      const bs = window.bootstrap || global.bootstrap;
+      if (bs && bs.Modal) {
+        const modal = new bs.Modal(modalEl);
+        modal.show();
 
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 16px;
-      background-color: #e8f1ff;
-      border-bottom: 1px solid #d0e0f5;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; color: #003d82; font-size: 15px; font-weight: 600;">Address</h3>
-      <button class="close-btn" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #0066cc;">&times;</button>
-    `;
+        // Handle close message from iframe
+        const messageHandler = (event) => {
+          if (event.data && event.data.type === 'CLOSE_DATAENTRY') {
+            modal.hide();
+            window.removeEventListener('message', messageHandler);
+          }
+        };
+        window.addEventListener('message', messageHandler);
 
-      const iframe = document.createElement("iframe");
-      // Use the new DataEntry address form
-      iframe.src = "/modules/customer-management/DataEntry/client-address.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-      border-radius: 0 0 0.5rem 0.5rem;
-    `;
-      iframe.title = "Address Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-      console.log("Modal appended to body");
-
-      // Close button handler (explicit close only; avoid accidental outside close)
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        console.log("Close button clicked");
-        overlay.remove();
-      });
-
-      // Listen for messages from the iframe to close the modal
-      const messageHandler = (event) => {
-        if (event.data && event.data.type === 'CLOSE_DATAENTRY') {
-          overlay.remove();
+        modalEl.addEventListener('hidden.bs.modal', () => {
+          if (iframe) iframe.src = "";
           window.removeEventListener('message', messageHandler);
-        }
-      };
-      window.addEventListener('message', messageHandler);
+        }, { once: true });
+      } else {
+        console.warn("Bootstrap not loaded, cannot show modal");
+      }
+    }
+
+    loadAddressPanel() {
+      console.log("loadAddressPanel called - opening modal");
+      this.openDataEntryModal("Address", "/modules/customer-management/DataEntry/client-address.html");
     }
 
     loadIntroducerPanel() {
-      console.log("loadIntroducerPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 0.5rem;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-      width: 85%;
-      max-width: 1200px;
-      height: 90vh;
-      max-height: 90vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 16px;
-      background-color: #e8f1ff;
-      border-bottom: 1px solid #d0e0f5;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; color: #003d82; font-size: 15px; font-weight: 600;">Introducer Details</h3>
-      <button class="close-btn" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #0066cc;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/DataEntry/introducer.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-      border-radius: 0 0 0.5rem 0.5rem;
-    `;
-      iframe.title = "Introducer Details Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      // Handle message from iframe to close the modal
-      const messageHandler = (event) => {
-        if (event.data && event.data.type === 'CLOSE_DATAENTRY') {
-          overlay.remove();
-          window.removeEventListener('message', messageHandler);
-        }
-      };
-      window.addEventListener('message', messageHandler);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-        window.removeEventListener('message', messageHandler);
-      });
+      this.openDataEntryModal("Introducer Details", "/modules/customer-management/DataEntry/introducer.html");
     }
 
     loadBankAccountsPanel() {
-      console.log("loadBankAccountsPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1200px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Bank Accounts</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/bank-accounts.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Bank Accounts Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Bank Accounts", "/modules/customer-management/bank-accounts.html");
     }
 
     loadRelationPanel() {
-      console.log("loadRelationPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1200px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Relation</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/relation.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Relation Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Relation", "/modules/customer-management/relation.html");
     }
 
     loadClientProfileChangePanel() {
-      console.log("loadClientProfileChangePanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: #517a8e;
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Client Profile Change</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/client-profile-change.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Client Profile Change Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Client Profile Change", "/modules/customer-management/client-profile-change.html");
     }
 
     loadDemiseDetailsPanel() {
-      console.log("loadDemiseDetailsPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: #517a8e;
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Demise Details</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/demise-details.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Demise Details Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Demise Details", "/modules/customer-management/demise-details.html");
     }
 
     loadUDF1Panel() {
-      console.log("loadUDF1Panel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">User Defined Fields 1</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/udf1.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "User Defined Fields 1 Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("User Defined Fields 1", "/modules/customer-management/udf1.html");
     }
 
     loadUDF2Panel() {
-      console.log("loadUDF2Panel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">User Defined Fields 2</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/udf2.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "User Defined Fields 2 Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("User Defined Fields 2", "/modules/customer-management/udf2.html");
     }
 
     loadUDF3Panel() {
-      console.log("loadUDF3Panel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">User Defined Fields 3</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/udf3.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "User Defined Fields 3 Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("User Defined Fields 3", "/modules/customer-management/udf3.html");
     }
 
     loadClientIdentityTypesPanel() {
-      console.log("loadClientIdentityTypesPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: #517a8e;
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Client Identity Types</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/client-identity-types.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Client Identity Types Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Client Identity Types", "/modules/customer-management/client-identity-types.html");
     }
 
     loadSignaturePhotoPanel() {
-      console.log("loadSignaturePhotoPanel called");
-      const existingOverlay = document.querySelector(".dataentry-overlay");
-      if (existingOverlay) existingOverlay.remove();
-
-      const overlay = document.createElement("div");
-      overlay.className = "dataentry-overlay";
-      overlay.style.cssText = `
-      position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background-color: rgba(0, 0, 0, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2147483647;
-      padding: 8px;
-    `;
-
-      const modal = document.createElement("div");
-      modal.style.cssText = `
-      background-color: #ffffff;
-      border-radius: 1rem;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      width: 90%;
-      max-width: 1240px;
-      height: 92vh;
-      max-height: 92vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    `;
-
-      const header = document.createElement("div");
-      header.style.cssText = `
-      padding: 12px 20px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    `;
-      header.innerHTML = `
-      <h3 style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.02em;">Signature and Photograph</h3>
-      <button class="close-btn" style="background: rgba(255,255,255,0.1); border: none; font-size: 20px; cursor: pointer; color: white; width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">&times;</button>
-    `;
-
-      const iframe = document.createElement("iframe");
-      iframe.src = "/modules/customer-management/signature-photo.html";
-      iframe.style.cssText = `
-      flex: 1;
-      width: 100%;
-      height: 100%;
-      border: none;
-    `;
-      iframe.title = "Signature and Photograph Form";
-
-      modal.appendChild(header);
-      modal.appendChild(iframe);
-      overlay.appendChild(modal);
-      document.body.appendChild(overlay);
-
-      header.querySelector(".close-btn").addEventListener("click", (e) => {
-        e.preventDefault();
-        overlay.remove();
-      });
+      this.openDataEntryModal("Signature and Photograph", "/modules/customer-management/signature-photo.html");
     }
+
+
 
     resetForm() {
       this.form.reset();
@@ -7383,13 +6775,54 @@
     }
 
     showToast(message, variant = "info") {
-      if (!this.toast) return;
-      this.ensureCollapsibleVisibleFor(this.toast);
-      this.toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-      this.toast.classList.add(`alert-${variant}`);
-      this.toast.textContent = message;
-      clearTimeout(this.toastTimeout);
-      this.toastTimeout = setTimeout(() => this.toast.classList.add("d-none"), 4000);
+      // Map variant names to consistent types
+      const typeMap = { success: "success", danger: "error", warning: "warning", info: "info", error: "error" };
+      const type = typeMap[variant] || "info";
+
+      // Use NotificationService if available (same as account-maintenance)
+      if (window.NotificationService && typeof window.NotificationService.showToast === 'function') {
+        window.NotificationService.showToast(message, type, 4000);
+        return;
+      }
+
+      // Fallback to CSS-based toast implementation
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+
+      // Create toast element
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+
+      // Icon mapping
+      const icons = {
+        success: "bi-check-circle-fill",
+        error: "bi-exclamation-circle-fill",
+        warning: "bi-exclamation-triangle-fill",
+        info: "bi-info-circle-fill"
+      };
+      const icon = icons[type] || icons.info;
+
+      toast.innerHTML = `
+        <i class="bi ${icon} toast-icon"></i>
+        <div class="toast-content">
+          <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" aria-label="Close">&times;</button>
+      `;
+
+      container.appendChild(toast);
+
+      // Auto-remove after 4 seconds
+      setTimeout(() => {
+        toast.classList.add("hiding");
+        setTimeout(() => toast.remove(), 200);
+      }, 4000);
+
+      // Close button
+      toast.querySelector(".toast-close")?.addEventListener("click", () => {
+        toast.classList.add("hiding");
+        setTimeout(() => toast.remove(), 200);
+      });
     }
   }
 

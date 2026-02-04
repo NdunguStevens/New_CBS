@@ -33,25 +33,43 @@ document.addEventListener('DOMContentLoaded', async function() {
         console.error('Error loading services:', error);
     }
 
-    // Try to get data from parent window directly (fallback)
-    setTimeout(() => {
-        if (!loanApplicationData) {
-            console.log('Attempting to get data from parent directly...');
-            let parentWindow = window.parent;
-            
-            if (parentWindow && parentWindow.parent && parentWindow.parent !== parentWindow) {
-                parentWindow = parentWindow.parent;
+    // Try to get data from parent window with polling (wait for parent to be ready)
+    function tryGetParentData(attempts = 0) {
+        if (loanApplicationData) return; // Already have data
+        
+        const maxAttempts = 20; // Try for up to 2 seconds (20 * 100ms)
+        let parentWindow = window.parent;
+        
+        // First try direct parent (loan-application.html)
+        if (parentWindow && parentWindow.getLoanApplicationData) {
+            loanApplicationData = parentWindow.getLoanApplicationData();
+            console.log('Got loan application data from parent:', loanApplicationData);
+            if (loanApplicationData && loanApplicationData.applicationId) {
+                fetchRepaymentAccounts();
             }
-            
-            if (parentWindow && parentWindow.getLoanApplicationData) {
-                loanApplicationData = parentWindow.getLoanApplicationData();
-                console.log('Got loan application data from parent:', loanApplicationData);
-                if (loanApplicationData && loanApplicationData.applicationId) {
-                    fetchRepaymentAccounts();
-                }
-            }
+            return;
         }
-    }, 500);
+        
+        // If not found on direct parent, try one level up (for nested iframes)
+        if (parentWindow && parentWindow.parent && parentWindow.parent !== parentWindow && parentWindow.parent.getLoanApplicationData) {
+            loanApplicationData = parentWindow.parent.getLoanApplicationData();
+            console.log('Got loan application data from grandparent:', loanApplicationData);
+            if (loanApplicationData && loanApplicationData.applicationId) {
+                fetchRepaymentAccounts();
+            }
+            return;
+        }
+        
+        // Retry if we haven't exceeded max attempts
+        if (attempts < maxAttempts) {
+            setTimeout(() => tryGetParentData(attempts + 1), 100);
+        } else {
+            console.warn('Could not access parent getLoanApplicationData function after multiple attempts');
+        }
+    }
+    
+    // Start polling for parent data
+    tryGetParentData();
 
     // DOM Elements
     const isRepaymentAccountCheckbox = document.getElementById('isRepaymentAccount');
