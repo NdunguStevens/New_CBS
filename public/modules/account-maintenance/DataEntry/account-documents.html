@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -16,9 +16,9 @@
         <span class="am-header__title">Account Documents</span>
       </div>
       <div class="am-header__right" role="toolbar" aria-label="Window controls">
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -35,26 +35,30 @@
             </div>
             <div class="section-content" data-section-content>
               <form autocomplete="off">
-                <!-- Row 1: Document ID & Name with Search -->
-                <div class="row g-3 mb-3">
+                <!-- Row 1: Document ID/Name & Document Image -->
+                <div class="row g-2 mb-2">
                   <div class="col-6">
-                    <div class="d-flex flex-column gap-2">
-                      <label class="label-blue">Document ID / Name</label>
-                      <div class="d-flex gap-2">
-                        <input id="documentId" name="documentId" type="text" class="bs-input-text form-control" placeholder="Document ID" />
-                        <input id="documentName" name="documentName" type="text" class="bs-input-text form-control" placeholder="Document Name" readonly />
-                        <button class="btn-lookup" type="button" data-lookup="documentId" title="Lookup Document" aria-label="Lookup Document"><i class="bi bi-search"></i></button>
-                      </div>
+                    <label class="label-blue">Document ID</label>
+                    <div class="input-group">
+                      <input id="documentId" name="documentId" type="text" class="bs-input-text form-control" placeholder="Document ID" style="max-width: 120px;" />
+                      <input id="documentName" name="documentName" type="text" class="bs-input-text form-control" placeholder="Document Name" readonly />
+                      <button class="btn-lookup" type="button" data-lookup="documentId" title="Lookup Document"><i class="bi bi-search"></i></button>
                     </div>
                   </div>
-                  <div class="col-6"></div>
+                  <div class="col-6">
+                    <label class="label-blue" for="documentImage">Document Image</label>
+                    <div class="input-group">
+                      <input id="documentImage" name="documentImage" type="text" class="bs-input-text form-control" />
+                      <button class="btn-lookup" type="button" data-action="browse" title="Browse"><i class="bi bi-folder2-open"></i></button>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Row 2: Document Type & Class -->
-                <div class="row g-3 mb-3">
+                <div class="row g-2 mb-2">
                   <div class="col-6">
                     <label class="label-blue" for="documentType">Document Type</label>
-                    <select id="documentType" name="documentType" class="bs-select">
+                    <select id="documentType" name="documentType" class="bs-select form-control">
                       <option value="">Select...</option>
                       <option value="Original">Original</option>
                       <option value="Copy">Copy</option>
@@ -62,45 +66,40 @@
                   </div>
                   <div class="col-6">
                     <label class="label-blue" for="documentClass">Document Class</label>
-                    <select id="documentClass" name="documentClass" class="bs-select">
+                    <select id="documentClass" name="documentClass" class="bs-select form-control">
                       <option value="">Select...</option>
                     </select>
                   </div>
                 </div>
 
                 <!-- Row 3: Received By & Received Date -->
-                <div class="row g-3 mb-3">
+                <div class="row g-2 mb-2">
                   <div class="col-6">
                     <label class="label-blue" for="receivedBy">Received By</label>
-                    <input id="receivedBy" name="receivedBy" type="text" class="bs-input-text" />
+                    <input id="receivedBy" name="receivedBy" type="text" class="bs-input-text form-control" />
                   </div>
                   <div class="col-6">
                     <label class="label-blue" for="receivedDate">Received Date</label>
-                    <input id="receivedDate" name="receivedDate" type="date" class="bs-input-text" />
+                    <input id="receivedDate" name="receivedDate" type="date" class="bs-input-text form-control" />
                   </div>
                 </div>
 
-                <!-- Row 4: Location & Document Image -->
-                <div class="row g-3 mb-3">
+                <!-- Row 4: Location & Remarks -->
+                <div class="row g-2 mb-2">
                   <div class="col-6">
                     <label class="label-blue" for="location">Location</label>
-                    <select id="location" name="location" class="bs-select form-select">
+                    <select id="location" name="location" class="bs-select form-control">
                       <option value="">Select...</option>
                     </select>
                   </div>
                   <div class="col-6">
-                    <div class="d-flex align-items-end gap-2">
-                      <div class="flex-grow-1">
-                        <label class="label-blue" for="documentImage">Document Image</label>
-                        <input id="documentImage" name="documentImage" type="text" class="bs-input-text form-control" />
-                      </div>
-                      <button class="btn-lookup" type="button" data-action="browse" title="Browse" aria-label="Browse"><i class="bi bi-folder2-open"></i></button>
-                    </div>
+                    <label class="label-blue" for="remarks">Remarks</label>
+                    <input id="remarks" name="remarks" type="text" class="bs-input-text form-control" />
                   </div>
                 </div>
 
                 <!-- Row 5: Remarks -->
-                <div class="row g-3 mb-3">
+                <div class="row g-2 mb-2">
                   <div class="col-12">
                     <label class="label-blue" for="remarks">Remarks</label>
                     <input id="remarks" name="remarks" type="text" class="bs-input-text" />

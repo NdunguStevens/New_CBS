@@ -1,144 +1,236 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Reminders</title>
+  <title>Account Reminders</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
-  <link rel="stylesheet" href="account-reminders.css?v=20250128" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201" />
 </head>
 <body>
-  <div class="de-window am-form">
-    <div class="de-title-bar" role="banner">
-      <div class="de-title-bar__left">
-        <i class="bi bi-alarm de-title-bar__icon"></i>
-        <span class="de-title-bar__text">Reminders</span>
+  <div class="window">
+    <div class="am-header" role="banner">
+      <div class="am-header__left">
+        <i class="bi bi-alarm am-header__icon"></i>
+        <span class="am-header__title">Account Reminders</span>
       </div>
-      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <main class="de-main de-main--with-panel">
-      <div class="de-form-shell" role="region">
-        <section class="de-card am-section">
-          <header class="de-card__header"><span class="de-card__title">Account Identification</span></header>
-          <form class="de-card__body" autocomplete="off">
-            <div class="de-form-grid de-form-grid--3col">
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="branchId">Branch ID</label>
-                <div class="de-input-group">
-                  <input id="branchId" name="branchId" type="text" class="de-input bs-input-text am-input" />
-                  <input id="branchName" type="text" class="de-input bs-input-text am-input" readonly />
-                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="branchId"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="accountId">Account ID</label>
-                <div class="de-input-group">
-                  <input id="accountId" name="accountId" type="text" class="de-input bs-input-text am-input" />
-                  <input id="accountName" type="text" class="de-input bs-input-text am-input" readonly />
-                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="accountId"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="reminderId">Reminder ID</label>
-                <div class="de-input-group">
-                  <input id="reminderId" name="reminderId" type="text" class="de-input bs-input-text am-input" />
-                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="reminderId"><i class="bi bi-search"></i></button>
-                </div>
-              </div>
-            </div>
-          </form>
-        </section>
+    <main class="main-container main-container--with-panel">
+      <div class="form-content" role="region" aria-label="Account Reminders form">
+        <div class="form-card" data-main-form>
 
-        <section class="de-card am-section">
-          <header class="de-card__header"><span class="de-card__title">Reminder Details</span></header>
-          <div class="de-card__body">
-            <div class="de-form-grid de-form-grid--2col">
-              <div class="de-field de-field--full">
-                <label class="de-label de-label--blue am-label" for="reminder">Reminder</label>
-                <textarea id="reminder" name="reminder" class="de-textarea bs-textarea am-input" rows="3"></textarea>
+          <!-- ACCOUNT IDENTIFICATION SECTION -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-header__title"><i class="bi bi-building"></i>Account Identification</span>
+            </div>
+            <div class="section-content">
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue">Branch ID</label>
+                  <div class="kairo-branch-control" data-kairo-branch-control>
+                    <input type="text" id="branchId" name="branchId" class="kairo-branch-control__id" aria-label="Branch ID" />
+                    <input type="text" id="branchName" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly />
+                    <button type="button" class="btn-lookup kairo-branch-control__lookup" aria-label="Search branch"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
+                <div class="col">
+                  <label class="label-blue">Account ID</label>
+                  <div class="kairo-account-control" data-kairo-account-control>
+                    <input type="text" id="accountId" name="accountId" class="kairo-account-control__id" aria-label="Account ID" />
+                    <input type="text" id="accountName" class="kairo-account-control__name" aria-label="Account Name" placeholder="Account Name" readonly />
+                    <button type="button" class="btn-lookup kairo-account-control__lookup" aria-label="Search account"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
               </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="reminderColor">Reminder Color</label>
-                <select id="reminderColor" name="reminderColor" class="de-select bs-select am-select"><option>--Select--</option></select>
-              </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="fromDate">From Date</label>
-                <select id="fromDate" name="fromDate" class="de-select bs-select am-select"><option>--Select--</option></select>
-              </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="toDate">To Date</label>
-                <select id="toDate" name="toDate" class="de-select bs-select am-select"><option>--Select--</option></select>
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="reminderId">Reminder ID</label>
+                  <div class="d-flex gap-1">
+                    <input id="reminderId" name="reminderId" type="text" class="bs-input-text form-control" />
+                    <button class="btn-lookup" type="button" data-lookup="reminderId" title="Search reminder"><i class="bi bi-search"></i></button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </section>
 
-        <section class="de-card de-card--collapsible am-section">
-          <header class="de-card__header" role="button" data-collapse="clientDetails">
-            <span class="de-card__title">Client Details</span><i class="bi bi-chevron-down"></i>
-          </header>
-          <div class="de-card__body" id="clientDetails">
-            <div class="de-form-grid de-form-grid--2col">
-              <div class="de-field">
-                <label class="de-label am-label" for="clientId">Client ID</label>
-                <div class="de-input-group">
-                  <input id="clientId" type="text" class="de-input bs-input-text am-input" />
-                  <input id="clientName" type="text" class="de-input bs-input-text am-input" readonly />
+          <!-- REMINDER DETAILS SECTION -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-header__title"><i class="bi bi-chat-left-text"></i>Reminder Details</span>
+            </div>
+            <div class="section-content">
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="reminder">Reminder Text</label>
+                  <textarea id="reminder" name="reminder" class="bs-textarea form-control" rows="1" placeholder="Enter reminder details..."></textarea>
                 </div>
               </div>
-              <div class="de-field"><label class="de-label am-label" for="address1">Address 1</label><input id="address1" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="address2">Address 2</label><input id="address2" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="city">City</label><input id="city" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="country">Country</label><input id="country" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="phoneHome">Phone(Home)</label><input id="phoneHome" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="phoneWork">Phone(Work)</label><input id="phoneWork" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="faxNo">Fax No</label><input id="faxNo" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="mobile">Mobile</label><input id="mobile" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="emailId">Email ID</label><input id="emailId" type="text" class="de-input bs-input-text am-input" /></div>
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="reminderColor">Reminder Color</label>
+                  <select id="reminderColor" name="reminderColor" class="bs-select form-control">
+                    <option>--Select Color--</option>
+                    <option value="red">Red</option>
+                    <option value="yellow">Yellow</option>
+                    <option value="green">Green</option>
+                    <option value="blue">Blue</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="reminderPriority">Priority</label>
+                  <select id="reminderPriority" name="reminderPriority" class="bs-select form-control">
+                    <option>--Select Priority--</option>
+                    <option value="1">High</option>
+                    <option value="2">Medium</option>
+                    <option value="3">Low</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="fromDate">From Date</label>
+                  <div class="de-date-wrapper">
+                    <input id="fromDate" name="fromDate" type="text" class="bs-input-date form-control" placeholder="dd-mmm-yyyy" autocomplete="off" />
+                    <button class="de-date-btn" type="button" id="fromDatePicker" aria-label="Pick from date"><i class="bi bi-calendar-date"></i></button>
+                  </div>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="toDate">To Date</label>
+                  <div class="de-date-wrapper">
+                    <input id="toDate" name="toDate" type="text" class="bs-input-date form-control" placeholder="dd-mmm-yyyy" autocomplete="off" />
+                    <button class="de-date-btn" type="button" id="toDatePicker" aria-label="Pick to date"><i class="bi bi-calendar-date"></i></button>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </section>
 
-        <section class="de-card de-card--bts am-section" id="btsSection">
-          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
-            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle am-btn am-btn-secondary"><i class="bi bi-chevron-up"></i></button>
-          </header>
-          <div class="de-card__body de-card__body--bts" id="btsBody">
-            <div class="de-audit-grid">
-              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
+          <!-- CLIENT DETAILS SECTION (COLLAPSIBLE) -->
+          <div class="form-section form-section--collapsible">
+            <div class="section-header" role="button" data-section-toggle aria-expanded="true">
+              <span class="section-header__title"><i class="bi bi-person"></i>Client Details</span>
+              <button class="section-toggle-btn" type="button" aria-label="Toggle section"><i class="bi bi-chevron-up"></i></button>
+            </div>
+            <div class="section-content">
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="clientId">Client ID</label>
+                  <div class="d-flex gap-1">
+                    <input id="clientId" type="text" class="bs-input-text form-control" readonly />
+                    <input id="clientName" type="text" class="bs-input-text form-control" readonly />
+                  </div>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="address1">Address 1</label>
+                  <input id="address1" type="text" class="bs-input-text form-control" readonly />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="address2">Address 2</label>
+                  <input id="address2" type="text" class="bs-input-text form-control" readonly />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="city">City</label>
+                  <input id="city" type="text" class="bs-input-text form-control" readonly />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="country">Country</label>
+                  <input id="country" type="text" class="bs-input-text form-control" readonly />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="phoneHome">Phone (Home)</label>
+                  <input id="phoneHome" type="text" class="bs-input-text form-control" readonly />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="phoneWork">Phone (Work)</label>
+                  <input id="phoneWork" type="text" class="bs-input-text form-control" readonly />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="faxNo">Fax No</label>
+                  <input id="faxNo" type="text" class="bs-input-text form-control" readonly />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="mobile">Mobile</label>
+                  <input id="mobile" type="text" class="bs-input-text form-control" readonly />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="emailId">Email ID</label>
+                  <input id="emailId" type="text" class="bs-input-text form-control" readonly />
+                </div>
+              </div>
             </div>
           </div>
-        </section>
+
+          <!-- BEHIND THE SCENE SECTION (COLLAPSIBLE) -->
+          <div class="form-section form-section--bts">
+            <div class="section-header" role="button" data-section-toggle aria-expanded="true">
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+              <button class="section-toggle-btn" type="button" aria-label="Toggle audit information"><i class="bi bi-chevron-up"></i></button>
+            </div>
+            <div class="section-content">
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell">
+                  <span class="audit-label">Created By</span>
+                  <span class="audit-value" id="MakerID">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Created On</span>
+                  <span class="audit-value" id="MakerDT">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Checked By</span>
+                  <span class="audit-value" id="CheckerID">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Checked On</span>
+                  <span class="audit-value" id="CheckerDT">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified By</span>
+                  <span class="audit-value" id="ModifierID">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified On</span>
+                  <span class="audit-value" id="ModifierDT">-</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
       </div>
 
-      <aside class="de-action-panel">
-        <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn de-action-btn--default am-btn am-btn-secondary" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
-          <button class="de-action-btn am-btn am-btn-primary" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
-          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
-          <button class="de-action-btn de-action-btn--save am-btn am-btn-primary" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
-          <button class="de-action-btn de-action-btn--delete am-btn am-btn-secondary" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
-          <button class="de-action-btn de-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
-          <button class="de-action-btn de-action-btn--close am-btn am-btn-secondary" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i><span>Close</span>
-          </button>
+      <!-- ACTION PANEL -->
+      <aside class="action-panel">
+        <div class="d-flex flex-column gap-2 mt-auto">
+          <button class="btn-action" type="button" data-action="view" title="View record"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="btn-action" type="button" data-action="add" title="Add new reminder"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="btn-action" type="button" data-action="edit" title="Edit reminder"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="btn-action" type="button" data-action="save" title="Save changes"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="btn-action" type="button" data-action="delete" title="Delete reminder"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="btn-action" type="button" data-action="cancel" title="Cancel changes"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
+          <button class="btn-action btn-cancel" type="button" data-action="close" title="Close window"><i class="bi bi-box-arrow-right"></i><span>Close</span></button>
         </div>
       </aside>
     </main>
 
-    <div class="de-message-bar am-message-panel" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <div class="de-message-bar" role="alert" aria-live="polite"><i class="bi bi-info-circle"></i><span></span></div>
     <footer class="de-status-bar" role="status">Ready</footer>
     <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
   </div>
@@ -152,6 +244,74 @@
   <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
   <script src="account-reminders.js?v=20250128"></script>
+  <script>
+function notifyParentFormOpened(){window.parent.postMessage({type:'submoduleOpened',source:'Reminders'},'*');}
+function closeChildForm(){window.parent.postMessage({type:'submoduleClosed'},'*');window.close();}
+function handleWindowAction(action){if(action==='refresh'){location.reload();}else if(action==='maximize'){window.parent.postMessage({type:'toggleSidebarForMaximize'},'*');}else if(action==='close'){closeChildForm();}}
+function initWindowControls(){document.querySelectorAll('[data-action]').forEach(btn=>{const action=btn.getAttribute('data-action');if(['refresh','maximize','close'].includes(action)){btn.addEventListener('click',()=>handleWindowAction(action));}});}
+
+// DATE PICKER FUNCTIONALITY
+function pickDate(inputId, buttonEl) {
+  const input = document.getElementById(inputId);
+  if (!input || input.disabled) return;
+  
+  const picker = document.createElement('input');
+  picker.type = 'date';
+  picker.style.position = 'absolute';
+  picker.style.opacity = '0';
+  picker.style.pointerEvents = 'none';
+  
+  // Position near the button element
+  if (buttonEl) {
+    const rect = buttonEl.getBoundingClientRect();
+    picker.style.left = rect.left + 'px';
+    picker.style.top = (rect.bottom + window.scrollY) + 'px';
+  }
+  
+  picker.onchange = function () {
+    if (picker.value) {
+      const date = new Date(picker.value + 'T00:00:00');
+      const day = String(date.getDate()).padStart(2, '0');
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const month = monthNames[date.getMonth()];
+      const year = date.getFullYear();
+      input.value = day + '-' + month + '-' + year;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    picker.remove();
+  };
+  
+  picker.onblur = function() {
+    setTimeout(function() { picker.remove(); }, 200);
+  };
+  
+  document.body.appendChild(picker);
+  if (picker.showPicker) {
+    picker.showPicker();
+  } else {
+    picker.click();
+  }
+}
+
+function initDatePickers() {
+  const fromBtn = document.getElementById('fromDatePicker');
+  const toBtn = document.getElementById('toDatePicker');
+  if (fromBtn) {
+    fromBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      pickDate('fromDate', e.currentTarget);
+    });
+  }
+  if (toBtn) {
+    toBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      pickDate('toDate', e.currentTarget);
+    });
+  }
+}
+
+window.addEventListener('DOMContentLoaded',()=>{initWindowControls();initDatePickers();notifyParentFormOpened();});
+  </script>
 </body>
 </html>
 
