@@ -5233,6 +5233,10 @@
       const clientId = ensureClientId();
       const isUpdate = this.state.pageFunction === "Update";
 
+      // Determine if this is a corporate client
+      const clientTypeId = (this.form.elements.ClientTypeID?.value || "").trim().toUpperCase();
+      const isCorporate = clientTypeId === "B" || clientTypeId === "C";
+
       // Helper to determine if a step should use UPDATE (vs CREATE) for pipeline applications
       // For pipeline apps, we check if the step already has data loaded from temp tables
       const shouldUseUpdateForStep = (stepKey) => {
@@ -5525,8 +5529,6 @@
           Comments: getVal("corpComments"),
           OpenedBy: getVal("corpOpenedBy") || userCode,
           OpenedOn: getVal("corpOpenedOn") || nowIso(),
-          SectorID: getVal("corpSector"),
-          SubSectorID: getVal("corpSubSector")
         };
 
         // Debug log to verify values are being captured
@@ -5657,9 +5659,14 @@
         const monthlyIncome = readNumber(this.form.elements.MonthlyIncome?.value, 0);
         const annualIncome = readNumber(this.form.elements.AverageAnnualIncome?.value, monthlyIncome * 12);
 
+        // Get IsSalaried from radio button
+        const isSalariedRadio = this.form.querySelector("input[type='radio'][name='IsSalaried']:checked");
+        const isSalaried = isSalariedRadio ? coerceBool(isSalariedRadio.value) : true;
+
         const data = {
           RequestID: requestId,
           ClientID: clientId,
+          IsSalaried: isSalaried ? "1" : "0",
           EmployerID: "",
           DepartmentCodeID: "",
           WorkingSince: this.form.elements.WorkingSince?.value || "",
@@ -6445,7 +6452,8 @@
         "NumberOfDependents",
         "CanDonateBlood",
         "IsDOBGiven",
-        "Age"
+        "Age",
+        "MotherName"
       ].forEach((key) => setFormFieldValue(this.form, key, row[key]));
 
       setFormFieldValue(this.form, "DateOfBirth", row.DateOfBirth);
@@ -6589,9 +6597,7 @@
 
       setById("corpOpenedOn", row.OpenedOn || basic.OpenedDate);
 
-      // Row 8: Sector, Sub-Sector
-      setById("corpSector", row.SectorID);
-      setById("corpSubSector", row.SubSectorID);
+
     }
 
     applyEmploymentStepper(row) {

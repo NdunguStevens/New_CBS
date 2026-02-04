@@ -1008,17 +1008,16 @@
 
                           <div class="form-row two-col mb-3">
                             <div class="col">
-                              <div class="d-flex align-items-center gap-4 py-2">
-                                <div class="form-check">
-                                  <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSalaried"
-                                    value="true" checked />
-                                  <label class="form-check-label fw-semibold" for="incomeSalaried">Salaried</label>
-                                </div>
-                                <div class="form-check">
-                                  <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSelf"
-                                    value="false" />
-                                  <label class="form-check-label fw-semibold" for="incomeSelf">Self Employed</label>
-                                </div>
+                              <label class="bs-label">Income Type</label>
+                              <div class="d-flex align-items-center gap-4">
+                                <label class="d-flex align-items-center gap-2">
+                                  <input class="bs-radio" type="radio" name="IsSalaried" id="incomeSalaried" value="true" checked />
+                                  <span>Salaried</span>
+                                </label>
+                                <label class="d-flex align-items-center gap-2">
+                                  <input class="bs-radio" type="radio" name="IsSalaried" id="incomeSelf" value="false" />
+                                  <span>Self Employed</span>
+                                </label>
                               </div>
                             </div>
                           </div>
@@ -1156,34 +1155,27 @@
                         <div class="section-content">
                           <div class="form-row two-col">
                             <div class="col">
-                              <div class="form-check mb-3">
-                                <input type="checkbox" class="form-check-input" id="CanSendGreetings"
-                                  name="CanSendGreetings" />
-                                <label class="form-check-label" for="CanSendGreetings">Can Send Greetings</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="CanSendGreetings">Can Send Greetings</label>
+                                <input type="checkbox" class="bs-checkbox" id="CanSendGreetings" name="CanSendGreetings" />
                               </div>
-                              <div class="form-check mb-3">
-                                <input type="checkbox" class="form-check-input" id="CanSendAssociateSpecialOffer"
-                                  name="CanSendAssociateSpecialOffer" />
-                                <label class="form-check-label" for="CanSendAssociateSpecialOffer">Can Send Associate
-                                  Special Offer</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="CanSendAssociateSpecialOffer">Can Send Associate Special Offer</label>
+                                <input type="checkbox" class="bs-checkbox" id="CanSendAssociateSpecialOffer" name="CanSendAssociateSpecialOffer" />
                               </div>
-                              <div class="form-check mb-3">
-                                <input type="checkbox" class="form-check-input" id="CanSendOurSpecialOffers"
-                                  name="CanSendOurSpecialOffers" />
-                                <label class="form-check-label" for="CanSendOurSpecialOffers">Can Send Our Special
-                                  Offers</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="CanSendOurSpecialOffers">Can Send Our Special Offers</label>
+                                <input type="checkbox" class="bs-checkbox" id="CanSendOurSpecialOffers" name="CanSendOurSpecialOffers" />
                               </div>
                             </div>
                             <div class="col">
-                              <div class="form-row checkbox-row">
-                                <input type="checkbox" class="bs-checkbox" id="eStatementRequired"
-                                  name="eStatementRequired" />
-                                <label for="eStatementRequired">Statement Online</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="eStatementRequired">Statement Online</label>
+                                <input type="checkbox" class="bs-checkbox" id="eStatementRequired" name="eStatementRequired" />
                               </div>
-                              <div class="form-row checkbox-row">
-                                <input type="checkbox" class="bs-checkbox" id="MobileAlertRequired"
-                                  name="MobileAlertRequired" />
-                                <label for="MobileAlertRequired">Mobile Alert</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="MobileAlertRequired">Mobile Alert</label>
+                                <input type="checkbox" class="bs-checkbox" id="MobileAlertRequired" name="MobileAlertRequired" />
                               </div>
                             </div>
                           </div>
