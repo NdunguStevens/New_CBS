@@ -408,6 +408,6 @@
   };
 
   global.CoreApi = CoreApi;
-  
+
   console.log('✅ CoreApi loaded');
 })(window);

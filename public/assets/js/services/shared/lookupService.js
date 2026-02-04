@@ -526,7 +526,8 @@
      * @returns {Promise} Search results
      */
     async getSearchResult(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      const formId = "dbo.p_GetSearchResult";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
       return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 
