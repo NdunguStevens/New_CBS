@@ -1182,7 +1182,7 @@
       }
       console.log('[ClientMaintenance] Form found, initializing...');
       this.stepper = new Stepper(this.form.querySelector("[data-stepper]"));
-      this.nameField = this.form.querySelector("[data-client-name-field]");
+      this.nameField = this.form.querySelector("#ClientNameDisplay");
       this.addressContainer = this.form.querySelector("[data-collection='addresses']");
       this.toast = document.getElementById("formToast");
       this.summaryTargets = {
@@ -1319,7 +1319,7 @@
       stepperRoot?.addEventListener("stepchange", (event) => this.syncShellNav(event.detail?.step));
 
       // Mode switch buttons (View, New, Edit)
-      const modeButtons = this.form.querySelectorAll("[data-shell-mode]");
+      const modeButtons = document.querySelectorAll("[data-shell-mode]");
       modeButtons.forEach((button) => {
         button.addEventListener("click", () => {
           const mode = button.dataset.shellMode;
@@ -1363,7 +1363,7 @@
       });
 
       // Record navigation buttons (Previous Record, Next Record)
-      const recordNavButtons = this.form.querySelectorAll("[data-record-nav]");
+      const recordNavButtons = document.querySelectorAll("[data-record-nav]");
       recordNavButtons.forEach((button) => {
         button.addEventListener("click", () => {
           const direction = button.dataset.recordNav;
@@ -1765,6 +1765,8 @@
     }
 
     bindProductsServicesEvents() {
+      if (this.productsServicesEventsBound) return;
+      this.productsServicesEventsBound = true;
       if (this.selectAllServicesCheckbox) {
         this.selectAllServicesCheckbox.addEventListener("change", () => {
           const checked = this.selectAllServicesCheckbox.checked;
@@ -2082,19 +2084,19 @@
     }
 
     syncActionButtons() {
-      const saveBtn = this.form.querySelector('[data-submit-action="save"]');
-      const approveBtn = this.form.querySelector('[data-submit-action="approve"]');
-      const clearBtn = this.form.querySelector('[data-submit-action="clear"]');
-      const cancelBtn = this.form.querySelector('[data-submit-action="cancel"]');
+      const saveBtn = document.querySelector('[data-submit-action="save"]');
+      const approveBtn = document.querySelector('[data-submit-action="approve"]');
+      const clearBtn = document.querySelector('[data-submit-action="clear"]');
+      const cancelBtn = document.querySelector('[data-submit-action="cancel"]');
 
       // Mode switch buttons
-      const viewBtn = this.form.querySelector('[data-action-btn="view"]');
-      const newBtn = this.form.querySelector('[data-action-btn="new"]');
-      const editBtn = this.form.querySelector('[data-action-btn="edit"]');
+      const viewBtn = document.querySelector('[data-action-btn="view"]');
+      const newBtn = document.querySelector('[data-action-btn="new"]');
+      const editBtn = document.querySelector('[data-action-btn="edit"]');
 
       // Record navigation buttons
-      const prevRecordBtn = this.form.querySelector('[data-record-nav="prev"]');
-      const nextRecordBtn = this.form.querySelector('[data-record-nav="next"]');
+      const prevRecordBtn = document.querySelector('[data-record-nav="prev"]');
+      const nextRecordBtn = document.querySelector('[data-record-nav="next"]');
 
       // Workflow buttons based on page function
       if (this.state.pageFunction === "Supervise") {
@@ -2274,7 +2276,7 @@
 
       this.bindShellChromeEvents();
 
-      this.form.querySelectorAll("[data-submit-action]").forEach((button) => {
+      document.querySelectorAll("[data-submit-action]").forEach((button) => {
         button.addEventListener("click", () => this.handlePrimaryAction(button.dataset.submitAction));
       });
 
@@ -2785,8 +2787,11 @@
     }
 
     bindRelationsEvents() {
+      if (this.relationsEventsBound) return;
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) return;
+
+      this.relationsEventsBound = true;
 
       root.querySelector("[data-relation-action='lookup']")?.addEventListener("click", (event) => {
         event.preventDefault();
@@ -2960,89 +2965,99 @@
     }
 
     saveRelationFromForm() {
-      const root = this.form.querySelector("[data-relations-form]");
-      if (!root) {
-        console.warn("[ClientMaintenance] Relations form root not found");
-        return;
+      if (this.isSavingRelation) return;
+      this.isSavingRelation = true;
+
+      try {
+        const root = this.form.querySelector("[data-relations-form]");
+        if (!root) {
+          console.warn("[ClientMaintenance] Relations form root not found");
+          return;
+        }
+
+        const previous = this.state.editing.relations !== null ? this.collections.relations[this.state.editing.relations] : null;
+
+        const relatedClientIdEl = root.querySelector('[data-relation-field="RelatedClientID"]');
+        const relationIdEl = root.querySelector('[data-relation-field="RelationID"]');
+
+        const relatedClientId = relatedClientIdEl?.value?.trim() || "";
+        const relationId = relationIdEl?.value || "";
+
+        if (!relatedClientId || !relationId) {
+          this.showToast("Client Relation and Relation are required.", "danger");
+          return;
+        }
+
+        const nextRefNo = () => {
+          const max = this.collections.relations.reduce((acc, r) => Math.max(acc, Number(r.RelationRefNo) || 0), 0);
+          return max + 1;
+        };
+
+        const titleSelect = root.querySelector('[data-relation-field="TitleID"]');
+        const genderSelect = root.querySelector('[data-relation-field="GenderID"]');
+        const idTypeSelect = root.querySelector('[data-relation-field="IdentificationTypeID"]');
+        const titleLabel = titleSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+        const genderLabel = genderSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+        const idTypeLabel = idTypeSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
+
+        const entry = {
+          ID: previous?.ID ?? previous?.ClientToRelationID ?? null,
+          ClientToRelationID: previous?.ClientToRelationID ?? previous?.ID ?? null,
+          RelatedClientID: relatedClientId,
+          RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]')?.value || "",
+          RelationID: relationId,
+          IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]')?.value || "",
+          IdentificationTypeLabel: idTypeLabel,
+          IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]')?.value?.trim() || "",
+          RelationRefNo: previous?.RelationRefNo ?? nextRefNo(),
+          SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]')?.value, 0),
+          Remarks: root.querySelector('[data-relation-field="Remarks"]')?.value?.trim() || "",
+          UpdateCount: previous?.UpdateCount ?? null,
+
+          TitleID: root.querySelector('[data-relation-field="TitleID"]')?.value || "",
+          TitleLabel: titleLabel,
+          FirstName: root.querySelector('[data-relation-field="FirstName"]')?.value?.trim() || "",
+          MiddleName: root.querySelector('[data-relation-field="MiddleName"]')?.value?.trim() || "",
+          LastName: root.querySelector('[data-relation-field="LastName"]')?.value?.trim() || "",
+          GenderID: root.querySelector('[data-relation-field="GenderID"]')?.value || "",
+          GenderLabel: genderLabel,
+          Email: root.querySelector('[data-relation-field="Email"]')?.value?.trim() || "",
+          Mobile: root.querySelector('[data-relation-field="Mobile"]')?.value?.trim() || ""
+        };
+
+        if (entry.SharePercent < 0 || entry.SharePercent > 100) {
+          this.showToast("Share percentage must be between 0 and 100.", "danger");
+          return;
+        }
+
+        // Validate editing index again
+        const editingIndex = this.state.editing.relations;
+        const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
+
+        console.log("[saveRelationFromForm] state.editing.relations:", editingIndex, "isEditing:", isEditing);
+
+        if (isEditing && editingIndex < this.collections.relations.length) {
+          console.log("[saveRelationFromForm] Updating existing entry at index:", editingIndex);
+          entry.__rowId = this.collections.relations[editingIndex].__rowId;
+          this.collections.relations[editingIndex] = entry;
+        } else {
+          console.log("[saveRelationFromForm] Adding new entry");
+          entry.__rowId = `rel_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+          // Prevent accidental duplicate if user spam clicks and method guard failed? 
+          // (Guard is active so this shouldn't happen)
+          this.collections.relations.push(entry);
+        }
+
+        this.resetRelationsForm(true);
+        this.renderRelationsTable();
+      } catch (err) {
+        console.error("[saveRelationFromForm] Error:", err);
+      } finally {
+        // Unlock after a short delay to prevent bounce
+        setTimeout(() => {
+          this.isSavingRelation = false;
+        }, 500);
       }
-
-      const previous = this.state.editing.relations !== null ? this.collections.relations[this.state.editing.relations] : null;
-
-      const relatedClientIdEl = root.querySelector('[data-relation-field="RelatedClientID"]');
-      const relationIdEl = root.querySelector('[data-relation-field="RelationID"]');
-
-      const relatedClientId = relatedClientIdEl?.value?.trim() || "";
-      const relationId = relationIdEl?.value || "";
-
-      if (!relatedClientId || !relationId) {
-        this.showToast("Client Relation and Relation are required.", "danger");
-        return;
-      }
-
-      const nextRefNo = () => {
-        const max = this.collections.relations.reduce((acc, r) => Math.max(acc, Number(r.RelationRefNo) || 0), 0);
-        return max + 1;
-      };
-
-      const titleSelect = root.querySelector('[data-relation-field="TitleID"]');
-      const genderSelect = root.querySelector('[data-relation-field="GenderID"]');
-      const idTypeSelect = root.querySelector('[data-relation-field="IdentificationTypeID"]');
-      const titleLabel = titleSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
-      const genderLabel = genderSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
-      const idTypeLabel = idTypeSelect?.selectedOptions?.[0]?.textContent?.trim() || "";
-
-      const entry = {
-        ID: previous?.ID ?? previous?.ClientToRelationID ?? null,
-        ClientToRelationID: previous?.ClientToRelationID ?? previous?.ID ?? null,
-        RelatedClientID: relatedClientId,
-        RelationTypeID: root.querySelector('[data-relation-field="RelationTypeID"]')?.value || "",
-        RelationID: relationId,
-        IdentificationTypeID: root.querySelector('[data-relation-field="IdentificationTypeID"]')?.value || "",
-        IdentificationTypeLabel: idTypeLabel,
-        IdentificationNo: root.querySelector('[data-relation-field="IdentificationNo"]')?.value?.trim() || "",
-        RelationRefNo: previous?.RelationRefNo ?? nextRefNo(),
-        SharePercent: readNumber(root.querySelector('[data-relation-field="SharePercent"]')?.value, 0),
-        Remarks: root.querySelector('[data-relation-field="Remarks"]')?.value?.trim() || "",
-        UpdateCount: previous?.UpdateCount ?? null,
-
-        TitleID: root.querySelector('[data-relation-field="TitleID"]')?.value || "",
-        TitleLabel: titleLabel,
-        FirstName: root.querySelector('[data-relation-field="FirstName"]')?.value?.trim() || "",
-        MiddleName: root.querySelector('[data-relation-field="MiddleName"]')?.value?.trim() || "",
-        LastName: root.querySelector('[data-relation-field="LastName"]')?.value?.trim() || "",
-        GenderID: root.querySelector('[data-relation-field="GenderID"]')?.value || "",
-        GenderLabel: genderLabel,
-        Email: root.querySelector('[data-relation-field="Email"]')?.value?.trim() || "",
-        Mobile: root.querySelector('[data-relation-field="Mobile"]')?.value?.trim() || ""
-      };
-
-      if (entry.SharePercent < 0 || entry.SharePercent > 100) {
-        this.showToast("Share percentage must be between 0 and 100.", "danger");
-        return;
-      }
-
-      const editingIndex = this.state.editing.relations;
-      const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
-
-      console.log("[saveRelationFromForm] state.editing.relations:", editingIndex, "isEditing:", isEditing);
-      console.log("[saveRelationFromForm] collections.relations before:", this.collections.relations.length);
-
-      if (isEditing && editingIndex < this.collections.relations.length) {
-        console.log("[saveRelationFromForm] Updating existing entry at index:", editingIndex);
-        // Preserve the __rowId if it exists
-        entry.__rowId = this.collections.relations[editingIndex].__rowId;
-        this.collections.relations[editingIndex] = entry;
-      } else {
-        console.log("[saveRelationFromForm] Adding new entry");
-        // Assign a unique row ID for new entries
-        entry.__rowId = `rel_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        this.collections.relations.push(entry);
-      }
-
-      console.log("[saveRelationFromForm] collections.relations after:", this.collections.relations.length);
-
-      this.resetRelationsForm(true);
-      this.renderRelationsTable();
     }
 
     renderRelationsTable() {
@@ -3058,26 +3073,40 @@
         if (entry.__deleted) {
           tr.style.opacity = "0.6";
         }
+
+        // Construct Name (Title First Middle Last)
+        const nameParts = [
+          entry.TitleLabel || entry.TitleID,
+          entry.FirstName,
+          entry.MiddleName,
+          entry.LastName
+        ].filter(p => !!p).join(" ");
+
+        // Construct ID Info (Type No)
+        const idInfo = [
+          entry.IdentificationTypeLabel || entry.IdentificationTypeID,
+          entry.IdentificationNo
+        ].filter(p => !!p).join(" ");
+
         tr.innerHTML = `
-          <td>${entry.TitleLabel || entry.TitleID || ""}</td>
-          <td>${entry.FirstName || ""}</td>
-          <td>${entry.MiddleName || ""}</td>
-          <td>${entry.LastName || ""}</td>
-          <td>${entry.GenderLabel || entry.GenderID || ""}</td>
-          <td>${entry.Email || ""}</td>
-          <td>${entry.Mobile || ""}</td>
-          <td>${this.resolveRelationTypeLabel?.(entry.RelationTypeID ?? entry.RelationType) || entry.RelationTypeID || entry.RelationType || ""}</td>
-          <td>${this.resolveRelationLabel(entry.RelationID)}</td>
-          <td>${entry.IdentificationTypeLabel || entry.IdentificationTypeID || ""}</td>
-          <td>${entry.IdentificationNo || ""}</td>
-          <td>${readNumber(entry.SharePercent, 0)}</td>
+          <td class="ps-2">${nameParts || "-"}</td>
+          <td>${this.resolveRelationLabel(entry.RelationID) || "-"}</td>
+          <td>${idInfo || "-"}</td>
+          <td>${readNumber(entry.SharePercent, 0)}%</td>
+          <td>${entry.Mobile || "-"}</td>
         `;
+
+        if (entry.__deleted) {
+          // Optional: Strike through or red text
+          tr.classList.add('text-danger');
+        }
+
         tbody.appendChild(tr);
       });
 
       if (!rows.length) {
         const empty = document.createElement("tr");
-        empty.innerHTML = `<td colspan="12" class="text-center text-muted">No records to display.</td>`;
+        empty.innerHTML = `<td colspan="5" class="text-center text-muted">No records to display.</td>`;
         tbody.appendChild(empty);
       }
     }
@@ -3100,7 +3129,9 @@
     }
 
     bindEmploymentEvents() {
+      if (this.employmentEventsBound) return;
       const employmentForm = this.form.querySelector("[data-employment-form]");
+      this.employmentEventsBound = true;
       employmentForm?.querySelector("[data-employment-action='save']")?.addEventListener("click", () => this.saveEmployment());
       employmentForm?.querySelector("[data-employment-action='cancel']")?.addEventListener("click", () => this.resetEmploymentForm());
       const employmentTable = this.form.querySelector('[data-table="employment"]');
@@ -3135,8 +3166,11 @@
     }
 
     bindDocumentEvents() {
+      if (this.documentEventsBound) return;
       const root = this.form.querySelector("[data-documents-form]");
       if (!root) return;
+
+      this.documentEventsBound = true;
 
       // Initialize lookups for the document form
       window.initLookupFields?.(root);
@@ -3205,8 +3239,11 @@
     // ========================================================================
 
     bindPhotoSignatureEvents() {
+      if (this.photoSignatureEventsBound) return;
       const root = this.form.querySelector("[data-photo-signature-form]");
       if (!root) return;
+
+      this.photoSignatureEventsBound = true;
 
       // Initialize ImageType lookup from system codes
       this.initPhotoSignatureLookups();
@@ -4528,8 +4565,21 @@
 
     async loadClient(clientId) {
       try {
-        this.showToast(`Loading ${clientId}...`, "info");
+        // Use page loader instead of toast for loading state
+        const overlay = document.getElementById("pageLoadingOverlay");
+        if (overlay) {
+          overlay.hidden = false;
+          const text = document.getElementById("pageLoadingText");
+          if (text) text.textContent = `Loading ${clientId}...`;
+        }
+
+        // Clear previous messages
+        this.hideInlineMessage();
+
         const loaded = await this.loadClientViaSteppers(clientId);
+
+        if (overlay) overlay.hidden = true;
+
         if (!loaded) {
           // Client not found
           this.state.clientDataLoaded = false;
@@ -4537,17 +4587,70 @@
           this.syncActionButtons();
           throw new Error("Client not found or failed to load. Please check the Client ID.");
         }
+
         // Client loaded successfully
         this.state.clientDataLoaded = true;
         this.state.loadedClientId = clientId;
         this.syncActionButtons();
-        this.showToast(`Client ${clientId} loaded successfully.`, "success");
+        this.showInlineMessage(`Client ${clientId} loaded successfully.`, "success");
       } catch (error) {
         console.error(error);
+        const overlay = document.getElementById("pageLoadingOverlay");
+        if (overlay) overlay.hidden = true;
+
         this.state.clientDataLoaded = false;
         this.state.loadedClientId = "";
         this.syncActionButtons();
         this.showToast(error.message || "Unable to load client", "danger");
+      }
+    }
+
+    showInlineMessage(message, type = "success") {
+      const section = this.form.querySelector('[data-section="client-search"] .section-content');
+      if (!section) return;
+
+      let summary = section.querySelector(".validation-summary");
+      if (!summary) {
+        summary = document.createElement("div");
+        summary.setAttribute("role", "status");
+        summary.setAttribute("aria-live", "polite");
+        section.insertBefore(summary, section.firstChild);
+      }
+
+      // Reset style and visibility
+      summary.className = "validation-summary is-visible";
+
+      let iconClass = "bi-info-circle";
+      if (type === "success") {
+        summary.classList.add("validation-summary--success");
+        iconClass = "bi-check-circle";
+      } else if (type === "error" || type === "danger") {
+        // Assuming validation-summary--error exists or default is sufficient, 
+        // usually maincss handles success specifically. 
+        // Let's use generic style if no error class, but typically --error might exist?
+        // Checked maincss: .validation-summary--success exists. Didn't see --error in grep.
+        // But for success case match account-maintenance is priority.
+      }
+
+      summary.innerHTML = `
+        <i class="bi ${iconClass} validation-summary__icon"></i>
+        <span class="validation-summary__text">${message}</span>
+        <button type="button" class="validation-summary__close" aria-label="Close notification">
+          <i class="bi bi-x"></i>
+        </button>
+      `;
+
+      summary.querySelector(".validation-summary__close").addEventListener("click", () => {
+        this.hideInlineMessage();
+      });
+    }
+
+    hideInlineMessage() {
+      const summary = this.form.querySelector('[data-section="client-search"] .section-content .validation-summary');
+      if (summary) {
+        summary.classList.remove("is-visible");
+        // Optional: remove from DOM after transition or immediately
+        setTimeout(() => summary.remove(), 200);
       }
     }
 
@@ -6672,13 +6775,54 @@
     }
 
     showToast(message, variant = "info") {
-      if (!this.toast) return;
-      this.ensureCollapsibleVisibleFor(this.toast);
-      this.toast.classList.remove("d-none", "alert-success", "alert-danger", "alert-warning", "alert-info");
-      this.toast.classList.add(`alert-${variant}`);
-      this.toast.textContent = message;
-      clearTimeout(this.toastTimeout);
-      this.toastTimeout = setTimeout(() => this.toast.classList.add("d-none"), 4000);
+      // Map variant names to consistent types
+      const typeMap = { success: "success", danger: "error", warning: "warning", info: "info", error: "error" };
+      const type = typeMap[variant] || "info";
+
+      // Use NotificationService if available (same as account-maintenance)
+      if (window.NotificationService && typeof window.NotificationService.showToast === 'function') {
+        window.NotificationService.showToast(message, type, 4000);
+        return;
+      }
+
+      // Fallback to CSS-based toast implementation
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+
+      // Create toast element
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+
+      // Icon mapping
+      const icons = {
+        success: "bi-check-circle-fill",
+        error: "bi-exclamation-circle-fill",
+        warning: "bi-exclamation-triangle-fill",
+        info: "bi-info-circle-fill"
+      };
+      const icon = icons[type] || icons.info;
+
+      toast.innerHTML = `
+        <i class="bi ${icon} toast-icon"></i>
+        <div class="toast-content">
+          <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" aria-label="Close">&times;</button>
+      `;
+
+      container.appendChild(toast);
+
+      // Auto-remove after 4 seconds
+      setTimeout(() => {
+        toast.classList.add("hiding");
+        setTimeout(() => toast.remove(), 200);
+      }, 4000);
+
+      // Close button
+      toast.querySelector(".toast-close")?.addEventListener("click", () => {
+        toast.classList.add("hiding");
+        setTimeout(() => toast.remove(), 200);
+      });
     }
   }
 

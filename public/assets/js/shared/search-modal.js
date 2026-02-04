@@ -29,6 +29,11 @@
 
         document.body.insertAdjacentHTML('beforeend', html);
         this.modalEl = document.getElementById(`${this.prefix}-search-modal`);
+        
+        // Apply styling class based on prefix
+        if (this.modalEl && this.prefix) {
+          this.modalEl.classList.add(`${this.prefix}-modal`);
+        }
 
         if (!this.modalEl) {
           console.error(`[SearchModal] Modal element not found after insertion: ${this.prefix}-search-modal`);
@@ -182,13 +187,20 @@
     }
 
     buildWhereStmt(baseWhere) {
-      const criteriaInputs = document.querySelectorAll(`[data-search-field]`);
+      // Scope to this modal only to avoid leaking criteria across multiple SearchModal instances
+      const criteriaContainer = document.getElementById(`${this.prefix}-criteria`);
+      const criteriaInputs = criteriaContainer
+        ? criteriaContainer.querySelectorAll(`[data-search-field]`)
+        : [];
+
       const filters = [];
       criteriaInputs.forEach(input => {
         const value = input.value?.trim();
         if (value) {
           const column = input.dataset.searchColumn;
-          const mode = document.querySelector(`[data-search-mode="${input.dataset.searchField}"]`)?.value || 'Like';
+          const fieldName = input.dataset.searchField;
+          const modeEl = criteriaContainer?.querySelector(`[data-search-mode="${fieldName}"]`);
+          const mode = modeEl?.value || 'Like';
           const sanitized = value.replace(/'/g, "''");
           filters.push(mode === 'Exact' ? `${column} = '${sanitized}'` : `${column} LIKE '%${sanitized}%'`);
         }

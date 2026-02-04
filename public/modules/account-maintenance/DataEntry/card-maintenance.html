@@ -1,81 +1,88 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Card Maintenance</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201" />
   <link rel="stylesheet" href="card-maintenance.css?v=20250128" />
 </head>
 <body>
-  <div class="de-window am-form">
-    <div class="de-title-bar" role="banner">
-      <div class="de-title-bar__left"><i class="bi bi-credit-card de-title-bar__icon"></i><span class="de-title-bar__text">Card Maintenance</span></div>
-      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+  <div class="window am-form">
+    <div class="am-header" role="banner">
+      <div class="am-header__left"><i class="bi bi-credit-card am-header__icon"></i><span class="am-header__title">Card Maintenance</span></div>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
-    <main class="de-main de-main--with-panel">
-      <div class="de-form-shell" role="region">
-        <section class="de-card am-section">
-          <header class="de-card__header"><span class="de-card__title">Card Information</span></header>
+    <main class="main-container main-container--with-panel">
+      <div class="form-content" role="region">
+        <div class="form-section am-section">
+          <div class="section-header"><span class="section-header__title">Card Information</span></div>
           <form class="de-card__body" autocomplete="off">
-            <div class="de-form-grid de-form-grid--2col">
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="cardNumber">Card Number</label>
-                <input id="cardNumber" name="cardNumber" type="text" class="de-input bs-input-text am-input" />
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="label-blue am-label" for="cardNumber">Card Number</label>
+                <input id="cardNumber" name="cardNumber" type="text" class="bs-input-text form-control am-input" />
               </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="cardType">Card Type</label>
-                <select id="cardType" name="cardType" class="de-select bs-select am-select"><option>--Select--</option></select>
+              <div class="col-6">
+                <label class="label-blue am-label" for="cardType">Card Type</label>
+                <select id="cardType" name="cardType" class="bs-select form-control am-select"><option>--Select--</option></select>
               </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="cardStatus">Card Status</label>
-                <select id="cardStatus" name="cardStatus" class="de-select bs-select am-select"><option>--Select--</option></select>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="label-blue am-label" for="cardStatus">Card Status</label>
+                <select id="cardStatus" name="cardStatus" class="bs-select form-control am-select"><option>--Select--</option></select>
               </div>
-              <div class="de-field">
+              <div class="col-6">
                 <label class="de-label am-label" for="issueDate">Issue Date</label>
-                <select id="issueDate" name="issueDate" class="de-select bs-select am-select"><option>--Select--</option></select>
+                <select id="issueDate" name="issueDate" class="bs-select form-control am-select"><option>--Select--</option></select>
               </div>
-              <div class="de-field">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
                 <label class="de-label am-label" for="expiryDate">Expiry Date</label>
-                <select id="expiryDate" name="expiryDate" class="de-select bs-select am-select"><option>--Select--</option></select>
+                <select id="expiryDate" name="expiryDate" class="bs-select form-control am-select"><option>--Select--</option></select>
               </div>
-              <div class="de-field">
+              <div class="col-6">
                 <label class="de-label am-label" for="cardHolderName">Card Holder Name</label>
-                <input id="cardHolderName" name="cardHolderName" type="text" class="de-input bs-input-text am-input" />
+                <input id="cardHolderName" name="cardHolderName" type="text" class="bs-input-text form-control am-input" />
               </div>
-              <div class="de-field">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
                 <label class="de-label am-label" for="dailyLimit">Daily Limit</label>
-                <input id="dailyLimit" name="dailyLimit" type="text" class="de-input bs-input-text am-input" />
+                <input id="dailyLimit" name="dailyLimit" type="text" class="bs-input-text form-control am-input" />
               </div>
-              <div class="de-field">
+              <div class="col-6">
                 <label class="de-label am-label" for="monthlyLimit">Monthly Limit</label>
-                <input id="monthlyLimit" name="monthlyLimit" type="text" class="de-input bs-input-text am-input" />
+                <input id="monthlyLimit" name="monthlyLimit" type="text" class="bs-input-text form-control am-input" />
               </div>
             </div>
           </form>
-        </section>
-        <section class="de-card de-card--grid am-section">
-          <header class="de-card__header"><span class="de-card__title">Cards List</span><span class="de-record-count" id="recordCount">0 records</span></header>
-          <div class="de-card__body de-card__body--grid">
-            <div class="de-table-wrap">
-              <table class="de-table" id="cardsGrid">
+        </div>
+        <div class="form-section form-section form-section--grid am-section">
+          <div class="section-header"><span class="section-header__title">Cards List</span><span class="de-record-count" id="recordCount">0 records</span></div>
+          <div class="section-content section-content section-content--grid">
+            <div class="table table-sm table-hover-wrap">
+              <table class="table table-sm table-hover" id="cardsGrid">
                 <thead><tr><th>Card Number</th><th>Type</th><th>Status</th><th>Holder</th><th>Expiry</th></tr></thead>
-                <tbody><tr class="de-table__empty"><td colspan="5">No records to display.</td></tr></tbody>
+                <tbody><tr class="table table-sm table-hover__empty"><td colspan="5">No records to display.</td></tr></tbody>
               </table>
             </div>
           </div>
-        </section>
-        <section class="de-card de-card--bts am-section" id="btsSection">
-          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
-            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
+        </div>
+        <div class="form-section form-section form-section--bts am-section" id="btsSection">
+          <div class="section-header section-header section-header--bts" id="btsHeader" role="button">
+            <span class="section-header__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
             <button type="button" class="de-bts-toggle am-btn am-btn-secondary"><i class="bi bi-chevron-up"></i></button>
-          </header>
-          <div class="de-card__body de-card__body--bts" id="btsBody">
+          </div>
+          <div class="section-content section-content section-content--bts" id="btsBody">
             <div class="de-audit-grid">
               <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
               <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
@@ -85,17 +92,17 @@
               <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
             </div>
           </div>
-        </section>
+        </div>
       </div>
-      <aside class="de-action-panel">
-        <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn de-action-btn--default am-btn am-btn-secondary" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
-          <button class="de-action-btn am-btn am-btn-primary" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
-          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
-          <button class="de-action-btn de-action-btn--save am-btn am-btn-primary" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
-          <button class="de-action-btn de-action-btn--delete am-btn am-btn-secondary" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
-          <button class="de-action-btn de-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
-          <button class="de-action-btn de-action-btn--close am-btn am-btn-secondary" type="button" data-action="close" title="Close">
+      <aside class="action-panel">
+        <div class="d-flex flex-column gap-2 mt-auto">
+          <button class="btn-action am-btn am-btn-secondary" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="btn-action am-btn am-btn-primary" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="btn-action am-btn am-btn-secondary" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="btn-action am-btn am-btn-primary" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="btn-action am-btn am-btn-secondary" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="btn-action btn-cancel am-btn am-btn-secondary" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
+          <button class="btn-action am-btn am-btn-secondary" type="button" data-action="close" title="Close">
             <i class="bi bi-box-arrow-right"></i><span>Close</span>
           </button>
         </div>
