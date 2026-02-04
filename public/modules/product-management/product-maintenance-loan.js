@@ -75,14 +75,110 @@
     }
 
     function wireSidebar() {
-        document.querySelectorAll('.sidebar-item[data-child-form]').forEach(item => {
-            item.addEventListener('click', () => {
+        const sidebar = document.querySelector('.sidebar');
+        const navSections = document.querySelectorAll('.nav-section');
+        const menuBtn = document.querySelector('.submodules-menu-btn');
+        const searchInput = document.querySelector('.submodules-search-input');
+
+        // Sidebar menu button - toggle collapse/expand
+        if (menuBtn) {
+            menuBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                sidebar.classList.toggle('sidebar-collapsed');
+                document.querySelector('.main-container').classList.toggle('sidebar-collapsed');
+            });
+        }
+
+        // Nav section toggle - expand/collapse
+        navSections.forEach(section => {
+            const header = section.querySelector('.nav-header');
+            if (header) {
+                header.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const items = section.querySelector('.nav-items');
+                    if (items) {
+                        items.classList.toggle('collapsed');
+                        section.classList.toggle('is-open');
+                    }
+                });
+            }
+        });
+
+        // Sidebar items - validate Product ID before opening child forms
+        const sidebarItems = document.querySelectorAll('.sidebar-item, .cm-legacy-nav__item[data-child-form]');
+        sidebarItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Get Product ID from form
+                const productIdInput = document.querySelector('#Product');
+                const productId = productIdInput ? productIdInput.value.trim() : '';
+                
+                if (!productId) {
+                    showToast('Please enter a Product ID first', 'danger');
+                    return;
+                }
+                
+                // Open child form
                 const formKey = item.getAttribute('data-child-form');
                 if (formKey) {
                     openChildForm(formKey);
                 }
             });
         });
+
+        // Search functionality
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                sidebarItems.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    item.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+            });
+        }
+    }
+
+    // Show toast notification
+    function showToast(message, type = 'info') {
+        let toastContainer = document.querySelector('.kairo-toast-container');
+        
+        if (!toastContainer) {
+            toastContainer = document.createElement('div');
+            toastContainer.className = 'kairo-toast-container';
+            toastContainer.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 10000;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            `;
+            document.body.appendChild(toastContainer);
+        }
+        
+        const toast = document.createElement('div');
+        toast.className = `kairo-toast kairo-toast-${type}`;
+        toast.textContent = message;
+        toast.style.cssText = `
+            background: ${type === 'danger' ? '#e74c3c' : type === 'success' ? '#27ae60' : '#3498db'};
+            color: white;
+            padding: 16px 20px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            animation: slideInUp 0.3s ease;
+            max-width: 400px;
+        `;
+        
+        toastContainer.appendChild(toast);
+        
+        // Auto remove after 4 seconds
+        setTimeout(() => {
+            toast.style.animation = 'slideOutDown 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 4000);
     }
 
     function wireOverlayClose() {

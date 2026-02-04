@@ -31,48 +31,99 @@
     return `${pad(date.getMonth() + 1)}/${pad(date.getDate())}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
+  // =========================================================================
+  // TOAST NOTIFICATION SYSTEM - Account Maintenance Pattern
+  // =========================================================================
+  
+  function ensureToastContainer() {
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (el) return el;
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function showToast(message, { title = 'Notification', variant = 'info', timeoutMs = 5000 } = {}) {
+    const container = ensureToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast kairo-toast--${variant}`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const header = document.createElement('div');
+    header.className = 'kairo-toast__title';
+
+    const titleEl = document.createElement('div');
+    titleEl.textContent = title;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'kairo-toast__close';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.textContent = '×';
+
+    const body = document.createElement('div');
+    body.className = 'kairo-toast__body';
+    body.textContent = String(message || '');
+
+    header.appendChild(titleEl);
+    header.appendChild(closeBtn);
+    toast.appendChild(header);
+    toast.appendChild(body);
+    container.appendChild(toast);
+
+    const remove = () => {
+      try {
+        toast.classList.remove('is-show');
+        setTimeout(() => { if (toast.parentElement) toast.parentElement.removeChild(toast); }, 300);
+      } catch { /* ignore */ }
+    };
+
+    closeBtn.addEventListener('click', remove);
+    setTimeout(() => toast.classList.add('is-show'), 0);
+    if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+  }
+
   function setToast(message, variant = "success") {
-    // Prefer SweetAlert2 (matches other forms like Location)
-    if (window.Swal) {
-      const icon =
-        variant === "success"
-          ? "success"
-          : variant === "danger"
-            ? "error"
-            : variant === "warning"
-              ? "warning"
-              : "info";
+    const titleMap = {
+      success: 'Success',
+      danger: 'Error',
+      warning: 'Warning',
+      info: 'Information'
+    };
+    showToast(message, { title: titleMap[variant] || 'Notice', variant: variant, timeoutMs: 4000 });
+  }
 
-      window.Swal.fire({
-        icon,
-        title: message,
-        timer: 2500,
-        showConfirmButton: false,
-        position: "top-end",
-        toast: true,
-        timerProgressBar: true,
-      });
-      return;
-    }
-
-    // Fallback (Bootstrap toast markup)
-    const toast = qs("#formToast");
-    if (!toast) return;
-
-    toast.classList.remove("d-none", "text-bg-success", "text-bg-danger", "text-bg-warning", "text-bg-info");
-    const bg =
-      variant === "success"
-        ? "text-bg-success"
-        : variant === "danger"
-          ? "text-bg-danger"
-          : variant === "warning"
-            ? "text-bg-warning"
-            : "text-bg-info";
-    toast.classList.add(bg);
-
-    const body = qs("#formToastBody", toast) || toast.querySelector(".toast-body") || toast;
-    body.textContent = message;
-    window.setTimeout(() => toast.classList.add("d-none"), 2500);
+  // =========================================================================
+  // SECTION TOGGLE FUNCTIONALITY
+  // =========================================================================
+  
+  function bindSectionToggles() {
+    qsa('.form-section').forEach((section) => {
+      const header = section.querySelector('.section-header');
+      const toggleBtn = section.querySelector('.section-toggle-btn');
+      
+      if (header && toggleBtn) {
+        header.addEventListener('click', (e) => {
+          if (e.target.closest('.section-toggle-btn')) return;
+          section.classList.toggle('collapsed');
+          const isExpanded = !section.classList.contains('collapsed');
+          toggleBtn.setAttribute('aria-expanded', isExpanded);
+        });
+        
+        toggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          section.classList.toggle('collapsed');
+          const isExpanded = !section.classList.contains('collapsed');
+          toggleBtn.setAttribute('aria-expanded', isExpanded);
+        });
+      }
+    });
   }
 
   function setButtonDisabled(buttonEl, disabled) {
@@ -1151,6 +1202,7 @@
   window.addEventListener("load", () => {
     bindModeButtons();
     bindActions();
+    bindSectionToggles();
     setMode(MODES.VIEW);
     updateActionButtons();
     populateDropdowns();

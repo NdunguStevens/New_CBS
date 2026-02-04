@@ -187,6 +187,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const CMS_LOOKUP_SEARCH_INPUT_ID = 'cmsLookupSearchInput';
   const CMS_LOOKUP_SEARCH_BTN_ID = 'cmsLookupSearchBtn';
   const CMS_LOOKUP_CLEAR_BTN_ID = 'cmsLookupClearBtn';
+  const CMS_LOOKUP_OK_BTN_ID = 'cmsLookupOkBtn';
   const CMS_LOOKUP_ADVANCED_FORM_ID = 'cmsLookupAdvancedForm';
   const CMS_LOOKUP_ADVANCED_SEARCH_BTN_ID = 'cmsLookupAdvancedSearchBtn';
   const CMS_LOOKUP_ADVANCED_CLEAR_BTN_ID = 'cmsLookupAdvancedClearBtn';
@@ -212,7 +213,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       modalEl.innerHTML = `
         <div class="modal-dialog modal-dialog-centered modal-xl">
           <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white">
               <h5 class="modal-title" id="${CMS_LOOKUP_MODAL_LABEL_ID}">Scheme Lookup</h5>
               <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -234,21 +235,23 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <option value="Exact">Exact</option>
                   </select>
                 </div>
-                <div class="col-12 col-lg-2 d-flex gap-2">
-                  <button type="button" class="btn btn-primary flex-fill" id="${CMS_LOOKUP_ADVANCED_SEARCH_BTN_ID}">Search</button>
-                  <button type="button" class="btn btn-outline-secondary flex-fill" id="${CMS_LOOKUP_ADVANCED_CLEAR_BTN_ID}">Clear</button>
+                <div class="col-12 col-lg-2 d-flex justify-content-center">
+                  <button type="button" class="btn btn-primary" id="${CMS_LOOKUP_ADVANCED_SEARCH_BTN_ID}">Search</button>
                 </div>
               </form>
 
               <hr class="my-3" />
 
               <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle">
+                <table class="table table-sm table-hover table-striped align-middle cms-lookup__table">
                   <thead><tr id="${CMS_LOOKUP_RESULTS_HEADER_ID}"></tr></thead>
                   <tbody id="${CMS_LOOKUP_RESULTS_BODY_ID}"></tbody>
                 </table>
               </div>
               <div class="text-muted small" id="${CMS_LOOKUP_RESULTS_META_ID}"></div>
+            </div>
+            <div class="modal-footer bg-primary justify-content-center">
+              <button type="button" class="btn" id="${CMS_LOOKUP_OK_BTN_ID}" data-bs-dismiss="modal">OK</button>
             </div>
           </div>
         </div>
@@ -294,7 +297,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     headerEl.innerHTML = '';
     bodyEl.innerHTML = '';
 
-    const headerCells = ['Select', ...columns];
+    const headerCells = ['#', ...columns];
     headerCells.forEach((col) => {
       const th = document.createElement('th');
       th.scope = 'col';
@@ -305,20 +308,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     rows.forEach((row) => {
       const tr = document.createElement('tr');
 
-      const selectTd = document.createElement('td');
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'btn btn-sm btn-success';
-      btn.textContent = 'Select';
-      btn.addEventListener('click', () => {
+      // SearchModal-style selection: click the row (numbered first column)
+      tr.tabIndex = 0;
+      tr.style.cursor = 'pointer';
+      const doSelect = () => {
         try {
           onSelectRow?.(row);
         } finally {
           cmsLookupModalInstance?.hide?.();
         }
+      };
+      tr.addEventListener('click', (e) => {
+        if (e.defaultPrevented) return;
+        doSelect();
       });
-      selectTd.appendChild(btn);
-      tr.appendChild(selectTd);
+      tr.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          doSelect();
+        }
+      });
+
+      const numTd = document.createElement('td');
+      numTd.textContent = String(bodyEl.children.length + 1);
+      numTd.style.textAlign = 'center';
+      tr.appendChild(numTd);
 
       columns.forEach((col) => {
         const td = document.createElement('td');

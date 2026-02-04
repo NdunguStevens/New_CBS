@@ -5,13 +5,169 @@ let currentRecord = null;
 let isVerified = false;
 let branchMap = {}; // Cache for branch lookups
 
+let statusHideTimer = null;
+
+let branchLookupModal = null;
+let applicationLookupModal = null;
+
 // ========== INITIALIZATION ==========
 document.addEventListener('DOMContentLoaded', function() {
   initializeForm();
   setupEventListeners();
   enableActionButtons();
   loadWorkflowTypeId();
+
+  wireCollapsibleSections();
+
+  initializeLookupModals();
+  preloadServices();
 });
+
+function wireCollapsibleSections() {
+  document.querySelectorAll('.form-section[data-section]').forEach(section => {
+    const header = section.querySelector('[data-section-toggle]');
+    const content = section.querySelector('[data-section-content]');
+    const toggleBtn = section.querySelector('.section-toggle-btn');
+
+    if (!header || !content) return;
+
+    header.addEventListener('click', function(e) {
+      // Don't toggle if clicking on a button (except the toggle button itself)
+      if (e.target.closest('button') && !e.target.closest('.section-toggle-btn')) return;
+
+      const isCollapsed = section.classList.contains('collapsed');
+      if (isCollapsed) {
+        section.classList.remove('collapsed');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        section.classList.add('collapsed');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+}
+
+function preloadServices() {
+  try {
+    const loader = window.ServiceLoader;
+    if (!loader) return;
+    Promise.allSettled([
+      loader.loadLookupService?.(),
+      loader.loadApplicationSearchService?.(),
+    ]).catch(() => undefined);
+  } catch {
+    // ignore
+  }
+}
+
+function getBootstrapModal(modalElement) {
+  const ModalCtor = window.bootstrap?.Modal;
+  if (!ModalCtor || !modalElement) return null;
+  return typeof ModalCtor.getOrCreateInstance === 'function'
+    ? ModalCtor.getOrCreateInstance(modalElement)
+    : new ModalCtor(modalElement);
+}
+
+function initializeLookupModals() {
+  branchLookupModal = getBootstrapModal(document.getElementById('branchLookupModal'));
+  applicationLookupModal = getBootstrapModal(document.getElementById('applicationLookupModal'));
+
+  const branchModalEl = document.getElementById('branchLookupModal');
+  if (branchModalEl) {
+    const form = branchModalEl.querySelector('[data-lookup-form]');
+    const resetBtn = branchModalEl.querySelector('[data-lookup-reset]');
+    const resultsBody = branchModalEl.querySelector('[data-lookup-results]');
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await performBranchLookupSearch();
+    });
+
+    resetBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      resetLookupModal(branchModalEl);
+    });
+
+    resultsBody?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-select-branch]');
+      if (!btn) return;
+      selectBranch(btn.dataset.branchId || '', btn.dataset.branchName || '');
+      branchLookupModal?.hide();
+    });
+  }
+
+  const appModalEl = document.getElementById('applicationLookupModal');
+  if (appModalEl) {
+    const form = appModalEl.querySelector('[data-lookup-form]');
+    const resetBtn = appModalEl.querySelector('[data-lookup-reset]');
+    const resultsBody = appModalEl.querySelector('[data-lookup-results]');
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await performApplicationLookupSearch();
+    });
+
+    resetBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      resetLookupModal(appModalEl);
+    });
+
+    resultsBody?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-select-application]');
+      if (!btn) return;
+      const appId = btn.dataset.applicationId || '';
+      const clientId = btn.dataset.clientId || '';
+      if (appId) {
+        document.getElementById('applicationId').value = appId;
+        document.getElementById('clientId').value = clientId;
+        loadApplicationDetails(appId, clientId);
+      }
+      applicationLookupModal?.hide();
+    });
+  }
+}
+
+function resetLookupModal(modalEl) {
+  if (!modalEl) return;
+  modalEl.querySelectorAll('[data-lookup-field]').forEach((input) => {
+    input.value = '';
+  });
+  const resultsBody = modalEl.querySelector('[data-lookup-results]');
+  if (resultsBody) resultsBody.innerHTML = '';
+  showLookupLoading(modalEl, false);
+  showLookupEmpty(modalEl, true, 'Enter at least one filter above and click Search.');
+}
+
+function showLookupLoading(modalEl, isLoading) {
+  const loading = modalEl?.querySelector('[data-lookup-loading]');
+  if (!loading) return;
+  loading.classList.toggle('d-none', !isLoading);
+}
+
+function showLookupEmpty(modalEl, isEmpty, message) {
+  const empty = modalEl?.querySelector('[data-lookup-empty]');
+  if (!empty) return;
+  if (typeof message === 'string') empty.textContent = message;
+  empty.classList.toggle('d-none', !isEmpty);
+}
+
+function collectLookupFilters(modalEl) {
+  const filters = {};
+  modalEl?.querySelectorAll('[data-lookup-field]').forEach((input) => {
+    const fieldName = input.getAttribute('data-lookup-field');
+    const value = input.value.trim();
+    const modeSelect = modalEl.querySelector(`[data-lookup-mode="${fieldName}"]`);
+    const mode = modeSelect ? modeSelect.value : 'Like';
+    if (value) {
+      filters[fieldName] = { value, mode };
+    }
+  });
+  return filters;
+}
+
+function hasAtLeastOneFilter(filters) {
+  return Object.keys(filters || {}).length > 0;
+}
 
 function initializeForm() {
   // Clear all fields on initialization
@@ -78,46 +234,6 @@ function setupEventListeners() {
       handleLookup(lookupType);
     });
   });
-
-  // Modal keyboard support
-  document.addEventListener('keydown', function(e) {
-    const modal = document.getElementById('branchSearchModal');
-    if (modal && modal.style.display === 'flex') {
-      // ESC to close
-      if (e.key === 'Escape') {
-        closeBranchSearch();
-      }
-      // Enter to search
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        searchBranches();
-      }
-    }
-  });
-
-  // Enter key in search inputs
-  const searchInputs = ['searchBranchId', 'searchBranchName'];
-  searchInputs.forEach(id => {
-    const input = document.getElementById(id);
-    if (input) {
-      input.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          searchBranches();
-        }
-      });
-    }
-  });
-
-  // Close modal when clicking outside
-  const modal = document.getElementById('branchSearchModal');
-  if (modal) {
-    modal.addEventListener('click', function(e) {
-      if (e.target === modal) {
-        closeBranchSearch();
-      }
-    });
-  }
 }
 
 // ========== SEARCH FUNCTIONS ==========
@@ -249,8 +365,9 @@ function handleLookup(lookupType) {
   if (lookupType === 'branch') {
     openBranchSearch();
   } else if (lookupType === 'application') {
-    showStatus('Application search dialog would open here', 'info');
-    // TODO: Open application search modal
+    openApplicationSearch();
+  } else if (lookupType === 'workflowtype') {
+    showStatus('Workflow Type lookup is not configured for this screen yet.', 'info');
   }
 }
 
@@ -258,57 +375,50 @@ function handleLookup(lookupType) {
  * Open branch search modal
  */
 function openBranchSearch() {
-  const modal = document.getElementById('branchSearchModal');
-  if (modal) {
-    modal.style.display = 'flex';
-    // Clear previous search
-    document.getElementById('searchBranchId').value = '';
-    document.getElementById('searchBranchName').value = '';
-    // Auto-load all branches
-    searchBranches();
+  const modalEl = document.getElementById('branchLookupModal');
+  if (!modalEl || !branchLookupModal) {
+    showStatus('Branch search modal not available', 'error');
+    return;
   }
+  resetLookupModal(modalEl);
+  branchLookupModal.show();
 }
 
-/**
- * Close branch search modal
- */
-function closeBranchSearch() {
-  const modal = document.getElementById('branchSearchModal');
-  if (modal) {
-    modal.style.display = 'none';
-  }
+function escapeAttr(value) {
+  return String(value || '').replace(/"/g, '&quot;');
 }
 
-/**
- * Search branches in modal
- */
-async function searchBranches() {
-  const resultsBody = document.getElementById('branchResultsBody');
-  const searchBranchId = document.getElementById('searchBranchId').value.trim();
-  const searchBranchName = document.getElementById('searchBranchName').value.trim();
+async function performBranchLookupSearch() {
+  const modalEl = document.getElementById('branchLookupModal');
+  if (!modalEl) return;
 
-  // Show loading
-  resultsBody.innerHTML = '<tr><td colspan="3" class="no-results">Searching...</td></tr>';
+  const resultsBody = modalEl.querySelector('[data-lookup-results]');
+  const filters = collectLookupFilters(modalEl);
+  if (!resultsBody) return;
+
+  if (!hasAtLeastOneFilter(filters)) {
+    resultsBody.innerHTML = '';
+    showLookupEmpty(modalEl, true, 'Enter at least one filter above and click Search.');
+    return;
+  }
+
+  showLookupEmpty(modalEl, false);
+  showLookupLoading(modalEl, true);
+  resultsBody.innerHTML = '';
 
   try {
-    // Ensure service is available
     if (!window.tradeFinanceService?.searchBranches && !window.LookupService?.getBranches) {
-      resultsBody.innerHTML = '<tr><td colspan="3" class="no-results" style="color: #E74C3C;">Service not available</td></tr>';
+      showLookupEmpty(modalEl, true, 'Branch lookup service not available.');
       return;
     }
 
     let response;
-    
-    // Try tradeFinanceService first
     if (window.tradeFinanceService?.searchBranches) {
-      response = await window.tradeFinanceService.searchBranches({ BankID: "00" });
-    } else if (window.LookupService?.getBranches) {
-      response = await window.LookupService.getBranches({ BankID: "00" });
+      response = await window.tradeFinanceService.searchBranches({ BankID: '00' });
+    } else {
+      response = await window.LookupService.getBranches({ BankID: '00' });
     }
 
-    console.log('[ClientLimitVerification] Branch search response:', response);
-
-    // Extract branches array
     let branches = [];
     if (Array.isArray(response)) {
       branches = response;
@@ -318,45 +428,132 @@ async function searchBranches() {
       branches = response.Details;
     }
 
-    // Filter by search criteria
-    if (searchBranchId) {
-      const lowerSearchId = searchBranchId.toLowerCase();
-      branches = branches.filter(b => 
-        (b.OurBranchID || '').toLowerCase().includes(lowerSearchId) ||
-        (b.BranchID || '').toLowerCase().includes(lowerSearchId)
-      );
+    const idFilter = filters.BranchID?.value?.toLowerCase() || '';
+    const nameFilter = filters.BranchName?.value?.toLowerCase() || '';
+    const idMode = filters.BranchID?.mode || 'Like';
+    const nameMode = filters.BranchName?.mode || 'Like';
+
+    if (idFilter) {
+      branches = branches.filter((b) => {
+        const branchId = (b.OurBranchID || b.BranchID || b.BranchCode || '').toLowerCase();
+        return idMode === 'Exact' ? branchId === idFilter : branchId.includes(idFilter);
+      });
     }
 
-    if (searchBranchName) {
-      const lowerSearchName = searchBranchName.toLowerCase();
-      branches = branches.filter(b => 
-        (b.BranchName || '').toLowerCase().includes(lowerSearchName)
-      );
+    if (nameFilter) {
+      branches = branches.filter((b) => {
+        const branchName = (b.BranchName || b.BranchDescription || b.Description || '').toLowerCase();
+        return nameMode === 'Exact' ? branchName === nameFilter : branchName.includes(nameFilter);
+      });
     }
 
-    // Render results
-    if (branches.length === 0) {
-      resultsBody.innerHTML = '<tr><td colspan="3" class="no-results">No branches found</td></tr>';
+    if (!branches.length) {
+      showLookupEmpty(modalEl, true, 'No branches matched the supplied filters.');
       return;
     }
 
-    resultsBody.innerHTML = branches.map(branch => {
+    showLookupEmpty(modalEl, false);
+    resultsBody.innerHTML = branches.map((branch) => {
       const branchId = branch.OurBranchID || branch.BranchID || '';
-      const branchName = branch.BranchName || '';
+      const branchName = branch.BranchName || branch.BranchDescription || branch.Description || '';
       const regionId = branch.RegionID || '';
-      
       return `
-        <tr onclick="selectBranch('${escapeHtml(branchId)}', '${escapeHtml(branchName)}')">
+        <tr>
           <td>${escapeHtml(branchId)}</td>
           <td>${escapeHtml(branchName)}</td>
           <td>${escapeHtml(regionId)}</td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-select-branch="1" data-branch-id="${escapeAttr(branchId)}" data-branch-name="${escapeAttr(branchName)}">Select</button>
+          </td>
         </tr>
       `;
     }).join('');
-
   } catch (error) {
-    console.error('[ClientLimitVerification] Error searching branches:', error);
-    resultsBody.innerHTML = '<tr><td colspan="3" class="no-results" style="color: #E74C3C;">Error loading branches</td></tr>';
+    console.error('[ClientLimitVerification] Branch lookup error:', error);
+    showLookupEmpty(modalEl, true, error?.message || 'Error loading branches.');
+  } finally {
+    showLookupLoading(modalEl, false);
+  }
+}
+
+function openApplicationSearch() {
+  const modalEl = document.getElementById('applicationLookupModal');
+  if (!modalEl || !applicationLookupModal) {
+    showStatus('Application search modal not available', 'error');
+    return;
+  }
+  resetLookupModal(modalEl);
+  applicationLookupModal.show();
+}
+
+async function performApplicationLookupSearch() {
+  const modalEl = document.getElementById('applicationLookupModal');
+  if (!modalEl) return;
+
+  const resultsBody = modalEl.querySelector('[data-lookup-results]');
+  const filters = collectLookupFilters(modalEl);
+  if (!resultsBody) return;
+
+  if (!hasAtLeastOneFilter(filters)) {
+    resultsBody.innerHTML = '';
+    showLookupEmpty(modalEl, true, 'Enter at least one filter above and click Search.');
+    return;
+  }
+
+  showLookupEmpty(modalEl, false);
+  showLookupLoading(modalEl, true);
+  resultsBody.innerHTML = '';
+
+  try {
+    const loader = window.ServiceLoader;
+    if (loader?.loadApplicationSearchService) {
+      await loader.loadApplicationSearchService();
+    }
+
+    if (!window.ApplicationSearchService?.searchApplications) {
+      showLookupEmpty(modalEl, true, 'ApplicationSearchService not available.');
+      return;
+    }
+
+    const appVal = filters.ApplicationID?.value || '';
+    const clientVal = filters.ClientID?.value || '';
+    const appMode = filters.ApplicationID?.mode === 'Exact' ? 'equals' : 'like';
+    const clientMode = filters.ClientID?.mode === 'Exact' ? 'equals' : 'like';
+
+    const response = await window.ApplicationSearchService.searchApplications({
+      applicationId: appVal ? { value: appVal, operator: appMode } : undefined,
+      clientId: clientVal ? { value: clientVal, operator: clientMode } : undefined,
+    });
+
+    let results = response?.Details || response?.data?.Details || response?.data || [];
+    if (!Array.isArray(results)) results = results ? [results] : [];
+
+    if (!results.length) {
+      showLookupEmpty(modalEl, true, 'No applications matched the supplied filters.');
+      return;
+    }
+
+    showLookupEmpty(modalEl, false);
+    resultsBody.innerHTML = results.map((item) => {
+      const applicationId = item.ApplicationID || item.ApplicationId || item.WFLoanIndvAppID || '';
+      const clientId = item.ClientID || item.ClientId || '';
+      const productId = item.ProductID || item.ProductId || '';
+      return `
+        <tr>
+          <td>${escapeHtml(applicationId)}</td>
+          <td>${escapeHtml(clientId)}</td>
+          <td>${escapeHtml(productId)}</td>
+          <td class="text-end">
+            <button type="button" class="btn btn-sm btn-outline-primary" data-select-application="1" data-application-id="${escapeAttr(applicationId)}" data-client-id="${escapeAttr(clientId)}">Select</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  } catch (error) {
+    console.error('[ClientLimitVerification] Application lookup error:', error);
+    showLookupEmpty(modalEl, true, error?.message || 'Error loading applications.');
+  } finally {
+    showLookupLoading(modalEl, false);
   }
 }
 
@@ -372,9 +569,6 @@ function selectBranch(branchId, branchName) {
   
   // Cache the selection
   branchMap[branchId] = branchName;
-  
-  // Close modal
-  closeBranchSearch();
   
   // Show success message
   showStatus(`Branch ${branchId} selected`, 'success');
@@ -428,7 +622,7 @@ function searchApplication() {
   }, 500);
 }
 
-function loadApplicationDetails(applicationId) {
+function loadApplicationDetails(applicationId, clientIdOverride) {
   // In a real application, this would be an API call
   // Simulating the response
   showStatus('Loading application details...', 'info');
@@ -438,7 +632,7 @@ function loadApplicationDetails(applicationId) {
     // Sample data - in production this comes from API
     const applicationData = {
       applicationId: applicationId,
-      clientId: 'CL' + applicationId.substring(0, 6),
+      clientId: clientIdOverride || ('CL' + applicationId.substring(0, 6)),
       applicationDate: formatDate(new Date()),
       loanType: 'Term Loan',
       createdBy: 'ADMIN001',
@@ -570,7 +764,7 @@ function enableFields() {
   });
   
   // Enable search buttons
-  const searchButtons = form.querySelectorAll('.btn-search');
+  const searchButtons = form.querySelectorAll('.btn-lookup');
   searchButtons.forEach(btn => {
     btn.disabled = false;
   });
@@ -604,6 +798,7 @@ function clearForm() {
   document.getElementById('branchId').value = '';
   document.getElementById('branchName').value = '';
   document.getElementById('workflowTypeId').value = '';
+  document.getElementById('workflowTypeName').value = '';
   document.getElementById('applicationId').value = '';
   document.getElementById('clientId').value = '';
   document.getElementById('applicationDate').value = '';
@@ -663,12 +858,36 @@ function formatDateTime(date) {
 // ========== STATUS MESSAGES ==========
 function showStatus(message, type = 'info') {
   const statusDiv = document.getElementById('statusMessage');
+  if (!statusDiv) return;
+
+  const bsType = (() => {
+    switch (type) {
+      case 'success':
+        return 'success';
+      case 'warning':
+        return 'warning';
+      case 'error':
+        return 'danger';
+      case 'info':
+      default:
+        return 'info';
+    }
+  })();
+
   statusDiv.textContent = message;
-  statusDiv.className = `status-message ${type} show`;
-  
-  setTimeout(() => {
-    statusDiv.classList.remove('show');
-  }, 3000);
+  statusDiv.classList.remove('d-none');
+
+  // Remove any previous alert-* type classes
+  statusDiv.classList.remove('alert-success', 'alert-warning', 'alert-danger', 'alert-info');
+  statusDiv.classList.add('alert', `alert-${bsType}`);
+
+  if (statusHideTimer) {
+    clearTimeout(statusHideTimer);
+  }
+
+  statusHideTimer = setTimeout(() => {
+    statusDiv.classList.add('d-none');
+  }, 3500);
 }
 
 // ========== KEYBOARD SHORTCUTS ==========
