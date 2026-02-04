@@ -29638,15 +29638,15 @@ body[data-page="group-loan-projection"] .table td {
   width: 28px;
   height: 28px;
   border: none;
-  background: rgba(37, 99, 235, 0.1);
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 6px;
-  color: #2563eb;
+  color: #ffffff;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .section-toggle-btn:hover {
-  background: rgba(37, 99, 235, 0.2);
+  background: rgba(255, 255, 255, 0.3);
   transform: scale(1.05);
 }
 
