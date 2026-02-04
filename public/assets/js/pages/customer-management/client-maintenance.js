@@ -1599,71 +1599,42 @@
       if (!this.form) return null;
       if (this.pagerEls?.[type]) return this.pagerEls[type];
 
-      const tbody = type === "products" ? this.productsBody : this.servicesBody;
-      const cardBody = tbody?.closest?.(".card-body");
-      if (!cardBody) return null;
+      // Find the static pager element by data attribute
+      const pagerEl = this.form.querySelector(`[data-pager='${type}']`);
+      if (!pagerEl) return null;
 
-      const existing = cardBody.querySelector(`[data-pager='${type}']`);
-      if (existing) {
-        this.pagerEls[type] = existing;
-        return existing;
+      // Check if event listeners are already bound
+      if (!pagerEl.__pagerBound) {
+        pagerEl.__pagerBound = true;
+
+        pagerEl.addEventListener("click", (event) => {
+          const prev = event.target.closest("[data-pager-prev]");
+          const next = event.target.closest("[data-pager-next]");
+          if (!prev && !next) return;
+          event.preventDefault();
+
+          const pager = this.pagination?.[type];
+          if (!pager) return;
+          if (prev) pager.page = Math.max(1, (pager.page || 1) - 1);
+          if (next) pager.page = (pager.page || 1) + 1;
+          if (type === "products") this.renderProducts();
+          else this.renderServices();
+        });
+
+        pagerEl.addEventListener("change", (event) => {
+          const select = event.target.closest("[data-pager-size]");
+          if (!select) return;
+          const pager = this.pagination?.[type];
+          if (!pager) return;
+          pager.pageSize = Number(select.value) || 10;
+          pager.page = 1;
+          if (type === "products") this.renderProducts();
+          else this.renderServices();
+        });
       }
 
-      const host = document.createElement("div");
-      host.dataset.pager = type;
-      host.className = "d-flex flex-wrap gap-2 justify-content-between align-items-center px-3 py-2 border-top";
-      host.innerHTML = `
-        <div class="small text-muted" data-pager-info>—</div>
-        <div class="d-flex align-items-center gap-2">
-          <div class="btn-group btn-group-sm" role="group" aria-label="Pagination">
-            <button type="button" class="btn btn-outline-secondary" data-pager-prev>Prev</button>
-            <button type="button" class="btn btn-outline-secondary" data-pager-next>Next</button>
-          </div>
-          <div class="d-flex align-items-center gap-1">
-            <span class="small text-muted">Page size</span>
-            <select class="form-select form-select-sm" style="width:auto" data-pager-size>
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
-          </div>
-        </div>
-      `;
-
-      const sizeSelect = host.querySelector("[data-pager-size]");
-      if (sizeSelect && this.pagination?.[type]) {
-        sizeSelect.value = String(this.pagination[type].pageSize || 10);
-      }
-
-      host.addEventListener("click", (event) => {
-        const prev = event.target.closest("[data-pager-prev]");
-        const next = event.target.closest("[data-pager-next]");
-        if (!prev && !next) return;
-        event.preventDefault();
-
-        const pager = this.pagination?.[type];
-        if (!pager) return;
-        if (prev) pager.page = Math.max(1, (pager.page || 1) - 1);
-        if (next) pager.page = (pager.page || 1) + 1;
-        if (type === "products") this.renderProducts();
-        else this.renderServices();
-      });
-
-      host.addEventListener("change", (event) => {
-        const select = event.target.closest("[data-pager-size]");
-        if (!select) return;
-        const pager = this.pagination?.[type];
-        if (!pager) return;
-        pager.pageSize = Number(select.value) || 10;
-        pager.page = 1;
-        if (type === "products") this.renderProducts();
-        else this.renderServices();
-      });
-
-      cardBody.appendChild(host);
-      this.pagerEls[type] = host;
-      return host;
+      this.pagerEls[type] = pagerEl;
+      return pagerEl;
     }
 
     syncPager(type, pageData) {
@@ -1712,13 +1683,19 @@
         return;
       }
 
+      // Determine if checkboxes should be disabled (View/Supervise mode or Add mode without client type)
+      const lockModes = ["View", "Supervise"];
+      const shouldLock = lockModes.includes(this.state.pageFunction);
+      const isAddModeWithoutType = this.state.pageFunction === "Add" && !this.state.clientTypeSelected;
+      const disableCheckboxes = shouldLock || isAddModeWithoutType;
+
       pageData.items.forEach((product) => {
         const key = `${product.productTypeId || ""}::${product.id || ""}`;
         const row = document.createElement("tr");
         row.innerHTML = `
         <td>${product.serialNo}</td>
         <td class="text-center">
-          <input type="checkbox" class="form-check-input" data-product-checkbox data-product-key="${key}" ${product.isSelected ? "checked" : ""} />
+          <input type="checkbox" class="bs-checkbox" data-product-checkbox data-product-key="${key}" ${product.isSelected ? "checked" : ""} ${disableCheckboxes ? "disabled" : ""} />
         </td>
         <td>${product.description}</td>
         <td>${product.productTypeLabel || product.productTypeId || "-"}</td>
@@ -1741,6 +1718,12 @@
         return;
       }
 
+      // Determine if checkboxes should be disabled (View/Supervise mode or Add mode without client type)
+      const lockModes = ["View", "Supervise"];
+      const shouldLock = lockModes.includes(this.state.pageFunction);
+      const isAddModeWithoutType = this.state.pageFunction === "Add" && !this.state.clientTypeSelected;
+      const disableCheckboxes = shouldLock || isAddModeWithoutType;
+
       pageData.items.forEach((service, index) => {
         const serviceLabel = service?.code || service?.SubCodeID || service?.id || "-";
         const categoryLabel = service?.description || service?.Description || service?.category || service?.typeId || "-";
@@ -1748,8 +1731,7 @@
         row.dataset.index = String(index);
         row.innerHTML = `
         <td class="text-center">
-          <input type="checkbox" class="form-check-input" data-service-checkbox data-service-id="${service.id}" ${service.status ? "checked" : ""
-          } />
+          <input type="checkbox" class="bs-checkbox" data-service-checkbox data-service-id="${service.id}" ${service.status ? "checked" : ""} ${disableCheckboxes ? "disabled" : ""} />
         </td>
         <td>${serviceLabel}</td>
         <td>${categoryLabel}</td>
@@ -1802,13 +1784,13 @@
             const row = event.target.closest('tr');
             if (row) {
               checkbox = row.querySelector('[data-service-checkbox]');
-              // If clicking on row (not checkbox), toggle the checkbox
-              if (checkbox && event.target !== checkbox) {
+              // If clicking on row (not checkbox), toggle the checkbox only if not disabled
+              if (checkbox && event.target !== checkbox && !checkbox.disabled) {
                 checkbox.checked = !checkbox.checked;
               }
             }
           }
-          if (!checkbox) return;
+          if (!checkbox || checkbox.disabled) return;
           const serviceId = checkbox.dataset.serviceId;
           const isChecked = checkbox.checked;
           const target = (this.services || []).find((service) => service.id === serviceId);
@@ -1831,13 +1813,13 @@
             const row = event.target.closest('tr');
             if (row) {
               checkbox = row.querySelector('[data-product-checkbox]');
-              // If clicking on row (not checkbox), toggle the checkbox
-              if (checkbox && event.target !== checkbox) {
+              // If clicking on row (not checkbox), toggle the checkbox only if not disabled
+              if (checkbox && event.target !== checkbox && !checkbox.disabled) {
                 checkbox.checked = !checkbox.checked;
               }
             }
           }
-          if (!checkbox) return;
+          if (!checkbox || checkbox.disabled) return;
           const key = checkbox.dataset.productKey || "";
           const target = (this.products || []).find((product) => `${product.productTypeId || ""}::${product.id || ""}` === key);
           if (target) {
@@ -3709,6 +3691,18 @@
 
       // File button - trigger hidden file input
       root.querySelector("[data-photo-action='file']")?.addEventListener("click", () => {
+        // Block in View/Supervise mode
+        const lockModes = ["View", "Supervise"];
+        if (lockModes.includes(this.state.pageFunction)) {
+          this.showToast("Cannot select files in View mode.", "warning");
+          return;
+        }
+        // Require image type selection first
+        const imageTypeSelect = root.querySelector("#imageType");
+        if (!imageTypeSelect?.value) {
+          this.showToast("Please select an image type first.", "warning");
+          return;
+        }
         fileInput?.click();
       });
 
@@ -3722,6 +3716,18 @@
 
       // Capture button - start camera
       root.querySelector("[data-photo-action='capture']")?.addEventListener("click", () => {
+        // Block in View/Supervise mode
+        const lockModes = ["View", "Supervise"];
+        if (lockModes.includes(this.state.pageFunction)) {
+          this.showToast("Cannot capture images in View mode.", "warning");
+          return;
+        }
+        // Require image type selection first
+        const imageTypeSelect = root.querySelector("#imageType");
+        if (!imageTypeSelect?.value) {
+          this.showToast("Please select an image type first.", "warning");
+          return;
+        }
         this.startCamera();
       });
 
@@ -3737,11 +3743,22 @@
 
       // Upload button
       root.querySelector("[data-photo-action='upload']")?.addEventListener("click", () => {
+        // Block in View/Supervise mode
+        const lockModes = ["View", "Supervise"];
+        if (lockModes.includes(this.state.pageFunction)) {
+          this.showToast("Cannot upload images in View mode.", "warning");
+          return;
+        }
         this.uploadPhotoSignature();
       });
 
       // Clear button
       root.querySelector("[data-photo-action='clear']")?.addEventListener("click", () => {
+        // Block in View/Supervise mode
+        const lockModes = ["View", "Supervise"];
+        if (lockModes.includes(this.state.pageFunction)) {
+          return;
+        }
         this.clearPhotoSignatureForm();
       });
 
@@ -3761,6 +3778,12 @@
           return;
         }
         if (event.target.closest("[data-action='delete']")) {
+          // Block delete in View/Supervise mode
+          const lockModes = ["View", "Supervise"];
+          if (lockModes.includes(this.state.pageFunction)) {
+            this.showToast("Cannot delete images in View mode.", "warning");
+            return;
+          }
           this.deletePhotoSignature(index);
           return;
         }
@@ -3931,17 +3954,21 @@
 
       const clientId = this.form.elements.ClientID?.value?.trim() || "";
       const file = this.state.photoSignature.selectedFile;
+      const createdBy = window.Environment?.UserID || window.Environment?.UserId || "";
+      const requestId = this.getOrCreateStepperRequestId();
 
       try {
         this.showToast("Uploading image...", "info");
 
         const result = await TempImageService.uploadTempImage({
+          RequestID: requestId,
           ImageTypeID: imageType,
           File: file,
           Description: file.name,
           ClientID: clientId,
           TempClientID: clientId || "",
-          OurBranchID: window.Environment?.OurBranchID || ""
+          OurBranchID: window.Environment?.OurBranchID || "",
+          CreatedBy: createdBy
         });
 
         if (result.success) {
@@ -5233,6 +5260,10 @@
       const clientId = ensureClientId();
       const isUpdate = this.state.pageFunction === "Update";
 
+      // Determine if this is a corporate client
+      const clientTypeId = (this.form.elements.ClientTypeID?.value || "").trim().toUpperCase();
+      const isCorporate = clientTypeId === "B" || clientTypeId === "C";
+
       // Helper to determine if a step should use UPDATE (vs CREATE) for pipeline applications
       // For pipeline apps, we check if the step already has data loaded from temp tables
       const shouldUseUpdateForStep = (stepKey) => {
@@ -5525,8 +5556,6 @@
           Comments: getVal("corpComments"),
           OpenedBy: getVal("corpOpenedBy") || userCode,
           OpenedOn: getVal("corpOpenedOn") || nowIso(),
-          SectorID: getVal("corpSector"),
-          SubSectorID: getVal("corpSubSector")
         };
 
         // Debug log to verify values are being captured
@@ -5657,9 +5686,14 @@
         const monthlyIncome = readNumber(this.form.elements.MonthlyIncome?.value, 0);
         const annualIncome = readNumber(this.form.elements.AverageAnnualIncome?.value, monthlyIncome * 12);
 
+        // Get IsSalaried from radio button
+        const isSalariedRadio = this.form.querySelector("input[type='radio'][name='IsSalaried']:checked");
+        const isSalaried = isSalariedRadio ? coerceBool(isSalariedRadio.value) : true;
+
         const data = {
           RequestID: requestId,
           ClientID: clientId,
+          IsSalaried: isSalaried ? "1" : "0",
           EmployerID: "",
           DepartmentCodeID: "",
           WorkingSince: this.form.elements.WorkingSince?.value || "",
@@ -6445,7 +6479,8 @@
         "NumberOfDependents",
         "CanDonateBlood",
         "IsDOBGiven",
-        "Age"
+        "Age",
+        "MotherName"
       ].forEach((key) => setFormFieldValue(this.form, key, row[key]));
 
       setFormFieldValue(this.form, "DateOfBirth", row.DateOfBirth);
@@ -6589,9 +6624,7 @@
 
       setById("corpOpenedOn", row.OpenedOn || basic.OpenedDate);
 
-      // Row 8: Sector, Sub-Sector
-      setById("corpSector", row.SectorID);
-      setById("corpSubSector", row.SubSectorID);
+
     }
 
     applyEmploymentStepper(row) {

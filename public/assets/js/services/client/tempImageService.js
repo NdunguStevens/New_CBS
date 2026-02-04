@@ -88,6 +88,9 @@
     // Get envelope fields from CoreApi for consistency
     const envelope = getEnvelopeFields(imageData.FormID || "p_TempImages");
 
+    // Use the passed RequestID if provided, otherwise use the envelope's default
+    const requestId = imageData.RequestID || envelope.RequestID;
+
     // Required field
     formData.append("RequestData.ImageTypeID", imageData.ImageTypeID || "");
 
@@ -103,8 +106,8 @@
     formData.append("RequestData.CreatedBy", imageData.CreatedBy || "");
     formData.append("RequestData.CreatedOn", imageData.CreatedOn || "");
 
-    // Envelope fields from CoreApi
-    formData.append("RequestId", envelope.RequestID);
+    // Envelope fields - use the passed RequestID if provided
+    formData.append("RequestId", requestId);
     formData.append("FormID", envelope.FormID);
     formData.append("AppName", envelope.AppName);
     formData.append("RequestTime", envelope.RequestTime);

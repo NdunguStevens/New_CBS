@@ -530,9 +530,9 @@
                                 data-placeholder="Select..."></select>
                             </div>
                             <div class="col">
-                              <div class="form-row checkbox-row">
-                                <input type="checkbox" id="canDonateBlood" name="CanDonateBlood" />
-                                <label for="canDonateBlood">Can Donate Blood</label>
+                              <div class="cbs-field cbs-inline">
+                                <label class="cbs-label" for="canDonateBlood">Can Donate Blood</label>
+                                <input type="checkbox" class="bs-checkbox" id="canDonateBlood" name="CanDonateBlood" />
                               </div>
                             </div>
                             <div class="col">
@@ -758,9 +758,9 @@
                             </div>
                             <div class="col">
                               <label class="label-blue" for="addressIsMailing">Mailing Address?</label>
-                              <div class="form-row checkbox-row pt-1">
-                                <input type="checkbox" id="addressIsMailing" data-address-field="IsMailingAddress" />
-                                <label for="addressIsMailing">Use for Mailing</label>
+                              <div class="cbs-field cbs-inline pt-1">
+                                <input type="checkbox" class="bs-checkbox" id="addressIsMailing" data-address-field="IsMailingAddress" />
+                                <label class="cbs-label" for="addressIsMailing">Use for Mailing</label>
                               </div>
                             </div>
                             <div class="col">
@@ -1008,17 +1008,16 @@
 
                           <div class="form-row two-col mb-3">
                             <div class="col">
-                              <div class="d-flex align-items-center gap-4 py-2">
-                                <div class="form-check">
-                                  <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSalaried"
-                                    value="true" checked />
-                                  <label class="form-check-label fw-semibold" for="incomeSalaried">Salaried</label>
-                                </div>
-                                <div class="form-check">
-                                  <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSelf"
-                                    value="false" />
-                                  <label class="form-check-label fw-semibold" for="incomeSelf">Self Employed</label>
-                                </div>
+                              <label class="bs-label">Income Type</label>
+                              <div class="d-flex align-items-center gap-4">
+                                <label class="d-flex align-items-center gap-2">
+                                  <input class="bs-radio" type="radio" name="IsSalaried" id="incomeSalaried" value="true" checked />
+                                  <span>Salaried</span>
+                                </label>
+                                <label class="d-flex align-items-center gap-2">
+                                  <input class="bs-radio" type="radio" name="IsSalaried" id="incomeSelf" value="false" />
+                                  <span>Self Employed</span>
+                                </label>
                               </div>
                             </div>
                           </div>
@@ -1156,34 +1155,27 @@
                         <div class="section-content">
                           <div class="form-row two-col">
                             <div class="col">
-                              <div class="form-check mb-3">
-                                <input type="checkbox" class="form-check-input" id="CanSendGreetings"
-                                  name="CanSendGreetings" />
-                                <label class="form-check-label" for="CanSendGreetings">Can Send Greetings</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="CanSendGreetings">Can Send Greetings</label>
+                                <input type="checkbox" class="bs-checkbox" id="CanSendGreetings" name="CanSendGreetings" />
                               </div>
-                              <div class="form-check mb-3">
-                                <input type="checkbox" class="form-check-input" id="CanSendAssociateSpecialOffer"
-                                  name="CanSendAssociateSpecialOffer" />
-                                <label class="form-check-label" for="CanSendAssociateSpecialOffer">Can Send Associate
-                                  Special Offer</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="CanSendAssociateSpecialOffer">Can Send Associate Special Offer</label>
+                                <input type="checkbox" class="bs-checkbox" id="CanSendAssociateSpecialOffer" name="CanSendAssociateSpecialOffer" />
                               </div>
-                              <div class="form-check mb-3">
-                                <input type="checkbox" class="form-check-input" id="CanSendOurSpecialOffers"
-                                  name="CanSendOurSpecialOffers" />
-                                <label class="form-check-label" for="CanSendOurSpecialOffers">Can Send Our Special
-                                  Offers</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="CanSendOurSpecialOffers">Can Send Our Special Offers</label>
+                                <input type="checkbox" class="bs-checkbox" id="CanSendOurSpecialOffers" name="CanSendOurSpecialOffers" />
                               </div>
                             </div>
                             <div class="col">
-                              <div class="form-row checkbox-row">
-                                <input type="checkbox" class="bs-checkbox" id="eStatementRequired"
-                                  name="eStatementRequired" />
-                                <label for="eStatementRequired">Statement Online</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="eStatementRequired">Statement Online</label>
+                                <input type="checkbox" class="bs-checkbox" id="eStatementRequired" name="eStatementRequired" />
                               </div>
-                              <div class="form-row checkbox-row">
-                                <input type="checkbox" class="bs-checkbox" id="MobileAlertRequired"
-                                  name="MobileAlertRequired" />
-                                <label for="MobileAlertRequired">Mobile Alert</label>
+                              <div class="cbs-field cbs-inline mb-3">
+                                <label class="cbs-label" for="MobileAlertRequired">Mobile Alert</label>
+                                <input type="checkbox" class="bs-checkbox" id="MobileAlertRequired" name="MobileAlertRequired" />
                               </div>
                             </div>
                           </div>
@@ -1200,15 +1192,15 @@
                         <div class="section-content">
                           <div class="form-row four-col">
                             <div class="col">
-                              <div class="form-row checkbox-row">
-                                <input type="checkbox" id="blackList" name="BlackList" />
-                                <label for="blackList">Black List</label>
+                              <div class="cbs-field cbs-inline">
+                                <label class="cbs-label" for="blackList">Black List</label>
+                                <input type="checkbox" class="bs-checkbox" id="blackList" name="BlackList" />
                               </div>
                             </div>
                             <div class="col">
-                              <div class="form-row checkbox-row">
-                                <input type="checkbox" id="underLawSuit" name="UnderLawSuit" />
-                                <label for="underLawSuit">Under Law suit</label>
+                              <div class="cbs-field cbs-inline">
+                                <label class="cbs-label" for="underLawSuit">Under Law suit</label>
+                                <input type="checkbox" class="bs-checkbox" id="underLawSuit" name="UnderLawSuit" />
                               </div>
                             </div>
                             <div class="col">
@@ -1416,7 +1408,7 @@
                               <div class="section-header py-1 mb-2 bg-light border">
                                 <span class="small fw-bold px-2">ELIGIBLE PRODUCTS</span>
                               </div>
-                              <div class="table-responsive border rounded bg-white">
+                              <div class="table-responsive border rounded bg-white" data-products-container>
                                 <table class="table table-sm mb-0" data-table="products">
                                   <thead class="table-light">
                                     <tr>
@@ -1427,13 +1419,31 @@
                                   </thead>
                                   <tbody data-products-body></tbody>
                                 </table>
+                                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center px-3 py-2 border-top" data-pager="products">
+                                  <div class="small text-muted" data-pager-info>—</div>
+                                  <div class="d-flex align-items-center gap-2">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Products Pagination">
+                                      <button type="button" class="btn btn-outline-secondary" data-pager-prev disabled>Prev</button>
+                                      <button type="button" class="btn btn-outline-secondary" data-pager-next disabled>Next</button>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1">
+                                      <span class="small text-muted">Show</span>
+                                      <select class="form-select form-select-sm" style="width:auto" data-pager-size>
+                                        <option value="10">10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
                             </div>
                             <div class="col">
                               <div class="section-header py-1 mb-2 bg-light border">
                                 <span class="small fw-bold px-2">SERVICE CHANNELS</span>
                               </div>
-                              <div class="table-responsive border rounded bg-white">
+                              <div class="table-responsive border rounded bg-white" data-services-container>
                                 <table class="table table-sm mb-0" data-table="services">
                                   <thead class="table-light">
                                     <tr>
@@ -1444,6 +1454,24 @@
                                   </thead>
                                   <tbody data-services-body></tbody>
                                 </table>
+                                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center px-3 py-2 border-top" data-pager="services">
+                                  <div class="small text-muted" data-pager-info>—</div>
+                                  <div class="d-flex align-items-center gap-2">
+                                    <div class="btn-group btn-group-sm" role="group" aria-label="Services Pagination">
+                                      <button type="button" class="btn btn-outline-secondary" data-pager-prev disabled>Prev</button>
+                                      <button type="button" class="btn btn-outline-secondary" data-pager-next disabled>Next</button>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-1">
+                                      <span class="small text-muted">Show</span>
+                                      <select class="form-select form-select-sm" style="width:auto" data-pager-size>
+                                        <option value="10">10</option>
+                                        <option value="25">25</option>
+                                        <option value="50">50</option>
+                                        <option value="100">100</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           </div>
