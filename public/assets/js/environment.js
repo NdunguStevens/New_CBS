@@ -22,7 +22,8 @@
     // Temporary default until authentication/session wiring is complete
     defaultBankId: "00",
     OurBranchID: "0603",
-    defaultOurBranchId: "0101"
+    defaultOurBranchId: "0101",
+    UserID: "KAIROADMIN",
   };
 
   // ============================

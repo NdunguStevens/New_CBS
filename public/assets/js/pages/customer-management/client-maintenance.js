@@ -1683,13 +1683,19 @@
         return;
       }
 
+      // Determine if checkboxes should be disabled (View/Supervise mode or Add mode without client type)
+      const lockModes = ["View", "Supervise"];
+      const shouldLock = lockModes.includes(this.state.pageFunction);
+      const isAddModeWithoutType = this.state.pageFunction === "Add" && !this.state.clientTypeSelected;
+      const disableCheckboxes = shouldLock || isAddModeWithoutType;
+
       pageData.items.forEach((product) => {
         const key = `${product.productTypeId || ""}::${product.id || ""}`;
         const row = document.createElement("tr");
         row.innerHTML = `
         <td>${product.serialNo}</td>
         <td class="text-center">
-          <input type="checkbox" class="bs-checkbox" data-product-checkbox data-product-key="${key}" ${product.isSelected ? "checked" : ""} />
+          <input type="checkbox" class="bs-checkbox" data-product-checkbox data-product-key="${key}" ${product.isSelected ? "checked" : ""} ${disableCheckboxes ? "disabled" : ""} />
         </td>
         <td>${product.description}</td>
         <td>${product.productTypeLabel || product.productTypeId || "-"}</td>
@@ -1712,6 +1718,12 @@
         return;
       }
 
+      // Determine if checkboxes should be disabled (View/Supervise mode or Add mode without client type)
+      const lockModes = ["View", "Supervise"];
+      const shouldLock = lockModes.includes(this.state.pageFunction);
+      const isAddModeWithoutType = this.state.pageFunction === "Add" && !this.state.clientTypeSelected;
+      const disableCheckboxes = shouldLock || isAddModeWithoutType;
+
       pageData.items.forEach((service, index) => {
         const serviceLabel = service?.code || service?.SubCodeID || service?.id || "-";
         const categoryLabel = service?.description || service?.Description || service?.category || service?.typeId || "-";
@@ -1719,8 +1731,7 @@
         row.dataset.index = String(index);
         row.innerHTML = `
         <td class="text-center">
-          <input type="checkbox" class="bs-checkbox" data-service-checkbox data-service-id="${service.id}" ${service.status ? "checked" : ""
-          } />
+          <input type="checkbox" class="bs-checkbox" data-service-checkbox data-service-id="${service.id}" ${service.status ? "checked" : ""} ${disableCheckboxes ? "disabled" : ""} />
         </td>
         <td>${serviceLabel}</td>
         <td>${categoryLabel}</td>
@@ -1773,13 +1784,13 @@
             const row = event.target.closest('tr');
             if (row) {
               checkbox = row.querySelector('[data-service-checkbox]');
-              // If clicking on row (not checkbox), toggle the checkbox
-              if (checkbox && event.target !== checkbox) {
+              // If clicking on row (not checkbox), toggle the checkbox only if not disabled
+              if (checkbox && event.target !== checkbox && !checkbox.disabled) {
                 checkbox.checked = !checkbox.checked;
               }
             }
           }
-          if (!checkbox) return;
+          if (!checkbox || checkbox.disabled) return;
           const serviceId = checkbox.dataset.serviceId;
           const isChecked = checkbox.checked;
           const target = (this.services || []).find((service) => service.id === serviceId);
@@ -1802,13 +1813,13 @@
             const row = event.target.closest('tr');
             if (row) {
               checkbox = row.querySelector('[data-product-checkbox]');
-              // If clicking on row (not checkbox), toggle the checkbox
-              if (checkbox && event.target !== checkbox) {
+              // If clicking on row (not checkbox), toggle the checkbox only if not disabled
+              if (checkbox && event.target !== checkbox && !checkbox.disabled) {
                 checkbox.checked = !checkbox.checked;
               }
             }
           }
-          if (!checkbox) return;
+          if (!checkbox || checkbox.disabled) return;
           const key = checkbox.dataset.productKey || "";
           const target = (this.products || []).find((product) => `${product.productTypeId || ""}::${product.id || ""}` === key);
           if (target) {
@@ -3680,6 +3691,18 @@
 
       // File button - trigger hidden file input
       root.querySelector("[data-photo-action='file']")?.addEventListener("click", () => {
+        // Block in View/Supervise mode
+        const lockModes = ["View", "Supervise"];
+        if (lockModes.includes(this.state.pageFunction)) {
+          this.showToast("Cannot select files in View mode.", "warning");
+          return;
+        }
+        // Require image type selection first
+        const imageTypeSelect = root.querySelector("#imageType");
+        if (!imageTypeSelect?.value) {
+          this.showToast("Please select an image type first.", "warning");
+          return;
+        }
         fileInput?.click();
       });
 
@@ -3693,6 +3716,18 @@
 
       // Capture button - start camera
       root.querySelector("[data-photo-action='capture']")?.addEventListener("click", () => {
+        // Block in View/Supervise mode
+        const lockModes = ["View", "Supervise"];
+        if (lockModes.includes(this.state.pageFunction)) {
+          this.showToast("Cannot capture images in View mode.", "warning");
+          return;
+        }
+        // Require image type selection first
+        const imageTypeSelect = root.querySelector("#imageType");
+        if (!imageTypeSelect?.value) {
+          this.showToast("Please select an image type first.", "warning");
+          return;
+        }
         this.startCamera();
       });
 
@@ -3708,11 +3743,22 @@
 
       // Upload button
       root.querySelector("[data-photo-action='upload']")?.addEventListener("click", () => {
+        // Block in View/Supervise mode
+        const lockModes = ["View", "Supervise"];
+        if (lockModes.includes(this.state.pageFunction)) {
+          this.showToast("Cannot upload images in View mode.", "warning");
+          return;
+        }
         this.uploadPhotoSignature();
       });
 
       // Clear button
       root.querySelector("[data-photo-action='clear']")?.addEventListener("click", () => {
+        // Block in View/Supervise mode
+        const lockModes = ["View", "Supervise"];
+        if (lockModes.includes(this.state.pageFunction)) {
+          return;
+        }
         this.clearPhotoSignatureForm();
       });
 
@@ -3732,6 +3778,12 @@
           return;
         }
         if (event.target.closest("[data-action='delete']")) {
+          // Block delete in View/Supervise mode
+          const lockModes = ["View", "Supervise"];
+          if (lockModes.includes(this.state.pageFunction)) {
+            this.showToast("Cannot delete images in View mode.", "warning");
+            return;
+          }
           this.deletePhotoSignature(index);
           return;
         }
@@ -3902,17 +3954,21 @@
 
       const clientId = this.form.elements.ClientID?.value?.trim() || "";
       const file = this.state.photoSignature.selectedFile;
+      const createdBy = window.Environment?.UserID || window.Environment?.UserId || "";
+      const requestId = this.getOrCreateStepperRequestId();
 
       try {
         this.showToast("Uploading image...", "info");
 
         const result = await TempImageService.uploadTempImage({
+          RequestID: requestId,
           ImageTypeID: imageType,
           File: file,
           Description: file.name,
           ClientID: clientId,
           TempClientID: clientId || "",
-          OurBranchID: window.Environment?.OurBranchID || ""
+          OurBranchID: window.Environment?.OurBranchID || "",
+          CreatedBy: createdBy
         });
 
         if (result.success) {
