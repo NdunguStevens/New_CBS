@@ -81,7 +81,7 @@
             </div>
             <div class="section-content" data-section-content>
               <div class="form-row">
-                <label class="label-blue">Officer ID</label>
+                <label class="label-blue" style="font-weight: 700;">Officer ID <span style="color: #dc3545;">*</span></label>
                 <div class="kairo-user-control" data-kairo-user-control>
                   <input type="text" id="OfficerId" class="kairo-user-control__id" aria-label="Officer ID" data-always-enabled>
                   <input type="text" id="OfficerName" class="kairo-user-control__name" aria-label="Officer Name" placeholder="Officer Name" readonly>
@@ -92,7 +92,7 @@
               </div>
 
               <div class="form-row">
-                <label class="label-blue">Client ID</label>
+                <label class="label-blue" style="font-weight: 700;">Client ID <span style="color: #dc3545;">*</span></label>
                 <div class="kairo-client-control" data-kairo-client-control>
                   <input type="text" id="ClientId" class="kairo-client-control__id" aria-label="Client ID">
                   <input type="text" id="ClientName" class="kairo-client-control__name" aria-label="Client Name" placeholder="Client Name" readonly>
@@ -115,11 +115,11 @@
             <div class="section-content" data-section-content>
               <div class="form-row two-col">
                 <div class="col">
-                  <label class="label-blue">Joined On</label>
+                  <label class="label-blue" style="font-weight: 700;">Joined On <span style="color: #dc3545;">*</span></label>
                   <input type="text" id="JoinedOn" class="bs-input-text" placeholder="YYYY-MM-DD" data-date-picker>
                 </div>
                 <div class="col">
-                  <label class="label-blue">Designation</label>
+                  <label class="label-blue" style="font-weight: 700;">Designation <span style="color: #dc3545;">*</span></label>
                   <select id="Designation" class="bs-select">
                     <option value="">--Select--</option>
                   </select>
@@ -127,7 +127,7 @@
               </div>
 
               <div class="form-row">
-                <label class="label-blue">Base Branch</label>
+                <label class="label-blue" style="font-weight: 700;">Base Branch <span style="color: #dc3545;">*</span></label>
                 <div class="kairo-branch-control" data-kairo-branch-control>
                   <input type="text" id="BaseBranch" class="kairo-branch-control__id" aria-label="Base Branch ID">
                   <input type="text" id="BaseBranchName" class="kairo-branch-control__name" aria-label="Base Branch Name" placeholder="Branch Name" readonly>
@@ -356,10 +356,10 @@
           <button type="button" class="btn-action" data-shell-mode="View">
             <i class="bi bi-eye me-1"></i>View
           </button>
-          <button type="button" class="btn-action" data-shell-mode="Add">
+          <button type="button" class="btn-action" data-shell-mode="Add" disabled>
             <i class="bi bi-plus me-1"></i>Add
           </button>
-          <button type="button" class="btn-action" data-shell-mode="Update">
+          <button type="button" class="btn-action" data-shell-mode="Update" disabled>
             <i class="bi bi-pencil me-1"></i>Edit
           </button>
           <button type="button" class="btn-action" data-om-action="delete" disabled>
@@ -368,7 +368,7 @@
           <button type="button" class="btn-action" data-om-action="save" disabled>
             <i class="bi bi-check me-1"></i>Save
           </button>
-          <button type="button" class="btn-action" data-om-action="cancel">
+          <button type="button" class="btn-action" data-om-action="cancel" disabled>
             <i class="bi bi-x me-1"></i>Cancel
           </button>
         </div>
@@ -394,80 +394,57 @@
   <!-- Lookup Modals (Reusing Account Maintenance structure) -->
   <!-- Officer Lookup Modal -->
   <div class="modal fade" id="officerLookupModal" tabindex="-1" aria-labelledby="officerLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-          <div>
-            <p class="mb-0 small">Officers Maintenance</p>
-            <h5 class="modal-title" id="officerLookupModalLabel">Find Officer</h5>
-          </div>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" id="officerSearchRefresh" aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius: 6px; overflow: hidden; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.25);">
+        <!-- Header -->
+        <div class="modal-header" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); border: none; padding: 12px 20px;">
+          <h5 class="modal-title" id="officerLookupModalLabel" style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Find Officer</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" id="officerLookupForm">
-            <div class="col-md-4">
-              <label class="form-label">Officer ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="officerSearchModeId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="officerSearchId" placeholder="e.g. OF00092" />
+        <!-- Filter Section -->
+        <div class="modal-body" style="padding: 16px 20px; border-bottom: 1px solid #e0e0e0;">
+          <form id="officerLookupForm">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Officer ID</label>
+                <input type="text" id="officerSearchId" class="form-control form-control-sm" placeholder="Enter Officer ID" />
+                <input type="hidden" id="officerSearchModeId" value="Like" />
+              </div>
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Officer Name</label>
+                <input type="text" id="officerSearchName" class="form-control form-control-sm" placeholder="Enter Officer Name" />
+                <input type="hidden" id="officerSearchModeName" value="Like" />
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Officer Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="officerSearchModeName">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="officerSearchName" placeholder="Officer name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="officerSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
-              <button type="submit" class="btn btn-primary btn-sm" id="officerSearchSubmit">
-                <i class="bi bi-search"></i> Search
-              </button>
+            <div style="text-align: center; margin-top: 16px;">
+              <button type="submit" id="officerSearchSubmit" style="padding: 6px 32px; background: #e0e0e0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500;">Search</button>
             </div>
           </form>
-
-          <div class="position-relative" style="min-height: 300px;">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Officer ID</th>
-                    <th scope="col">Officer Name</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="officerSearchResults"></tbody>
-              </table>
-            </div>
-            <div id="officerSearchEmpty" class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query officers.
-            </div>
-            <div id="officerSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
+        </div>
+        <!-- Results Section -->
+        <div style="flex: 1; overflow-y: auto; max-height: 350px;">
+          <table class="table table-sm table-hover align-middle mb-0" style="border-collapse: collapse;">
+            <thead style="background: linear-gradient(90deg, #4a90c2 0%, #3a7cb0 100%); position: sticky; top: 0; z-index: 1;">
+              <tr>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none; width: 50px;">#</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Officer ID</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Officer Name</th>
+              </tr>
+            </thead>
+            <tbody id="officerSearchResults"></tbody>
+          </table>
+          <div id="officerSearchEmpty" class="text-center py-5 text-muted">
+            Enter at least one filter above and click Search to query officers.
+          </div>
+          <div id="officerSearchLoading" class="d-none text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            <i class="bi bi-x-lg me-1"></i>Close
-          </button>
+        <!-- Footer -->
+        <div class="modal-footer" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); border: none; padding: 10px 20px; justify-content: center;">
+          <button type="button" data-bs-dismiss="modal" style="padding: 6px 32px; background: #e0e0e0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500;">OK</button>
         </div>
       </div>
     </div>
@@ -475,80 +452,57 @@
 
   <!-- Client Lookup Modal -->
   <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-          <div>
-            <p class="mb-0 small">Officers Maintenance</p>
-            <h5 class="modal-title" id="clientLookupModalLabel">Find Client</h5>
-          </div>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" id="clientSearchRefresh" aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius: 6px; overflow: hidden; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.25);">
+        <!-- Header -->
+        <div class="modal-header" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); border: none; padding: 12px 20px;">
+          <h5 class="modal-title" id="clientLookupModalLabel" style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Find Client</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" id="clientLookupForm">
-            <div class="col-md-4">
-              <label class="form-label">Client ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="clientSearchModeId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="clientSearchId" placeholder="e.g. CSK00092" />
+        <!-- Filter Section -->
+        <div class="modal-body" style="padding: 16px 20px; border-bottom: 1px solid #e0e0e0;">
+          <form id="clientLookupForm">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Client ID</label>
+                <input type="text" id="clientSearchId" class="form-control form-control-sm" placeholder="Enter Client ID" />
+                <input type="hidden" id="clientSearchModeId" value="Like" />
+              </div>
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Client Name</label>
+                <input type="text" id="clientSearchName" class="form-control form-control-sm" placeholder="Enter Client Name" />
+                <input type="hidden" id="clientSearchModeName" value="Like" />
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Client Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="clientSearchModeName">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="clientSearchName" placeholder="Client name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="clientSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
-              <button type="submit" class="btn btn-primary btn-sm" id="clientSearchSubmit">
-                <i class="bi bi-search"></i> Search
-              </button>
+            <div style="text-align: center; margin-top: 16px;">
+              <button type="submit" id="clientSearchSubmit" style="padding: 6px 32px; background: #e0e0e0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500;">Search</button>
             </div>
           </form>
-
-          <div class="position-relative" style="min-height: 300px;">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Client ID</th>
-                    <th scope="col">Client Name</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="clientSearchResults"></tbody>
-              </table>
-            </div>
-            <div id="clientSearchEmpty" class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query clients.
-            </div>
-            <div id="clientSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
+        </div>
+        <!-- Results Section -->
+        <div style="flex: 1; overflow-y: auto; max-height: 350px;">
+          <table class="table table-sm table-hover align-middle mb-0" style="border-collapse: collapse;">
+            <thead style="background: linear-gradient(90deg, #4a90c2 0%, #3a7cb0 100%); position: sticky; top: 0; z-index: 1;">
+              <tr>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none; width: 50px;">#</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Client ID</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Client Name</th>
+              </tr>
+            </thead>
+            <tbody id="clientSearchResults"></tbody>
+          </table>
+          <div id="clientSearchEmpty" class="text-center py-5 text-muted">
+            Enter at least one filter above and click Search to query clients.
+          </div>
+          <div id="clientSearchLoading" class="d-none text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            <i class="bi bi-x-lg me-1"></i>Close
-          </button>
+        <!-- Footer -->
+        <div class="modal-footer" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); border: none; padding: 10px 20px; justify-content: center;">
+          <button type="button" data-bs-dismiss="modal" style="padding: 6px 32px; background: #e0e0e0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500;">OK</button>
         </div>
       </div>
     </div>
@@ -556,80 +510,58 @@
 
   <!-- Branch Lookup Modal -->
   <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-          <div>
-            <p class="mb-0 small">Officers Maintenance</p>
-            <h5 class="modal-title" id="branchLookupModalLabel">Find Branch</h5>
-          </div>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" id="branchSearchRefresh" aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius: 6px; overflow: hidden; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.25);">
+        <!-- Header -->
+        <div class="modal-header" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); border: none; padding: 12px 20px;">
+          <h5 class="modal-title" id="branchLookupModalLabel" style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Find Branch</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" id="branchLookupForm">
-            <div class="col-md-4">
-              <label class="form-label">Branch ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="branchSearchModeId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="branchSearchId" placeholder="e.g. 0101" />
+        <!-- Filter Section -->
+        <div class="modal-body" style="padding: 16px 20px; border-bottom: 1px solid #e0e0e0;">
+          <form id="branchLookupForm">
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Branch ID</label>
+                <input type="text" id="branchSearchId" class="form-control form-control-sm" placeholder="Enter Branch ID" />
+                <input type="hidden" id="branchSearchModeId" value="Like" />
+              </div>
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Branch Name</label>
+                <input type="text" id="branchSearchName" class="form-control form-control-sm" placeholder="Enter Branch Name" />
+                <input type="hidden" id="branchSearchModeName" value="Like" />
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Branch Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="branchSearchModeName">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="branchSearchName" placeholder="Branch name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="branchSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
-              <button type="submit" class="btn btn-primary btn-sm" id="branchSearchSubmit">
-                <i class="bi bi-search"></i> Search
-              </button>
+            <!-- Centered Search Button -->
+            <div style="text-align: center; margin-top: 16px;">
+              <button type="submit" id="branchSearchSubmit" style="padding: 6px 32px; background: #e0e0e0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500;">Search</button>
             </div>
           </form>
-
-          <div class="position-relative" style="min-height: 300px;">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Branch ID</th>
-                    <th scope="col">Branch Name</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="branchSearchResults"></tbody>
-              </table>
-            </div>
-            <div id="branchSearchEmpty" class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query branches.
-            </div>
-            <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
+        </div>
+        <!-- Results Section -->
+        <div style="flex: 1; overflow-y: auto; max-height: 350px;">
+          <table class="table table-sm table-hover align-middle mb-0" style="border-collapse: collapse;">
+            <thead style="background: linear-gradient(90deg, #4a90c2 0%, #3a7cb0 100%); position: sticky; top: 0; z-index: 1;">
+              <tr>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none; width: 50px;">#</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Branch ID</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Branch Name</th>
+              </tr>
+            </thead>
+            <tbody id="branchSearchResults"></tbody>
+          </table>
+          <div id="branchSearchEmpty" class="text-center py-5 text-muted">
+            Enter at least one filter above and click Search to query branches.
+          </div>
+          <div id="branchSearchLoading" class="d-none text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            <i class="bi bi-x-lg me-1"></i>Close
-          </button>
+        <!-- Footer -->
+        <div class="modal-footer" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); border: none; padding: 10px 20px; justify-content: center;">
+          <button type="button" data-bs-dismiss="modal" style="padding: 6px 32px; background: #e0e0e0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500;">OK</button>
         </div>
       </div>
     </div>
@@ -637,80 +569,63 @@
 
   <!-- Account Lookup Modal -->
   <div class="modal fade" id="accountLookupModal" tabindex="-1" aria-labelledby="accountLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-          <div>
-            <p class="mb-0 small">Officers Maintenance</p>
-            <h5 class="modal-title" id="accountLookupModalLabel">Find Account</h5>
-          </div>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" id="accountSearchRefresh" aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content" style="border-radius: 6px; overflow: hidden; border: none; box-shadow: 0 4px 20px rgba(0,0,0,0.25);">
+        <!-- Header -->
+        <div class="modal-header" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); border: none; padding: 12px 20px;">
+          <h5 class="modal-title" id="accountLookupModalLabel" style="color: #fff; font-weight: 600; font-size: 16px; margin: 0;">Find Account</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" id="accountLookupForm">
-            <div class="col-md-4">
-              <label class="form-label">Account ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="accountSearchModeId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="accountSearchId" placeholder="e.g. 001000001" />
+        <!-- Filter Section -->
+        <div class="modal-body" style="padding: 16px 20px; border-bottom: 1px solid #e0e0e0;">
+          <form id="accountLookupForm">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Account ID</label>
+                <input type="text" id="accountSearchId" class="form-control form-control-sm" placeholder="Enter Account ID" />
+                <input type="hidden" id="accountSearchModeId" value="Like" />
+              </div>
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Account Name</label>
+                <input type="text" id="accountSearchName" class="form-control form-control-sm" placeholder="Enter Account Name" />
+                <input type="hidden" id="accountSearchModeName" value="Like" />
+              </div>
+              <div>
+                <label style="font-size: 12px; font-weight: 500; color: #333; margin-bottom: 6px; display: block;">Client Name</label>
+                <input type="text" id="accountSearchClient" class="form-control form-control-sm" placeholder="Enter Client Name" />
+                <input type="hidden" id="accountSearchModeClient" value="Like" />
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Account Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="accountSearchModeName">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="accountSearchName" placeholder="Account name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="accountSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
-              <button type="submit" class="btn btn-primary btn-sm" id="accountSearchSubmit">
-                <i class="bi bi-search"></i> Search
-              </button>
+            <div style="text-align: center; margin-top: 16px;">
+              <button type="submit" id="accountSearchSubmit" style="padding: 6px 32px; background: #e0e0e0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500;">Search</button>
             </div>
           </form>
-
-          <div class="position-relative" style="min-height: 300px;">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Account ID</th>
-                    <th scope="col">Account Name</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="accountSearchResults"></tbody>
-              </table>
-            </div>
-            <div id="accountSearchEmpty" class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query accounts.
-            </div>
-            <div id="accountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
+        </div>
+        <!-- Results Section -->
+        <div style="flex: 1; overflow-y: auto; max-height: 350px;">
+          <table class="table table-sm table-hover align-middle mb-0" style="border-collapse: collapse;">
+            <thead style="background: linear-gradient(90deg, #4a90c2 0%, #3a7cb0 100%); position: sticky; top: 0; z-index: 1;">
+              <tr>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none; width: 50px;">#</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Account ID</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Account Name</th>
+                <th style="color: #fff; font-weight: 600; padding: 10px 12px; border: none;">Client Name</th>
+              </tr>
+            </thead>
+            <tbody id="accountSearchResults"></tbody>
+          </table>
+          <div id="accountSearchEmpty" class="text-center py-5 text-muted">
+            Enter at least one filter above and click Search to query accounts.
+          </div>
+          <div id="accountSearchLoading" class="d-none text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
-        <div class="modal-footer">
-          <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            <i class="bi bi-x-lg me-1"></i>Close
-          </button>
+        <!-- Footer -->
+        <div class="modal-footer" style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%); border: none; padding: 10px 20px; justify-content: center;">
+          <button type="button" data-bs-dismiss="modal" style="padding: 6px 32px; background: #e0e0e0; border: 1px solid #999; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 500;">OK</button>
         </div>
       </div>
     </div>
