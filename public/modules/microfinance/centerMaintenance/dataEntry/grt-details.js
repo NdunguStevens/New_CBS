@@ -130,8 +130,8 @@
    * Get button element by action name
    */
   function getButton(action) {
-    return document.querySelector(`[data-mcn-de-action="${action}"]`) ||
-           document.querySelector(`[data-cu-${action}]`);
+    return document.querySelector(`[data-action="${action}"]`) ||
+           document.querySelector(`[data-mcn-de-action="${action}"]`);
   }
 
   /**
@@ -141,12 +141,32 @@
     const states = buttonStates[currentState];
     if (!states) return;
 
+    // Remove active class from all action buttons
+    document.querySelectorAll('.btn-action').forEach(btn => {
+      btn.classList.remove('active');
+    });
+
+    // Update enabled/disabled state
     Object.entries(states).forEach(([action, enabled]) => {
       const btn = getButton(action);
       if (btn) {
         btn.disabled = !enabled;
       }
     });
+
+    // Add active class to indicate current mode
+    if (currentState === ActionState.VIEW) {
+      const viewBtn = getButton('view');
+      if (viewBtn) viewBtn.classList.add('active');
+    } else if (currentState === ActionState.ADD) {
+      const addBtn = getButton('add');
+      if (addBtn) addBtn.classList.add('active');
+    } else if (currentState === ActionState.EDIT) {
+      const editBtn = getButton('edit');
+      if (editBtn) editBtn.classList.add('active');
+    }
+
+    console.log('[GRT Details] Button states updated - Mode:', currentState);
   }
 
   /**
@@ -174,11 +194,12 @@
    * @param {boolean} isEditState - Whether we're in EDIT state (only specific fields editable)
    */
   function setFieldsReadonly(readonly, isInitialState = false, isEditState = false) {
-    const inputs = document.querySelectorAll('.cu-top-box input, .cu-top-box select, .cu-top-box textarea');
+    const inputs = document.querySelectorAll('.form-section input, .form-section select, .form-section textarea');
     inputs.forEach(input => {
       const isKeyField = keyLookupFields.includes(input.id);
       const isEditableInEdit = editableInEditMode.includes(input.id);
       const isSelectOrTextarea = input.tagName === 'SELECT' || input.tagName === 'TEXTAREA';
+      const hasFlatpickr = input._flatpickr;
       
       if (readonly) {
         // In INITIAL state, keep key lookup fields editable
@@ -193,6 +214,18 @@
           } else {
             input.setAttribute('readonly', '');
           }
+          // Disable Flatpickr calendar
+          if (hasFlatpickr) {
+            try {
+              input._flatpickr.set('clickOpens', false);
+              input._flatpickr.set('allowInput', false);
+              if (input._flatpickr.altInput) {
+                input._flatpickr.altInput.setAttribute('readonly', '');
+              }
+            } catch (e) {
+              console.warn('[GRT Details] Error disabling Flatpickr:', e);
+            }
+          }
         }
       } else if (isEditState) {
         // In EDIT state, only allow editing specific fields
@@ -201,11 +234,35 @@
           if (isSelectOrTextarea) {
             input.disabled = false;
           }
+          // Enable Flatpickr calendar for editable date fields
+          if (hasFlatpickr) {
+            try {
+              input._flatpickr.set('clickOpens', true);
+              input._flatpickr.set('allowInput', true);
+              if (input._flatpickr.altInput) {
+                input._flatpickr.altInput.removeAttribute('readonly');
+              }
+            } catch (e) {
+              console.warn('[GRT Details] Error enabling Flatpickr:', e);
+            }
+          }
         } else {
           if (isSelectOrTextarea) {
             input.disabled = true;
           } else {
             input.setAttribute('readonly', '');
+          }
+          // Disable Flatpickr calendar for non-editable date fields
+          if (hasFlatpickr) {
+            try {
+              input._flatpickr.set('clickOpens', false);
+              input._flatpickr.set('allowInput', false);
+              if (input._flatpickr.altInput) {
+                input._flatpickr.altInput.setAttribute('readonly', '');
+              }
+            } catch (e) {
+              console.warn('[GRT Details] Error disabling Flatpickr:', e);
+            }
           }
         }
       } else {
@@ -215,41 +272,82 @@
           if (isSelectOrTextarea) {
             input.disabled = false;
           }
+          // Enable Flatpickr calendar
+          if (hasFlatpickr) {
+            try {
+              input._flatpickr.set('clickOpens', true);
+              input._flatpickr.set('allowInput', true);
+              if (input._flatpickr.altInput) {
+                input._flatpickr.altInput.removeAttribute('readonly');
+              }
+            } catch (e) {
+              console.warn('[GRT Details] Error enabling Flatpickr:', e);
+            }
+          }
         }
       }
     });
   }
 
+  // ---------------------------------------------------------------------------
+  // Toast helpers (aligned with Center Maintenance system)
+  // ---------------------------------------------------------------------------
+
+  function ensureToastContainer() {
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (el) return el;
+
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function showToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+    const container = ensureToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast kairo-toast--${variant}`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const body = document.createElement('div');
+    body.className = 'kairo-toast__body';
+    body.textContent = String(message || '');
+
+    toast.appendChild(body);
+    container.appendChild(toast);
+
+    const remove = () => {
+      toast.classList.remove('is-show');
+      toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+      setTimeout(() => toast.remove(), 300);
+    };
+
+    setTimeout(() => toast.classList.add('is-show'), 0);
+    if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+  }
+
+  function showSystemToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+    const container = ensureToastContainer();
+    const existingToasts = container.querySelectorAll('.kairo-toast');
+    existingToasts.forEach(t => t.remove());
+    showToast(message, { title, variant, timeoutMs });
+  }
+
   /**
-   * Show snackbar message
+   * Show snackbar/toast message (backwards compatible wrapper)
    */
   function showSnackbar(message, type = 'info') {
-    const snackbar = document.getElementById('snackbar');
-    if (!snackbar) return;
-
-    snackbar.textContent = message;
-    snackbar.className = 'snackbar show';
-
-    // Add color based on type
-    switch (type) {
-      case 'error':
-        snackbar.style.backgroundColor = '#dc3545';
-        break;
-      case 'warning':
-        snackbar.style.backgroundColor = '#ffc107';
-        snackbar.style.color = '#333';
-        break;
-      case 'success':
-        snackbar.style.backgroundColor = '#28a745';
-        break;
-      default:
-        snackbar.style.backgroundColor = '#333';
-        snackbar.style.color = '#fff';
-    }
-
-    setTimeout(() => {
-      snackbar.className = snackbar.className.replace('show', '');
-    }, 3000);
+    console.log('[GRT Details] showSnackbar:', type, message);
+    let variant = 'info';
+    if (type === 'success') variant = 'success';
+    else if (type === 'error' || type === 'danger') variant = 'danger';
+    else if (type === 'warning') variant = 'warning';
+    showSystemToast(message, { title: 'Notice', variant });
   }
 
   /**
@@ -351,7 +449,7 @@
         GroupID: groupId,
         LoanSchemeID: schemeId,
         LoanCycleNo: parseInt(loanCycleNo) || 0,
-        RefNo: undefined,
+        RefNo: refNo,
         OperatorID: 'CSADM',
         Direction: 0,
         DirectionType: ''
@@ -440,9 +538,57 @@
   function formatDateForInput(isoDate) {
     if (!isoDate) return '';
     // Handle ISO format like "2025-08-29T00:00:00"
-    const date = new Date(isoDate);
-    if (isNaN(date.getTime())) return '';
-    return date.toISOString().split('T')[0];
+    try {
+      if (isoDate.includes('T')) {
+        const datePart = isoDate.split('T')[0];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+          return datePart;
+        }
+      }
+      if (/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+        return isoDate;
+      }
+      const date = new Date(isoDate);
+      if (isNaN(date.getTime())) return '';
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    } catch (e) {
+      console.warn('[GRT Details] Error parsing date:', isoDate, e);
+      return '';
+    }
+  }
+
+  /**
+   * Sets a date input value and forces a visual update.
+   * Handles Flatpickr instances if present.
+   * @param {HTMLInputElement} inputEl - The date input element
+   * @param {string} dateValue - Date in YYYY-MM-DD format
+   */
+  function setDateInputValue(inputEl, dateValue) {
+    if (!inputEl) return;
+    
+    const formattedDate = formatDateForInput(dateValue);
+    
+    // If Flatpickr is attached, use its API
+    if (inputEl._flatpickr) {
+      try {
+        if (formattedDate) {
+          inputEl._flatpickr.setDate(formattedDate, true, 'Y-m-d');
+        } else {
+          inputEl._flatpickr.clear();
+        }
+        return;
+      } catch (e) {
+        console.warn('[GRT Details] Error setting Flatpickr date:', e);
+      }
+    }
+    
+    // Fallback for native inputs or if Flatpickr isn't ready yet
+    inputEl.value = formattedDate;
+    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   /**
@@ -462,12 +608,12 @@
     document.getElementById('LoanCycleNo').value = details.LoanCycleNo || '';
     document.getElementById('ReferenceNo').value = details.RefNo || '';
     
-    // Date fields - format for date input
-    document.getElementById('GroupDisbursementDate').value = formatDateForInput(details.DisbursementDate);
-    document.getElementById('ValueDate').value = formatDateForInput(details.ValueDate);
-    document.getElementById('InstallmentStartDate').value = formatDateForInput(details.InstallmentStartDate);
-    document.getElementById('GrtExpiryDate').value = formatDateForInput(details.GRTExpiryDate);
-    document.getElementById('GrtDate').value = formatDateForInput(details.GRTDate);
+    // Date fields - use setDateInputValue for Flatpickr compatibility
+    setDateInputValue(document.getElementById('GroupDisbursementDate'), details.DisbursementDate);
+    setDateInputValue(document.getElementById('ValueDate'), details.ValueDate);
+    setDateInputValue(document.getElementById('InstallmentStartDate'), details.InstallmentStartDate);
+    setDateInputValue(document.getElementById('GrtExpiryDate'), details.GRTExpiryDate);
+    setDateInputValue(document.getElementById('GrtDate'), details.GRTDate);
     
     // Time and amount fields
     document.getElementById('GroupDisbursementTime').value = details.DisbursementTime || '';
@@ -480,12 +626,21 @@
 
     // Behind The Scene fields
     document.getElementById('GrtStatus').value = details.GRTStatus || details.GRTStatusID || '';
-    document.getElementById('CreatedBy').value = details.CreatedBy || '';
-    document.getElementById('ModifiedBy').value = details.ModifiedBy || '';
-    document.getElementById('SupervisedBy').value = details.SupervisedBy || '';
-    document.getElementById('CreatedOn').value = formatDateForInput(details.CreatedOn);
-    document.getElementById('ModifiedOn').value = formatDateForInput(details.ModifiedOn);
-    document.getElementById('SupervisedOn').value = formatDateForInput(details.SupervisedOn);
+    
+    // Audit fields are spans, use textContent
+    const createdBy = document.getElementById('CreatedBy');
+    const modifiedBy = document.getElementById('ModifiedBy');
+    const supervisedBy = document.getElementById('SupervisedBy');
+    const createdOn = document.getElementById('CreatedOn');
+    const modifiedOn = document.getElementById('ModifiedOn');
+    const supervisedOn = document.getElementById('SupervisedOn');
+    
+    if (createdBy) createdBy.textContent = details.CreatedBy || '-';
+    if (modifiedBy) modifiedBy.textContent = details.ModifiedBy || '-';
+    if (supervisedBy) supervisedBy.textContent = details.SupervisedBy || '-';
+    if (createdOn) createdOn.textContent = details.CreatedOn ? formatDateForInput(details.CreatedOn) : '-';
+    if (modifiedOn) modifiedOn.textContent = details.ModifiedOn ? formatDateForInput(details.ModifiedOn) : '-';
+    if (supervisedOn) supervisedOn.textContent = details.SupervisedOn ? formatDateForInput(details.SupervisedOn) : '-';
 
     console.log('[GRT Details] Form populated with data from Details02');
     console.log('[GRT Details] Details01 metadata:', details01);
@@ -499,6 +654,7 @@
     updateButtonStates();
     setFieldsReadonly(false);
     // Don't clear form - keep entered values
+    showInfo('Add mode - enter GRT details');
     console.log('[GRT Details] Add mode activated');
   }
 
@@ -509,6 +665,7 @@
     currentState = ActionState.EDIT;
     updateButtonStates();
     setFieldsReadonly(false, false, true); // Pass true for isEditState to restrict editable fields
+    showInfo('Edit mode - modify editable fields');
     console.log('[GRT Details] Edit mode activated - only date/time fields are editable');
   }
 
@@ -584,11 +741,6 @@
         // Clear form and reset to initial state
         clearForm();
         
-        // Also clear the Behind The Scene fields
-        document.querySelectorAll('.cu-bts input').forEach(input => {
-          input.value = '';
-        });
-        
         // Reset to initial state
         currentState = ActionState.INITIAL;
         updateButtonStates();
@@ -651,11 +803,11 @@
         GRTExpiryDate: document.getElementById('GrtExpiryDate')?.value || null,
         ValueDate: document.getElementById('ValueDate')?.value || null,
         Remarks: document.getElementById('Remarks')?.value || '',
-        CreatedOn: document.getElementById('CreatedOn')?.value || null,
-        CreatedBy: document.getElementById('CreatedBy')?.value || 'CSADM',
+        CreatedOn: document.getElementById('CreatedOn')?.textContent !== '-' ? document.getElementById('CreatedOn')?.textContent : null,
+        CreatedBy: document.getElementById('CreatedBy')?.textContent !== '-' ? document.getElementById('CreatedBy')?.textContent : 'CSADM',
         ModifiedOn: new Date().toISOString().split('T')[0],
         ModifiedBy: 'CSADM',
-        SupervisedBy: document.getElementById('SupervisedBy')?.value || '',
+        SupervisedBy: document.getElementById('SupervisedBy')?.textContent !== '-' ? document.getElementById('SupervisedBy')?.textContent : '',
         // UpdateCount: 1 for ADD, fetched value for EDIT
         UpdateCount: currentState === ActionState.ADD ? 1 : fetchedUpdateCount
       };
@@ -677,11 +829,6 @@
         
         // Clear form and reset to initial state
         clearForm();
-        
-        // Also clear the Behind The Scene fields
-        document.querySelectorAll('.cu-bts input').forEach(input => {
-          input.value = '';
-        });
         
         // Reset to initial state
         currentState = ActionState.INITIAL;
@@ -721,6 +868,7 @@
     // Focus on Scheme ID field for user convenience
     document.getElementById('SchemeId')?.focus();
     
+    showInfo('Operation cancelled');
     console.log('[GRT Details] Cancel action - form cleared and returned to initial state');
   }
 
@@ -739,16 +887,29 @@
    * Clear form fields
    */
   function clearForm() {
-    const inputs = document.querySelectorAll('.cu-top-box input, .cu-top-box textarea');
+    const inputs = document.querySelectorAll('.form-section input, .form-section textarea');
     inputs.forEach(input => {
-      if (!input.hasAttribute('readonly') || input.dataset.alwaysReadonly !== 'true') {
+      // Clear all form fields including readonly ones like SchemeName
+      // Handle Flatpickr date inputs
+      if (input._flatpickr) {
+        try {
+          input._flatpickr.clear();
+        } catch (e) {
+          input.value = '';
+        }
+      } else {
         input.value = '';
       }
     });
 
-    const selects = document.querySelectorAll('.cu-top-box select');
+    const selects = document.querySelectorAll('.form-section select');
     selects.forEach(select => {
       select.selectedIndex = 0;
+    });
+
+    // Clear audit span values
+    document.querySelectorAll('.audit-value').forEach(span => {
+      span.textContent = '-';
     });
   }
 
@@ -756,21 +917,13 @@
    * Bind button click handlers
    */
   function bindEventHandlers() {
-    // Action buttons
-    document.querySelector('[data-mcn-de-action="view"]')?.addEventListener('click', handleView);
-    document.querySelector('[data-mcn-de-action="add"]')?.addEventListener('click', handleAdd);
-    document.querySelector('[data-mcn-de-action="edit"]')?.addEventListener('click', handleEdit);
-    document.querySelector('[data-mcn-de-action="delete"]')?.addEventListener('click', handleDelete);
-    document.querySelector('[data-mcn-de-action="save"]')?.addEventListener('click', handleSave);
-
-    // Cancel button - only resets form, doesn't close
-    document.querySelector('[data-cu-cancel]')?.addEventListener('click', handleCancel);
-
-    // Back button - closes the form
-    document.querySelector('[data-cu-back]')?.addEventListener('click', handleBack);
-    
-    // Close button in title bar
-    document.querySelector('[data-dataentry-close]')?.addEventListener('click', handleBack);
+    // Action buttons - use data-action attribute
+    document.querySelector('[data-action="view"]')?.addEventListener('click', handleView);
+    document.querySelector('[data-action="add"]')?.addEventListener('click', handleAdd);
+    document.querySelector('[data-action="edit"]')?.addEventListener('click', handleEdit);
+    document.querySelector('[data-action="delete"]')?.addEventListener('click', handleDelete);
+    document.querySelector('[data-action="save"]')?.addEventListener('click', handleSave);
+    document.querySelector('[data-action="cancel"]')?.addEventListener('click', handleCancel);
 
     // Scheme ID lookup button
     document.querySelector('[data-mcn-lookup="schemeId"]')?.addEventListener('click', handleSchemeSearch);
@@ -1007,9 +1160,10 @@
     }
 
     // Mark Behind The Scene fields as always readonly
-    document.querySelectorAll('.cu-bts input').forEach(input => {
-      input.dataset.alwaysReadonly = 'true';
-    });
+    const grtStatus = document.getElementById('GrtStatus');
+    if (grtStatus) {
+      grtStatus.dataset.alwaysReadonly = 'true';
+    }
 
     // Set initial state
     currentState = ActionState.INITIAL;
