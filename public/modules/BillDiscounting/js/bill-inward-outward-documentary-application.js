@@ -2057,6 +2057,80 @@
           }
         }
 
+        // Fallback delegated save handler (defensive): if the primary save handler failed
+        // to attach (e.g., init didn't complete), this ensures a save attempt still
+        // reaches the API and logs useful diagnostics. Uses a minimal payload.
+        document.addEventListener('click', async function (ev) {
+          try {
+            const btn = ev.target.closest && ev.target.closest('[data-submit-action="save"]');
+            if (!btn) return;
+            // If primary handler already processed this click, skip
+            if (btn.__billFallbackProcessed) return;
+            btn.__billFallbackProcessed = true;
+
+            console.log('[BillInwardOutwardDocApp] Fallback save handler triggered');
+            ev.preventDefault();
+            ev.stopPropagation();
+
+            const formEl = document.querySelector('form');
+            if (!formEl) {
+              console.error('[BillInwardOutwardDocApp] Fallback save: form element not found');
+              return;
+            }
+
+            const payload = Object.fromEntries(new FormData(formEl).entries());
+            // Minimal required fields for server-side validation
+            const required = ['HeaderBranchID', 'HeaderClientID', 'HeaderAccountID', 'HeaderProductID', 'BillTypeID', 'BillAmount'];
+            const missing = required.filter(f => !payload[f]);
+            if (missing.length) {
+              const msg = `Fallback Save aborted - missing required fields: ${missing.join(', ')}`;
+              console.warn('[BillInwardOutwardDocApp] ' + msg);
+              if (typeof setToast === 'function') setToast(msg, 'danger');
+              return;
+            }
+
+            // Build minimal request matching p_AddEditBillApplication expectations
+            const apiData = {
+              ApplicationID: payload.HeaderApplicationID || '0',
+              OurBranchID: payload.HeaderBranchID || '',
+              ClientID: payload.HeaderClientID || '',
+              ProductID: payload.HeaderProductID || '',
+              AccountID: payload.HeaderAccountID || '',
+              BDTypeID: payload.BillTypeID || '',
+              Amount: (payload.BillAmount || '0').toString().replace(/,/g, ''),
+              Remarks: payload.Remarks || '',
+              ExtraDetails: JSON.stringify({ fallback: true })
+            };
+
+            console.log('[BillInwardOutwardDocApp] Fallback Save payload:', apiData);
+
+            const CoreApi = global.CoreApi || window.CoreApi;
+            if (!CoreApi || typeof CoreApi.makeRequestEnvelope !== 'function' || typeof CoreApi.post !== 'function') {
+              console.error('[BillInwardOutwardDocApp] CoreApi not available for fallback save');
+              if (typeof setToast === 'function') setToast('Save failed: CoreApi unavailable', 'danger');
+              return;
+            }
+
+            const envelope = CoreApi.makeRequestEnvelope('dbo.p_AddEditBillApplication', apiData);
+            const url = `${(global.Environment?.baseUrlCommon || '').replace(/\/$/, '')}/api/OldAPI` || '/api/OldAPI';
+
+            console.log('[BillInwardOutwardDocApp] Fallback Save sending envelope to', url, envelope);
+            const resp = await CoreApi.post(url, envelope);
+            console.log('[BillInwardOutwardDocApp] Fallback Save response:', resp);
+
+            if (resp?.success) {
+              if (typeof setToast === 'function') setToast('Application saved (fallback).', 'success');
+            } else {
+              const errMsg = resp?.message || 'Unknown server error';
+              console.error('[BillInwardOutwardDocApp] Fallback save failed:', errMsg, resp);
+              if (typeof setToast === 'function') setToast('Save failed: ' + errMsg, 'danger');
+            }
+          } catch (e) {
+            console.error('[BillInwardOutwardDocApp] Exception in fallback save handler:', e);
+            if (typeof setToast === 'function') setToast('Save failed: ' + (e?.message || 'Exception'), 'danger');
+          }
+        }, true);
+
         console.log("[BillInwardOutwardDocApp] Got branches:", branches.length);
         console.log("[BillInwardOutwardDocApp] Branches array:", branches);
 
