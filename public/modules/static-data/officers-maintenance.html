@@ -52,7 +52,7 @@
               </div>
             </div>
             <div class="nav-items nav-items--card" id="nav-dataentry" hidden>
-              <button type="button" class="sidebar-item sidebar-item--enhanced" data-om-view-trigger="branch-assigned" data-tooltip="Branch - Assigned" disabled style="opacity: 0.5; cursor: not-allowed; border: none; background: transparent; width: 100%; text-align: left;">
+              <button type="button" class="sidebar-item sidebar-item--enhanced" data-om-view-trigger="branch-assigned" data-tooltip="Branch - Assigned" disabled>
                 <div class="sidebar-item__content">
                   <i class="bi bi-person-badge sidebar-item__icon"></i>
                   <div class="sidebar-item__text">
@@ -81,7 +81,7 @@
             </div>
             <div class="section-content" data-section-content>
               <div class="form-row">
-                <label class="label-blue">Officer ID</label>
+                <label class="label-blue">Officer ID <span class="text-danger">*</span></label>
                 <div class="kairo-user-control" data-kairo-user-control>
                   <input type="text" id="OfficerId" class="kairo-user-control__id" aria-label="Officer ID" data-always-enabled>
                   <input type="text" id="OfficerName" class="kairo-user-control__name" aria-label="Officer Name" placeholder="Officer Name" readonly>
@@ -92,7 +92,7 @@
               </div>
 
               <div class="form-row">
-                <label class="label-blue">Client ID</label>
+                <label class="label-blue">Client ID <span class="text-danger">*</span></label>
                 <div class="kairo-client-control" data-kairo-client-control>
                   <input type="text" id="ClientId" class="kairo-client-control__id" aria-label="Client ID">
                   <input type="text" id="ClientName" class="kairo-client-control__name" aria-label="Client Name" placeholder="Client Name" readonly>
@@ -115,11 +115,11 @@
             <div class="section-content" data-section-content>
               <div class="form-row two-col">
                 <div class="col">
-                  <label class="label-blue">Joined On</label>
+                  <label class="label-blue">Joined On <span class="text-danger">*</span></label>
                   <input type="text" id="JoinedOn" class="bs-input-text" placeholder="YYYY-MM-DD" data-date-picker>
                 </div>
                 <div class="col">
-                  <label class="label-blue">Designation</label>
+                  <label class="label-blue">Designation <span class="text-danger">*</span></label>
                   <select id="Designation" class="bs-select">
                     <option value="">--Select--</option>
                   </select>
@@ -127,7 +127,7 @@
               </div>
 
               <div class="form-row">
-                <label class="label-blue">Base Branch</label>
+                <label class="label-blue">Base Branch <span class="text-danger">*</span></label>
                 <div class="kairo-branch-control" data-kairo-branch-control>
                   <input type="text" id="BaseBranch" class="kairo-branch-control__id" aria-label="Base Branch ID">
                   <input type="text" id="BaseBranchName" class="kairo-branch-control__name" aria-label="Base Branch Name" placeholder="Branch Name" readonly>
@@ -138,7 +138,7 @@
               </div>
 
               <div class="form-row">
-                <label class="label-blue">Reporting To</label>
+                <label>Reporting To</label>
                 <div class="kairo-user-control" data-kairo-user-control>
                   <input type="text" id="ReportingTo" class="kairo-user-control__id" aria-label="Reporting Officer ID">
                   <input type="text" id="ReportingToName" class="kairo-user-control__name" aria-label="Reporting Officer Name" placeholder="Officer Name" readonly>
@@ -149,7 +149,7 @@
               </div>
 
               <div class="form-row">
-                <label class="label-blue">Account ID</label>
+                <label>Account ID</label>
                 <div class="kairo-account-control" data-kairo-account-control>
                   <input type="text" id="AccountId" class="kairo-account-control__id" aria-label="Account ID">
                   <input type="text" id="AccountName" class="kairo-account-control__name" aria-label="Account Name" placeholder="Account Name" readonly>
@@ -177,18 +177,18 @@
             <div class="section-content" data-section-content>
               <div class="row g-3">
                 <div class="col-md-4">
-                  <label class="label-blue">Period</label>
-                  <select id="Period" class="bs-select" readonly disabled>
+                  <label>Period</label>
+                  <select id="Period" class="bs-select">
                     <option value="">--Select--</option>
                   </select>
                 </div>
                 <div class="col-md-4">
-                  <label class="label-blue">No Of Loans</label>
-                  <input type="text" id="NoOfLoans" class="bs-input-text om-amount-field" readonly disabled>
+                  <label>No Of Loans</label>
+                  <input type="text" id="NoOfLoans" class="bs-input-text om-amount-field">
                 </div>
                 <div class="col-md-4">
-                  <label class="label-blue">Fixed Amount</label>
-                  <input type="text" id="FixedAmount" class="bs-input-text om-amount-field" readonly disabled>
+                  <label>Fixed Amount</label>
+                  <input type="text" id="FixedAmount" class="bs-input-text om-amount-field">
                 </div>
               </div>
             </div>
@@ -261,7 +261,7 @@
       </div>
 
       <!-- Branch Assigned Screen (Hidden by default) -->
-      <div class="form-content" id="branchAssignedContainer" style="display: none;">
+      <div class="form-content d-none" id="branchAssignedContainer">
         <div class="form-card">
           <div class="form-section">
             <div class="section-header" data-section-toggle>
@@ -270,7 +270,7 @@
             </div>
             <div class="section-content">
               <div class="form-row">
-                <label class="label-blue">Reporting Branch</label>
+                <label>Reporting Branch</label>
                 <div class="kairo-branch-control" data-kairo-branch-control>
                   <input type="text" id="BaReportingBranch" class="kairo-branch-control__id" aria-label="Reporting Branch ID">
                   <input type="text" id="BaReportingBranchName" class="kairo-branch-control__name" aria-label="Reporting Branch Name" placeholder="Branch Name" readonly>
@@ -281,19 +281,19 @@
               </div>
 
               <div class="form-row">
-                <label class="label-blue">Period</label>
-                <select id="BaPeriod" class="form-select form-select-lg" style="border: 2px solid #0d6efd; border-radius: 6px; padding: 0.75rem; font-size: 1rem; background-color: #fff; background-image: url('data:image/svg+xml,%3csvg xmlns=&apos;http://www.w3.org/2000/svg&apos; viewBox=&apos;0 0 16 16&apos;%3e%3cpath fill=&apos;none&apos; stroke=&apos;%230d6efd&apos; stroke-linecap=&apos;round&apos; stroke-linejoin=&apos;round&apos; stroke-width=&apos;2&apos; d=&apos;M2 5l6 6 6-6&apos;/%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 16px 12px; padding-right: 2.5rem; appearance: none; cursor: pointer; transition: all 0.2s ease-in-out; margin-top: 0.5rem; color: #000; font-weight: 500; box-shadow: 0 2px 4px rgba(13, 110, 253, 0.1);">
+                <label>Period</label>
+                <select id="BaPeriod" class="bs-select" disabled>
                   <option value="">--Select--</option>
                 </select>
               </div>
 
               <div class="form-row">
-                <label class="label-blue">No Of Loans</label>
+                <label>No Of Loans</label>
                 <input type="text" id="BaNoOfLoans" class="bs-input-text om-amount-field" placeholder="">
               </div>
 
               <div class="form-row">
-                <label class="label-blue">Fixed Amount</label>
+                <label>Fixed Amount</label>
                 <input type="text" id="BaFixedAmount" class="bs-input-text om-amount-field" placeholder="">
               </div>
             </div>
@@ -304,7 +304,7 @@
               <button type="button" class="section-toggle-btn" aria-expanded="true"><i class="bi bi-chevron-up"></i></button>
             </div>
             <div class="section-content">
-              <div style="display: flex; gap: 10px; justify-content: center; margin-bottom: 15px;">
+              <div class="d-flex gap-2 justify-content-center mb-3">
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-om-ba-grid="new" disabled>New</button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-om-ba-grid="alter" disabled>Alter</button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-om-ba-grid="remove" disabled>Remove</button>
@@ -313,7 +313,7 @@
               </div>
               <div class="table-responsive om-ba-grid">
                 <table class="table table-sm table-hover align-middle mb-0">
-                  <thead style="background: #f8f9fa;"><tr>
+                  <thead class="table-light"><tr>
                     <th class="text-nowrap">Assigned BranchID</th>
                     <th class="text-nowrap">Branch Name</th>
                     <th class="text-nowrap">Restricted Period</th>
@@ -356,10 +356,10 @@
           <button type="button" class="btn-action" data-shell-mode="View">
             <i class="bi bi-eye me-1"></i>View
           </button>
-          <button type="button" class="btn-action" data-shell-mode="Add">
+          <button type="button" class="btn-action" data-shell-mode="Add" disabled>
             <i class="bi bi-plus me-1"></i>Add
           </button>
-          <button type="button" class="btn-action" data-shell-mode="Update">
+          <button type="button" class="btn-action" data-shell-mode="Update" disabled>
             <i class="bi bi-pencil me-1"></i>Edit
           </button>
           <button type="button" class="btn-action" data-om-action="delete" disabled>
@@ -368,13 +368,13 @@
           <button type="button" class="btn-action" data-om-action="save" disabled>
             <i class="bi bi-check me-1"></i>Save
           </button>
-          <button type="button" class="btn-action" data-om-action="cancel">
+          <button type="button" class="btn-action" data-om-action="cancel" disabled>
             <i class="bi bi-x me-1"></i>Cancel
           </button>
         </div>
         <!-- Branch Assigned Actions -->
-        <div class="action-buttons" data-om-actions-view="branch-assigned" style="display: none;">
-          <button type="button" class="btn-action" data-om-ba-action="edit" disabled>
+        <div class="action-buttons d-none" data-om-actions-view="branch-assigned">
+          <button type="button" class="btn-action" data-om-ba-action="edit">
             <i class="bi bi-pencil me-1"></i>Edit
           </button>
           <button type="button" class="btn-action" data-om-ba-action="save" disabled>
@@ -391,83 +391,56 @@
     </div>
   </div>
 
-  <!-- Lookup Modals (Reusing Account Maintenance structure) -->
+  <!-- Lookup Modals -->
   <!-- Officer Lookup Modal -->
   <div class="modal fade" id="officerLookupModal" tabindex="-1" aria-labelledby="officerLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-          <div>
-            <p class="mb-0 small">Officers Maintenance</p>
-            <h5 class="modal-title" id="officerLookupModalLabel">Find Officer</h5>
-          </div>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" id="officerSearchRefresh" aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+        <div class="modal-header">
+          <h5 class="modal-title" id="officerLookupModalLabel">Find Officer</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" id="officerLookupForm">
-            <div class="col-md-4">
-              <label class="form-label">Officer ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="officerSearchModeId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="officerSearchId" placeholder="e.g. OF00092" />
+          <form id="officerLookupForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Officer ID</label>
+                <input type="text" id="officerSearchId" class="form-control form-control-sm" placeholder="Enter Officer ID">
+                <input type="hidden" id="officerSearchModeId" value="Like">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Officer Name</label>
+                <input type="text" id="officerSearchName" class="form-control form-control-sm" placeholder="Enter Officer Name">
+                <input type="hidden" id="officerSearchModeName" value="Like">
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Officer Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="officerSearchModeName">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="officerSearchName" placeholder="Officer name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="officerSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
-              <button type="submit" class="btn btn-primary btn-sm" id="officerSearchSubmit">
-                <i class="bi bi-search"></i> Search
-              </button>
+            <div class="text-center mt-3">
+              <button type="submit" id="officerSearchSubmit" class="btn btn-secondary">Search</button>
             </div>
           </form>
-
-          <div class="position-relative" style="min-height: 300px;">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Officer ID</th>
-                    <th scope="col">Officer Name</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="officerSearchResults"></tbody>
-              </table>
-            </div>
-            <div id="officerSearchEmpty" class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query officers.
-            </div>
-            <div id="officerSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
+        </div>
+        <div class="modal-results">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th>#</th>
+                <th>Officer ID</th>
+                <th>Officer Name</th>
+              </tr>
+            </thead>
+            <tbody id="officerSearchResults"></tbody>
+          </table>
+          <div id="officerSearchEmpty" class="text-center py-5 text-muted">
+            Enter at least one filter above and click Search to query officers.
+          </div>
+          <div id="officerSearchLoading" class="d-none text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            <i class="bi bi-x-lg me-1"></i>Close
-          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
         </div>
       </div>
     </div>
@@ -475,80 +448,53 @@
 
   <!-- Client Lookup Modal -->
   <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-          <div>
-            <p class="mb-0 small">Officers Maintenance</p>
-            <h5 class="modal-title" id="clientLookupModalLabel">Find Client</h5>
-          </div>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" id="clientSearchRefresh" aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+        <div class="modal-header">
+          <h5 class="modal-title" id="clientLookupModalLabel">Find Client</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" id="clientLookupForm">
-            <div class="col-md-4">
-              <label class="form-label">Client ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="clientSearchModeId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="clientSearchId" placeholder="e.g. CSK00092" />
+          <form id="clientLookupForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Client ID</label>
+                <input type="text" id="clientSearchId" class="form-control form-control-sm" placeholder="Enter Client ID">
+                <input type="hidden" id="clientSearchModeId" value="Like">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Client Name</label>
+                <input type="text" id="clientSearchName" class="form-control form-control-sm" placeholder="Enter Client Name">
+                <input type="hidden" id="clientSearchModeName" value="Like">
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Client Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="clientSearchModeName">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="clientSearchName" placeholder="Client name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="clientSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
-              <button type="submit" class="btn btn-primary btn-sm" id="clientSearchSubmit">
-                <i class="bi bi-search"></i> Search
-              </button>
+            <div class="text-center mt-3">
+              <button type="submit" id="clientSearchSubmit" class="btn btn-secondary">Search</button>
             </div>
           </form>
-
-          <div class="position-relative" style="min-height: 300px;">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Client ID</th>
-                    <th scope="col">Client Name</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="clientSearchResults"></tbody>
-              </table>
-            </div>
-            <div id="clientSearchEmpty" class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query clients.
-            </div>
-            <div id="clientSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
+        </div>
+        <div class="modal-results">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th>#</th>
+                <th>Client ID</th>
+                <th>Client Name</th>
+              </tr>
+            </thead>
+            <tbody id="clientSearchResults"></tbody>
+          </table>
+          <div id="clientSearchEmpty" class="text-center py-5 text-muted">
+            Enter at least one filter above and click Search to query clients.
+          </div>
+          <div id="clientSearchLoading" class="d-none text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            <i class="bi bi-x-lg me-1"></i>Close
-          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
         </div>
       </div>
     </div>
@@ -556,80 +502,53 @@
 
   <!-- Branch Lookup Modal -->
   <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-          <div>
-            <p class="mb-0 small">Officers Maintenance</p>
-            <h5 class="modal-title" id="branchLookupModalLabel">Find Branch</h5>
-          </div>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" id="branchSearchRefresh" aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+        <div class="modal-header">
+          <h5 class="modal-title" id="branchLookupModalLabel">Find Branch</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" id="branchLookupForm">
-            <div class="col-md-4">
-              <label class="form-label">Branch ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="branchSearchModeId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="branchSearchId" placeholder="e.g. 0101" />
+          <form id="branchLookupForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Branch ID</label>
+                <input type="text" id="branchSearchId" class="form-control form-control-sm" placeholder="Enter Branch ID">
+                <input type="hidden" id="branchSearchModeId" value="Like">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Branch Name</label>
+                <input type="text" id="branchSearchName" class="form-control form-control-sm" placeholder="Enter Branch Name">
+                <input type="hidden" id="branchSearchModeName" value="Like">
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Branch Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="branchSearchModeName">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="branchSearchName" placeholder="Branch name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="branchSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
-              <button type="submit" class="btn btn-primary btn-sm" id="branchSearchSubmit">
-                <i class="bi bi-search"></i> Search
-              </button>
+            <div class="text-center mt-3">
+              <button type="submit" id="branchSearchSubmit" class="btn btn-secondary">Search</button>
             </div>
           </form>
-
-          <div class="position-relative" style="min-height: 300px;">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Branch ID</th>
-                    <th scope="col">Branch Name</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="branchSearchResults"></tbody>
-              </table>
-            </div>
-            <div id="branchSearchEmpty" class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query branches.
-            </div>
-            <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
+        </div>
+        <div class="modal-results">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th>#</th>
+                <th>Branch ID</th>
+                <th>Branch Name</th>
+              </tr>
+            </thead>
+            <tbody id="branchSearchResults"></tbody>
+          </table>
+          <div id="branchSearchEmpty" class="text-center py-5 text-muted">
+            Enter at least one filter above and click Search to query branches.
+          </div>
+          <div id="branchSearchLoading" class="d-none text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            <i class="bi bi-x-lg me-1"></i>Close
-          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
         </div>
       </div>
     </div>
@@ -637,80 +556,59 @@
 
   <!-- Account Lookup Modal -->
   <div class="modal fade" id="accountLookupModal" tabindex="-1" aria-labelledby="accountLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-          <div>
-            <p class="mb-0 small">Officers Maintenance</p>
-            <h5 class="modal-title" id="accountLookupModalLabel">Find Account</h5>
-          </div>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" id="accountSearchRefresh" aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+        <div class="modal-header">
+          <h5 class="modal-title" id="accountLookupModalLabel">Find Account</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" id="accountLookupForm">
-            <div class="col-md-4">
-              <label class="form-label">Account ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="accountSearchModeId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="accountSearchId" placeholder="e.g. 001000001" />
+          <form id="accountLookupForm">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label">Account ID</label>
+                <input type="text" id="accountSearchId" class="form-control form-control-sm" placeholder="Enter Account ID">
+                <input type="hidden" id="accountSearchModeId" value="Like">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Account Name</label>
+                <input type="text" id="accountSearchName" class="form-control form-control-sm" placeholder="Enter Account Name">
+                <input type="hidden" id="accountSearchModeName" value="Like">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Client Name</label>
+                <input type="text" id="accountSearchClient" class="form-control form-control-sm" placeholder="Enter Client Name">
+                <input type="hidden" id="accountSearchModeClient" value="Like">
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Account Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" id="accountSearchModeName">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" id="accountSearchName" placeholder="Account name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="accountSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
-              <button type="submit" class="btn btn-primary btn-sm" id="accountSearchSubmit">
-                <i class="bi bi-search"></i> Search
-              </button>
+            <div class="text-center mt-3">
+              <button type="submit" id="accountSearchSubmit" class="btn btn-secondary">Search</button>
             </div>
           </form>
-
-          <div class="position-relative" style="min-height: 300px;">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Account ID</th>
-                    <th scope="col">Account Name</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody id="accountSearchResults"></tbody>
-              </table>
-            </div>
-            <div id="accountSearchEmpty" class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query accounts.
-            </div>
-            <div id="accountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
+        </div>
+        <div class="modal-results">
+          <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-primary">
+              <tr>
+                <th>#</th>
+                <th>Account ID</th>
+                <th>Account Name</th>
+                <th>Client Name</th>
+              </tr>
+            </thead>
+            <tbody id="accountSearchResults"></tbody>
+          </table>
+          <div id="accountSearchEmpty" class="text-center py-5 text-muted">
+            Enter at least one filter above and click Search to query accounts.
+          </div>
+          <div id="accountSearchLoading" class="d-none text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading...</span>
             </div>
           </div>
         </div>
         <div class="modal-footer">
-          <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-            <i class="bi bi-x-lg me-1"></i>Close
-          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
         </div>
       </div>
     </div>
@@ -725,221 +623,9 @@
   <script src="../../assets/js/app.js"></script>
   <script src="../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../assets/js/services/shared/lookupService.js"></script>
   <script src="../../assets/js/services/static-data/staticDataService.js"></script>
   <script src="../../assets/js/pages/static-data/officers-maintenance.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // ============ SIDEBAR HAMBURGER TOGGLE ============
-      const sidebar = document.getElementById('main-sidebar');
-      const sidebarToggle = document.getElementById('sidebarToggle');
-      const mainContainer = document.querySelector('.main-container');
-
-      if (sidebar && sidebarToggle) {
-        sidebarToggle.addEventListener('click', (e) => {
-          e.stopPropagation();
-          e.preventDefault();
-          const isCollapsed = sidebar.classList.toggle('collapsed');
-          if (mainContainer) mainContainer.classList.toggle('sidebar-collapsed', isCollapsed);
-          sidebarToggle.setAttribute('aria-expanded', !isCollapsed);
-        });
-      }
-
-      // ============ DATA ENTRY DROPDOWN (Nav Section Toggle) ============
-      document.querySelectorAll('[data-nav-section]').forEach(section => {
-        const header = section.querySelector('.nav-header--card');
-        const arrow = section.querySelector('.nav-arrow--card');
-        const items = section.querySelector('.nav-items--card');
-
-        if (!header || !items) return;
-
-        // Click header or arrow to toggle
-        header.addEventListener('click', (e) => {
-          e.stopPropagation();
-          
-          // If sidebar is collapsed, expand it first then open this section
-          if (sidebar && sidebar.classList.contains('collapsed')) {
-            sidebar.classList.remove('collapsed');
-            if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
-            if (sidebarToggle) sidebarToggle.setAttribute('aria-expanded', 'true');
-            
-            // Close other sections
-            document.querySelectorAll('[data-nav-section]').forEach(s => {
-              if (s !== section) {
-                s.classList.remove('is-open');
-                const sItems = s.querySelector('.nav-items--card');
-                if (sItems) sItems.hidden = true;
-                const sArrow = s.querySelector('.nav-arrow--card');
-                if (sArrow) sArrow.setAttribute('aria-expanded', 'false');
-              }
-            });
-            
-            // Open this section
-            section.classList.add('is-open');
-            items.hidden = false;
-            if (arrow) arrow.setAttribute('aria-expanded', 'true');
-            return;
-          }
-
-          // Normal toggle
-          const isOpen = section.classList.toggle('is-open');
-          items.hidden = !isOpen;
-          if (arrow) arrow.setAttribute('aria-expanded', isOpen);
-        });
-      });
-
-      // ============ SECTION HEADER COLLAPSIBLES ============
-      document.querySelectorAll('[data-section-toggle]').forEach(header => {
-        const section = header.closest('[data-section]');
-        if (!section) return;
-
-        const content = section.querySelector('[data-section-content]');
-        const btn = header.querySelector('.section-toggle-btn');
-        const icon = btn?.querySelector('i');
-
-        if (!content || !btn) return;
-
-        header.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
-          const newState = !isExpanded;
-
-          btn.setAttribute('aria-expanded', newState);
-          content.hidden = !newState;
-
-          // Toggle chevron icon
-          if (icon) {
-            icon.classList.toggle('bi-chevron-up', newState);
-            icon.classList.toggle('bi-chevron-down', !newState);
-          }
-        });
-
-        // Keyboard accessibility
-        header.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            header.click();
-          }
-        });
-
-        // Set initial state
-        const initialExpanded = btn.getAttribute('aria-expanded') === 'true';
-        content.hidden = !initialExpanded;
-      });
-
-      // ============ SUCCESS MESSAGE FUNCTION ============
-      window.showOfficerLoadedSuccess = function(officerId, officerName) {
-        if (window.Swal) {
-          Swal.fire({
-            icon: 'success',
-            title: 'Officer Loaded Successfully',
-            text: `Officer ID: ${officerId}`,
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3000,
-            background: '#d4edda',
-            color: '#155724'
-          });
-        }
-      };
-
-      // ============ BRANCH ASSIGNED SCREEN TOGGLE ============
-      const branchAssignedBtn = document.querySelector('[data-om-view-trigger="branch-assigned"]');
-      const mainFormContainer = document.getElementById('mainFormContainer');
-      const branchAssignedContainer = document.getElementById('branchAssignedContainer');
-      const officerActions = document.querySelector('[data-om-actions-view="officer"]');
-      const branchAssignedActions = document.querySelector('[data-om-actions-view="branch-assigned"]');
-      const baBackBtn = document.getElementById('baBackBtn');
-      
-      // Function to enable/disable Branch Assigned based on officer load state
-      window.updateBranchAssignedAccess = function(hasLoaded, officerId = '', officerName = '') {
-        if (branchAssignedBtn) {
-          branchAssignedBtn.disabled = !hasLoaded;
-          branchAssignedBtn.style.opacity = hasLoaded ? '1' : '0.5';
-          branchAssignedBtn.style.cursor = hasLoaded ? 'pointer' : 'not-allowed';
-        }
-      };
-      
-      if (branchAssignedBtn) {
-        branchAssignedBtn.addEventListener('click', () => {
-          if (branchAssignedBtn.disabled) {
-            if (window.Swal) {
-              Swal.fire({
-                icon: 'warning',
-                title: 'No Officer Loaded',
-                text: 'Please load an officer record first to view branch assignments.',
-                toast: true,
-                position: 'top-end',
-                showConfirmButton: false,
-                timer: 3000
-              });
-            }
-            return;
-          }
-          
-          // Show branch assigned, hide main form
-          if (mainFormContainer) mainFormContainer.style.display = 'none';
-          if (branchAssignedContainer) branchAssignedContainer.style.display = 'block';
-          
-          // Toggle action panels
-          if (officerActions) officerActions.style.display = 'none';
-          if (branchAssignedActions) branchAssignedActions.style.display = 'flex';
-          
-          // Trigger data refresh
-          if (typeof window.refreshBranchAssignments === 'function') {
-            window.refreshBranchAssignments();
-          }
-        });
-      }
-      
-      // Handle Back button in Branch Assigned screen
-      window.showBranchAssignedBack = function() {
-        if (mainFormContainer) mainFormContainer.style.display = 'block';
-        if (branchAssignedContainer) branchAssignedContainer.style.display = 'none';
-        
-        // Toggle action panels
-        if (officerActions) officerActions.style.display = 'flex';
-        if (branchAssignedActions) branchAssignedActions.style.display = 'none';
-      };
-      
-      // Wire up Back button click handler
-      if (baBackBtn) {
-        baBackBtn.addEventListener('click', () => {
-          window.showBranchAssignedBack();
-        });
-      }
-
-      // ============ SEARCH FUNCTIONALITY ============
-      const searchInput = document.getElementById('submoduleSearch');
-      const searchClear = document.getElementById('submoduleSearchClear');
-
-      if (searchInput) {
-        searchInput.addEventListener('input', function() {
-          const term = this.value.toLowerCase().trim();
-          document.querySelectorAll('.sidebar-item--enhanced').forEach(item => {
-            const title = item.querySelector('.sidebar-item__title')?.textContent.toLowerCase() || '';
-            const desc = item.querySelector('.sidebar-item__description')?.textContent.toLowerCase() || '';
-            item.style.display = (!term || title.includes(term) || desc.includes(term)) ? '' : 'none';
-          });
-
-          // Show/hide clear button
-          if (searchClear) {
-            searchClear.style.display = term ? 'flex' : 'none';
-          }
-        });
-      }
-
-      if (searchClear) {
-        searchClear.addEventListener('click', () => {
-          if (searchInput) {
-            searchInput.value = '';
-            searchInput.dispatchEvent(new Event('input'));
-            searchInput.focus();
-          }
-        });
-      }
-    });
-  </script>
 </body>
 
 </html>

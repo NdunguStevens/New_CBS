@@ -273,12 +273,22 @@
       const formId = "dbo.p_AddEditAccountReminders";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account activation details
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID }
+     * @returns {Promise} API response with account activation data
+     */
+    getAccountActivation(requestData) {
+      const formId = "dbo.p_GetAccountActivation";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 
+  // Export as both AccountService and accountservice for compatibility
   global.AccountService = AccountService;
-  // Preserve legacy lowercase accessor
   global.accountservice = AccountService;
-})
-(window);
+})(window);
 

@@ -6,22 +6,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Client Limit · Limits & Collateral</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="client-limit.css">
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
 </head>
 
 <body>
   <div class="window">
     <!-- Window Header -->
-    <div class="window-header">
-      <div class="window-title">
-        <i class="bi bi-shield-lock"></i>
-        <span>Client Limit</span>
+    <div class="title-bar">
+      <div class="title-bar-left">
+        <i class="bi bi-shield-lock title-icon"></i>
+        <span class="title-text">Client Limit</span>
       </div>
-      <div class="window-actions">
-        <button id="btnRefresh" class="window-btn" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
-        <button id="btnMinimize" class="window-btn" title="Minimize"><i class="bi bi-dash-lg"></i></button>
-        <button id="btnMaximize" class="window-btn" title="Maximize"><i class="bi bi-square"></i></button>
-        <button class="window-btn btn-close-win" title="Close"><i class="bi bi-x-circle"></i></button>
+      <div class="title-bar-right">
+        <button id="btnRefresh" class="title-btn refresh" title="Refresh"><i class="bi bi-arrow-clockwise"></i></button>
+        <button id="btnMinimize" class="title-btn" title="Minimize"><i class="bi bi-dash-lg"></i></button>
+        <button id="btnMaximize" class="title-btn" title="Maximize"><i class="bi bi-square"></i></button>
+        <button id="btnCloseWin" class="title-btn close" title="Close"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -37,7 +37,9 @@
               <i class="bi bi-search"></i>
               <span>Identification</span>
             </div>
-            <i class="bi bi-chevron-up toggle-icon"></i>
+            <button type="button" class="section-toggle-btn" aria-label="Toggle section">
+              <i class="bi bi-chevron-up"></i>
+            </button>
           </div>
 
           <div class="section-content">
@@ -46,9 +48,9 @@
               <div class="col">
                 <label class="label-blue">Branch ID</label>
                 <div class="lookup-group">
-                  <input type="text" id="BranchId" value="0325" style="width: 70px; flex: 0 0 auto;">
-                  <input type="text" id="BranchName" value="" style="flex: 1;" readonly>
-                  <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                  <input type="text" id="BranchId" value="0325" class="input-code">
+                  <input type="text" id="BranchName" value="" class="input-full" readonly>
+                  <button type="button" class="btn-lookup"><i class="bi bi-search"></i></button>
                 </div>
               </div>
               <!-- Limit ID -->
@@ -56,7 +58,7 @@
                 <label class="label-blue">Limit ID</label>
                 <div class="lookup-group">
                   <input type="text" id="LimitId" class="input-full">
-                  <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                  <button type="button" class="btn-lookup"><i class="bi bi-search"></i></button>
                 </div>
               </div>
             </div>
@@ -70,7 +72,9 @@
               <i class="bi bi-person-lines-fill"></i>
               <span>Client Limit Details</span>
             </div>
-            <i class="bi bi-chevron-up toggle-icon"></i>
+            <button type="button" class="section-toggle-btn" aria-label="Toggle section">
+              <i class="bi bi-chevron-up"></i>
+            </button>
           </div>
 
           <div class="section-content">
@@ -79,9 +83,9 @@
               <div class="col">
                 <label class="label-blue">Client ID</label>
                 <div class="lookup-group">
-                  <input type="text" id="ClientId" style="width: 100px; flex: 0 0 auto;">
-                  <input type="text" id="ClientName" style="flex: 1;" readonly>
-                  <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                  <input type="text" id="ClientId" class="input-code">
+                  <input type="text" id="ClientName" class="input-full" readonly>
+                  <button type="button" class="btn-lookup"><i class="bi bi-search"></i></button>
                 </div>
               </div>
               <div class="col">
@@ -91,18 +95,19 @@
             </div>
 
             <!-- Row 2: Currency ID -->
-            <div class="form-row">
+            <div class="form-row two-col">
               <div class="col">
                 <label class="label-blue">Currency ID</label>
                 <div class="lookup-group">
-                  <input type="text" id="CurrencyId" style="width: 100px; flex: 0 0 auto;">
-                  <input type="text" id="CurrencyName" style="flex: 1;" readonly>
-                  <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                  <input type="text" id="CurrencyId" class="input-code">
+                  <input type="text" id="CurrencyName" class="input-full" readonly>
+                  <button type="button" class="btn-lookup"><i class="bi bi-search"></i></button>
                 </div>
               </div>
+              <div class="col"></div>
             </div>
 
-            <div class="row-divider" style="height: 1px; background: #f1f5f9; margin: 12px 0;"></div>
+            <div class="row-divider"></div>
 
             <!-- Row 3: Limit Level | Limit Type | Effective Date | Expiry Date -->
             <div class="form-row four-col">
@@ -121,7 +126,7 @@
               <div class="col">
                 <label class="label-blue">Effective Date</label>
                 <div class="lookup-group">
-                  <input type="text" id="EffectiveDate" class="input-full" data-date-picker />
+                  <input type="text" id="EffectiveDate" class="input-full" data-date-picker>
                   <button type="button" class="btn-lookup btn-date" data-open-date="EffectiveDate">
                     <i class="bi bi-calendar3"></i>
                   </button>
@@ -130,7 +135,7 @@
               <div class="col">
                 <label class="label-blue">Expiry Date</label>
                 <div class="lookup-group">
-                  <input type="text" id="ExpiryDate" class="input-full" data-date-picker />
+                  <input type="text" id="ExpiryDate" class="input-full" data-date-picker>
                   <button type="button" class="btn-lookup btn-date" data-open-date="ExpiryDate">
                     <i class="bi bi-calendar3"></i>
                   </button>
@@ -143,7 +148,7 @@
               <div class="col">
                 <label class="label-blue">Sanctioned Date</label>
                 <div class="lookup-group">
-                  <input type="text" id="SanctionedDate" class="input-full" data-date-picker />
+                  <input type="text" id="SanctionedDate" class="input-full" data-date-picker>
                   <button type="button" class="btn-lookup btn-date" data-open-date="SanctionedDate">
                     <i class="bi bi-calendar3"></i>
                   </button>
@@ -169,57 +174,60 @@
 
             <!-- Remarks -->
             <div class="form-row">
-              <label>Remarks</label>
-              <input type="text" id="Remarks" class="input-full">
+              <div class="col">
+                <label>Remarks</label>
+                <input type="text" id="Remarks" class="input-full">
+              </div>
             </div>
           </div>
         </div>
 
         <!-- LIMIT DETAILS TABULAR CARD (Legacy Style) -->
-        <div id="LimitDetailsContainer" style="margin-top:18px; display: none;">
-          <div class="section-header" style="justify-content: flex-start !important; gap: 8px;">
+        <div id="LimitDetailsContainer" class="form-card hidden">
+          <div class="section-header">
             <div class="section-header__title">
               <i class="bi bi-list-check"></i>
               <span>Limit Details</span>
             </div>
-            <i class="bi bi-chevron-up toggle-icon"></i>
+            <button type="button" class="section-toggle-btn" aria-label="Toggle section">
+              <i class="bi bi-chevron-up"></i>
+            </button>
           </div>
-          <div class="legacy-table-container">
-            <table id="LimitDetailsTable" class="legacy-table">
-              <thead>
-                <tr>
-                  <th>LimitID</th>
-                  <th>ProductID</th>
-                  <th class="text-right">LimitAmount</th>
-                  <th class="text-right">UtilizedAmount</th>
-                  <th class="text-center">LimitTypeID</th>
-                  <th class="text-center">LimitStatusID</th>
-                  <th>WithdrawnBy</th>
-                  <th>WithdrawnReason</th>
-                </tr>
-              </thead>
-              <tbody id="LimitDetailsTableBody"></tbody>
-            </table>
+          <div class="section-content">
+            <div class="table-container">
+              <table id="LimitDetailsTable" class="data-table">
+                <thead>
+                  <tr>
+                    <th>LimitID</th>
+                    <th>ProductID</th>
+                    <th class="text-right">LimitAmount</th>
+                    <th class="text-right">UtilizedAmount</th>
+                    <th class="text-center">LimitTypeID</th>
+                    <th class="text-center">LimitStatusID</th>
+                    <th>WithdrawnBy</th>
+                    <th>WithdrawnReason</th>
+                  </tr>
+                </thead>
+                <tbody id="LimitDetailsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="table-actions">
+              <button id="btnAlterLimit" class="btn-secondary"><span>Alter</span></button>
+              <button id="btnUpdateLimit" class="btn-secondary btn-primary-action" disabled><span>Update</span></button>
+            </div>
           </div>
-        </div>
-        <div id="LimitDetailsActions" class="limit-details-actions"
-          style="display: none; justify-content: center; gap: 12px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #f1f5f9;">
-          <button id="btnAlterLimit" class="btn-secondary btn-edit-sm"><i
-              class="bi bi-pencil"></i><span>Alter</span></button>
-          <button id="btnUpdateLimit" class="btn-secondary btn-edit-sm" disabled><i
-              class="bi bi-arrow-clockwise"></i><span>Update</span></button>
-          <button id="btnWithdrawLimit" class="btn-secondary btn-withdraw-sm"><i
-              class="bi bi-arrow-down-circle"></i><span>Withdraw</span></button>
         </div>
 
         <!-- Section 3: Collateral Details -->
-        <div id="CollateralDetailsContainer" class="form-card" style="display: none;">
+        <div id="CollateralDetailsContainer" class="form-card hidden">
           <div class="section-header">
             <div class="section-header__title">
               <i class="bi bi-link-45deg"></i>
               <span>Collateral Details</span>
             </div>
-            <i class="bi bi-chevron-up toggle-icon"></i>
+            <button type="button" class="section-toggle-btn" aria-label="Toggle section">
+              <i class="bi bi-chevron-up"></i>
+            </button>
           </div>
 
           <div class="section-content">
@@ -230,7 +238,7 @@
                   <label class="label-blue">Collateral ID</label>
                   <div class="lookup-group">
                     <input type="text" id="CollateralId" class="input-full">
-                    <button class="btn-lookup"><i class="bi bi-search"></i></button>
+                    <button type="button" class="btn-lookup"><i class="bi bi-search"></i></button>
                   </div>
                 </div>
                 <div class="col">
@@ -260,7 +268,7 @@
                 <div class="col">
                   <label class="label-blue">Assigned Date</label>
                   <div class="lookup-group">
-                    <input type="text" id="AssignedDate" class="input-full" data-date-picker />
+                    <input type="text" id="AssignedDate" class="input-full" data-date-picker>
                     <button type="button" class="btn-lookup btn-date" data-open-date="AssignedDate">
                       <i class="bi bi-calendar3"></i>
                     </button>
@@ -273,37 +281,32 @@
               </div>
 
               <!-- Collateral Actions -->
-              <div class="collateral-actions"
-                style="display: flex; justify-content: center; gap: 10px; margin: 15px 0; padding-bottom: 15px; border-bottom: 1px solid #f1f5f9;">
-                <button id="btnCollateralNew" class="btn-secondary-sm btn-add-sm"><i
-                    class="bi bi-plus-lg"></i>New</button>
-                <button id="btnCollateralAlter" class="btn-secondary-sm btn-edit-sm"><i
-                    class="bi bi-pencil"></i>Alter</button>
-                <button id="btnCollateralUpdate" class="btn-secondary-sm btn-edit-sm" disabled><i
-                    class="bi bi-arrow-clockwise"></i>Update</button>
-                <button id="btnCollateralRemove" class="btn-secondary-sm btn-remove-sm"><i
-                    class="bi bi-trash"></i>Remove</button>
-                <button id="btnCollateralClear" class="btn-secondary-sm btn-clear-sm"><i
-                    class="bi bi-eraser"></i>Clear</button>
-                <button id="btnCollateralWithdraw" class="btn-secondary-sm btn-withdraw-sm"><i
-                    class="bi bi-arrow-down-circle"></i>Withdraw</button>
+              <div class="table-actions">
+                <button id="btnCollateralNew" class="btn-secondary btn-sm"><i class="bi bi-plus-lg"></i>New</button>
+                <button id="btnCollateralAlter" class="btn-secondary btn-sm"><i class="bi bi-pencil"></i>Alter</button>
+                <button id="btnCollateralUpdate" class="btn-secondary btn-sm" disabled><i class="bi bi-arrow-clockwise"></i>Update</button>
+                <button id="btnCollateralRemove" class="btn-secondary btn-sm"><i class="bi bi-trash"></i>Remove</button>
+                <button id="btnCollateralClear" class="btn-secondary btn-sm"><i class="bi bi-eraser"></i>Clear</button>
+                <button id="btnCollateralWithdraw" class="btn-secondary btn-sm"><i class="bi bi-arrow-down-circle"></i>Withdraw</button>
               </div>
 
-              <table id="CollateralDetailsTable" class="legacy-table">
-                <thead>
-                  <tr>
-                    <th width="15%">Collateral ID</th>
-                    <th width="15%">Ref No</th>
-                    <th width="15%" class="text-right">Apportioned Ratio</th>
-                    <th width="15%" class="text-right">Apportioned Value</th>
-                    <th width="15%" class="text-right">Margin</th>
-                    <th width="25%" class="text-right">Net Value</th>
-                  </tr>
-                </thead>
-                <tbody id="CollateralDetailsTableBody">
-                  <!-- Loaded dynamically -->
-                </tbody>
-              </table>
+              <div class="table-container">
+                <table id="CollateralDetailsTable" class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Collateral ID</th>
+                      <th>Ref No</th>
+                      <th class="text-right">Apportioned Ratio</th>
+                      <th class="text-right">Apportioned Value</th>
+                      <th class="text-right">Margin</th>
+                      <th class="text-right">Net Value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="CollateralDetailsTableBody">
+                    <!-- Loaded dynamically -->
+                  </tbody>
+                </table>
+              </div>
             </div>
 
           </div>
@@ -316,48 +319,52 @@
               <i class="bi bi-gear-wide-connected"></i>
               <span>Behind the Scenes</span>
             </div>
-            <i class="bi bi-chevron-up toggle-icon"></i>
+            <button type="button" class="section-toggle-btn" aria-label="Toggle section">
+              <i class="bi bi-chevron-up"></i>
+            </button>
           </div>
 
           <div class="section-content">
-            <div class="form-row two-col">
+            <div class="form-row four-col">
               <div class="col">
-                <label>Withdrawn Date</label>
-                <input type="text" id="WithdrawnDate" readonly>
-              </div>
-            </div>
-            <div class="form-row">
-              <div class="col">
-                <label>Withdrawn Reason</label>
-                <input type="text" id="WithdrawnReason" readonly>
-              </div>
-            </div>
-            <div class="form-row three-col">
-              <div class="col">
-                <label>Created By</label>
-                <input type="text" id="CreatedBy" readonly>
+                <div class="audit-item">
+                  <label>Withdrawn Date</label>
+                  <span class="audit-value" id="WithdrawnDate"></span>
+                </div>
+                <div class="audit-item">
+                  <label>Withdrawn Reason</label>
+                  <span class="audit-value" id="WithdrawnReason"></span>
+                </div>
               </div>
               <div class="col">
-                <label>Modified By</label>
-                <input type="text" id="ModifiedBy" readonly>
+                <div class="audit-item">
+                  <label>Created By</label>
+                  <span class="audit-value" id="CreatedBy"></span>
+                </div>
+                <div class="audit-item">
+                  <label>Created On</label>
+                  <span class="audit-value" id="CreatedOn"></span>
+                </div>
               </div>
               <div class="col">
-                <label>Supervised By</label>
-                <input type="text" id="SupervisedBy" readonly>
-              </div>
-            </div>
-            <div class="form-row three-col">
-              <div class="col">
-                <label>Created On</label>
-                <input type="text" id="CreatedOn" readonly>
-              </div>
-              <div class="col">
-                <label>Modified On</label>
-                <input type="text" id="ModifiedOn" readonly>
+                <div class="audit-item">
+                  <label>Modified By</label>
+                  <span class="audit-value" id="ModifiedBy"></span>
+                </div>
+                <div class="audit-item">
+                  <label>Modified On</label>
+                  <span class="audit-value" id="ModifiedOn"></span>
+                </div>
               </div>
               <div class="col">
-                <label>Supervised On</label>
-                <input type="text" id="SupervisedOn" readonly>
+                <div class="audit-item">
+                  <label>Supervised By</label>
+                  <span class="audit-value" id="SupervisedBy"></span>
+                </div>
+                <div class="audit-item">
+                  <label>Supervised On</label>
+                  <span class="audit-value" id="SupervisedOn"></span>
+                </div>
               </div>
             </div>
           </div>
@@ -372,8 +379,7 @@
         </div>
 
         <div class="action-buttons">
-          <button class="btn-action" id="btnWithdraw"><i
-              class="bi bi-arrow-down-circle"></i><span>Withdraw</span></button>
+          <button class="btn-action" id="btnWithdraw"><i class="bi bi-arrow-down-circle"></i><span>Withdraw</span></button>
           <button class="btn-action" id="btnView"><i class="bi bi-eye"></i><span>View</span></button>
           <button class="btn-action" id="btnAdd"><i class="bi bi-plus-circle"></i><span>Add</span></button>
           <button class="btn-action" id="btnEdit" disabled><i class="bi bi-pencil-square"></i><span>Edit</span></button>
@@ -386,8 +392,9 @@
   </div>
 
   <!-- Alert Message -->
-  <div id="formToast" class="alert-message"></div>
+  <div id="formToast" class="am-message-panel"></div>
 
+  <script src="../../../assets/js/utils/global-utils.js"></script>
   <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
   <script src="../../../assets/js/shared/search-modal.js"></script>
   <script src="client-limit.js"></script>

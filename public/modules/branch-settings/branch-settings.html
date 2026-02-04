@@ -50,7 +50,7 @@
               </div>
             </div>
 
-            <div class="nav-items" style="display: flex;">
+            <div class="nav-items d-flex">
               <button type="button" class="nav-item sidebar-item sidebar-item--enhanced"
                 data-section="branch-parameters">
                 <div class="sidebar-item__content">
@@ -174,8 +174,7 @@
               <div class="form-row checkbox-row">
                 <input type="checkbox" class="bs-checkbox" id="isHeadOffice" name="isHeadOffice" />
                 <label for="isHeadOffice">Is Head Office</label>
-                <input type="checkbox" class="bs-checkbox" id="isClearingCentre" name="isClearingCentre"
-                  style="margin-left: 20px;" />
+                <input type="checkbox" class="bs-checkbox ms-3" id="isClearingCentre" name="isClearingCentre" />
                 <label for="isClearingCentre">Is Clearing Centre</label>
               </div>
             </div>
@@ -194,7 +193,7 @@
               <div class="form-row two-col">
                 <div class="col">
                   <label class="label-blue" for="branchCashLimit">Branch Cash Limit (ETB)</label>
-                  <input type="text" class="bs-input-text" id="branchCashLimit" name="branchCashLimit" />
+                  <input type="text" class="bs-input-text text-end" id="branchCashLimit" name="branchCashLimit" />
                 </div>
                 <div class="col">
                   <label class="label-blue" for="lastAuditedOn">Last Audited On</label>
@@ -203,7 +202,7 @@
               </div>
               <div class="form-row">
                 <label class="label-blue" for="largestAllowableTrxAmount">Largest Allowable Trx Amount (ETB)</label>
-                <input type="text" class="bs-input-text" id="largestAllowableTrxAmount"
+                <input type="text" class="bs-input-text text-end" id="largestAllowableTrxAmount"
                   name="largestAllowableTrxAmount" />
               </div>
             </div>
@@ -253,7 +252,7 @@
         <!-- End Branch Settings Section -->
 
         <!-- Branch Parameters Section -->
-        <div id="branchParametersSection" class="form-card content-section" style="display: none;">
+        <div id="branchParametersSection" class="form-card content-section d-none">
           <!-- Parameters Section -->
           <div class="form-section" data-section="parameters-table">
             <div class="section-header" data-section-toggle>
@@ -263,11 +262,11 @@
               </button>
             </div>
             <div class="section-content" data-section-content>
-              <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+              <div class="table-responsive overflow-auto" data-max-height="400">
                 <table class="table table-sm table-hover align-middle mb-0 parameters-table">
-                  <thead style=" position: sticky; top: 0; z-index: 1;">
+                  <thead class="sticky-top bg-light">
                     <tr>
-                      <th scope="col" style="width: 2rem; text-align: center;">
+                      <th scope="col" class="text-center" data-width="2rem">
                         <input class="form-check-input" type="checkbox" id="selectAll" aria-label="Select all" />
                       </th>
                       <th scope="col">Grouping</th>
@@ -293,8 +292,7 @@
               </button>
             </div>
             <div class="section-content" data-section-content>
-              <div id="paramNarrationText" class="param-narration-text"
-                style="padding: 1rem; background: #f8f9fa; border-radius: 4px; min-height: 80px;"></div>
+              <div id="paramNarrationText" class="param-narration-text p-3 bg-light rounded"></div>
             </div>
           </div>
 
@@ -351,7 +349,7 @@
           <button type="button" class="btn-action" id="btnCancel" disabled><i class="bi bi-x me-1"></i>Cancel</button>
         </div>
         <!-- Branch Parameters Actions -->
-        <div class="action-buttons" data-bs-actions-view="branch-parameters" style="display: none;">
+        <div class="action-buttons d-none" data-bs-actions-view="branch-parameters">
           <button type="button" class="btn-action btn-edit" id="btnBpEdit"><i
               class="bi bi-pencil me-1"></i>Edit</button>
           <button type="button" class="btn-action btn-save" id="btnBpSave" disabled><i
