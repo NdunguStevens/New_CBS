@@ -20,6 +20,20 @@ class AuthService {
         console.log('  Operator ID:', operatorId);
         console.log('  Branch:', branchId);
 
+        // Hardcoded credentials for testing/demo
+        if (operatorId === '101' && password === '1234') {
+            console.log('🟢 Using hardcoded credentials');
+            const mockEntity = {
+                operatorID: operatorId,
+                branchID: branchId,
+                name: 'Test Administrator',
+                roleName: 'System Admin',
+                token: 'mock-jwt-token-for-dev-testing'
+            };
+            this.setSession(mockEntity);
+            return { success: true, data: mockEntity };
+        }
+
         try {
             const response = await fetch(url, {
                 method: 'POST',

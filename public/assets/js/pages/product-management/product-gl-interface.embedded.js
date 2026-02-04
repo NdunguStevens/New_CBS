@@ -1,4 +1,326 @@
 document.addEventListener('DOMContentLoaded', function () {
+      // Toast notification function
+      function showToast(message, type = 'success') {
+        // Remove existing toast if any
+        const existingToast = document.querySelector('.gl-toast');
+        if (existingToast) existingToast.remove();
+        
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = 'gl-toast';
+        toast.textContent = message;
+        toast.style.cssText = `
+          position: fixed;
+          top: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          background: ${type === 'success' ? '#10b981' : '#ef4444'};
+          color: white;
+          padding: 12px 24px;
+          border-radius: 8px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          font-size: 14px;
+          font-weight: 500;
+          z-index: 10000;
+          animation: slideDown 0.3s ease;
+        `;
+        
+        // Add animation
+        const style = document.createElement('style');
+        style.textContent = `
+          @keyframes slideDown {
+            from {
+              opacity: 0;
+              transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+              opacity: 1;
+              transform: translateX(-50%) translateY(0);
+            }
+          }
+        `;
+        document.head.appendChild(style);
+        
+        document.body.appendChild(toast);
+        
+        // Auto-remove after 3 seconds
+        setTimeout(() => {
+          toast.style.animation = 'slideDown 0.3s ease reverse';
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+      
+      // Initialize button states on page load
+      const buttons = {
+        add: document.getElementById('addBtn'),
+        edit: document.getElementById('editBtn'),
+        delete: document.getElementById('deleteBtn'),
+        save: document.getElementById('saveBtn'),
+        cancel: document.getElementById('cancelBtn'),
+        back: document.getElementById('backBtn'),
+        close: document.getElementById('closeBtn'),
+        // Grid toolbar buttons
+        alter: document.querySelector('.btn-alter'),
+        remove: document.querySelector('.btn-remove'),
+        update: document.querySelector('.btn-update'),
+        clear: document.querySelector('.btn-clear')
+      };
+
+      // On page load, only Edit, Delete, Cancel and Back should be enabled
+      if (buttons.add) buttons.add.disabled = true;
+      if (buttons.edit) buttons.edit.disabled = false;
+      if (buttons.delete) buttons.delete.disabled = false;
+      if (buttons.save) buttons.save.disabled = true;
+      if (buttons.cancel) buttons.cancel.disabled = false;
+      if (buttons.back) buttons.back.disabled = false;
+      if (buttons.close) buttons.close.disabled = true;
+      
+      // Disable grid toolbar buttons
+      if (buttons.alter) buttons.alter.disabled = true;
+      if (buttons.remove) buttons.remove.disabled = true;
+      if (buttons.update) buttons.update.disabled = true;
+      if (buttons.clear) buttons.clear.disabled = true;
+
+      console.log('[GL Interface] Initial button states set - Only Edit, Delete, and Cancel enabled');
+
+      // Handle Edit button click
+      if (buttons.edit) {
+        buttons.edit.addEventListener('click', function() {
+          console.log('[GL Interface] Edit button clicked');
+          
+          // Enable grid toolbar buttons
+          if (buttons.alter) buttons.alter.disabled = false;
+          if (buttons.remove) buttons.remove.disabled = false;
+          
+          // Enable Save and Cancel, disable Edit and Delete
+          if (buttons.save) buttons.save.disabled = false;
+          if (buttons.cancel) buttons.cancel.disabled = false;
+          if (buttons.edit) buttons.edit.disabled = true;
+          if (buttons.delete) buttons.delete.disabled = true;
+          
+          console.log('[GL Interface] Edit mode activated - Alter and Remove buttons enabled');
+        });
+      }
+
+      // Handle Alter button click
+      if (buttons.alter) {
+        buttons.alter.addEventListener('click', function() {
+          console.log('[GL Interface] Alter button clicked');
+          
+          // Enable Account ID field for editing
+          const accountIDInput = document.getElementById('accountID');
+          if (accountIDInput) {
+            accountIDInput.disabled = false;
+            accountIDInput.readOnly = false;
+            accountIDInput.focus();
+          }
+          
+          // Enable Update and Clear buttons
+          if (buttons.update) buttons.update.disabled = false;
+          if (buttons.clear) buttons.clear.disabled = false;
+          
+          console.log('[GL Interface] Alter mode activated - Account ID enabled, Update and Clear buttons enabled');
+        });
+      }
+
+      // Handle Update button click
+      if (buttons.update) {
+        buttons.update.addEventListener('click', function() {
+          console.log('[GL Interface] Update button clicked');
+          
+          // Enable Save and Cancel buttons
+          if (buttons.save) buttons.save.disabled = false;
+          if (buttons.cancel) buttons.cancel.disabled = false;
+          
+          console.log('[GL Interface] Update mode activated - Save and Cancel buttons enabled');
+        });
+      }
+
+      // Handle Save button click
+      if (buttons.save) {
+        buttons.save.addEventListener('click', async function() {
+          console.log('[GL Interface] Save button clicked');
+          
+          // Validate Account ID field
+          const accountIDInput = document.getElementById('accountID');
+          const accountIDValue = accountIDInput?.value?.trim();
+          
+          if (!accountIDValue) {
+            showToast('Please add Account ID before saving', 'error');
+            console.warn('[GL Interface] Save cancelled - Account ID is missing');
+            accountIDInput?.focus();
+            return;
+          }
+          
+          try {
+            // Collect data from grid
+            const gridRows = document.querySelectorAll('.data-grid-table tbody tr');
+            const detailRecords = [];
+            
+            gridRows.forEach((row, index) => {
+              const accountTag = row.dataset.accountTag || row.cells[0]?.textContent.trim() || '';
+              const accountID = row.dataset.accountId || row.cells[1]?.textContent.trim() || '';
+              const buttonMark = row.dataset.buttonMark || 'R'; // R or N
+              
+              if (accountTag) {
+                detailRecords.push({
+                  AccountTagID: accountTag,
+                  AccountID: accountID,
+                  ButtonMark: buttonMark,
+                  TempID: index
+                });
+              }
+            });
+            
+            // Build XML from detail records
+            let xmlString = '';
+            detailRecords.forEach(record => {
+              xmlString += '<dt_Accounts>';
+              xmlString += `<AccountTagID>${record.AccountTagID}</AccountTagID>`;
+              if (record.AccountID) {
+                xmlString += `<AccountID>${record.AccountID}</AccountID>`;
+              }
+              xmlString += `<ButtonMark>${record.ButtonMark}</ButtonMark>`;
+              xmlString += `<TempID>${record.TempID}</TempID>`;
+              xmlString += '</dt_Accounts>';
+            });
+            
+            console.log('[GL Interface] Generated XML:', xmlString);
+            
+            // Get current user (from session or global)
+            const currentUser = window.currentUser || window.UserName || 'SYSTEM';
+            
+            // Get RelevantID from parent or current context
+            const relevantID = window.parent?.currentProductID || 
+                              sessionStorage.getItem('currentProductID') || 
+                              '3021';
+            
+            // Build request payload
+            const requestPayload = {
+              RequestID: 'dbo.p_AddEditGLInterface',
+              FormId: 'dbo.p_AddEditGLInterface',
+              RequestData: {
+                BankID: '00',
+                RelevantID: relevantID,
+                ModuleID: 2525,
+                OperatedBy: currentUser,
+                UpdateCount: 0,
+                OperatedOn: null,
+                SupervisedBy: null,
+                DetailRecords: xmlString
+              },
+              RequestTime: new Date().toLocaleString('en-US', { 
+                year: 'numeric', 
+                month: '2-digit', 
+                day: '2-digit', 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit',
+                hour12: false 
+              }).replace(/(\d+)\/(\d+)\/(\d+),/, '$1/$2/$3'),
+              AppName: 'PROJECT_KAIRO',
+              Checksum: ''
+            };
+            
+            console.log('[GL Interface] Save request payload:', requestPayload);
+            
+            // Send to API
+            const Environment = window.Environment || {};
+            const BASE_URL = (Environment.baseUrlCommon || "http://172.16.2.31:3306").replace(/\/+$/, "");
+            const apiUrl = `${BASE_URL}/api/OldAPI`;
+            
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(requestPayload)
+            });
+
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            console.log('[GL Interface] Save response:', result);
+            console.log('[GL Interface] Response type:', typeof result);
+            console.log('[GL Interface] Response keys:', Object.keys(result));
+            
+            // Check if save was successful - handle multiple response formats
+            const isSuccess = result.Status === 'Success' || 
+                            result.status === 'success' ||
+                            result.ErrorCode === 0 || 
+                            result.errorCode === 0 ||
+                            result.success === true ||
+                            (result.Details && result.Details.length >= 0);
+            
+            if (isSuccess) {
+              // Show green toast notification
+              showToast('GL Interface data saved successfully!', 'success');
+              
+              // Disable save button, enable edit
+              if (buttons.save) buttons.save.disabled = true;
+              if (buttons.edit) buttons.edit.disabled = false;
+              if (buttons.delete) buttons.delete.disabled = false;
+              if (buttons.alter) buttons.alter.disabled = true;
+              if (buttons.remove) buttons.remove.disabled = true;
+              if (buttons.update) buttons.update.disabled = true;
+              if (buttons.clear) buttons.clear.disabled = true;
+            } else {
+              const errorMessage = result.ErrorDesc || result.errorDesc || result.message || result.Message || 'Save failed';
+              console.error('[GL Interface] Save failed with response:', result);
+              throw new Error(errorMessage);
+            }
+            
+          } catch (error) {
+            console.error('[GL Interface] Error saving data:', error);
+            alert('Error saving GL Interface data: ' + error.message);
+          }
+        });
+      }
+
+      // Handle Cancel button click
+      if (buttons.cancel) {
+        buttons.cancel.addEventListener('click', function() {
+          console.log('[GL Interface] Cancel button clicked');
+          
+          // Clear form fields
+          const accountTagSelect = document.getElementById('accountTag');
+          const accountIDInput = document.getElementById('accountID');
+          
+          if (accountTagSelect) accountTagSelect.selectedIndex = 0;
+          if (accountIDInput) accountIDInput.value = '';
+          
+          // Clear row selection
+          document.querySelectorAll('.data-grid-table tbody tr').forEach(r => {
+            r.style.backgroundColor = '';
+          });
+          
+          console.log('[GL Interface] Form fields cleared');
+        });
+      }
+
+      // Handle Clear button click
+      if (buttons.clear) {
+        buttons.clear.addEventListener('click', function() {
+          console.log('[GL Interface] Clear button clicked');
+          
+          // Clear form fields
+          const accountTagSelect = document.getElementById('accountTag');
+          const accountIDInput = document.getElementById('accountID');
+          
+          if (accountTagSelect) accountTagSelect.selectedIndex = 0;
+          if (accountIDInput) accountIDInput.value = '';
+          
+          // Clear row selection
+          document.querySelectorAll('.data-grid-table tbody tr').forEach(r => {
+            r.style.backgroundColor = '';
+          });
+          
+          console.log('[GL Interface] Form fields cleared');
+        });
+      }
+
       const navigateToParent = function () {
         try {
           // Try to close via iframe parent communication
@@ -199,28 +521,74 @@ document.addEventListener('DOMContentLoaded', function () {
           return;
         }
 
-        // Clear existing rows
-        tableBody.innerHTML = '';
-
+        // Only clear existing rows if we have data to populate
+        // This preserves the static HTML data until API data arrives
         if (data && Array.isArray(data) && data.length > 0) {
+          tableBody.innerHTML = '';
           console.log('[GL Interface] Grid data sample:', data[0]);
           data.forEach(item => {
             const row = document.createElement('tr');
+            // Store data in the row for later use
+            row.dataset.accountTag = item.Description || item.AccountTag || item.Tag || '';
+            row.dataset.accountId = item.AccountID || item.GLAccountNumber || item.AccountNumber || '';
+            row.dataset.accountName = item.AccountName || item.GLAccountName || item.Name || '';
+            
             // Map to actual field names from Details02
             row.innerHTML = `
               <td>${item.Description || item.AccountTag || item.Tag || ''}</td>
               <td>${item.AccountID || item.GLAccountNumber || item.AccountNumber || ''}</td>
               <td>${item.AccountName || item.GLAccountName || item.Name || ''}</td>
             `;
+            
+            // Add click event to bind data to form fields
+            row.style.cursor = 'pointer';
+            row.addEventListener('click', function() {
+              // Remove previous selection highlighting
+              document.querySelectorAll('.data-grid-table tbody tr').forEach(r => {
+                r.style.backgroundColor = '';
+              });
+              
+              // Highlight selected row
+              this.style.backgroundColor = '#e3f2fd';
+              
+              // Bind data to form fields
+              const accountTagSelect = document.getElementById('accountTag');
+              const accountIDInput = document.getElementById('accountID');
+              
+              if (accountTagSelect && this.dataset.accountTag) {
+                // Try to find and select the matching option
+                const options = accountTagSelect.options;
+                for (let i = 0; i < options.length; i++) {
+                  if (options[i].textContent === this.dataset.accountTag) {
+                    accountTagSelect.selectedIndex = i;
+                    break;
+                  }
+                }
+              }
+              
+              if (accountIDInput) {
+                accountIDInput.value = this.dataset.accountId || '';
+              }
+              
+              console.log('[GL Interface] Row clicked - Data bound to form:', {
+                accountTag: this.dataset.accountTag,
+                accountId: this.dataset.accountId
+              });
+            });
+            
             tableBody.appendChild(row);
           });
           console.log(`[GL Interface] Populated grid with ${data.length} rows`);
-        } else {
-          // Show empty state
+        } else if (data && Array.isArray(data) && data.length === 0) {
+          // Only show empty state if we explicitly received empty array
+          tableBody.innerHTML = '';
           const emptyRow = document.createElement('tr');
           emptyRow.innerHTML = '<td colspan="3" style="text-align: center; color: var(--text-gray); padding: 20px;">No data available</td>';
           tableBody.appendChild(emptyRow);
           console.log('[GL Interface] No data to display in grid');
+        } else {
+          // Keep existing static data from HTML
+          console.log('[GL Interface] No data provided, keeping static HTML data');
         }
       }
 

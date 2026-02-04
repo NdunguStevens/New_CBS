@@ -1,3 +1,9 @@
+<<<<<<< Updated upstream
+=======
+@import "../../assets/css/styles.css";
+@import "../../assets/css/maincss.css";
+
+>>>>>>> Stashed changes
 /* Modern theme for signatories action buttons */
 .asg-action-btn {
   display: flex;

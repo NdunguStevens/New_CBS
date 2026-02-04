@@ -66,7 +66,7 @@
       min-width: 85px;
       text-align: right;
       font-size: 10px;
-      color: var(--primary);
+      color: #1e293b;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -139,6 +139,267 @@
     .form-row.two-col .col label {
       min-width: 115px;
     }
+
+    /* Submodules Header */
+    .sidebar-submodules-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(10, 107, 165, 0.15);
+      margin-bottom: 12px;
+    }
+
+    .submodules-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .submodules-label i {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .submodules-menu-btn {
+      background: transparent;
+      border: 1px solid rgba(10, 107, 165, 0.2);
+      border-radius: 4px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #475569;
+      transition: all 0.2s ease;
+    }
+
+    .submodules-menu-btn:hover {
+      background: rgba(10, 107, 165, 0.08);
+      border-color: rgba(10, 107, 165, 0.3);
+      color: #357abd;
+    }
+
+    .submodules-menu-btn i {
+      font-size: 16px;
+    }
+
+    /* Submodules Search */
+    .submodules-search-wrapper {
+      padding: 0 12px 12px;
+    }
+
+    .submodules-search {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .submodules-search i {
+      position: absolute;
+      left: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .submodules-search-input {
+      width: 100%;
+      padding: 6px 10px 6px 32px;
+      font-size: 11px;
+      border: 1px solid rgba(10, 107, 165, 0.2);
+      border-radius: 4px;
+      background: #ffffff;
+      color: #1e293b;
+      transition: all 0.2s ease;
+      pointer-events: auto;
+    }
+
+    .submodules-search-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .submodules-search-input:focus {
+      outline: none;
+      border-color: #357abd;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(53, 122, 189, 0.1);
+    }
+
+    /* Nav Section */
+    .nav-section {
+      margin-bottom: 10px;
+    }
+
+    .nav-header {
+      background: #ffffff;
+      color: #475569;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s ease;
+      user-select: none;
+      position: relative;
+    }
+
+    .nav-header:hover {
+      background: #f8fafc;
+      border-color: rgba(148, 163, 184, 0.3);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .nav-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #475569;
+      letter-spacing: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .nav-label i {
+      font-size: 16px;
+      color: #64748b;
+    }
+
+    /* Badge count */
+    .nav-header .nav-badge {
+      background: #e0e7ff;
+      color: #4f46e5;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-left: auto;
+      margin-right: 8px;
+    }
+
+    /* Dropdown arrow */
+    .nav-header::after {
+      content: '\F282';
+      font-family: 'bootstrap-icons';
+      font-size: 14px;
+      color: #94a3b8;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-section.is-open .nav-header::after {
+      transform: rotate(180deg);
+    }
+
+    .nav-items {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-left: 2px solid rgba(10, 107, 165, 0.15);
+      border-right: 2px solid rgba(10, 107, 165, 0.15);
+      border-bottom: 2px solid rgba(10, 107, 165, 0.15);
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.3s ease;
+    }
+
+    .nav-section.is-open .nav-items {
+      max-height: 600px;
+      padding: 4px 0;
+    }
+
+    .nav-items.collapsed {
+      max-height: 0;
+      padding: 0;
+    }
+
+    .sidebar-item {
+      width: 100%;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 11px;
+      color: #475569;
+      white-space: nowrap;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(10, 107, 165, 0.10);
+      border-radius: 0;
+      transition: all 0.2s ease;
+    }
+
+    .nav-items .sidebar-item:last-child {
+      border-bottom: none;
+    }
+
+    .sidebar-item:hover {
+      color: #357abd;
+      background: rgba(10, 107, 165, 0.06);
+    }
+
+    .sidebar-item.active {
+      background: linear-gradient(90deg, #357abd 0%, #2b6199 100%);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .sidebar-item i {
+      font-size: 12px;
+    }
+
+    /* Sidebar collapse state */
+    .sidebar.sidebar-collapsed {
+      width: 50px !important;
+      padding: 12px 0 !important;
+      border: none !important;
+      overflow: visible;
+      transition: width 0.3s ease, padding 0.3s ease;
+    }
+
+    .sidebar.sidebar-collapsed > div:not(.sidebar-submodules-header) {
+      display: none !important;
+    }
+
+    .sidebar.sidebar-collapsed .sidebar-submodules-header {
+      display: flex !important;
+      padding: 0 8px !important;
+      margin-bottom: 0 !important;
+      border-bottom: none !important;
+      justify-content: center !important;
+    }
+
+    .sidebar.sidebar-collapsed .submodules-label {
+      display: none !important;
+    }
+
+    .sidebar.sidebar-collapsed .submodules-menu-btn {
+      margin: 0 auto !important;
+      display: flex !important;
+    }
+
+    .main-container.sidebar-collapsed {
+      gap: 0 !important;
+      padding: 0 !important;
+    }
+
+    .main-container.sidebar-collapsed .form-content {
+      width: 100%;
+      flex: 1;
+    }
+
+    /* Label color matching Account Maintenance */
+    label {
+      color: #1e293b !important;
+    }
   </style>
 </head>
 
@@ -147,219 +408,260 @@
     <!-- Main Container -->
     <div class="main-container">
       <!-- Left Sidebar -->
-      <div class="sidebar">
-        <div class="nav-section" data-nav-section>
-          <div class="nav-header">
-            <span class="nav-label"><i class="bi bi-pencil-square me-2"></i>DataEntry</span>
-            <button type="button" class="nav-arrow" aria-label="Toggle DataEntry" aria-expanded="false"
-              aria-controls="nav-dataentry"><i class="bi bi-chevron-down"></i></button>
+      <aside class="sidebar card-surface" aria-label="Options menu">
+        <!-- Submodules Header -->
+        <div class="sidebar-submodules-header">
+          <div class="submodules-label">
+            <i class="bi bi-columns-gap"></i> SUBMODULES
           </div>
-          <div class="nav-items" id="nav-dataentry" hidden>
-            <div class="sidebar-item" data-child-form="product-gl-interface"><i class="bi bi-file-text me-2"></i>Product
-              GL Interface</div>
-            <div class="sidebar-item" data-child-form="installment-allocations"><i
-                class="bi bi-calendar-check me-2"></i>Installment Allocations</div>
-            <div class="sidebar-item" data-child-form="product-parameters"><i class="bi bi-sliders me-2"></i>Product
-              Parameters</div>
-            <div class="sidebar-item" data-child-form="user-defined-fields"><i class="bi bi-list-ul me-2"></i>User
-              Defined Fields</div>
-            <div class="sidebar-item" data-child-form="product-loan-cycle"><i class="bi bi-arrow-repeat me-2"></i>Product Loan Cycle</div>
-            <div class="sidebar-item" data-child-form="product-charges"><i
-                class="bi bi-currency-dollar me-2"></i>Product Charges</div>
-            <div class="sidebar-item" data-child-form="product-notification"><i class="bi bi-bell me-2"></i>Product
-              Notification</div>
-            <div class="sidebar-item" data-child-form="loan-appraisal-limit"><i class="bi bi-bar-chart me-2"></i>Loan
-              Appraisal Limit</div>
+          <button type="button" class="submodules-menu-btn" title="Menu">
+            <i class="bi bi-list"></i>
+          </button>
+        </div>
+
+        <!-- Submodules Search -->
+        <div class="submodules-search-wrapper">
+          <div class="submodules-search">
+            <i class="bi bi-search"></i>
+            <input type="text" placeholder="Search submodules..." class="submodules-search-input">
           </div>
         </div>
 
-        <div class="nav-section" data-nav-section>
+        <div class="nav-section is-open">
           <div class="nav-header">
-            <span class="nav-label"><i class="bi bi-clock-history me-2"></i>Recent Activities</span>
-            <button type="button" class="nav-arrow" aria-label="Toggle Recent Activities" aria-expanded="false"
-              aria-controls="nav-recent"><i class="bi bi-chevron-down"></i></button>
+            <span class="nav-label">
+              <i class="bi bi-folder"></i>Data Entry
+            </span>
+            <span class="nav-badge">8</span>
           </div>
-          <div class="nav-items" id="nav-recent" hidden>
+          <div class="nav-items">
+            <button type="button" class="sidebar-item" data-child-form="product-gl-interface">
+              <i class="bi bi-file-text"></i><span>Product GL Interface</span>
+            </button>
+            <button type="button" class="sidebar-item" data-child-form="installment-allocations">
+              <i class="bi bi-calendar-check"></i><span>Installment Allocations</span>
+            </button>
+            <button type="button" class="sidebar-item" data-child-form="product-parameters">
+              <i class="bi bi-sliders"></i><span>Product Parameters</span>
+            </button>
+            <button type="button" class="sidebar-item" data-child-form="user-defined-fields">
+              <i class="bi bi-list-ul"></i><span>User Defined Fields</span>
+            </button>
+            <button type="button" class="sidebar-item" data-child-form="product-loan-cycle">
+              <i class="bi bi-arrow-repeat"></i><span>Product Loan Cycle</span>
+            </button>
+            <button type="button" class="sidebar-item" data-child-form="product-charges">
+              <i class="bi bi-currency-dollar"></i><span>Product Charges</span>
+            </button>
+            <button type="button" class="sidebar-item" data-child-form="product-notification">
+              <i class="bi bi-bell"></i><span>Product Notification</span>
+            </button>
+            <button type="button" class="sidebar-item" data-child-form="loan-appraisal-limit">
+              <i class="bi bi-bar-chart"></i><span>Loan Appraisal Limit</span>
+            </button>
           </div>
         </div>
-      </div>
+
+        <div class="nav-section">
+          <div class="nav-header">
+            <span class="nav-label">
+              <i class="bi bi-clock-history"></i>Recent Activities
+            </span>
+          </div>
+          <div class="nav-items collapsed">
+          </div>
+        </div>
+      </aside>
 
       <!-- Form Content -->
       <div class="form-content">
-        <div class="form-row">
-          <label class="label-blue">Product</label>
-          <input type="text" id="Product" name="Product" class="bs-input-text">
-          <button class="btn-lookup" id="productSearchBtn" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+        <!-- Product Details Section -->
+        <div class="section-header">
+          <i class="bi bi-file-text"></i> PRODUCT DETAILS
         </div>
 
-        <div class="form-row">
-          <label class="label-blue">Workflow ID</label>
-          <input type="text" id="WorkflowID" name="WorkflowID" class="bs-input-text">
-          <button class="btn-lookup" aria-label="Lookup Workflow"><i class="bi bi-search"></i></button>
-        </div>
+        <div class="kairo-grid-4">
+          <div class="kairo-field">
+            <label class="label-blue">Product</label>
+            <div class="kairo-product-control" data-kairo-product-control>
+              <input type="text" id="Product" name="Product" class="kairo-product-control__id" aria-label="Product ID">
+              <input type="text" id="ProductName" class="kairo-product-control__name" aria-label="Product Name" placeholder="Product Name" readonly>
+              <button type="button" class="btn-lookup kairo-product-control__lookup" id="productSearchBtn" data-target-input="Product" aria-label="Search Product"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
 
-        <div class="form-row">
-          <label class="label-blue">Product Code</label>
-          <input type="text" id="ProductCode" name="ProductCode" class="bs-input-text">
-        </div>
+          <div class="kairo-field">
+            <label class="label-blue">Workflow ID</label>
+            <div style="display: flex; gap: 4px;">
+              <input type="text" id="WorkflowID" name="WorkflowID" class="bs-input-text" style="flex: 1;">
+              <button class="btn-lookup" aria-label="Lookup Workflow"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
 
-        <div class="form-row">
-          <label class="label-blue">Currency</label>
-          <input type="text" id="Currency" name="Currency" class="bs-input-text">
-          <button class="btn-lookup" aria-label="Lookup Currency"><i class="bi bi-search"></i></button>
-        </div>
+          <div class="kairo-field">
+            <label class="label-blue">Product Code</label>
+            <input type="text" id="ProductCode" name="ProductCode" class="bs-input-text">
+          </div>
 
-        <div class="form-row two-col">
-          <div class="col">
+          <div class="kairo-field">
+            <label class="label-blue">Currency</label>
+            <div style="display: flex; gap: 4px;">
+              <input type="text" id="Currency" name="Currency" class="bs-input-text" style="flex: 1;">
+              <button class="btn-lookup" aria-label="Lookup Currency"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
+
+          <div class="kairo-field">
             <label class="label-blue">Valid From</label>
             <input type="date" id="ValidFrom" name="ValidFrom" class="bs-input-text">
           </div>
-          <div class="col">
+
+          <div class="kairo-field">
             <label class="label-blue">Valid To</label>
             <input type="date" id="ValidTo" name="ValidTo" class="bs-input-text">
           </div>
-        </div>
 
-        <div class="form-row">
-          <label class="label-blue">Accounting Rule</label>
-          <select id="AccountingRule" name="AccountingRule" class="bs-select">
-            <option value="">--Select--</option>
-          </select>
-        </div>
+          <div class="kairo-field">
+            <label class="label-blue">Accounting Rule</label>
+            <select id="AccountingRule" name="AccountingRule" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
 
-        <div class="form-row">
-          <label class="label-blue">Product Category</label>
-          <select id="ProductCategory" name="ProductCategory" class="bs-select">
-            <option value="">--Select--</option>
-          </select>
-        </div>
+          <div class="kairo-field">
+            <label class="label-blue">Product Category</label>
+            <select id="ProductCategory" name="ProductCategory" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
 
-        <div class="form-row">
-          <label class="label-blue">Account Class ID</label>
-          <select id="AccountClassID" name="AccountClassID" class="bs-select">
-            <option value="">--Select--</option>
-          </select>
-        </div>
+          <div class="kairo-field">
+            <label class="label-blue">Account Class ID</label>
+            <select id="AccountClassID" name="AccountClassID" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
 
-        <div class="form-row">
-          <label class="label-blue">Customer Restriction</label>
-          <select id="CustomerRestriction" name="CustomerRestriction" class="bs-select">
-            <option value="">--Select--</option>
-          </select>
-        </div>
+          <div class="kairo-field">
+            <label class="label-blue">Customer Restriction</label>
+            <select id="CustomerRestriction" name="CustomerRestriction" class="bs-select">
+              <option value="">--Select--</option>
+            </select>
+          </div>
 
-        <div class="form-row">
-          <label class="label-blue">Is Syndicated</label>
-          <input type="checkbox" id="IsSyndicated" name="IsSyndicated" class="bs-checkbox">
+          <div class="kairo-field">
+            <div class="checkbox-row">
+              <input type="checkbox" id="IsSyndicated" name="IsSyndicated" class="bs-checkbox">
+              <label for="IsSyndicated">Is Syndicated</label>
+            </div>
+          </div>
         </div>
 
         <!-- Debit Interest Setting Section -->
-        <div class="section-header">Debit Interest Setting</div>
+        <div class="section-header">
+          <i class="bi bi-percent"></i> DEBIT INTEREST SETTING
+        </div>
 
-        <div class="form-row two-col">
-          <div class="col">
+        <div class="kairo-grid-4">
+          <div class="kairo-field">
             <label class="label-blue">Interest Type</label>
             <select id="InterestType" name="InterestType" class="bs-select">
               <option value="">--Select--</option>
             </select>
           </div>
-          <div class="col">
+
+          <div class="kairo-field">
             <label class="label-blue">Interest Menu ID</label>
             <select id="InterestMenuID" name="InterestMenuID" class="bs-select">
               <option value="">--Select--</option>
             </select>
           </div>
-        </div>
 
-        <div class="form-row two-col">
-          <div class="col">
+          <div class="kairo-field">
             <label class="label-blue">Int. Appl. Frequency</label>
             <select id="IntApplFrequency" name="IntApplFrequency" class="bs-select">
               <option value="">--Select--</option>
             </select>
           </div>
-          <div class="col">
+
+          <div class="kairo-field">
             <label class="label-blue">Interest Rounding</label>
             <select id="InterestRounding" name="InterestRounding" class="bs-select">
               <option value="">Nearest 0.01</option>
             </select>
           </div>
-        </div>
 
-        <div class="form-row two-col">
-          <div class="col">
+          <div class="kairo-field">
             <label class="label-blue">Period Type</label>
             <select id="PeriodType" name="PeriodType" class="bs-select">
               <option value="">--Select--</option>
             </select>
           </div>
-          <div class="col">
+
+          <div class="kairo-field">
             <label class="label-blue">Int. Calculation Rule</label>
             <select id="IntCalculationRule" name="IntCalculationRule" class="bs-select">
               <option value="">--Select--</option>
             </select>
           </div>
-        </div>
 
-        <div class="form-row two-col">
-          <div class="col">
+          <div class="kairo-field">
             <label class="label-blue">Monthly Differential Accrual</label>
             <input type="text" id="MonthlyDifferentialAccrual" name="MonthlyDifferentialAccrual" class="bs-input-text">
           </div>
-          <div class="col">
+
+          <div class="kairo-field">
             <label class="label-blue">Loss Provision</label>
             <input type="text" id="LossProvision" name="LossProvision" class="bs-input-text">
           </div>
-        </div>
 
-        <div class="form-row two-col">
-          <div class="col">
+          <div class="kairo-field">
             <label class="label-blue">Provision Frequency</label>
             <select id="ProvisionFrequency" name="ProvisionFrequency" class="bs-select">
               <option value="">Monthly</option>
             </select>
           </div>
-          <div class="col">
+
+          <div class="kairo-field">
             <label class="label-blue">Loan Class</label>
             <select id="LoanClass" name="LoanClass" class="bs-select">
               <option value="">--Select--</option>
             </select>
           </div>
-        </div>
 
-        <div class="form-row two-col">
-          <div class="col">
+          <div class="kairo-field">
             <div class="checkbox-row">
               <input type="checkbox" id="IsInterestTaxable" name="IsInterestTaxable" class="bs-checkbox">
-              <label class="label-blue" for="IsInterestTaxable">Is Interest Taxable</label>
+              <label for="IsInterestTaxable">Is Interest Taxable</label>
             </div>
           </div>
-          <div class="col">
+
+          <div class="kairo-field">
             <label class="label-blue">Tax Rule</label>
             <select id="TaxRule" name="TaxRule" class="bs-select">
               <option value="">--Select--</option>
             </select>
           </div>
-        </div>
 
-        <div class="form-row two-col">
-          <div class="col">
+          <div class="kairo-field">
             <div class="checkbox-row">
               <input type="checkbox" id="ChargePenalty" name="ChargePenalty" class="bs-checkbox">
-              <label class="label-blue" for="ChargePenalty">Charge Penalty</label>
+              <label for="ChargePenalty">Charge Penalty</label>
             </div>
           </div>
-          <div class="col">
+
+          <div class="kairo-field">
             <label class="label-blue">Penalty Rule</label>
             <select id="PenaltyRule" name="PenaltyRule" class="bs-select">
               <option value="">--Select--</option>
             </select>
           </div>
-        </div>
 
-        <div class="form-row two-col">
-          <div class="col"></div>
-          <div class="col">
+          <div class="kairo-field">
+            <!-- Empty for alignment -->
+          </div>
+
+          <div class="kairo-field">
             <label class="label-blue">Penalty Grace Days</label>
             <input type="text" id="PenaltyGraceDays" name="PenaltyGraceDays" class="bs-input-text">
           </div>
@@ -375,262 +677,265 @@
 
         <!-- Loan Setting - I -->
         <div class="tab-content-area active" id="loan-setting-1">
-          <div class="section-header">Product Type - Loan Details III</div>
+          <div class="section-header">
+            <i class="bi bi-gear"></i> PRODUCT TYPE - LOAN DETAILS III
+          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+          <div class="kairo-grid-4">
+            <div class="kairo-field">
               <label class="label-blue">Installment Rounding</label>
               <select id="InstallmentRounding" name="InstallmentRounding" class="bs-select">
                 <option value="">Nearest 0.01</option>
               </select>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Collateral % Of Loan Amount</label>
               <input type="text" id="CollateralPercent" name="CollateralPercent" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="RoundLastInstallment" name="RoundLastInstallment" class="bs-checkbox">
-                <label class="label-blue" for="RoundLastInstallment">Round Last Installment</label>
+                <label for="RoundLastInstallment">Round Last Installment</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Max. Loan Amount</label>
               <input type="text" id="MaxLoanAmount" name="MaxLoanAmount" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <label class="label-blue">Min. Loan Amount</label>
               <input type="text" id="MinLoanAmount" name="MinLoanAmount" class="bs-input-text">
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Max. Term</label>
               <input type="text" id="MaxTerm" name="MaxTerm" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <label class="label-blue">Min. Term</label>
               <input type="text" id="MinTerm" name="MinTerm" class="bs-input-text">
             </div>
-            <div class="col"></div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
+              <!-- Empty for alignment -->
+            </div>
+
+            <div class="kairo-field">
               <label class="label-blue">Holiday Handling</label>
               <select id="HolidayHandling" name="HolidayHandling" class="bs-select">
                 <option value="">Same Day</option>
               </select>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <div class="checkbox-row">
-                <input type="checkbox" id="CanInstallmentMoveToNextMonth" name="CanInstallmentMoveToNextMonth"
-                  class="bs-checkbox">
-                <label class="label-blue" for="CanInstallmentMoveToNextMonth">Can Installment Move To Next Month</label>
+                <input type="checkbox" id="CanInstallmentMoveToNextMonth" name="CanInstallmentMoveToNextMonth" class="bs-checkbox">
+                <label for="CanInstallmentMoveToNextMonth">Can Installment Move To Next Month</label>
               </div>
             </div>
-          </div>
 
-          <div class="form-row">
-            <label class="label-blue">Collateral Product ID</label>
-            <input type="text" id="CollateralProductID" name="CollateralProductID" class="bs-input-text">
-            <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+            <div class="kairo-field">
+              <label class="label-blue">Collateral Product ID</label>
+              <div style="display: flex; gap: 4px;">
+                <input type="text" id="CollateralProductID" name="CollateralProductID" class="bs-input-text" style="flex: 1;">
+                <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- Loan Setting - II -->
         <div class="tab-content-area" id="loan-setting-2">
-          <div class="section-header">Product Type - Loan Details II</div>
+          <div class="section-header">
+            <i class="bi bi-gear"></i> PRODUCT TYPE - LOAN DETAILS II
+          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+          <div class="kairo-grid-4">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="AllowMultipleDisbursement" name="AllowMultipleDisbursement" class="bs-checkbox">
-                <label class="label-blue" for="AllowMultipleDisbursement">Allow Multiple Disbursement</label>
+                <label for="AllowMultipleDisbursement">Allow Multiple Disbursement</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Max. Duration For Disbursement</label>
               <input type="text" id="MaxDurationForDisbursement" name="MaxDurationForDisbursement" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="RescheduleOnDisbursement" name="RescheduleOnDisbursement" class="bs-checkbox">
-                <label class="label-blue" for="RescheduleOnDisbursement">Reschedule On Disbursement</label>
+                <label for="RescheduleOnDisbursement">Reschedule On Disbursement</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="FlexibleGracePeriod" name="FlexibleGracePeriod" class="bs-checkbox">
-                <label class="label-blue" for="FlexibleGracePeriod">Flexible Grace Period</label>
+                <label for="FlexibleGracePeriod">Flexible Grace Period</label>
               </div>
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="TermExcludesGracePeriod" name="TermExcludesGracePeriod" class="bs-checkbox">
-                <label class="label-blue" for="TermExcludesGracePeriod">Term Excludes Grace Period</label>
+                <label for="TermExcludesGracePeriod">Term Excludes Grace Period</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="CollectInterestDuringGracePeriod" name="CollectInterestDuringGracePeriod" class="bs-checkbox">
-                <label class="label-blue" for="CollectInterestDuringGracePeriod">Collect Interest During Grace Period</label>
+                <label for="CollectInterestDuringGracePeriod">Collect Interest During Grace Period</label>
               </div>
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="MoveProductOnNPA" name="MoveProductOnNPA" class="bs-checkbox">
-                <label class="label-blue" for="MoveProductOnNPA">Move Product On NPA</label>
+                <label for="MoveProductOnNPA">Move Product On NPA</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">To NPA Days</label>
               <input type="text" id="ToNPADays" name="ToNPADays" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="MoveProductToBadDebt" name="MoveProductToBadDebt" class="bs-checkbox">
-                <label class="label-blue" for="MoveProductToBadDebt">Move Prod. To BadDebt</label>
+                <label for="MoveProductToBadDebt">Move Prod. To BadDebt</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">To Bad Debt Days</label>
               <input type="text" id="ToBadDebtDays" name="ToBadDebtDays" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row">
-            <label class="label-blue">NPA Product ID</label>
-            <input type="text" id="NPAProductID" name="NPAProductID" class="bs-input-text">
-            <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
-          </div>
+            <div class="kairo-field">
+              <label class="label-blue">NPA Product ID</label>
+              <div style="display: flex; gap: 4px;">
+                <input type="text" id="NPAProductID" name="NPAProductID" class="bs-input-text" style="flex: 1;">
+                <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
 
-          <div class="form-row">
-            <label class="label-blue">Bad Debt ProductID</label>
-            <input type="text" id="BadDebtProductID" name="BadDebtProductID" class="bs-input-text">
-            <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+            <div class="kairo-field">
+              <label class="label-blue">Bad Debt ProductID</label>
+              <div style="display: flex; gap: 4px;">
+                <input type="text" id="BadDebtProductID" name="BadDebtProductID" class="bs-input-text" style="flex: 1;">
+                <button class="btn-lookup" aria-label="Lookup Product"><i class="bi bi-search"></i></button>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- Loan Setting - III -->
         <div class="tab-content-area" id="loan-setting-3">
-          <div class="section-header">Product Type - Loan Details III</div>
+          <div class="section-header">
+            <i class="bi bi-gear"></i> PRODUCT TYPE - LOAN DETAILS III
+          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+          <div class="kairo-grid-4">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="PrepaymentAllowed" name="PrepaymentAllowed" class="bs-checkbox">
-                <label class="label-blue" for="PrepaymentAllowed">Prepayment Allowed</label>
+                <label for="PrepaymentAllowed">Prepayment Allowed</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Min. Prepayment Days</label>
               <input type="text" id="MinPrepaymentDays" name="MinPrepaymentDays" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="WithholdPrepayment" name="WithholdPrepayment" class="bs-checkbox">
-                <label class="label-blue" for="WithholdPrepayment">Withhold Prepayment</label>
+                <label for="WithholdPrepayment">Withhold Prepayment</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Max. Prepayment Allowed (%) On Loan Amt.</label>
               <input type="text" id="MaxPrepaymentPercent" name="MaxPrepaymentPercent" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="PreClosureAllowed" name="PreClosureAllowed" class="bs-checkbox">
-                <label class="label-blue" for="PreClosureAllowed">Pre-Closure Allowed</label>
+                <label for="PreClosureAllowed">Pre-Closure Allowed</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Min. Pre-Closure Days</label>
               <input type="text" id="MinPreClosureDays" name="MinPreClosureDays" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <label class="label-blue">Penalty Type</label>
               <select id="PenaltyTypeIII" name="PenaltyTypeIII" class="bs-select">
                 <option value="">--Select--</option>
               </select>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Penalty Rate</label>
               <input type="text" id="PenaltyRateIII" name="PenaltyRateIII" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <label class="label-blue">Recovery Type</label>
               <select id="RecoveryType" name="RecoveryType" class="bs-select">
                 <option value="">--Select--</option>
               </select>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">No. Of Days</label>
               <input type="text" id="NoOfDaysIII" name="NoOfDaysIII" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <label class="label-blue">Future Interest Type</label>
               <select id="FutureInterestType" name="FutureInterestType" class="bs-select">
                 <option value="">--Select--</option>
               </select>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">No Of Installments</label>
               <input type="text" id="NoOfInstallments" name="NoOfInstallments" class="bs-input-text">
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="ChargePenaltyIII" name="ChargePenaltyIII" class="bs-checkbox">
-                <label class="label-blue" for="ChargePenaltyIII">Charge Penalty</label>
+                <label for="ChargePenaltyIII">Charge Penalty</label>
               </div>
             </div>
-            <div class="col"></div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
+              <!-- Empty for alignment -->
+            </div>
+
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="PayRebate" name="PayRebate" class="bs-checkbox">
-                <label class="label-blue" for="PayRebate">Pay Rebate</label>
+                <label for="PayRebate">Pay Rebate</label>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Rebate Rule</label>
               <select id="RebateRule" name="RebateRule" class="bs-select">
                 <option value="">--Select--</option>
@@ -641,76 +946,77 @@
 
         <!-- Loan Setting - IV -->
         <div class="tab-content-area" id="loan-setting-4">
-          <div class="section-header">Product Type - Loan Details IV</div>
-
-          <div class="form-row two-col">
-            <div class="col">
-              <div class="checkbox-row">
-                <input type="checkbox" id="CanRefinance" name="CanRefinance" class="bs-checkbox">
-                <label class="label-blue" for="CanRefinance">Can Refinance</label>
-              </div>
-            </div>
-            <div class="col">
-              <div class="checkbox-row">
-                <input type="checkbox" id="CanExtendTermOnReschedule" name="CanExtendTermOnReschedule" class="bs-checkbox">
-                <label class="label-blue" for="CanExtendTermOnReschedule">Can Extend Term On Reschedule</label>
-              </div>
-            </div>
+          <div class="section-header">
+            <i class="bi bi-gear"></i> PRODUCT TYPE - LOAN DETAILS IV
           </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+          <div class="kairo-grid-4">
+            <div class="kairo-field">
+              <div class="checkbox-row">
+                <input type="checkbox" id="CanRefinance" name="CanRefinance" class="bs-checkbox">
+                <label for="CanRefinance">Can Refinance</label>
+              </div>
+            </div>
+
+            <div class="kairo-field">
+              <div class="checkbox-row">
+                <input type="checkbox" id="CanExtendTermOnReschedule" name="CanExtendTermOnReschedule" class="bs-checkbox">
+                <label for="CanExtendTermOnReschedule">Can Extend Term On Reschedule</label>
+              </div>
+            </div>
+
+            <div class="kairo-field">
               <label class="label-blue">Refinance Amount Rounding</label>
               <select id="RefinanceAmountRounding" name="RefinanceAmountRounding" class="bs-select">
                 <option value="">Nearest 0.01</option>
               </select>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="CollectInterestDuringBreakPeriod" name="CollectInterestDuringBreakPeriod" class="bs-checkbox">
-                <label class="label-blue" for="CollectInterestDuringBreakPeriod">Collect Interest During Break Period</label>
+                <label for="CollectInterestDuringBreakPeriod">Collect Interest During Break Period</label>
               </div>
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <label class="label-blue">Interest Menu ID</label>
               <select id="InterestMenuIDIV" name="InterestMenuIDIV" class="bs-select">
                 <option value="">--Select--</option>
               </select>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="AllowForInterestWaiver" name="AllowForInterestWaiver" class="bs-checkbox">
-                <label class="label-blue" for="AllowForInterestWaiver">Allow For Interest Waiver</label>
+                <label for="AllowForInterestWaiver">Allow For Interest Waiver</label>
               </div>
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col">
+            <div class="kairo-field">
               <label class="label-blue">Max Extendable Term</label>
               <div style="display: flex; gap: 3px; align-items: center;">
                 <input type="text" id="MaxExtendableTerm" name="MaxExtendableTerm" class="bs-input-text" style="flex: 1;">
                 <span style="font-size: 10px; color: var(--text-gray); min-width: 20px;">%</span>
               </div>
             </div>
-            <div class="col">
+
+            <div class="kairo-field">
               <label class="label-blue">Max Break Period</label>
               <div style="display: flex; gap: 3px; align-items: center;">
                 <input type="text" id="MaxBreakPeriod" name="MaxBreakPeriod" class="bs-input-text" style="flex: 1;">
                 <span style="font-size: 10px; color: var(--text-gray); min-width: 20px;">%</span>
               </div>
             </div>
-          </div>
 
-          <div class="form-row two-col">
-            <div class="col"></div>
-            <div class="col">
+            <div class="kairo-field">
+              <!-- Empty for alignment -->
+            </div>
+
+            <div class="kairo-field">
               <div class="checkbox-row">
                 <input type="checkbox" id="AllowToPostponeInstallment" name="AllowToPostponeInstallment" class="bs-checkbox">
-                <label class="label-blue" for="AllowToPostponeInstallment">Allow To Postpone Installment</label>
+                <label for="AllowToPostponeInstallment">Allow To Postpone Installment</label>
               </div>
             </div>
           </div>
@@ -779,9 +1085,88 @@
           <iframe class="child-iframe" data-child-iframe title="DataEntry"></iframe>
         </div>
       </div>
+
+      <!-- Product Lookup Modal -->
+      <div class="modal fade" id="productLookupModal" tabindex="-1" aria-labelledby="productLookupModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+          <div class="modal-content">
+            <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+              <div>
+                <p class="mb-0 small">Product Maintenance - Loan</p>
+                <h5 class="modal-title" id="productLookupModalLabel">Find a Product</h5>
+              </div>
+              <div class="d-flex gap-2 align-items-center">
+                <button type="button" class="btn btn-sm btn-outline-light" id="productSearchRefresh" aria-label="Refresh">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+            </div>
+            <div class="modal-body">
+              <form class="row g-3 align-items-end mb-3" id="productLookupForm">
+                <div class="col-md-4">
+                  <label class="form-label">Product ID</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" id="productSearchModeId">
+                      <option value="Like">Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" id="productSearchId" placeholder="e.g. LOAN001" />
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Product Name</label>
+                  <div class="input-group input-group-sm">
+                    <select class="form-select" id="productSearchModeName">
+                      <option value="Like">Contains</option>
+                      <option value="Exact">Exact</option>
+                    </select>
+                    <input type="text" class="form-control" id="productSearchName" placeholder="Product name" />
+                  </div>
+                </div>
+                <div class="col-md-4 text-md-end">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="productSearchReset"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                  <button type="submit" class="btn btn-primary btn-sm" id="productSearchSubmit">
+                    <i class="bi bi-search"></i> Search
+                  </button>
+                </div>
+              </form>
+
+              <div class="position-relative" style="min-height: 300px;">
+                <div class="table-responsive">
+                  <table class="table table-sm table-hover align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th scope="col">Product ID</th>
+                        <th scope="col">Product Name</th>
+                        <th scope="col" class="text-end">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="productSearchResults"></tbody>
+                  </table>
+                </div>
+                <div id="productSearchEmpty" class="text-center py-5 text-muted">
+                  Enter at least one filter above and click Search to query products.
+                </div>
+                <div id="productSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+                  <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <small class="text-muted me-auto">Results powered by the Shared/GetSystemSearch endpoint.</small>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../assets/js/config.js"></script>
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/services/shared/coreApi.js"></script>

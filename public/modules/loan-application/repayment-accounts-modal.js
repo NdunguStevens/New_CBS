@@ -1,9 +1,57 @@
 // Repayment Accounts Modal JavaScript
-document.addEventListener('DOMContentLoaded', function() {
-    // State management
-    let repaymentAccounts = [];
-    let selectedAccountIndex = null;
-    let isEditMode = false;
+
+// State management
+let repaymentAccounts = [];
+let selectedAccountIndex = null;
+let isEditMode = false;
+let loanApplicationData = null;
+
+// Listen for messages from parent window
+window.addEventListener('message', function(event) {
+    console.log('Repayment Accounts received message:', event.data);
+    
+    if (event.data.action === 'populateFromParent' && event.data.data) {
+        loanApplicationData = event.data.data;
+        console.log('Received loan application data:', loanApplicationData);
+        // Fetch repayment accounts for this application
+        if (loanApplicationData.applicationId) {
+            fetchRepaymentAccounts();
+        }
+    }
+});
+
+document.addEventListener('DOMContentLoaded', async function() {
+    console.log('Repayment Accounts modal DOM loaded');
+    
+    // Load service first
+    try {
+        if (window.ServiceLoader) {
+            await ServiceLoader.loadRepaymentAccountsService();
+            console.log('Repayment Accounts service loaded');
+        }
+    } catch (error) {
+        console.error('Error loading services:', error);
+    }
+
+    // Try to get data from parent window directly (fallback)
+    setTimeout(() => {
+        if (!loanApplicationData) {
+            console.log('Attempting to get data from parent directly...');
+            let parentWindow = window.parent;
+            
+            if (parentWindow && parentWindow.parent && parentWindow.parent !== parentWindow) {
+                parentWindow = parentWindow.parent;
+            }
+            
+            if (parentWindow && parentWindow.getLoanApplicationData) {
+                loanApplicationData = parentWindow.getLoanApplicationData();
+                console.log('Got loan application data from parent:', loanApplicationData);
+                if (loanApplicationData && loanApplicationData.applicationId) {
+                    fetchRepaymentAccounts();
+                }
+            }
+        }
+    }, 500);
 
     // DOM Elements
     const isRepaymentAccountCheckbox = document.getElementById('isRepaymentAccount');
@@ -22,6 +70,80 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialize
     init();
+
+    // Fetch repayment accounts from backend
+    async function fetchRepaymentAccounts() {
+        if (!loanApplicationData || !loanApplicationData.applicationId) {
+            console.warn('No application data available for fetching repayment accounts');
+            return;
+        }
+
+        try {
+            console.log('Fetching repayment accounts for:', loanApplicationData);
+
+            const requestData = {
+                OurBranchID: loanApplicationData.branchId || '',
+                AccountID: loanApplicationData.accountId || '',
+                LoanSeries: loanApplicationData.loanSeries || '',
+                ApplicationID: loanApplicationData.applicationId || '',
+                OperatorID: 'OperatorID' // Should come from session
+            };
+
+            console.log('Request data:', requestData);
+            const response = await RepaymentAccountsService.getRepaymentAccounts(requestData);
+            console.log('Repayment accounts response:', response);
+
+            if (response) {
+                // Handle Details array (main repayment account info)
+                if (response.Details && response.Details.length > 0) {
+                    const detail = response.Details[0];
+                    
+                    // Populate Behind The Scene section
+                    const modifiedByEl = document.getElementById('modifiedBy');
+                    const modifiedOnEl = document.getElementById('modifiedOn');
+                    const supervisedByEl = document.getElementById('supervisedBy');
+                    const supervisedOnEl = document.getElementById('supervisedOn');
+                    
+                    if (modifiedByEl) modifiedByEl.value = detail.OperatorID || '';
+                    if (modifiedOnEl) modifiedOnEl.value = detail.CreatedOn || '';
+                    if (supervisedByEl) supervisedByEl.value = '';
+                    if (supervisedOnEl) supervisedOnEl.value = '';
+                    
+                    console.log('Populated Behind The Scene data:', detail);
+                }
+                
+                // Handle Details01 array (list of repayment accounts)
+                if (response.Details01 && response.Details01.length > 0) {
+                    repaymentAccounts = response.Details01.map(account => ({
+                        accountId: account.AccountID || '',
+                        accountName: account.AccountName || '',
+                        isRepaymentAccount: account.IsRepaymentAccount === 'Y' || account.IsRepaymentAccount === true,
+                        isMainRepaymentAccount: account.IsMainRepaymentAccount === 'Y' || account.IsMainRepaymentAccount === true,
+                        recoveryOrder: account.RecoveryOrder || '',
+                        modifiedBy: account.ModifiedBy || '',
+                        modifiedOn: account.ModifiedOn || '',
+                        supervisedBy: account.SupervisedBy || '',
+                        supervisedOn: account.SupervisedOn || ''
+                    }));
+                    renderTable();
+                    showNotification('Repayment accounts loaded successfully', 'success');
+                } else {
+                    console.log('No repayment accounts found in Details01');
+                    repaymentAccounts = [];
+                    renderTable();
+                    showNotification('No repayment accounts found for this application', 'info');
+                }
+            } else {
+                console.log('No response data');
+                repaymentAccounts = [];
+                renderTable();
+                showNotification('No data returned from server', 'info');
+            }
+        } catch (error) {
+            console.error('Error fetching repayment accounts:', error);
+            showNotification('Error loading repayment accounts: ' + (error.message || 'Unknown error'), 'error');
+        }
+    }
 
     function init() {
         setupEventListeners();

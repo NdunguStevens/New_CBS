@@ -6,18 +6,32 @@
   const $ = (selector, root = formEl) => root.querySelector(selector);
   const $$ = (selector, root = formEl) => Array.from(root.querySelectorAll(selector));
 
-  const actionButtons = $$('aside.cm-legacy-actions button.cm-shell__action');
-  const getActionButton = (label) =>
-    actionButtons.find((b) => (b.textContent || '').trim().toLowerCase() === label.toLowerCase()) || null;
+  const actionPanel = document.querySelector('.action-panel');
+  const actionButtons = actionPanel
+    ? Array.from(actionPanel.querySelectorAll('.btn-action[data-mm-action]'))
+    : [];
 
-  const btnSupervise = getActionButton('Supervise');
-  const btnView = getActionButton('View');
-  const btnEdit = getActionButton('Edit');
-  const btnSave = getActionButton('Save');
-  const btnCancel = getActionButton('Cancel');
+  const getActionButton = (action) => {
+    const key = String(action || '').toLowerCase();
+    return (
+      actionButtons.find(
+        (b) => (b.dataset.mmAction || '').trim().toLowerCase() === key
+      ) || null
+    );
+  };
 
-  const btnPrev = $('button[aria-label="Previous"]');
-  const btnNext = $('button[aria-label="Next"]');
+  const btnSupervise = getActionButton('supervise');
+  const btnView = getActionButton('view');
+  const btnEdit = getActionButton('edit');
+  const btnSave = getActionButton('save');
+  const btnCancel = getActionButton('cancel');
+
+  const btnPrev = actionPanel
+    ? actionPanel.querySelector('button[data-mmbo-nav="prev"]')
+    : null;
+  const btnNext = actionPanel
+    ? actionPanel.querySelector('button[data-mmbo-nav="next"]')
+    : null;
 
   const getField = (id) => document.getElementById(id);
   const setFieldValue = (id, value) => {

@@ -133,57 +133,349 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   };
 
-  // Coupon Schedule Popup
-  const couponBtn = document.getElementById("smCouponScheduleBtn");
-  const frameEl = document.getElementById("smCouponScheduleFrame");
-  const overlayEl = document.querySelector('[data-sm-child-overlay]');
-  const closeBtn = document.querySelector('[data-sm-child-close]');
-
-  const setCouponOverlayOpen = (isOpen) => {
-    if (!overlayEl) return;
-    overlayEl.classList.toggle('is-open', Boolean(isOpen));
-    overlayEl.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-
-    // match Account Maintenance behavior: highlight the clicked item
-    if (couponBtn) couponBtn.classList.toggle('active', Boolean(isOpen));
-
-    if (!isOpen && frameEl) frameEl.removeAttribute('src');
+  // =========================================================================
+  // CHILD FORMS - Account Maintenance Pattern
+  // =========================================================================
+  const CHILD_FORMS = {
+    'coupon-schedule': '../data-entry/security-maintenance-coupon-schedule.html'
   };
 
-  if (couponBtn && overlayEl && frameEl) {
-    couponBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (!frameEl.getAttribute("src")) {
-        frameEl.setAttribute("src", "../data-entry/security-maintenance-coupon-schedule.html");
-      }
-      setCouponOverlayOpen(true);
-    });
+  // Forms that require a loaded security before navigation
+  const SECURITY_REQUIRED_FORMS = ['coupon-schedule'];
 
-    closeBtn?.addEventListener('click', (e) => {
-      e.preventDefault();
-      setCouponOverlayOpen(false);
-    });
-
-    overlayEl.addEventListener('click', (e) => {
-      // click the dimmed backdrop to close (Account Maintenance style)
-      if (e.target === overlayEl) setCouponOverlayOpen(false);
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && overlayEl.classList.contains('is-open')) {
-        setCouponOverlayOpen(false);
-      }
-    });
-
-    // Allow the iframe (coupon schedule screen) to request close.
-    window.addEventListener('message', (event) => {
-      const data = event && event.data;
-      if (!data || typeof data !== 'object') return;
-      if (data.type === 'securityMaintenanceChildClose' && data.child === 'couponSchedule') {
-        setCouponOverlayOpen(false);
-      }
-    });
+  // Helper to get overlay elements
+  function getOverlayEls() {
+    return {
+      overlay: document.querySelector('[data-child-inline]'),
+      iframe: document.querySelector('[data-child-iframe]'),
+      mainForm: document.querySelector('[data-main-form]'),
+      mainContainer: document.querySelector('.main-container')
+    };
   }
+
+  // Toggle child overlay visibility with animations
+  function setOverlayOpen(isOpen) {
+    const { overlay, mainForm, mainContainer } = getOverlayEls();
+    if (!overlay || !mainContainer) return;
+
+    if (isOpen) {
+      mainContainer.classList.add('child-opening');
+      overlay.hidden = false;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          mainContainer.classList.add('child-open');
+          overlay.classList.add('is-visible');
+          overlay.classList.remove('is-closing');
+
+          setTimeout(() => {
+            mainContainer.classList.remove('child-opening');
+          }, 350);
+        });
+      });
+    } else {
+      mainContainer.classList.remove('child-opening');
+      overlay.classList.add('is-closing');
+      overlay.classList.remove('is-visible');
+
+      setTimeout(() => {
+        mainContainer.classList.remove('child-open');
+        overlay.hidden = true;
+        overlay.classList.remove('is-closing');
+      }, 350);
+    }
+  }
+
+  // Open a child form in the inline overlay
+  function openChildForm(childKey) {
+    const path = CHILD_FORMS[childKey];
+    const { iframe } = getOverlayEls();
+    if (!path || !iframe) return;
+
+    // Check if this form requires a loaded security
+    if (SECURITY_REQUIRED_FORMS.includes(childKey)) {
+      const issueNo = document.getElementById('IssueNo')?.value?.trim();
+      if (!issueNo) {
+        uiAlert('Please load a security before accessing this feature.', {
+          title: 'Security Required',
+          variant: 'warning'
+        });
+        return;
+      }
+    }
+
+    // Show loading state and load the iframe
+    iframe.onload = function () {
+      // Theme vars can be applied here if needed
+    };
+    const cacheBust = `v=${Date.now()}`;
+    const separator = path.includes('?') ? '&' : '?';
+    iframe.src = `${path}${separator}${cacheBust}`;
+    setOverlayOpen(true);
+  }
+
+  // Close child form
+  function closeChildForm() {
+    const { iframe } = getOverlayEls();
+    if (iframe) iframe.src = 'about:blank';
+    setOverlayOpen(false);
+  }
+
+  // Expose closeChildForm globally for child forms to call
+  window.closeChildForm = closeChildForm;
+
+  // =========================================================================
+  // SIDEBAR NAV SECTIONS (accordion behavior)
+  // =========================================================================
+  const setSectionOpen = (section, open) => {
+    if (!section) return;
+    const items = section.querySelector('.nav-items, .nav-items--card');
+    const arrow = section.querySelector('.nav-arrow, .nav-arrow--card');
+    const arrowIcon = arrow?.querySelector('i');
+
+    if (open) {
+      section.classList.add('is-open');
+      if (items) items.hidden = false;
+      if (arrow) arrow.setAttribute('aria-expanded', 'true');
+      if (arrowIcon) {
+        arrowIcon.classList.remove('bi-chevron-down');
+        arrowIcon.classList.add('bi-chevron-up');
+      }
+    } else {
+      section.classList.remove('is-open');
+      if (items) items.hidden = true;
+      if (arrow) arrow.setAttribute('aria-expanded', 'false');
+      if (arrowIcon) {
+        arrowIcon.classList.remove('bi-chevron-up');
+        arrowIcon.classList.add('bi-chevron-down');
+      }
+    }
+  };
+
+  const wireNavSections = () => {
+    const sections = Array.from(document.querySelectorAll('[data-nav-section]'));
+    if (!sections.length) return;
+
+    sections.forEach(section => {
+      const header = section.querySelector('.nav-header, .nav-header--card');
+      if (!header) return;
+
+      header.addEventListener('click', function (e) {
+        // Don't toggle if clicking on the badge number
+        if (e.target.closest('.nav-badge')) return;
+
+        const sidebar = document.getElementById('main-sidebar');
+        const mainContainer = document.querySelector('.main-container');
+        const toggle = document.getElementById('sidebarToggle');
+        const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
+
+        // If sidebar is collapsed, expand it first and open this section
+        if (isCollapsed) {
+          sidebar.classList.remove('collapsed');
+          if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
+
+          // Close all sections first, then open the clicked one
+          sections.forEach(s => setSectionOpen(s, false));
+          setSectionOpen(section, true);
+          section.classList.add('expanded');
+          return;
+        }
+
+        const willOpen = !section.classList.contains('is-open');
+
+        // behave like a dropdown: opening one closes the other
+        sections.forEach(s => setSectionOpen(s, false));
+        setSectionOpen(section, willOpen);
+
+        // Add expanded class for CSS styling
+        if (willOpen) {
+          section.classList.add('expanded');
+        } else {
+          section.classList.remove('expanded');
+        }
+      });
+    });
+
+    // ensure initial state is consistent with markup
+    sections.forEach(section => {
+      const initiallyOpen = section.classList.contains('is-open');
+      setSectionOpen(section, initiallyOpen);
+    });
+  };
+
+  // =========================================================================
+  // SIDEBAR TOGGLE (expand/collapse sidebar)
+  // =========================================================================
+  const wireSidebarToggle = () => {
+    const sidebar = document.getElementById('main-sidebar');
+    const toggle = document.getElementById('sidebarToggle');
+    const mainContainer = document.querySelector('.main-container');
+    if (!sidebar || !toggle) return;
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      const isCollapsed = sidebar.classList.contains('collapsed');
+
+      if (isCollapsed) {
+        // Expanding
+        sidebar.classList.remove('collapsed');
+        if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+        toggle.setAttribute('aria-expanded', 'true');
+        // Restore nav-items visibility based on section state
+        document.querySelectorAll('.nav-section--card').forEach(section => {
+          const items = section.querySelector('.nav-items--card');
+          if (items) {
+            const isSectionOpen = section.classList.contains('is-open');
+            items.hidden = !isSectionOpen;
+          }
+        });
+      } else {
+        // Collapsing
+        sidebar.classList.add('collapsed');
+        if (mainContainer) mainContainer.classList.add('sidebar-collapsed');
+        toggle.setAttribute('aria-expanded', 'false');
+        // Show all nav-items when collapsed (for icon display)
+        document.querySelectorAll('.nav-items--card').forEach(items => {
+          items.hidden = false;
+        });
+      }
+    });
+  };
+
+  // =========================================================================
+  // COLLAPSIBLE FORM SECTIONS
+  // =========================================================================
+  const wireCollapsibleSections = () => {
+    document.querySelectorAll('.form-section[data-section]').forEach(section => {
+      const header = section.querySelector('[data-section-toggle]');
+      const content = section.querySelector('[data-section-content]');
+      const toggleBtn = section.querySelector('.section-toggle-btn');
+
+      if (!header || !content) return;
+
+      header.addEventListener('click', function (e) {
+        // Don't toggle if clicking on a button (except the toggle button itself)
+        if (e.target.closest('button') && !e.target.closest('.section-toggle-btn')) return;
+        // Don't toggle if clicking on a checkbox or its label
+        if (e.target.closest('input[type="checkbox"]') || e.target.closest('label[for]')) return;
+
+        const isCollapsed = section.classList.contains('collapsed');
+
+        if (isCollapsed) {
+          // Expand
+          section.classList.remove('collapsed');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          // Collapse
+          section.classList.add('collapsed');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  };
+
+  // =========================================================================
+  // SUBMODULE SEARCH
+  // =========================================================================
+  const wireSubmoduleSearch = () => {
+    const searchInput = document.getElementById('submoduleSearch');
+    const clearBtn = document.getElementById('submoduleSearchClear');
+    if (!searchInput) return;
+
+    const allItems = Array.from(document.querySelectorAll('.sidebar-item, .sidebar-item--enhanced'));
+    const allSections = Array.from(document.querySelectorAll('[data-nav-section]'));
+
+    const performSearch = () => {
+      const query = searchInput.value.trim().toLowerCase();
+      if (clearBtn) clearBtn.hidden = !query;
+
+      if (!query) {
+        // Reset: show all items, collapse all sections
+        allItems.forEach(item => item.style.display = '');
+        allSections.forEach(section => setSectionOpen(section, false));
+        return;
+      }
+
+      // Filter items
+      allItems.forEach(item => {
+        const text = (item.textContent || '').toLowerCase();
+        item.style.display = text.includes(query) ? '' : 'none';
+      });
+
+      // Expand sections that have visible items
+      allSections.forEach(section => {
+        const visibleItems = section.querySelectorAll('.sidebar-item:not([style*="display: none"]), .sidebar-item--enhanced:not([style*="display: none"])');
+        setSectionOpen(section, visibleItems.length > 0);
+      });
+    };
+
+    searchInput.addEventListener('input', performSearch);
+    searchInput.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        searchInput.value = '';
+        performSearch();
+      }
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        performSearch();
+        searchInput.focus();
+      });
+    }
+  };
+
+  // Wire up sidebar and collapsible sections
+  wireNavSections();
+  wireSidebarToggle();
+  wireCollapsibleSections();
+  wireSubmoduleSearch();
+
+  // Wire sidebar items with data-child-form (Account Maintenance pattern)
+  document.querySelectorAll('.sidebar-item[data-child-form], .sidebar-item--enhanced[data-child-form]').forEach(item => {
+    item.addEventListener('click', function (e) {
+      e.stopPropagation();
+
+      const sidebar = document.getElementById('main-sidebar');
+      const mainContainer = document.querySelector('.main-container');
+      const toggle = document.getElementById('sidebarToggle');
+      const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
+
+      // If sidebar is collapsed, expand it first
+      if (isCollapsed) {
+        sidebar.classList.remove('collapsed');
+        if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+        if (toggle) toggle.setAttribute('aria-expanded', 'true');
+      }
+
+      // Set active state
+      document.querySelectorAll('.sidebar-item[data-child-form], .sidebar-item--enhanced[data-child-form]').forEach(i => i.classList.remove('active'));
+      this.classList.add('active');
+
+      const childKey = this.getAttribute('data-child-form');
+      if (childKey) openChildForm(childKey);
+    });
+  });
+
+  // Allow the iframe (child screens) to request close via postMessage
+  window.addEventListener('message', (event) => {
+    const data = event && event.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'securityMaintenanceChildClose') {
+      closeChildForm();
+    }
+  });
+
+  // Close child form on Escape key
+  document.addEventListener('keydown', (e) => {
+    const { overlay } = getOverlayEls();
+    if (e.key === 'Escape' && overlay && !overlay.hidden) {
+      closeChildForm();
+    }
+  });
 
   // View binding (Security Master Custom)
   const form = document.getElementById("security-maintenance-form");
