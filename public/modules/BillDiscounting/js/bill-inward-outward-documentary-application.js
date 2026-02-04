@@ -8,8 +8,8 @@
   // DOM ELEMENTS & STATE
   // ============================================
 
-  const form = document.getElementById("bill-inward-outward-form");
-  const toastEl = document.getElementById("formToast");
+  const form = document.getElementById("documentary-app-form");
+  const toastContainer = document.getElementById("toastContainer");
 
   const supportedPages = ["bill-inward-outward-documentary-application"];
   const activePage = document.body?.dataset?.page;
@@ -60,14 +60,51 @@
   // ============================================
 
   function setToast(message, variant = "success") {
-    if (!toastEl) return;
-    toastEl.classList.remove("d-none", "alert-success", "alert-info", "alert-warning", "alert-danger");
-    toastEl.classList.add(`alert-${variant}`);
-    toastEl.textContent = message;
+    if (!toastContainer) return;
+
+    // Create toast element
+    const toastHtml = `
+      <div class="toast align-items-center text-white bg-${variant} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body">
+            ${variant === 'success' ? '<i class="bi bi-check-circle-fill me-2"></i>' :
+        variant === 'danger' ? '<i class="bi bi-exclamation-circle-fill me-2"></i>' :
+          '<i class="bi bi-info-circle-fill me-2"></i>'}
+            ${message}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    `;
+
+    // Append to container
+    toastContainer.innerHTML = toastHtml; // Replace existing for now to avoid stack buildup
+    const toastEl = toastContainer.lastElementChild;
+    const bsToast = new bootstrap.Toast(toastEl, { delay: 3000 });
+    bsToast.show();
   }
 
   function hideToast() {
-    toastEl?.classList.add("d-none");
+    // No-op for floating toasts as they auto-hide or are dismissed
+  }
+
+  function setupRemarksAutoResize() {
+    const textareas = form?.querySelectorAll('textarea.bs-textarea');
+    textareas?.forEach(textarea => {
+      // Set initial height
+      textarea.style.height = '22px';
+      textarea.style.overflowY = 'hidden';
+
+      // Expand on input
+      textarea.addEventListener('input', function () {
+        if (this.value.length > 0) {
+          this.style.height = '22px'; // Reset to minimum
+          this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        } else {
+          this.style.height = '22px'; // Reset when empty
+        }
+      });
+    });
   }
 
   // Populate a <select name=...> with options, preserving current value if needed
@@ -155,7 +192,10 @@
 
   function setFieldValue(fieldName, value) {
     const el = form?.querySelector(`[name="${fieldName}"]`);
-    if (!el) return;
+    if (!el) {
+      console.warn(`[BillInwardOutwardDocApp] Field "${fieldName}" not found.`);
+      return;
+    }
     const nameLower = (el.getAttribute("name") || "").toLowerCase();
     const isAmountLike = el.hasAttribute("data-format-amount") || ((nameLower.includes("amount") || nameLower.includes("limit")) && !nameLower.includes("rate"));
     const isRateLike = el.hasAttribute("data-format-rate") || nameLower.includes("rate");
@@ -378,13 +418,13 @@
           || (idField === 'HeaderClientID' ? (result.ClientID || result.ClientId || result.ApprovedClientID || '') : '')
           || (idField === 'HeaderBranchID' ? (result.BranchID || result.OurBranchID || '') : '')
           || (idField === 'HeaderAccountID' ? (result.AccountID || result.BillAccountID || '') : '')
-          || (idField === 'HeaderAccountProductID' ? (result.ProductID || result.ProductId || '') : '')
+          || (idField === 'HeaderProductID' ? (result.ProductID || result.ProductId || '') : '')
           || '';
         let nameValue = '';
 
         if (idField === 'BranchID' || idField === 'HeaderBranchID') nameValue = result.BranchName || result.OurBranchName || '';
         else if (idField === 'ClientID' || idField === 'HeaderClientID') nameValue = result.ClientName || result.Name || '';
-        else if (idField === 'ProductID' || idField === 'HeaderAccountProductID') nameValue = result.ProductName || result.Name || '';
+        else if (idField === 'ProductID' || idField === 'HeaderProductID') nameValue = result.ProductName || result.Name || '';
         else if (idField === 'AccountID' || idField === 'HeaderAccountID') nameValue = result.AccountName || result.Name || '';
         else if (idField === 'HeaderApplicationID') nameValue = result.ApplicationName || result.BillName || result.Name || '';
         else nameValue = result.Name || result.Description || '';
@@ -628,8 +668,8 @@
         if (docData.ClientName) setFieldValue("HeaderClientName", docData.ClientName);
         if (docData.AccountID) setFieldValue("HeaderAccountID", docData.AccountID);
         if (docData.AccountName) setFieldValue("HeaderAccountName", docData.AccountName);
-        if (docData.ProductID) setFieldValue("HeaderAccountProductID", docData.ProductID);
-        if (docData.ProductName) setFieldValue("HeaderAccountProductName", docData.ProductName);
+        if (docData.ProductID) setFieldValue("HeaderProductID", docData.ProductID);
+        if (docData.ProductName) setFieldValue("HeaderProductName", docData.ProductName);
         if (docData.BillNo) setFieldValue("BillNo", docData.BillNo);
         if (docData.BillReferenceNo) setFieldValue("BillReferenceNo", docData.BillReferenceNo);
 
@@ -902,8 +942,8 @@
           const prodId = details.ProductID || details.ProductId || details.productID || details.AccountProductID || details.AccountProductId || "";
           const prodName = details.ProductName || details.productName || details.AccountProductName || details.ProductDesc || details.Description || "";
 
-          if (prodId) setFieldValue("HeaderAccountProductID", prodId);
-          if (prodName) setFieldValue("HeaderAccountProductName", prodName);
+          if (prodId) setFieldValue("HeaderProductID", prodId);
+          if (prodName) setFieldValue("HeaderProductName", prodName);
           // Notify on successful product auto-load
           try {
             const toastMsg = prodName ? `Product loaded: ${prodName}` : "Product loaded";
@@ -1166,27 +1206,31 @@
           if (responseData.ClientName) setFieldValue("HeaderClientName", responseData.ClientName);
           if (responseData.AccountID) setFieldValue("HeaderAccountID", responseData.AccountID);
           if (responseData.AccountName) setFieldValue("HeaderAccountName", responseData.AccountName);
-          if (responseData.ProductID) setFieldValue("HeaderAccountProductID", responseData.ProductID);
-          if (responseData.ProductName) setFieldValue("HeaderAccountProductName", responseData.ProductName);
-          if (responseData.BillNo) setFieldValue("BillNo", responseData.BillNo);
-          if (responseData.BillReferenceNo) setFieldValue("BillReferenceNo", responseData.BillReferenceNo);
+          if (responseData.ProductID) setFieldValue("HeaderProductID", responseData.ProductID);
+          if (responseData.ProductName) setFieldValue("HeaderProductName", responseData.ProductName);
+          if (responseData.BillID) setFieldValue("BillNo", responseData.BillID);
+          if (responseData.BillReferenceNumber) setFieldValue("BillReferenceNo", responseData.BillReferenceNumber);
 
           // Application Tab Fields
-          if (responseData.LCPOApplicationID) setFieldValue("LCPOApplicationID", responseData.LCPOApplicationID);
-          if (responseData.BillTypeID) setFieldValue("BillTypeID", responseData.BillTypeID);
-          if (responseData.LCPOClientID) setFieldValue("LCPOClientID", responseData.LCPOClientID);
-          if (responseData.ContractType) setFieldValue("ContractType", responseData.ContractType);
+          if (responseData.ReferenceNumber) setFieldValue("LCPOReferenceNo", responseData.ReferenceNumber);
+          if (responseData.BDTypeID) setFieldValue("BillTypeID", responseData.BDTypeID);
+          if (responseData.LCClientID) setFieldValue("LCPOClientID", responseData.LCClientID);
+          if (responseData.ContractTypeID) setFieldValue("ContractType", responseData.ContractTypeID);
           if (responseData.FXPermitNumber) setFieldValue("FXPermitNumber", responseData.FXPermitNumber);
           if (responseData.CurrencyID) setFieldValue("CurrencyID", responseData.CurrencyID);
           if (responseData.CurrencyName) setFieldValue("CurrencyName", responseData.CurrencyName);
           if (responseData.ExchangeRate) setFieldValue("ExchangeRate", responseData.ExchangeRate);
           if (responseData.Amount) setFieldValue("Amount", responseData.Amount);
           if (responseData.LocalAmount) setFieldValue("LocalAmount", responseData.LocalAmount);
-          if (responseData.GracePeriod !== undefined) setFieldValue("GracePeriod", responseData.GracePeriod);
-          if (responseData.NoOfDays !== undefined) setFieldValue("NoOfDays", responseData.NoOfDays);
+          if (responseData.GracePeriod !== undefined) setFieldValue("Days", responseData.GracePeriod);
           if (responseData.BillDate) setFieldValue("BillDate", extractDatePart(responseData.BillDate));
           if (responseData.InterestRate) setFieldValue("InterestRate", responseData.InterestRate);
-          if (responseData.DueDate || responseData.ExpiryDate) setFieldValue("ExpiryDueDate", extractDatePart(responseData.DueDate || responseData.ExpiryDate));
+          if (responseData.DueDate) setFieldValue("ExpiryDueDate", extractDatePart(responseData.DueDate));
+
+          // Drawer/Payee fields (Participants)
+          if (responseData.DrawerID) setFieldValue("DrawerID", responseData.DrawerID);
+          if (responseData.DrawerName) setFieldValue("DrawerName", responseData.DrawerName);
+          if (responseData.PayeeID) setFieldValue("PayeeID", responseData.PayeeID);
           // Map Debit/Credit fields from backend keys
           const creditDebitBranch = responseData.CreditDebitBranch || responseData.DebitBranchID || responseData.CreditBranchID || responseData.BranchID;
           const creditDebitBranchName = responseData.CreditDebitBranchName || responseData.DebitBranchName || responseData.BranchName || responseData.OurBranchName;
@@ -1386,7 +1430,7 @@
       return form?.querySelector("[name=HeaderApplicationID]")?.value;
     }, "searchApplications", "Application", "HeaderApplicationID", "HeaderApplicationName");
     attachSearchHandler("[data-client-search]", () => form?.querySelector("[name=HeaderClientID]")?.value, "searchClients", "Client", "HeaderClientID", "HeaderClientName");
-    attachSearchHandler("[data-product-search]", () => form?.querySelector("[name=HeaderAccountProductID]")?.value, "searchProducts", "Product", "HeaderAccountProductID", "HeaderAccountProductName");
+    attachSearchHandler("[data-product-search]", () => form?.querySelector("[name=HeaderProductID]")?.value, "searchProducts", "Product", "HeaderProductID", "HeaderProductName");
 
     // Updated Account Search to use searchBillAccounts (which filters by ClientID)
     attachSearchHandler("[data-account-search]", () => form?.querySelector("[name=HeaderAccountID]")?.value, "searchBillAccounts", "Account", "HeaderAccountID", "HeaderAccountName");
@@ -1432,7 +1476,10 @@
     ... obsolete code removed ...
     */
 
-    // Blur & Double-click Handlers for auto-resolution - updated to use Header* field names
+    // Initialize Remarks auto-resize
+    setupRemarksAutoResize();
+
+    // Attach Blur & Double-click Handlers for ID fields
     const attachIdFieldHandlers = (idFieldName, nameFieldName, resolveFn) => {
       const idInput = form?.querySelector(`[name="${idFieldName}"]`);
       if (!idInput) return;
@@ -1538,7 +1585,7 @@
     attachIdFieldHandlers("HeaderBranchID", "HeaderBranchName", resolveBranchName);
     attachIdFieldHandlers("HeaderApplicationID", "HeaderApplicationName", resolveApplicationName);
     attachIdFieldHandlers("HeaderClientID", "HeaderClientName", resolveClientName);
-    attachIdFieldHandlers("HeaderAccountProductID", "HeaderAccountProductName", resolveProductName);
+    attachIdFieldHandlers("HeaderProductID", "HeaderProductName", resolveProductName);
     attachIdFieldHandlers("HeaderAccountID", "HeaderAccountName", resolveAccountName);
 
     // Default BillDate and ExpiryDueDate to today if empty (native date input format yyyy-MM-dd)
@@ -1630,7 +1677,62 @@
       });
     });
 
+    // Auto-load logged-in user's branch on initialization
+    autoLoadLoggedInBranch();
+
     console.log("[BillInwardOutwardDocApp] Initialization complete");
+  }
+
+  /**
+   * Auto-load the logged-in user's branch into the HeaderBranchID field
+   * Only loads if the field is empty (allows manual override)
+   */
+  async function autoLoadLoggedInBranch() {
+    try {
+      const branchIdInput = form?.querySelector('[name="HeaderBranchID"]');
+      const branchNameInput = form?.querySelector('[name="HeaderBranchName"]');
+
+      if (!branchIdInput) {
+        console.warn("[BillInwardOutwardDocApp] HeaderBranchID input not found");
+        return;
+      }
+
+      // Only auto-load if the field is empty
+      const currentValue = (branchIdInput.value || '').trim();
+      if (currentValue) {
+        console.log("[BillInwardOutwardDocApp] HeaderBranchID already has value:", currentValue);
+        return;
+      }
+
+      // Get logged-in user's branch from session
+      const session = global.AuthService?.getSession?.();
+      const loggedInBranch = session?.branchId || session?.branchID || session?.OurBranchID || "";
+
+      if (!loggedInBranch) {
+        console.warn("[BillInwardOutwardDocApp] No logged-in branch found in session");
+        return;
+      }
+
+      console.log("[BillInwardOutwardDocApp] Auto-loading logged-in branch:", loggedInBranch);
+
+      // Set the HeaderBranchID
+      branchIdInput.value = loggedInBranch;
+
+      // Resolve and set the HeaderBranchName
+      if (branchNameInput) {
+        const branchName = await resolveBranchName(loggedInBranch);
+        if (branchName) {
+          branchNameInput.value = branchName;
+          console.log("[BillInwardOutwardDocApp] Successfully resolved branch name:", branchName);
+        } else {
+          console.warn("[BillInwardOutwardDocApp] Could not resolve branch name for:", loggedInBranch);
+        }
+      }
+
+      console.log("[BillInwardOutwardDocApp] Successfully auto-loaded branch:", loggedInBranch);
+    } catch (error) {
+      console.error("[BillInwardOutwardDocApp] Error auto-loading branch:", error);
+    }
 
     // **CLEAR BUTTON HANDLER**
     const clearBtn = document.querySelector('[data-submit-action="clear"]');
@@ -1643,8 +1745,10 @@
         // Clear all form fields
         const form = document.querySelector("form");
         if (form) {
-          // Clear all input fields
+          // Clear all input fields but preserve branch fields (HeaderBranchID/HeaderBranchName)
           form.querySelectorAll('input[type="text"], input[type="number"], input[type="date"], textarea').forEach(input => {
+            const name = input.getAttribute('name') || '';
+            if (name === 'HeaderBranchID' || name === 'HeaderBranchName') return; // preserve branch
             input.value = "";
           });
 
@@ -1665,7 +1769,7 @@
             showToast("Form cleared successfully", "success");
           }
 
-          // Focus on first field
+          // Focus on first field (ClientID) after clear
           setTimeout(() => {
             form.querySelector('[name="HeaderClientID"]')?.focus();
           }, 50);
@@ -1768,8 +1872,8 @@
         e.preventDefault();
         console.log("[BillInwardOutwardDocApp] Save button clicked");
 
-        // Validate basic identifying fields
-        const requiredFields = ["HeaderBranchID", "HeaderClientID", "HeaderAccountID", "HeaderAccountProductID", "BillTypeID", "Amount"];
+        // Validate basic identifying fields (use actual input names present in form)
+        const requiredFields = ["HeaderBranchID", "HeaderClientID", "HeaderAccountID", "HeaderProductID", "BillTypeID", "BillAmount"];
         const missing = requiredFields.filter(f => !form?.querySelector(`[name="${f}"]`)?.value);
         if (missing.length > 0) {
           const msg = `Missing required fields: ${missing.join(", ")}`;
@@ -1781,11 +1885,11 @@
         try {
           // Construct ExtraDetails JSON as required by p_AddEditBillApplication
           const extraDetailsObj = {
-            PresentingBank: form?.querySelector('[name="PresentingBankRef21I"]')?.value || "",
-            PresentingBankAccountID: form?.querySelector('[name="PresentingBankAccountID57A"]')?.value || "",
-            DisposalDocument: form?.querySelector('[name="DisposalDocument77B"]')?.value || "",
-            AmountClaimed: form?.querySelector('[name="AmountClaimed33A"]')?.value?.replace(/,/g, '') || "0",
-            ChargesClaimed: form?.querySelector('[name="ChargesClaimed73A"]')?.value?.replace(/,/g, '') || "0",
+            PresentingBank: form?.querySelector('[name="PresentingBankRef"]')?.value || "",
+            PresentingBankAccountID: form?.querySelector('[name="PresentingBankAccountID"]')?.value || "",
+            DisposalDocument: form?.querySelector('[name="DisposalDocument"]')?.value || "",
+            AmountClaimed: form?.querySelector('[name="AmountClaimed"]')?.value?.replace(/,/g, '') || "0",
+            ChargesClaimed: form?.querySelector('[name="ChargesClaimed"]')?.value?.replace(/,/g, '') || "0",
             RelatedReference: form?.querySelector('[name="RelatedReference"]')?.value || "NONREF",
             SenderToReceiverInfo: form?.querySelector('[name="SenderToReceiverInfo"]')?.value || "",
             AdditionalInformation: ""
@@ -1798,11 +1902,11 @@
             ApplicationID: form?.querySelector('[name="HeaderApplicationID"]')?.value || "0",
             OurBranchID: form?.querySelector('[name="HeaderBranchID"]')?.value || "",
             ClientID: form?.querySelector('[name="HeaderClientID"]')?.value || "",
-            ProductID: form?.querySelector('[name="HeaderAccountProductID"]')?.value || "",
+            ProductID: form?.querySelector('[name="HeaderProductID"]')?.value || "",
             AccountID: form?.querySelector('[name="HeaderAccountID"]')?.value || "",
             BDTypeID: form?.querySelector('[name="BillTypeID"]')?.value || "",
             ReferenceNumber: form?.querySelector('[name="LCPOReferenceNo"]')?.value || "",
-            Amount: form?.querySelector('[name="Amount"]')?.value?.replace(/,/g, '') || "0",
+            Amount: form?.querySelector('[name="BillAmount"]')?.value?.replace(/,/g, '') || "0",
             LocalAmount: form?.querySelector('[name="LocalAmount"]')?.value?.replace(/,/g, '') || "0",
             DrawerID: form?.querySelector('[name="DrawerID"]')?.value || "",
             PayeeID: form?.querySelector('[name="PayeeID"]')?.value || "",
@@ -1817,7 +1921,7 @@
             MarginAccount: form?.querySelector('[name="MarginAccountID"]')?.value || "",
             CreditAccountID: form?.querySelector('[name="CreditAccountID"]')?.value || "",
             OverdueAccountID: form?.querySelector('[name="OverdueAccountID"]')?.value || "",
-            Remarks: form?.querySelector('[name="ApplicationRemarks"]')?.value || "",
+            Remarks: form?.querySelector('[name="Remarks"]')?.value || "",
             BDApplStatusID: "P",
             RejectedReason: "",
             CreatedBy: global.AuthService?.getOperatorID() || "SYS",
@@ -1836,8 +1940,8 @@
             AccountMarginAmount: form?.querySelector('[name="AccountMarginAmount"]')?.value?.replace(/,/g, '') || "0",
             LocalCurrencyEquivalent: null,
             OutstandingAmount: null,
-            DebitAccountID: form?.querySelector('[name="CreditDebitAccount"]')?.value || "",
-            DiscrepancyRemarks: form?.querySelector('[name="Discrepancies771"]')?.value || "",
+            DebitAccountID: form?.querySelector('[name="CreditDebitAccountID"]')?.value || "",
+            DiscrepancyRemarks: form?.querySelector('[name="DiscrepancyRemarks"]')?.value || "",
             ExtraDetails: JSON.stringify(extraDetailsObj)
           };
 
@@ -2079,12 +2183,12 @@
         setTimeout(async () => {
           await handleAccountLookup(e.target);
           // Move focus to ProductID
-          targetForm.querySelector('[name="HeaderAccountProductID"]')?.focus();
+          targetForm.querySelector('[name="HeaderProductID"]')?.focus();
         }, 50);
       }
 
       // ProductID - Populate ProductName
-      if (e.target.name === 'HeaderAccountProductID' && (e.key === 'Tab' || e.key === 'Enter')) {
+      if (e.target.name === 'HeaderProductID' && (e.key === 'Tab' || e.key === 'Enter')) {
         console.log("[BillInwardOutwardDocApp] ✅ Tab/Enter on ProductID!");
         setTimeout(() => handleProductLookup(e.target), 50);
       }
@@ -2154,8 +2258,8 @@
             // If product info is present on the account record, set it immediately
             const mProdId = match.ProductID || match.ProductId || match.AccountProductID || match.AccountProductId;
             const mProdName = match.ProductName || match.AccountProductName || match.ProductDesc || match.Description;
-            if (mProdId) setFieldValue('HeaderAccountProductID', mProdId);
-            if (mProdName) setFieldValue('HeaderAccountProductName', mProdName);
+            if (mProdId) setFieldValue('HeaderProductID', mProdId);
+            if (mProdName) setFieldValue('HeaderProductName', mProdName);
             if (mProdId || mProdName) {
               try {
                 const toastMsg = mProdName ? `Product loaded: ${mProdName}` : "Product loaded";
@@ -2194,7 +2298,7 @@
           const match = products.find(p => String(p?.ProductID ?? p?.ProductId ?? p?.productId ?? '').trim() === productId) || products[0];
 
           if (match) {
-            const nameField = targetForm.querySelector('[name="HeaderAccountProductName"]');
+            const nameField = targetForm.querySelector('[name="HeaderProductName"]');
             if (nameField) {
               nameField.value = match.ProductName || match.productName || match.AccountProductName || match.Description || match.Name || "";
               console.log("[BillInwardOutwardDocApp] ✅ SET ProductName:", nameField.value);
@@ -2239,7 +2343,7 @@
       }
 
       // ProductID blur - populate ProductName
-      if (e.target.name === 'HeaderAccountProductID') {
+      if (e.target.name === 'HeaderProductID') {
         console.log("[BillInwardOutwardDocApp] 🔥 ProductID blur detected!");
         setTimeout(() => handleProductLookup(e.target), 50);
       }
