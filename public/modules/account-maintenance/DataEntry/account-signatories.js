@@ -26,7 +26,6 @@
     pendingDeleteIndex: null, // Index of signatory pending delete confirmation
     pendingChanges: [], // Track new/modified/deleted items: { action: 'add'|'edit'|'delete', data: {...}, index: number }
     isLoading: false,
-    updateCount: 0,
     context: {
       OurBranchID: '',   // Inherited from parent AccountMaintenanceState
       AccountID: '',     // Inherited from parent AccountMaintenanceState
@@ -805,9 +804,9 @@
   const loadSignatories = async () => {
     console.log('[AccountSignatories] Loading signatories...');
     
-    // Check if accountservice is available
-    if (!window.accountservice?.getAccountOperatedBy) {
-      console.error('[AccountSignatories] accountservice.getAccountOperatedBy not available');
+    // Check if AccountService is available
+    if (!window.AccountService?.getAccountOperatedBy) {
+      console.error('[AccountSignatories] AccountService.getAccountOperatedBy not available');
       showMessage('Account service not available. Please refresh the page.', 'error');
       renderGrid([]);
       return;
@@ -832,7 +831,7 @@
 
       console.log('[AccountSignatories] Request:', requestData);
 
-      const result = await window.accountservice.getAccountOperatedBy(requestData);
+      const result = await window.AccountService.getAccountOperatedBy(requestData);
       
       console.log('[AccountSignatories] Response:', result);
 
@@ -854,7 +853,6 @@
       console.log('[AccountSignatories] result.Details:', result.Details);
       
       const responseData = result.data;
-      let statusRow = null;
       
       // Helper function to check if an array contains signatory data (not status data)
       const isSignatoryData = (arr) => {
@@ -880,29 +878,6 @@
                 firstItem.EventID !== undefined ||
                 (firstItem.OperatorID !== undefined && firstItem.SignatoryID === undefined));
       };
-
-      // Capture status/audit row (typically Details01) to retain UpdateCount
-      if (responseData) {
-        if (responseData.Details01 && isStatusData(responseData.Details01)) {
-          statusRow = responseData.Details01[0];
-        } else if (responseData.Details && isStatusData(responseData.Details)) {
-          statusRow = responseData.Details[0];
-        }
-
-        if (!statusRow) {
-          for (const key of Object.keys(responseData)) {
-            const val = responseData[key];
-            if (isStatusData(val)) {
-              statusRow = val[0];
-              break;
-            }
-          }
-        }
-      }
-
-      if (!statusRow && result.Details && isStatusData(result.Details)) {
-        statusRow = result.Details[0];
-      }
       
       if (responseData) {
         console.log('[AccountSignatories] responseData type:', typeof responseData);
@@ -960,11 +935,6 @@
           console.log('[AccountSignatories] Found signatory data in result.Details:', rows.length, 'rows');
         }
       }
-
-      if (statusRow && statusRow.UpdateCount !== undefined) {
-        state.updateCount = Number(statusRow.UpdateCount) || 0;
-        console.log('[AccountSignatories] Captured UpdateCount:', state.updateCount);
-      }
       
       // Log what we found
       if (rows.length > 0) {
@@ -1000,152 +970,10 @@
     }
   };
 
-  const persistSignatories = async () => {
-    if (!window.accountservice?.addEditAccountOperatedBy) {
-      console.error('[AccountSignatories] accountservice.addEditAccountOperatedBy not available');
-      showMessage('Account service not available. Please refresh and try again.', 'error');
-      return;
-    }
-
-    if (!state.context.OurBranchID || !state.context.AccountID) {
-      showMessage('Branch and Account are required to save signatories.', 'error');
-      return;
-    }
-
-    if (!Array.isArray(state.signatories) || state.signatories.length === 0) {
-      showMessage('No signatories in the grid to save.', 'warning');
-      return;
-    }
-
-    const requestData = {
-      OurBranchID: state.context.OurBranchID,
-      AccountID: state.context.AccountID,
-      OperatedBy: state.context.OperatorID || '',
-      OperatedOn: null,
-      SupervisedBy: state.context.SupervisedBy || state.context.OperatorID || '',
-      UpdateCount: state.updateCount || 0,
-      signatories: state.signatories
-    };
-
-    console.log('[AccountSignatories] Persisting signatories with request:', requestData);
-
-    showLoader(true);
-
-    try {
-      const result = await window.accountservice.addEditAccountOperatedBy(requestData);
-      console.log('[AccountSignatories] Persist response:', result);
-
-      if (!result?.success) {
-        showMessage(result?.message || 'Failed to save signatories.', 'error');
-        return;
-      }
-
-      const responseData = result.data || {};
-      const nextUpdateCount = responseData.UpdateCount ?? responseData?.Details01?.[0]?.UpdateCount ?? state.updateCount;
-      if (nextUpdateCount !== undefined) {
-        state.updateCount = Number(nextUpdateCount) || state.updateCount;
-      }
-
-      // Clear new/modified markers after successful save
-      state.signatories = state.signatories.map((row) => ({ ...row, _isNew: false, _isModified: false }));
-      state.pendingChanges = [];
-
-      showMessage('Signatories saved successfully.', 'success');
-    } catch (err) {
-      console.error('[AccountSignatories] Persist error:', err);
-      showMessage(err?.message || 'Failed to save signatories.', 'error');
-    } finally {
-      showLoader(false);
-    }
-  };
-
   const handleDelete = async (index) => {
     // TODO: Implement delete API call
     console.log('[AccountSignatories] Delete requested for index:', index);
     showMessage('Delete functionality - to be implemented.', 'info');
-  };
-
-  let signaturePhotoOverlay = null;
-  let signaturePhotoIframe = null;
-  let signaturePhotoListenerBound = false;
-
-  const ensureSignaturePhotoOverlay = () => {
-    if (signaturePhotoOverlay && signaturePhotoIframe) return;
-
-    // Inject minimal styles once for the overlay
-    if (!document.getElementById('signaturePhotoOverlayStyles')) {
-      const style = document.createElement('style');
-      style.id = 'signaturePhotoOverlayStyles';
-      style.textContent = `
-        .sp-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; display: flex; align-items: center; justify-content: center; }
-        .sp-overlay__card { position: relative; width: 90vw; height: 88vh; background: #0d1b2a; border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.35); overflow: hidden; border: 1px solid #16324f; }
-        .sp-overlay__iframe { width: 100%; height: 100%; border: none; background: #0d1b2a; }
-      `;
-      document.head.appendChild(style);
-    }
-
-    signaturePhotoOverlay = document.createElement('div');
-    signaturePhotoOverlay.className = 'sp-overlay';
-    signaturePhotoOverlay.hidden = true;
-
-    const card = document.createElement('div');
-    card.className = 'sp-overlay__card';
-
-    signaturePhotoIframe = document.createElement('iframe');
-    signaturePhotoIframe.className = 'sp-overlay__iframe';
-    signaturePhotoIframe.allowFullscreen = true;
-    signaturePhotoIframe.setAttribute('title', 'Signature and Photo');
-
-    card.appendChild(signaturePhotoIframe);
-    signaturePhotoOverlay.appendChild(card);
-    document.body.appendChild(signaturePhotoOverlay);
-
-    // Allow clicking the dark backdrop to close
-    signaturePhotoOverlay.addEventListener('click', (e) => {
-      if (e.target === signaturePhotoOverlay) {
-        closeSignaturePhotoOverlay();
-      }
-    });
-  };
-
-  const closeSignaturePhotoOverlay = () => {
-    if (signaturePhotoOverlay) signaturePhotoOverlay.hidden = true;
-    if (signaturePhotoIframe) signaturePhotoIframe.src = 'about:blank';
-  };
-
-  const openSignaturePhotoOverlay = () => {
-    ensureSignaturePhotoOverlay();
-
-    if (!signaturePhotoListenerBound) {
-      window.addEventListener('message', (event) => {
-        const data = event?.data;
-        if (!data || typeof data !== 'object') return;
-        if (data.type === 'accountMaintenanceChildClose') {
-          closeSignaturePhotoOverlay();
-        }
-      });
-      signaturePhotoListenerBound = true;
-    }
-
-    // Expose current context so the view inside iframe can read it from parent
-    window.AccountMaintenanceState = {
-      OurBranchID: state.context.OurBranchID,
-      AccountID: state.context.AccountID,
-      ClientID: state.context.ClientID,
-      OperatorID: state.context.OperatorID,
-      OperatingMode: state.context.OperatingMode,
-      OperatingInstruction: state.context.OperatingInstruction
-    };
-
-    if (signaturePhotoIframe) {
-      // Bust cache to force reload with latest context
-      const cacheBust = `t=${Date.now()}`;
-      signaturePhotoIframe.src = `../view/signature-photo.html?${cacheBust}`;
-    }
-
-    if (signaturePhotoOverlay) {
-      signaturePhotoOverlay.hidden = false;
-    }
   };
 
   /**
@@ -1163,14 +991,62 @@
     const signatoryId = signatory.SignatoryID || signatory.OperatorID || signatory.signatoryID || '';
     const signatoryName = signatory.SignatoryName || signatory.OperatorName || signatory.signatoryName || '';
 
-    console.log('[AccountSignatories] Opening Signature/Photo overlay for signatory:', signatoryId, signatoryName, 'captureType:', captureType);
+    console.log('[AccountSignatories] Opening image capture:', captureType, 'for signatory:', signatoryId, signatoryName);
 
-    // Store selected signatory hints in context for the overlay (optional use by iframe)
-    state.context.SelectedSignatoryID = signatoryId;
-    state.context.SelectedSignatoryName = signatoryName;
-    state.context.CaptureType = captureType;
+    // Try to open the capturing popup in the parent window (dashboard)
+    try {
+      const parent = window.parent;
+      if (parent && parent !== window) {
+        // Check if the modal exists in the parent
+        const modal = parent.document.getElementById('capturingPhotoSignatureModal');
+        if (modal) {
+          // Get the iframe inside the modal
+          const iframe = modal.querySelector('iframe');
+          if (iframe) {
+            // Set the image type based on capture type
+            const imageTypeValue = captureType === 'signature' ? 'signature' : 
+                                   captureType === 'photo' ? 'photo' : 'photo';
+            
+            // Send context to the capture iframe
+            iframe.contentWindow?.postMessage({
+              type: 'captureContext',
+              context: {
+                ClientID: state.context.ClientID,
+                SignatoryID: signatoryId,
+                SignatoryName: signatoryName,
+                AccountID: state.context.AccountID,
+                OurBranchID: state.context.OurBranchID,
+                OperatorID: state.context.OperatorID,
+                ImageType: imageTypeValue,
+                CaptureType: captureType
+              }
+            }, '*');
+          }
 
-    openSignaturePhotoOverlay();
+          // Open the modal using Bootstrap
+          if (parent.bootstrap?.Modal) {
+            const bsModal = parent.bootstrap.Modal.getOrCreateInstance(modal);
+            bsModal.show();
+            showMessage(`Opening ${captureType} capture...`, 'info');
+          } else if (parent.$ && parent.$.fn?.modal) {
+            // jQuery fallback
+            parent.$(modal).modal('show');
+            showMessage(`Opening ${captureType} capture...`, 'info');
+          } else {
+            console.warn('[AccountSignatories] Bootstrap Modal not available in parent');
+            showMessage('Image capture popup not available. Please use the Images module.', 'warning');
+          }
+        } else {
+          console.warn('[AccountSignatories] capturingPhotoSignatureModal not found in parent');
+          showMessage('Image capture popup not found. Please use the Images module from the menu.', 'warning');
+        }
+      } else {
+        showMessage('Parent window not accessible. Please use the Images module from the menu.', 'warning');
+      }
+    } catch (err) {
+      console.error('[AccountSignatories] Error opening image capture:', err);
+      showMessage('Failed to open image capture. Please use the Images module from the menu.', 'error');
+    }
   };
 
   /**
@@ -1182,8 +1058,8 @@
     if (!signatoryId) return null;
 
     try {
-      if (!window.accountservice?.getSignatoryImage) {
-        console.warn('[AccountSignatories] accountservice.getSignatoryImage not available');
+      if (!window.AccountService?.getSignatoryImage) {
+        console.warn('[AccountSignatories] AccountService.getSignatoryImage not available');
         return null;
       }
 
@@ -1193,7 +1069,7 @@
         DocumentID: 0
       };
 
-      const response = await window.accountservice.getSignatoryImage(requestData);
+      const response = await window.AccountService.getSignatoryImage(requestData);
       console.log('[AccountSignatories] Image response:', response);
 
       if (response?.success && response?.data) {
@@ -1493,57 +1369,8 @@
         state.context = { ...state.context, ...event.data.context };
         console.log('[AccountSignatories] Context updated from parent:', state.context);
         loadSignatories();
-      } else if (event.data?.type === 'accountMaintenanceChildClose') {
-        closeSignaturePhotoOverlay();
       }
     });
-  };
-
-  /**
-   * Enable or disable the Save and Cancel buttons
-   */
-  const setSaveCancelEnabled = (enabled) => {
-    const saveBtn = document.querySelector('.asg-action-btn[data-action="save"]');
-    const cancelBtn = document.querySelector('.asg-action-btn[data-action="cancel"]');
-    if (saveBtn) saveBtn.disabled = !enabled;
-    if (cancelBtn) cancelBtn.disabled = !enabled;
-  };
-
-  /**
-   * Enable or disable the Add button
-   */
-  const setAddEnabled = (enabled) => {
-    const addBtn = document.querySelector('.asg-action-btn[data-action="add"]');
-    if (addBtn) addBtn.disabled = !enabled;
-  };
-
-  /**
-   * Enable or disable the Edit button (only if grid has rows)
-   */
-  const setEditEnabled = (enabled) => {
-    const editBtn = document.querySelector('.asg-action-btn[data-action="edit"]');
-    const hasRows = Array.isArray(state.signatories) && state.signatories.length > 0;
-    if (editBtn) editBtn.disabled = !(enabled && hasRows);
-  };
-
-  /**
-   * Unified button state updater
-   */
-  const updateButtonStates = () => {
-    const hasRows = Array.isArray(state.signatories) && state.signatories.length > 0;
-    const isEditing = state.mode === 'EDIT' || state.mode === 'ADD';
-
-    // Add only in VIEW mode
-    setAddEnabled(state.mode === 'VIEW');
-
-    // Edit only if rows exist and in VIEW mode
-    setEditEnabled(state.mode === 'VIEW' && hasRows);
-
-    // Save/Cancel only in edit/add modes
-    setSaveCancelEnabled(isEditing);
-
-    // Row buttons only in EDIT mode
-    setRowActionsEnabled(state.mode === 'EDIT');
   };
 
   const handleAction = (action) => {
@@ -1617,30 +1444,23 @@
       return;
     }
     
-    let hasChanges = false;
-    
     if (state.mode === 'ADD') {
       // Add to grid locally (staging)
       addToGridLocally(formData);
-      showMessage('Signatory added. Saving changes...', 'success');
-      hasChanges = true;
+      showMessage('Signatory added to grid. Click Save All to persist changes.', 'success');
       
       // Clear form for next entry
       clearForm();
       state.mode = 'VIEW';
+      updateButtonStates();
       
     } else if (state.mode === 'EDIT' && state.selectedRow !== null) {
       // Update existing row in grid locally
       updateGridRowLocally(state.selectedRow, formData);
-      showMessage('Signatory updated. Saving changes...', 'success');
-      hasChanges = true;
+      showMessage('Signatory updated. Click Save All to persist changes.', 'success');
       
       state.mode = 'VIEW';
-    }
-
-    if (hasChanges) {
       updateButtonStates();
-      await persistSignatories();
     }
   };
 
@@ -1903,4 +1723,3 @@
     init();
   }
 })();
-
