@@ -1,5 +1,5 @@
 // Branch Settings - JavaScript for form interaction
-(function() {
+(function () {
     'use strict';
 
     const APP_NAME = 'PROJECT_KAIRO';
@@ -11,16 +11,135 @@
     let lastLoadedRecord = null;
 
     // Initialize on DOMContentLoaded
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', function () {
         initializeNavigation();
         initializeForm();
+        initializeDataEntryToggle(); // Added this line
         setupEventListeners();
         setupIframeMessaging();
         loadBranchSettings();
         setupCollapsibles();
     });
 
+    /**
+     * Initialize Data Entry navigation toggle
+     */
+    function initializeDataEntryToggle() {
+        const navToggle = document.querySelector('.nav-toggle[data-current-section="dataentry"]');
+        const navArrow = navToggle?.querySelector('.nav-arrow');
+        const navSection = document.querySelector('[data-nav-section][data-section-name="Data Entry"]');
+        
+        if (!navToggle || !navSection) return;
+        
+        // Get the buttons container
+        const buttonsContainer = navSection.querySelector('.nav-items') || navSection.querySelector('[style="display: flex;"]');
+        
+        if (!buttonsContainer) return;
+        
+        // Initialize state
+        let isExpanded = true;
+        
+        // Function to update toggle state
+        const updateToggleState = () => {
+            if (isExpanded) {
+                // Show the buttons
+                buttonsContainer.style.display = 'flex';
+                navToggle.setAttribute('aria-expanded', 'true');
+                if (navArrow) {
+                    navArrow.setAttribute('aria-expanded', 'true');
+                    const icon = navArrow.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('bi-chevron-right');
+                        icon.classList.add('bi-chevron-down');
+                    }
+                }
+            } else {
+                // Hide the buttons
+                buttonsContainer.style.display = 'none';
+                navToggle.setAttribute('aria-expanded', 'false');
+                if (navArrow) {
+                    navArrow.setAttribute('aria-expanded', 'false');
+                    const icon = navArrow.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('bi-chevron-down');
+                        icon.classList.add('bi-chevron-right');
+                    }
+                }
+            }
+        };
+        
+        // Set initial state
+        updateToggleState();
+        
+        // Handle toggle click
+        navToggle.addEventListener('click', function(e) {
+            // Don't toggle if clicking a nav-item inside
+            if (e.target.closest('.nav-item')) return;
+            
+            // Don't toggle if clicking the arrow button (it has its own handler)
+            if (e.target.closest('.nav-arrow')) return;
+            
+            e.preventDefault();
+            e.stopPropagation();
+            
+            isExpanded = !isExpanded;
+            updateToggleState();
+        });
+        
+        // Handle arrow button click specifically
+        if (navArrow) {
+            navArrow.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                isExpanded = !isExpanded;
+                updateToggleState();
+            });
+            
+            // Handle keyboard navigation for arrow button
+            navArrow.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    isExpanded = !isExpanded;
+                    updateToggleState();
+                }
+            });
+        }
+        
+        // Handle keyboard navigation for entire toggle
+        navToggle.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                isExpanded = !isExpanded;
+                updateToggleState();
+            }
+        });
+    }
+
     function setupCollapsibles() {
+        // Handle collapsible sections with data-section-toggle
+        document.querySelectorAll('[data-section-toggle]').forEach(header => {
+            header.addEventListener('click', function (e) {
+                e.preventDefault();
+                const btn = header.querySelector('.section-toggle-btn');
+                const section = header.closest('[data-section]');
+                const content = section ? section.querySelector('[data-section-content]') : null;
+
+                if (btn && content) {
+                    const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+                    btn.setAttribute('aria-expanded', !isExpanded);
+                    content.hidden = isExpanded;
+                    btn.querySelector('i').classList.toggle('bi-chevron-up');
+                    btn.querySelector('i').classList.toggle('bi-chevron-down');
+                }
+            });
+        });
+
+        // Handle legacy collapsible headers if any
         const headers = Array.from(document.querySelectorAll('.collapsible-header[data-collapse-target]'));
         if (!headers.length) return;
 
@@ -69,6 +188,12 @@
                 // Update sidebar active state to reflect Branch Settings.
                 const navItems = document.querySelectorAll('.nav-item');
                 navItems.forEach(nav => nav.classList.remove('active'));
+
+                const branchSettingsBtn = document.querySelector('[data-section="branch-settings"]');
+                if (branchSettingsBtn) {
+                    branchSettingsBtn.classList.add('active');
+                }
+
                 const branchSettingsToggle = document.querySelector('.nav-toggle');
                 if (branchSettingsToggle) {
                     branchSettingsToggle.classList.remove('collapsed');
@@ -211,7 +336,11 @@
     function setValue(id, value) {
         const el = document.getElementById(id);
         if (!el) return;
-        el.value = value ?? '';
+        if ('value' in el) {
+            el.value = value ?? '';
+        } else {
+            el.textContent = value ?? '';
+        }
     }
 
     function setChecked(id, value) {
@@ -265,62 +394,121 @@
     function initializeNavigation() {
         const navToggle = document.querySelector('.nav-toggle');
         const navItems = document.querySelectorAll('.nav-item');
-        const navItemsContainer = document.querySelector('.nav-items');
+        const navItemsContainer = document.querySelector('.nav-items') || document.getElementById('nav-dataentry');
         const searchInput = document.getElementById('submoduleSearch');
-        const sidebarIconBtn = document.querySelector('.sidebar-icon-btn');
-        const sidebar = document.querySelector('.branch-sidebar');
+        const sidebarIconBtn = document.getElementById('sidebarToggle') || document.querySelector('.sidebar-toggle') || document.querySelector('.sidebar-icon-btn');
+        const sidebar = document.querySelector('.branch-sidebar') || document.querySelector('.sidebar');
+        const navArrow = navToggle?.querySelector?.('.nav-arrow');
 
         // Handle hamburger menu toggle (collapse/expand sidebar)
         if (sidebarIconBtn && sidebar) {
-            sidebarIconBtn.addEventListener('click', function(e) {
+            sidebarIconBtn.addEventListener('click', function (e) {
                 e.stopPropagation();
                 sidebar.classList.toggle('collapsed');
+                try {
+                    const expanded = !sidebar.classList.contains('collapsed');
+                    sidebarIconBtn.setAttribute('aria-expanded', String(expanded));
+                } catch {
+                    // ignore
+                }
             });
         }
 
+        const updateToggleState = (forceCollapsed) => {
+            if (!navToggle || !navItemsContainer) return;
+
+            const isCollapsed = forceCollapsed !== undefined
+                ? Boolean(forceCollapsed)
+                : navToggle.classList.contains('hidden');
+
+            if (isCollapsed) {
+                navToggle.classList.add('hidden', 'collapsed');
+                // Ensure we win even if CSS declares display with !important
+                navItemsContainer.style.setProperty('display', 'none', 'important');
+                navItemsContainer.setAttribute('hidden', '');
+                if (navArrow) {
+                    navArrow.setAttribute('aria-expanded', 'false');
+                    const icon = navArrow.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('bi-chevron-down');
+                        icon.classList.add('bi-chevron-right');
+                    }
+                }
+            } else {
+                navToggle.classList.remove('hidden', 'collapsed');
+                navItemsContainer.style.setProperty('display', 'flex', 'important');
+                navItemsContainer.removeAttribute('hidden');
+                if (navArrow) {
+                    navArrow.setAttribute('aria-expanded', 'true');
+                    const icon = navArrow.querySelector('i');
+                    if (icon) {
+                        icon.classList.remove('bi-chevron-right');
+                        icon.classList.add('bi-chevron-down');
+                    }
+                }
+            }
+        };
+
         // Handle navigation toggle click (expand/collapse)
         if (navToggle) {
-            navToggle.addEventListener('click', function(e) {
-                // Don't toggle if clicking a nav-item
-                if (e.target.closest('.nav-item')) {
-                    return;
+            const toggleNavItems = (e) => {
+                // Don't toggle if clicking a nav-item inside
+                if (e?.target?.closest?.('.nav-item')) return;
+
+                // If the arrow button was clicked, avoid default button behavior
+                if (e?.target?.closest?.('.nav-arrow')) {
+                    e.preventDefault();
+                    e.stopPropagation();
                 }
-                
-                const isCollapsed = navToggle.classList.toggle('collapsed');
-                if (navItemsContainer) {
-                    navItemsContainer.classList.toggle('collapsed');
+
+                const currentlyCollapsed = navToggle.classList.contains('collapsed');
+                updateToggleState(!currentlyCollapsed);
+            };
+
+            navToggle.addEventListener('click', toggleNavItems);
+            navToggle.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    toggleNavItems(e);
                 }
             });
+        }
+
+        // Ensure initial state: if it has display block/flex in style or not none, it's expanded.
+        if (navItemsContainer && navToggle) {
+            // Force expanded on page load since HTML has display:flex
+            updateToggleState(false);
         }
 
         // Handle navigation item clicks
         navItems.forEach(item => {
-            item.addEventListener('click', function(e) {
+            item.addEventListener('click', function (e) {
+                e.preventDefault();
                 e.stopPropagation();
-                
+
                 // Remove active class from all nav items
                 navItems.forEach(nav => nav.classList.remove('active'));
-                
+
                 // Add active class to clicked item
                 this.classList.add('active');
-                
+
                 // Get the section to show
                 const section = this.getAttribute('data-section');
-                switchSection(section);
+                if (section) {
+                    switchSection(section);
+                }
             });
         });
 
         // Filter sidebar items by search
         if (searchInput) {
-            searchInput.addEventListener('input', function() {
+            searchInput.addEventListener('input', function () {
                 const query = (searchInput.value || '').trim().toLowerCase();
 
-                const sidebar = document.querySelector('.branch-sidebar');
-                if (!sidebar) {
-                    return;
-                }
+                const sidebarEl = document.querySelector('.branch-sidebar');
+                if (!sidebarEl) return;
 
-                const sections = sidebar.querySelectorAll('.nav-section');
+                const sections = sidebarEl.querySelectorAll('.nav-section');
                 sections.forEach(section => {
                     const toggle = section.querySelector('.nav-toggle');
                     const items = Array.from(section.querySelectorAll('.nav-item'));
@@ -339,10 +527,9 @@
                     if (query.length > 0) {
                         section.style.display = (toggleMatch || itemMatch) ? '' : 'none';
 
-                        // If an item matches, ensure dropdown is visible so the match is discoverable
-                        if (itemMatch && navItemsContainer) {
-                            navItemsContainer.style.display = 'flex';
-                            toggle.classList.remove('collapsed');
+                        // If an item matches, ensure dropdown is visible
+                        if (itemMatch) {
+                            updateToggleState(false);
                         }
                     } else {
                         section.style.display = '';
@@ -375,7 +562,21 @@
 
         if (targetSection) {
             targetSection.classList.add('active');
-            targetSection.style.display = 'block';
+            targetSection.style.display = 'flex';
+        }
+
+        // Handle action button panels
+        const branchSettingsActions = document.querySelector('[data-bs-actions-view="branch-settings"]');
+        const branchParametersActions = document.querySelector('[data-bs-actions-view="branch-parameters"]');
+
+        if (branchSettingsActions && branchParametersActions) {
+            if (sectionName === 'branch-settings') {
+                branchSettingsActions.style.display = 'flex';
+                branchParametersActions.style.display = 'none';
+            } else if (sectionName === 'branch-parameters') {
+                branchSettingsActions.style.display = 'none';
+                branchParametersActions.style.display = 'flex';
+            }
         }
 
         console.log('Switched to section:', sectionName);
@@ -387,15 +588,15 @@
     function initializeForm() {
         // Set initial form state to view mode
         setFormState('view');
-        
+
         // Initialize dropdowns
         initializeDropdowns();
-        
+
         // Initialize search buttons
         initializeSearchButtons();
-        
+
         // The HTML currently uses a single Time Zone Diff input.
-        
+
         console.log('Branch Settings form initialized');
     }
 
@@ -418,6 +619,34 @@
 
         if (cancelBtn) {
             cancelBtn.addEventListener('click', handleCancel);
+        }
+
+        // Branch Parameters Back button
+        const backBtn = document.getElementById('btnBpBack');
+        if (backBtn) {
+            backBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // If in edit mode, check with the user (similar to handleCancel)
+                // Note: isEditMode is in branch-parameters.js scope, but we can check the button state
+                const saveBtn = document.getElementById('btnBpSave');
+                if (saveBtn && !saveBtn.disabled) {
+                    if (!confirm('You have unsaved changes in Parameters. Are you sure you want to go back?')) {
+                        return;
+                    }
+                }
+
+                switchSection('branch-settings');
+
+                // Update sidebar active state 
+                const navItems = document.querySelectorAll('.nav-item');
+                navItems.forEach(nav => nav.classList.remove('active'));
+                const branchSettingsBtn = document.querySelector('[data-section="branch-settings"]');
+                if (branchSettingsBtn) {
+                    branchSettingsBtn.classList.add('active');
+                }
+            });
         }
 
         // Search buttons
@@ -495,9 +724,6 @@
         });
     }
 
-    /**
-     * Initialize time zone selector
-     */
     /**
      * Load branch settings data
      */
@@ -582,7 +808,7 @@
      */
     function handleSave() {
         console.log('Save button clicked');
-        
+
         if (validateForm()) {
             const formData = collectFormData();
             saveBranchSettings(formData);
@@ -594,7 +820,7 @@
      */
     function handleCancel() {
         console.log('Cancel button clicked');
-        
+
         if (confirm('Are you sure you want to cancel? Any unsaved changes will be lost.')) {
             setFormState('view');
             if (lastLoadedRecord) {
@@ -611,9 +837,9 @@
     function handleSearch(event) {
         const button = event.currentTarget;
         const action = button.dataset.action;
-        
+
         console.log('Search button clicked:', action);
-        
+
         // In a real application, this would open a search dialog
         // For now, just log the action
         switch (action) {
@@ -635,7 +861,7 @@
     function handleDropdown(event) {
         const button = event.currentTarget;
         const dropdown = button.previousElementSibling;
-        
+
         if (dropdown && dropdown.tagName === 'SELECT') {
             dropdown.focus();
             dropdown.click();
@@ -648,7 +874,7 @@
     function handleHeadOfficeChange(event) {
         const isChecked = event.target.checked;
         console.log('Head Office checkbox changed:', isChecked);
-        
+
         // Additional logic can be added here
         // e.g., enable/disable certain fields based on this selection
     }
@@ -659,7 +885,7 @@
     function handleClearingCentreChange(event) {
         const isChecked = event.target.checked;
         console.log('Clearing Centre checkbox changed:', isChecked);
-        
+
         // Additional logic can be added here
     }
 
@@ -668,10 +894,17 @@
      */
     function setFormState(state) {
         const isEditMode = state === 'edit';
-        
+
         // Enable/disable all input fields
-        document.querySelectorAll('.field-input, .field-input-small, .field-select, .field-select-inline').forEach(input => {
+        document.querySelectorAll('input:not([type="checkbox"]), select, .bs-input-text, .bs-select').forEach(input => {
             input.disabled = !isEditMode;
+            if (isEditMode) {
+                input.removeAttribute('readonly');
+            } else {
+                if (input.id !== 'bankId' && input.id !== 'branchId') { // keep IDs readable but not editable if needed
+                    // input.setAttribute('readonly', true);
+                }
+            }
         });
 
         // Enable/disable checkboxes
@@ -754,7 +987,7 @@
             reportingBranchID: document.getElementById('reportingBranchID')?.value || '',
             isHeadOffice: document.getElementById('isHeadOffice')?.checked || false,
             isClearingCentre: document.getElementById('isClearingCentre')?.checked || false,
-            
+
             // Branch Financial Details
             branchCashLimit: document.getElementById('branchCashLimit')?.value || '',
             lastAuditedOn: document.getElementById('lastAuditedOn')?.value || '',

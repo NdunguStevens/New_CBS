@@ -6,192 +6,201 @@
     <title>Application Status - Individual</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="application-status-individual.css">
+    <link rel="stylesheet" href="../../assets/css/styles.css">
 </head>
 <body>
-    <div class="application-status-container">
-        <!-- Main Content -->
-        <div class="application-status-content">
-            <div class="content-scroll">
-                <!-- Search Criteria -->
-                <div class="form-card">
-                    <div class="card-header">
-                        <h3><i class="bi bi-funnel"></i> Search Criteria</h3>
-                    </div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="branchId"><i class="bi bi-building"></i> Branch ID</label>
-                            <div class="input-search-group">
-                                <input type="text" id="branchId" class="form-input" placeholder="Enter Branch ID">
-                                <button class="search-icon-btn" id="searchBranchBtn" title="Search Branch">
-                                    <i class="bi bi-search"></i>
+    <div class="window">
+        <!-- Main Container -->
+        <div class="main-container main-container--no-sidebar">
+            <!-- Form Content -->
+            <div class="form-content">
+                <div class="form-card" data-main-form>
+                    <form id="applicationStatusForm" novalidate>
+                        <!-- Search Criteria Section -->
+                        <div class="form-section" data-section="search-criteria">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-funnel"></i> Search Criteria</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Search Criteria" aria-expanded="true">
+                                    <i class="bi bi-chevron-up"></i>
                                 </button>
+                            </div>
+                            <div class="section-content" data-section-content>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Branch ID</label>
+                                        <div class="kairo-branch-control" data-kairo-branch-control>
+                                            <input type="text" id="branchId" class="kairo-branch-control__id" placeholder="ID">
+                                            <input type="text" id="branchName" class="kairo-branch-control__name" placeholder="Branch Name" readonly>
+                                            <button type="button" class="btn-lookup kairo-branch-control__lookup" id="searchBranchBtn" aria-label="Search Branch"><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">WorkFlow Type ID</label>
+                                        <div class="kairo-branch-control" data-kairo-control>
+                                            <input type="text" id="workflowTypeId" class="kairo-branch-control__id" placeholder="ID">
+                                            <input type="text" id="workflowTypeName" class="kairo-branch-control__name" placeholder="WorkFlow Type Name" readonly>
+                                            <button type="button" class="btn-lookup kairo-branch-control__lookup" id="searchWorkflowTypeBtn" aria-label="Search WorkFlow Type"><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Application ID</label>
+                                        <div class="kairo-control" data-kairo-control>
+                                            <input type="text" id="applicationId" class="kairo-control__id" placeholder="Application ID">
+                                            <button type="button" class="btn-lookup kairo-control__lookup" id="searchApplicationBtn" aria-label="Search Application"><i class="bi bi-search"></i></button>
+                                        </div>
+                                    </div>
+                                    <div class="col"></div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="branchName"><i class="bi bi-building"></i> Branch Name</label>
-                            <input type="text" id="branchName" class="form-input" placeholder="Branch Name" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="workflowTypeId"><i class="bi bi-diagram-3"></i> WorkFlow Type ID</label>
-                            <div class="input-search-group">
-                                <input type="text" id="workflowTypeId" class="form-input" placeholder="Enter WorkFlow Type ID">
-                                <button class="search-icon-btn" id="searchWorkflowTypeBtn" title="Search WorkFlow Type">
-                                    <i class="bi bi-search"></i>
+                        <!-- Application Details Section -->
+                        <div class="form-section" data-section="application-details">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-file-text"></i> Application Details</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Application Details" aria-expanded="true">
+                                    <i class="bi bi-chevron-up"></i>
                                 </button>
+                            </div>
+                            <div class="section-content" data-section-content>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Client ID</label>
+                                        <input type="text" id="clientId" class="bs-input-text" placeholder="Client ID" readonly>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Phone</label>
+                                        <input type="text" id="phone" class="bs-input-text" placeholder="Phone" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="col">
+                                        <label class="label-blue">Mailing Address</label>
+                                        <input type="text" id="mailingAddress" class="bs-input-text" placeholder="Mailing Address" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">City</label>
+                                        <input type="text" id="city" class="bs-input-text" placeholder="City" readonly>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Account ID</label>
+                                        <input type="text" id="accountId" class="bs-input-text" placeholder="Account ID" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Product ID</label>
+                                        <input type="text" id="productId" class="bs-input-text" placeholder="Product ID" readonly>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Loan Amount</label>
+                                        <input type="text" id="loanAmount" class="bs-input-text" placeholder="Loan Amount" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Currency ID</label>
+                                        <input type="text" id="currencyId" class="bs-input-text" placeholder="Currency ID" readonly>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Term</label>
+                                        <input type="text" id="term" class="bs-input-text" placeholder="Term" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Repayment Term</label>
+                                        <input type="text" id="repaymentTerm" class="bs-input-text" placeholder="Repayment Term" readonly>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Interest Rate</label>
+                                        <input type="text" id="interestRate" class="bs-input-text" placeholder="Interest Rate" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Interest Rate Type</label>
+                                        <input type="text" id="interestRateType" class="bs-input-text" placeholder="Interest Rate Type" readonly>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Installment Amount</label>
+                                        <input type="text" id="installmentAmount" class="bs-input-text" placeholder="Installment Amount" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Calculation Method</label>
+                                        <input type="text" id="calculationMethod" class="bs-input-text" placeholder="Calculation Method" readonly>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Net Collateral Value</label>
+                                        <input type="text" id="netCollateralValue" class="bs-input-text" placeholder="Net Collateral Value" readonly>
+                                    </div>
+                                </div>
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Application Status</label>
+                                        <input type="text" id="applicationStatus" class="bs-input-text" placeholder="Application Status" readonly>
+                                    </div>
+                                    <div class="col"></div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label for="workflowTypeName"><i class="bi bi-diagram-3"></i> WorkFlow Type Name</label>
-                            <input type="text" id="workflowTypeName" class="form-input" placeholder="WorkFlow Type Name" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="applicationId"><i class="bi bi-hash"></i> Application ID</label>
-                            <div class="input-search-group">
-                                <input type="text" id="applicationId" class="form-input" placeholder="Enter Application ID">
-                                <button class="search-icon-btn" id="searchApplicationBtn" title="Search Application">
-                                    <i class="bi bi-search"></i>
+                        <!-- Status Reasons Section -->
+                        <div class="form-section" data-section="status-reasons">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-clipboard-check"></i> Status Reasons</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Status Reasons" aria-expanded="true">
+                                    <i class="bi bi-chevron-up"></i>
                                 </button>
                             </div>
+                            <div class="section-content" data-section-content>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-bordered table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>RuleName</th>
+                                                <th>RuleType</th>
+                                                <th>IsPassed</th>
+                                                <th>Remarks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="statusReasonsTableBody">
+                                            <tr>
+                                                <td colspan="4" class="text-center text-muted">No Records To Display</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    </form>
                 </div>
-
-                <!-- Application Details -->
-                <div class="form-card">
-                    <div class="card-header">
-                        <h3><i class="bi bi-file-text"></i> Application Details</h3>
-                    </div>
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="clientId"><i class="bi bi-person-badge"></i> Client ID</label>
-                            <input type="text" id="clientId" class="form-input" placeholder="Client ID" readonly>
-                        </div>
-
-                        <div class="form-group full-width">
-                            <label for="mailingAddress"><i class="bi bi-envelope"></i> Mailing Address</label>
-                            <input type="text" id="mailingAddress" class="form-input" placeholder="Mailing Address" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="city"><i class="bi bi-geo-alt"></i> City</label>
-                            <input type="text" id="city" class="form-input" placeholder="City" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="phone"><i class="bi bi-telephone"></i> Phone</label>
-                            <input type="text" id="phone" class="form-input" placeholder="Phone" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="accountId"><i class="bi bi-wallet2"></i> Account ID</label>
-                            <input type="text" id="accountId" class="form-input" placeholder="Account ID" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="productId"><i class="bi bi-box"></i> Product ID</label>
-                            <input type="text" id="productId" class="form-input" placeholder="Product ID" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="loanAmount"><i class="bi bi-cash"></i> Loan Amount</label>
-                            <input type="text" id="loanAmount" class="form-input" placeholder="Loan Amount" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="currencyId"><i class="bi bi-currency-exchange"></i> Currency ID</label>
-                            <input type="text" id="currencyId" class="form-input" placeholder="Currency ID" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="term"><i class="bi bi-calendar-range"></i> Term</label>
-                            <input type="text" id="term" class="form-input" placeholder="Term" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="repaymentTerm"><i class="bi bi-calendar-check"></i> Repayment Term</label>
-                            <input type="text" id="repaymentTerm" class="form-input" placeholder="Repayment Term" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="interestRate"><i class="bi bi-percent"></i> Interest Rate</label>
-                            <input type="text" id="interestRate" class="form-input" placeholder="Interest Rate" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="interestRateType"><i class="bi bi-graph-up"></i> Interest Rate Type</label>
-                            <input type="text" id="interestRateType" class="form-input" placeholder="Interest Rate Type" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="installmentAmount"><i class="bi bi-wallet"></i> Installment Amount</label>
-                            <input type="text" id="installmentAmount" class="form-input" placeholder="Installment Amount" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="calculationMethod"><i class="bi bi-calculator"></i> Calculation Method</label>
-                            <input type="text" id="calculationMethod" class="form-input" placeholder="Calculation Method" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="netCollateralValue"><i class="bi bi-shield-check"></i> Net Collateral Value</label>
-                            <input type="text" id="netCollateralValue" class="form-input" placeholder="Net Collateral Value" readonly>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="applicationStatus"><i class="bi bi-info-circle"></i> Application Status</label>
-                            <input type="text" id="applicationStatus" class="form-input" placeholder="Application Status" readonly>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Status Reasons Table -->
-                <div class="form-card">
-                    <div class="card-header">
-                        <h3><i class="bi bi-clipboard-check"></i> Status Reasons</h3>
-                    </div>
-                    <div class="table-wrapper">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>RuleName</th>
-                                    <th>RuleType</th>
-                                    <th>IsPassed</th>
-                                    <th>Remarks</th>
-                                </tr>
-                            </thead>
-                            <tbody id="statusReasonsTableBody">
-                                <tr class="no-records">
-                                    <td colspan="4">No Records To Display</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Status Message -->
-                <div id="statusMessage" class="status-message" style="display: none;"></div>
             </div>
-        </div>
 
-        <!-- Right Action Sidebar -->
-        <div class="action-sidebar">
-            <button class="btn-sidebar btn-view" id="viewBtn" title="View Application">
-                <i class="bi bi-eye-fill"></i>
-                <span>View</span>
-            </button>
-            <button class="btn-sidebar btn-cancel" id="cancelBtn" title="Cancel">
-                <i class="bi bi-x-circle-fill"></i>
-                <span>Cancel</span>
-            </button>
+            <!-- Action Panel -->
+            <div class="action-panel">
+                <div class="action-buttons">
+                    <button type="button" class="btn-action" id="viewBtn">
+                        <i class="bi bi-eye"></i>
+                        <span>View</span>
+                    </button>
+                    <button type="button" class="btn-action" id="cancelBtn">
+                        <i class="bi bi-x-circle"></i>
+                        <span>Cancel</span>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common/form-init.js"></script>
     <script src="../../assets/js/services/shared/serviceLoader.js"></script>
     <script src="application-status-individual.js"></script>
 </body>

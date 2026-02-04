@@ -820,14 +820,7 @@ document.head.appendChild(style);
 // ═══════════════════════════════════════════════════════════════
 // CHILD FORM OVERLAY SYSTEM (matching user maintenance)
 // ═══════════════════════════════════════════════════════════════
-const CHILD_FORMS = {
-    'center-bank-details': 'dataEntry/center-bank-details.html',
-    'user-defined-fields': 'dataEntry/user-defined-fields.html',
-    'group-details': 'dataEntry/group-details.html',
-    'grt-details': 'dataEntry/grt-details.html',
-    'center-members': 'view/center-members.html',
-    'groups': 'view/groups.html'
-};
+// NOTE: openChildForm is now handled in center-maintenance.html inline script
 
 const THEME_VAR_KEYS = [
     // Core theme vars used by center-maintenance.css and DataEntry overlay
@@ -857,52 +850,21 @@ function copyThemeVarsToDocument(targetDoc) {
 }
 
 function applyThemeVarsToChildIframe() {
-    const iframe = document.getElementById('dataEntryFrame');
+    const iframe = document.querySelector('[data-child-iframe]');
     if (!iframe) return;
     try {
         const doc = iframe.contentDocument;
         if (!doc) return;
         copyThemeVarsToDocument(doc);
     } catch {
-        // ignore
+        // ignore cross-origin restrictions
     }
 }
 
-function openChildForm(childKey) {
-    const path = CHILD_FORMS[childKey];
-    const container = document.getElementById('dataEntryContainer');
-    const iframe = document.getElementById('dataEntryFrame');
-
-    if (!path || !container || !iframe) return;
-
-    // Hide main content and action bar
-    const allCards = document.querySelectorAll('.content .card');
-    const actionBar = document.querySelector('.action-bar');
-    const moduleLayout = document.querySelector('.module-layout');
-
-    // Hide all cards in the content area
-    allCards.forEach(card => {
-        card.style.display = 'none';
-    });
-
-    // Hide action bar and adjust layout to full width
-    if (actionBar) actionBar.style.display = 'none';
-    if (moduleLayout) moduleLayout.style.gridTemplateColumns = '180px 1fr';
-
-    iframe.onload = function () {
-        applyThemeVarsToChildIframe();
-    };
-    iframe.src = path;
-    container.style.display = 'block';
-
-    // Scroll to the data entry container
-    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 function openSearchDialog(url, title) {
-    const modal = document.getElementById('centerMaintenanceDataEntryModal');
-    const iframe = document.getElementById('centerMaintenanceDataEntryFrame');
-    const modalTitle = document.getElementById('centerMaintenanceDataEntryTitle');
+    const modal = document.getElementById('searchModal');
+    const iframe = document.getElementById('searchModalFrame');
+    const modalTitle = document.getElementById('searchModalTitle');
 
     if (!modal || !iframe || !modalTitle) return;
 
@@ -919,31 +881,7 @@ function openNestedDataEntry(url, title) {
     openSearchDialog(url, title);
 }
 
-function closeChildForm() {
-    const container = document.getElementById('dataEntryContainer');
-    const iframe = document.getElementById('dataEntryFrame');
-
-    if (iframe) {
-        iframe.src = 'about:blank';
-    }
-    if (container) {
-        container.style.display = 'none';
-    }
-
-    // Show main content and action bar again
-    const allCards = document.querySelectorAll('.content .card');
-    const actionBar = document.querySelector('.action-bar');
-    const moduleLayout = document.querySelector('.module-layout');
-
-    // Show all cards in the content area
-    allCards.forEach(card => {
-        card.style.display = '';
-    });
-
-    // Show action bar and restore layout
-    if (actionBar) actionBar.style.display = '';
-    if (moduleLayout) moduleLayout.style.gridTemplateColumns = '180px 1fr 120px';
-}
+// closeChildForm is now handled in center-maintenance.html inline script
 
 (() => {
     const setActiveNavItem = (btn) => {

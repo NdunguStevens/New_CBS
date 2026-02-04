@@ -6439,12 +6439,12 @@
   </div>
 
   <!-- Loan Approvals Modal -->
-  <div class="modal fade legacy-modal" id="loanApprovalsModal" data-window-title="Loan Approvals"
+  <div class="modal legacy-modal" id="loanApprovalsModal" data-bs-backdrop="static" data-bs-keyboard="false"
     data-window-icon="fas fa-clipboard-check" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0"><i class="bi bi-check-circle"></i> Loan Approvals</h4>
+          <h4 class="modal-title">Loan Approvals</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -6458,7 +6458,7 @@
             </button>
           </div>
         </div>
-        <div class="modal-body p-0">
+        <div class="modal-body modal-body--iframe">
           <iframe class="legacy-modal__iframe" src="modules/loan-approvals/loan-approvals.html"
             title="Loan Approvals Workspace" loading="lazy"></iframe>
         </div>
@@ -6467,13 +6467,12 @@
   </div>
 
   <!-- Credit Score Modal -->
-  <div class="modal fade legacy-modal" id="creditScoreModal" data-window-title="Credit Score"
+  <div class="modal legacy-modal" id="creditScoreModal" data-bs-backdrop="static" data-bs-keyboard="false"
     data-window-icon="fas fa-chart-line" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header">
-          <h4 class="modal-title mb-0"><i class="bi bi-graph-up-arrow"></i> Social Performance Monitoring Client Score
-          </h4>
+          <h4 class="modal-title">Social Performance Monitoring Client Score</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -6487,7 +6486,7 @@
             </button>
           </div>
         </div>
-        <div class="modal-body p-0">
+        <div class="modal-body modal-body--iframe">
           <iframe class="legacy-modal__iframe" src="modules/client-score/client-score.html"
             title="Credit Score Workspace" loading="lazy"></iframe>
         </div>
@@ -6665,10 +6664,10 @@
   <!-- Branch Settings Modal -->
   <div class="modal fade legacy-modal" id="branchSettingsModal" data-window-title="Branch Settings"
     data-window-icon="fas fa-cogs" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-fullscreen">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header invisible-title">
-          <h4 class="modal-title mb-0">Branch Settings</h4>
+          <h4 class="modal-title">Branch Settings</h4>
           <div class="window-controls" data-window-controls>
             <button type="button" class="window-control" data-window-action="minimize" aria-label="Minimize window">
               <i class="far fa-window-minimize"></i>
@@ -6688,6 +6687,8 @@
       </div>
     </div>
   </div>
+
+
 
   <div class="modal fade legacy-modal" id="insuranceCodeModal" data-window-title="Insurance Code"
     data-window-icon="fas fa-barcode" tabindex="-1" aria-hidden="true">

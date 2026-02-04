@@ -1,15 +1,13 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GRT Details · Data Entry</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRT Details</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../../../../assets/css/styles.css?v=20260201" />
   <link rel="stylesheet" href="../../../common/toast-messages/toast-messages.css" />
-  <link rel="stylesheet" href="grt-details.css" />
   <style>
     .snackbar {
       visibility: hidden;
@@ -72,227 +70,279 @@
       min-width: 80px;
       font-size: 0.9rem;
     }
+
+    /* Navigation controls in action panel */
+    .nav-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--am-text-muted);
+      padding: 8px 12px;
+      margin-top: 16px;
+      border-bottom: 1px solid var(--am-border);
+    }
+    .nav-group-title:first-child {
+      margin-top: 0;
+    }
+    .btn-nav-item {
+      width: 100%;
+      padding: 8px 12px;
+      border: none;
+      background: transparent;
+      color: var(--am-text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+    .btn-nav-item:hover {
+      background: rgba(74, 124, 149, 0.08);
+      color: var(--am-primary);
+    }
+    .btn-nav-item i {
+      font-size: 14px;
+    }
   </style>
 </head>
-
-<body class="center-maintenance copilot-theme" data-page="center-maintenance">
-  <div class="cu-window" aria-label="GRT Details">
-    <div class="cu-title-bar">
-      <div class="cu-title-bar__left">
-        <i class="cu-title-bar__icon bi bi-file-earmark-text" aria-hidden="true"></i>
-        <span class="cu-title-bar__text">GRT Details</span>
+<body>
+  <div class="window">
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <div class="am-header__left">
+        <i class="bi bi-card-list am-header__icon" aria-hidden="true"></i>
+        <span class="am-header__title">GRT Details</span>
       </div>
-      <div class="cu-title-bar__right">
-        <button type="button" class="cu-title-btn close" data-dataentry-close aria-label="Close">
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data" id="btnRefresh">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window" id="btnMaximize">
+          <i class="bi bi-square"></i>
+        </button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window" id="btnClose">
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
     </div>
 
-    <div class="cu-main">
-      <div class="cu-content-shell">
-        <div class="cu-scroll">
-          <div class="cu-top-box">
-            <div class="cu-top-grid">
-              <div class="cu-row--wide">
-                <label class="cu-label cu-label--blue" for="SchemeId">Scheme ID</label>
-                <div class="cu-input-group">
-                  <input class="cu-input cu-input--short" id="SchemeId" name="SchemeId" autocomplete="off" />
-                  <input class="cu-input" id="SchemeName" name="SchemeName" readonly />
-                  <button class="cu-lookup-btn" type="button" data-mcn-lookup="schemeId" aria-label="Lookup Scheme ID">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                  </button>
+    <main class="main-container" aria-label="GRT Details form">
+      <div class="form-content" role="region" aria-label="GRT Details form">
+        <div class="form-card" data-main-form>
+          <!-- GRT Information Section -->
+          <div class="form-section" data-section="grt-information">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-card-list"></i>GRT Information</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle GRT Information" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <form autocomplete="off">
+                <!-- Row 1: Scheme ID with Lookup -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="SchemeId">Scheme ID</label>
+                    <div class="d-flex gap-2">
+                      <input id="SchemeId" name="SchemeId" type="text" class="bs-input-text" style="flex: 0 0 150px;" autocomplete="off" />
+                      <input id="SchemeName" name="SchemeName" type="text" class="bs-input-text flex-grow-1" readonly />
+                      <button class="btn-lookup" type="button" data-mcn-lookup="schemeId" title="Lookup Scheme ID" aria-label="Lookup Scheme ID">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="LoanCycleNo">Loan Cycle No.</label>
+                    <input id="LoanCycleNo" name="LoanCycleNo" type="text" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 2: Reference No & Group Disbursement Date -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="ReferenceNo">Reference No.</label>
+                    <input id="ReferenceNo" name="ReferenceNo" type="text" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="GroupDisbursementDate">Grp Disbursement Date</label>
+                    <input id="GroupDisbursementDate" name="GroupDisbursementDate" type="date" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 3: Value Date & Installment Start Date -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="ValueDate">Value Date</label>
+                    <input id="ValueDate" name="ValueDate" type="date" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="InstallmentStartDate">Installment Start Date</label>
+                    <input id="InstallmentStartDate" name="InstallmentStartDate" type="date" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 4: Group Disbursement Time & GRT Expiry Date -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="GroupDisbursementTime">Grp Disbursement Time</label>
+                    <input id="GroupDisbursementTime" name="GroupDisbursementTime" type="text" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="GrtExpiryDate">GRT Expiry Date</label>
+                    <input id="GrtExpiryDate" name="GrtExpiryDate" type="date" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 5: GRT Date & Min Loan Amount -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="GrtDate">GRT Date</label>
+                    <input id="GrtDate" name="GrtDate" type="date" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="MinLoanAmount">Min. Loan Amount</label>
+                    <input id="MinLoanAmount" name="MinLoanAmount" type="text" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 6: Max Loan Amount & Loan Amount -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="MaxLoanAmount">Max. Loan Amount</label>
+                    <input id="MaxLoanAmount" name="MaxLoanAmount" type="text" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="LoanAmount">Loan Amount</label>
+                    <input id="LoanAmount" name="LoanAmount" type="text" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 7: Loan Term & Installment Grace Period -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="LoanTerm">Loan Term</label>
+                    <input id="LoanTerm" name="LoanTerm" type="text" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="InstallmentGracePeriod">Installment Grace Period</label>
+                    <input id="InstallmentGracePeriod" name="InstallmentGracePeriod" type="text" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 8: Remarks -->
+                <div class="row g-3 mb-3">
+                  <div class="col-12">
+                    <label class="label-blue" for="Remarks">Remarks</label>
+                    <textarea id="Remarks" name="Remarks" class="bs-textarea" rows="2"></textarea>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Behind the Scene Section -->
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind the Scene</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind the Scene" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="row g-3 mb-3">
+                <div class="col-12">
+                  <label class="label-blue" for="GrtStatus">GRT Status</label>
+                  <input id="GrtStatus" name="GrtStatus" type="text" class="bs-input-text" readonly />
                 </div>
               </div>
-
-              <div class="cu-row">
-                <label class="cu-label cu-label--blue" for="LoanCycleNo">Loan Cycle No.</label>
-                <input class="cu-input cu-input--short" id="LoanCycleNo" name="LoanCycleNo" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label cu-label--blue" for="ReferenceNo">Reference No.</label>
-                <input class="cu-input cu-input--short" id="ReferenceNo" name="ReferenceNo" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label cu-label--blue" for="GroupDisbursementDate">Grp Disbursement Date</label>
-                <input type="date" class="cu-input cu-input--short" id="GroupDisbursementDate" name="GroupDisbursementDate" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label cu-label--blue" for="ValueDate">Value Date</label>
-                <input type="date" class="cu-input cu-input--short" id="ValueDate" name="ValueDate" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label cu-label--blue" for="InstallmentStartDate">Installment Start Date</label>
-                <input type="date" class="cu-input cu-input--short" id="InstallmentStartDate" name="InstallmentStartDate" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label cu-label--blue" for="GroupDisbursementTime">Grp Disbursement Time</label>
-                <input class="cu-input cu-input--short" id="GroupDisbursementTime" name="GroupDisbursementTime" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label cu-label--blue" for="GrtExpiryDate">GRT Expiry Date</label>
-                <input type="date" class="cu-input cu-input--short" id="GrtExpiryDate" name="GrtExpiryDate" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label" for="GrtDate">GRT Date</label>
-                <input type="date" class="cu-input cu-input--short" id="GrtDate" name="GrtDate" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label" for="MinLoanAmount">Min. Loan Amount</label>
-                <input class="cu-input cu-input--short" id="MinLoanAmount" name="MinLoanAmount" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label" for="MaxLoanAmount">Max. Loan Amount</label>
-                <input class="cu-input cu-input--short" id="MaxLoanAmount" name="MaxLoanAmount" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label" for="LoanAmount">Loan Amount</label>
-                <input class="cu-input cu-input--short" id="LoanAmount" name="LoanAmount" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label" for="LoanTerm">Loan Term</label>
-                <input class="cu-input cu-input--short" id="LoanTerm" name="LoanTerm" />
-              </div>
-
-              <div class="cu-row">
-                <label class="cu-label" for="InstallmentGracePeriod">Installment Grace Period</label>
-                <input class="cu-input cu-input--short" id="InstallmentGracePeriod" name="InstallmentGracePeriod" />
-              </div>
-
-              <div class="cu-row--wide">
-                <label class="cu-label" for="Remarks">Remarks</label>
-                <textarea class="cu-input" id="Remarks" name="Remarks" rows="2"></textarea>
-              </div>
-            </div>
-          </div>
-
-          <div class="cu-section-header">Behind The Scene</div>
-          <div class="cu-bts">
-            <div class="cu-bts-grid">
-              <div class="cu-bts-row">
-                <label class="cu-label" for="GrtStatus">GRT Status</label>
-                <input class="cu-input cu-input--short" id="GrtStatus" name="GrtStatus" readonly />
-              </div>
-
-              <div class="cu-bts-row">
-                <label class="cu-label" for="CreatedBy">Created By</label>
-                <input class="cu-input cu-input--short" id="CreatedBy" name="CreatedBy" readonly />
-              </div>
-
-              <div class="cu-bts-row">
-                <label class="cu-label" for="ModifiedBy">Modified By</label>
-                <input class="cu-input cu-input--short" id="ModifiedBy" name="ModifiedBy" readonly />
-              </div>
-
-              <div class="cu-bts-row">
-                <label class="cu-label" for="SupervisedBy">Supervised By</label>
-                <input class="cu-input cu-input--short" id="SupervisedBy" name="SupervisedBy" readonly />
-              </div>
-
-              <div class="cu-bts-row">
-                <label class="cu-label" for="CreatedOn">Created On</label>
-                <input class="cu-input cu-input--short" id="CreatedOn" name="CreatedOn" readonly />
-              </div>
-
-              <div class="cu-bts-row">
-                <label class="cu-label" for="ModifiedOn">Modified On</label>
-                <input class="cu-input cu-input--short" id="ModifiedOn" name="ModifiedOn" readonly />
-              </div>
-
-              <div class="cu-bts-row--wide">
-                <label class="cu-label" for="SupervisedOn">Supervised On</label>
-                <input class="cu-input cu-input--short" id="SupervisedOn" name="SupervisedOn" readonly />
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell">
+                  <span class="audit-label">Created By</span>
+                  <span class="audit-value" id="CreatedBy">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Created On</span>
+                  <span class="audit-value" id="CreatedOn">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified By</span>
+                  <span class="audit-value" id="ModifiedBy">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified On</span>
+                  <span class="audit-value" id="ModifiedOn">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised By</span>
+                  <span class="audit-value" id="SupervisedBy">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised On</span>
+                  <span class="audit-value" id="SupervisedOn">-</span>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="cu-action-panel">
-        <div class="cu-preview">
-          <!-- Navigation controls -->
-          <div class="sidebar-title">Navigation</div>
-          <div class="nav-section">
-            <div class="nav-toggle">
-              <span class="nav-toggle-label">Cycle Navigation</span>
-              <i class="nav-chevron bi bi-chevron-down" aria-hidden="true"></i>
-            </div>
-            <div class="nav-items">
-              <button type="button" class="nav-item" data-mcn-nav="cycle-prev">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                Previous Cycle
-              </button>
-              <button type="button" class="nav-item" data-mcn-nav="cycle-next">
-                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                Next Cycle
-              </button>
-            </div>
+      <!-- Action Panel -->
+      <div class="action-panel" aria-label="Form actions">
+        <!-- Navigation Controls -->
+        <div class="nav-group-title">Navigation</div>
+        <button type="button" class="btn-nav-item" data-mcn-nav="cycle-prev">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          Previous Cycle
+        </button>
+        <button type="button" class="btn-nav-item" data-mcn-nav="cycle-next">
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          Next Cycle
+        </button>
+        <button type="button" class="btn-nav-item" data-mcn-nav="ref-prev">
+          <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          Previous Reference
+        </button>
+        <button type="button" class="btn-nav-item" data-mcn-nav="ref-next">
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          Next Reference
+        </button>
 
-            <div class="nav-toggle">
-              <span class="nav-toggle-label">Reference Navigation</span>
-              <i class="nav-chevron bi bi-chevron-down" aria-hidden="true"></i>
-            </div>
-            <div class="nav-items">
-              <button type="button" class="nav-item" data-mcn-nav="ref-prev">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                Previous Reference
-              </button>
-              <button type="button" class="nav-item" data-mcn-nav="ref-next">
-                <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                Next Reference
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="cu-actions">
-          <button type="button" class="cu-action-btn" data-mcn-de-action="view">
-            <i class="bi bi-eye" aria-hidden="true"></i>
-            View
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button class="btn-action btn-view" type="button" data-action="view" title="View">
+            <i class="bi bi-eye"></i>View
           </button>
-          <button type="button" class="cu-action-btn" data-mcn-de-action="add">
-            <i class="bi bi-plus-circle" aria-hidden="true"></i>
-            Add
+          <button class="btn-action" type="button" data-action="add" title="Add">
+            <i class="bi bi-plus-circle"></i>Add
           </button>
-          <button type="button" class="cu-action-btn" data-mcn-de-action="edit" disabled>
-            <i class="bi bi-pencil" aria-hidden="true"></i>
-            Edit
+          <button class="btn-action" type="button" data-action="edit" title="Edit" disabled>
+            <i class="bi bi-pencil-square"></i>Edit
           </button>
-          <button type="button" class="cu-action-btn" data-mcn-de-action="delete" disabled>
-            <i class="bi bi-trash" aria-hidden="true"></i>
-            Delete
+          <button class="btn-action" type="button" data-action="delete" title="Delete" disabled>
+            <i class="bi bi-trash3"></i>Delete
           </button>
-
-          <button type="button" class="cu-action-btn" data-cu-save data-mcn-de-action="save" disabled>
-            <i class="bi bi-check-circle" aria-hidden="true"></i>
-            Save
+          <button class="btn-action" type="button" data-action="save" title="Save" disabled>
+            <i class="bi bi-check-lg"></i>Save
           </button>
-          <button type="button" class="cu-action-btn" data-cu-cancel>
-            <i class="bi bi-x-circle" aria-hidden="true"></i>
-            Cancel
-          </button>
-
-          <button type="button" class="cu-action-btn" data-cu-back>
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            Back
+          <button class="btn-action btn-cancel" type="button" data-action="cancel" title="Cancel">
+            <i class="bi bi-x-lg"></i>Cancel
           </button>
         </div>
       </div>
+    </main>
+
+    <div class="am-message-panel" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span></span>
     </div>
 
-    <div class="cu-status-bar">
-      <!-- Status messages would appear here -->
+    <div class="loading-overlay" id="loadingOverlay" hidden>
+      <div class="loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading...</span>
+      </div>
     </div>
   </div>
 
@@ -350,6 +400,129 @@
   <script src="../../../common/toast-messages/toast-messages.js"></script>
   <script src="../../../common/confirmationDialog/confirmation-dialog.js"></script>
   <script src="grt-details.js"></script>
-</body>
 
+  <!-- Window Controls & Blur Behavior -->
+  <script>
+    (function() {
+      /**
+       * Send message to parent when form opens
+       */
+      function notifyParentFormOpened() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleOpened',
+              source: 'GRT Details'
+            }, '*');
+          }
+        } catch (error) {
+          console.error('Error notifying parent of form open:', error);
+        }
+      }
+
+      /**
+       * Close the child form by notifying parent
+       */
+      function closeChildForm() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleClosed',
+              source: 'GRT Details'
+            }, '*');
+          } else {
+            window.close();
+          }
+        } catch (error) {
+          console.error('Error closing form:', error);
+        }
+      }
+
+      /**
+       * Handle window control actions
+       */
+      function handleWindowAction(action, btn) {
+        const windowEl = document.querySelector('.window');
+        
+        switch (action) {
+          case 'refresh':
+            document.querySelectorAll('[class*="invalid"]').forEach(el => {
+              el.classList.remove(...Array.from(el.classList).filter(c => c.includes('invalid')));
+            });
+            window.location.reload();
+            break;
+
+          case 'maximize':
+            if (windowEl) {
+              const isMaximized = windowEl.classList.toggle('maximized');
+              const icon = btn.querySelector('i');
+              if (icon) {
+                icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+              }
+              btn.title = isMaximized ? 'Restore' : 'Maximize';
+              btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+              
+              if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ 
+                  action: 'toggleSidebarForMaximize',
+                  maximize: isMaximized
+                }, '*');
+              }
+            }
+            break;
+
+          case 'close':
+          case 'cancel':
+            closeChildForm();
+            break;
+        }
+      }
+
+      /**
+       * Initialize window control buttons
+       */
+      function initWindowControls() {
+        document.querySelectorAll('.am-btn[data-action], .btn-action[data-action]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const action = btn.getAttribute('data-action');
+            handleWindowAction(action, btn);
+          });
+        });
+      }
+
+      /**
+       * Initialize section toggle functionality
+       */
+      function initSectionToggles() {
+        document.querySelectorAll('[data-section-toggle]').forEach(header => {
+          header.addEventListener('click', function() {
+            const section = this.closest('.form-section');
+            const content = section.querySelector('[data-section-content]');
+            const btn = this.querySelector('.section-toggle-btn');
+            const icon = btn.querySelector('i');
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            
+            btn.setAttribute('aria-expanded', !isExpanded);
+            section.classList.toggle('collapsed');
+            icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+          });
+        });
+      }
+
+      // Initialize on DOM ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initWindowControls();
+          initSectionToggles();
+          notifyParentFormOpened();
+        });
+      } else {
+        initWindowControls();
+        initSectionToggles();
+        notifyParentFormOpened();
+      }
+    })();
+  </script>
+</body>
 </html>

@@ -12,6 +12,11 @@ let schemeLookupData = []; // Cache for scheme search results
 let schemeLookupModalInstance = null;
 let schemeFilterWired = false;
 
+// Account Maintenance-style SearchModal instances
+let cpiwBranchSearchModal = null;
+let cpiwCenterSearchModal = null;
+let cpiwSchemeSearchModal = null;
+
 const getSession = () => window.getAuthSession?.() || {};
 
 function getOperatorId() {
@@ -55,9 +60,54 @@ async function handleBranchSearch() {
   console.log('🔍 Opening branch search...');
 
   try {
-    await ensureLookupServicesLoaded();
-    wireBranchFilter();
-    await loadBranchesForSearch();
+    if (!window.SearchModal || !window.SearchService) {
+      throw new Error('Search modal services not loaded');
+    }
+
+    if (!cpiwBranchSearchModal) {
+      cpiwBranchSearchModal = new window.SearchModal({
+        prefix: 'cpiw-branch',
+        moduleID: '4560',
+        getOperatorId,
+        getOurBranchId: getOurBranchIdForLookup,
+        onError: (err) => {
+          console.error('[CPIW] Branch search error:', err);
+          showStatus('Failed to open branch search', 'error');
+        }
+      });
+    }
+
+    await cpiwBranchSearchModal.open({
+      title: 'Search Branches',
+      tableID: 'BranchID',
+      whereStmt: '',
+      advFilterString: '',
+      autoCloseOnRowClick: false,
+      searchFields: [
+        { label: 'Branch ID', name: 'OurBranchID', column: 'OurBranchID' },
+        { label: 'Branch Name', name: 'BranchName', column: 'BranchName' }
+      ],
+      displayFields: [
+        { key: 'OurBranchID', label: 'Branch ID' },
+        { key: 'BranchName', label: 'Branch Name' },
+        { key: 'CurrencyID', label: 'Currency ID' }
+      ],
+      onSelect: (record) => {
+        const rowKeys = Object.keys(record || {});
+        const pick = (k) => {
+          const actual = rowKeys.find(rk => rk.toLowerCase() === String(k).toLowerCase());
+          return actual ? record[actual] : '';
+        };
+
+        const branchId = String(pick('OurBranchID') || pick('BranchID') || '').trim();
+        const branchName = String(pick('BranchName') || '').trim();
+        if (!branchId) {
+          showStatus('Invalid branch selection', 'warning');
+          return;
+        }
+        selectBranch(branchId, branchName);
+      }
+    });
   } catch (error) {
     console.error('❌ Branch search init failed:', error);
     showStatus('Service not available. Please refresh the page.', 'error');
@@ -68,9 +118,53 @@ async function handleCenterSearch() {
   console.log('🔍 Opening center search...');
 
   try {
-    await ensureLookupServicesLoaded();
-    wireCenterFilter();
-    await loadCentersForSearch();
+    if (!window.SearchModal || !window.SearchService) {
+      throw new Error('Search modal services not loaded');
+    }
+
+    if (!cpiwCenterSearchModal) {
+      cpiwCenterSearchModal = new window.SearchModal({
+        prefix: 'cpiw-center',
+        moduleID: '4560',
+        getOperatorId,
+        getOurBranchId: getOurBranchIdForLookup,
+        onError: (err) => {
+          console.error('[CPIW] Center search error:', err);
+          showStatus('Failed to open center search', 'error');
+        }
+      });
+    }
+
+    await cpiwCenterSearchModal.open({
+      title: 'Search Centers',
+      tableID: 'GroupID',
+      whereStmt: '',
+      advFilterString: '',
+      autoCloseOnRowClick: false,
+      searchFields: [
+        { label: 'Center ID', name: 'GroupID', column: 'GroupID' },
+        { label: 'Center Name', name: 'GroupName', column: 'GroupName' }
+      ],
+      displayFields: [
+        { key: 'GroupID', label: 'Center ID' },
+        { key: 'GroupName', label: 'Center Name' }
+      ],
+      onSelect: async (record) => {
+        const rowKeys = Object.keys(record || {});
+        const pick = (k) => {
+          const actual = rowKeys.find(rk => rk.toLowerCase() === String(k).toLowerCase());
+          return actual ? record[actual] : '';
+        };
+
+        const centerId = String(pick('GroupID') || '').trim();
+        const centerName = String(pick('GroupName') || '').trim();
+        if (!centerId) {
+          showStatus('Invalid center selection', 'warning');
+          return;
+        }
+        await selectCenter(centerId, centerName);
+      }
+    });
   } catch (error) {
     console.error('❌ Center search init failed:', error);
     showStatus('Service not available. Please refresh the page.', 'error');
@@ -95,9 +189,56 @@ async function handleSchemeSearch() {
   }
 
   try {
-    await ensureLookupServicesLoaded();
-    wireSchemeFilter();
-    await loadSchemesForSearch();
+    if (!window.SearchModal || !window.SearchService) {
+      throw new Error('Search modal services not loaded');
+    }
+
+    const advFilterString = `GroupID = '${escapeSqlString(centerId)}' AND OurBranchID = '${escapeSqlString(branchId)}'`;
+
+    if (!cpiwSchemeSearchModal) {
+      cpiwSchemeSearchModal = new window.SearchModal({
+        prefix: 'cpiw-scheme',
+        moduleID: '4560',
+        getOperatorId,
+        // Scheme search must use the selected BranchId as OurBranchID
+        getOurBranchId: () => String(document.getElementById('BranchId')?.value || '').trim(),
+        onError: (err) => {
+          console.error('[CPIW] Scheme search error:', err);
+          showStatus('Failed to open scheme search', 'error');
+        }
+      });
+    }
+
+    await cpiwSchemeSearchModal.open({
+      title: 'Search Loan Schemes',
+      tableID: 'GroupLoanSchemeID',
+      whereStmt: '',
+      advFilterString,
+      autoCloseOnRowClick: false,
+      searchFields: [
+        { label: 'Scheme ID', name: 'LoanSchemeID', column: 'LoanSchemeID' },
+        { label: 'Description', name: 'Description', column: 'Description' }
+      ],
+      displayFields: [
+        { key: 'LoanSchemeID', label: 'Scheme ID' },
+        { key: 'Description', label: 'Description' }
+      ],
+      onSelect: (record) => {
+        const rowKeys = Object.keys(record || {});
+        const pick = (k) => {
+          const actual = rowKeys.find(rk => rk.toLowerCase() === String(k).toLowerCase());
+          return actual ? record[actual] : '';
+        };
+
+        const schemeId = String(pick('LoanSchemeID') || '').trim();
+        const description = String(pick('Description') || '').trim();
+        if (!schemeId) {
+          showStatus('Invalid scheme selection', 'warning');
+          return;
+        }
+        selectScheme(schemeId, description);
+      }
+    });
   } catch (error) {
     console.error('❌ Scheme search init failed:', error);
     showStatus('Service not available. Please refresh the page.', 'error');
@@ -1011,6 +1152,8 @@ function handleAdd() {
   editMode = true; 
   setEditMode(true); 
   enableGridControls(true);
+  const addBtn = document.querySelector('[data-cpiw-action="add"]');
+  if (addBtn) addBtn.disabled = true;
   showStatus('Add mode enabled', 'info'); 
 }
 function handleEdit() { 
@@ -1112,10 +1255,15 @@ function enableGridControls(enabled) {
     checkbox.disabled = !enabled;
   });
   
-  // Enable/disable all waive-off inputs when grid is enabled
+  // Waive-off inputs should ONLY activate when the row checkbox is checked.
+  // So in Add/Edit mode, we keep them disabled by default and let
+  // handleRowCheckboxChange() toggle them on selection.
   const waiveOffInputs = document.querySelectorAll('[data-row-waiveoff]');
   waiveOffInputs.forEach(input => {
-    input.disabled = !enabled;
+    const rowIndex = input.getAttribute('data-row-waiveoff');
+    const rowCheckbox = document.querySelector(`[data-row-checkbox="${rowIndex}"]`);
+    const shouldEnable = Boolean(enabled && rowCheckbox && rowCheckbox.checked);
+    input.disabled = !shouldEnable;
   });
   
   // If disabling, also uncheck all checkboxes
@@ -1130,7 +1278,31 @@ function enableGridControls(enabled) {
     });
   }
 }
-function showStatus(msg, type = 'info') { const el = document.getElementById('statusMessage'); el.classList.remove('hidden'); el.querySelector('.status-text').textContent = msg; el.className = `status show status-${type}`; setTimeout(() => { el.classList.remove('show'); el.classList.add('hidden'); }, 4000); }
+function showStatus(msg, type = 'info') {
+  const el = document.getElementById('statusMessage');
+  if (!el) return;
+
+  const textEl = el.querySelector('.status-text');
+  if (textEl) textEl.textContent = msg || '';
+
+  const map = {
+    success: 'success',
+    info: 'info',
+    warning: 'warning',
+    error: 'danger',
+    danger: 'danger'
+  };
+  const bsType = map[String(type || 'info')] || 'info';
+
+  el.classList.remove('d-none');
+  el.classList.remove('alert-success', 'alert-info', 'alert-warning', 'alert-danger');
+  el.classList.add(`alert-${bsType}`);
+
+  clearTimeout(showStatus._t);
+  showStatus._t = setTimeout(() => {
+    el.classList.add('d-none');
+  }, 4000);
+}
 document.addEventListener('DOMContentLoaded', () => { 
     console.log('🔄 DOMContentLoaded - Setting up event listeners...');
     
@@ -1163,6 +1335,30 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const cancelBtn = document.querySelector('[data-cpiw-action="cancel"]');
     if (cancelBtn) cancelBtn.addEventListener('click', handleCancel);
+
+    // Section collapse behavior (matches standardized maintenance screens)
+    document.querySelectorAll('[data-section-toggle]').forEach((header) => {
+      header.addEventListener('click', (e) => {
+        const toggleBtn = e.target?.closest?.('.section-toggle-btn');
+        const clickedHeader = e.target?.closest?.('[data-section-toggle]');
+        if (!clickedHeader) return;
+        if (toggleBtn === null && e.target !== header && !header.contains(e.target)) return;
+
+        const section = clickedHeader.closest('.form-section');
+        if (!section) return;
+
+        const isCollapsed = section.classList.toggle('collapsed');
+        clickedHeader.setAttribute('aria-expanded', String(!isCollapsed));
+        const btn = clickedHeader.querySelector('.section-toggle-btn');
+        if (btn) btn.setAttribute('aria-expanded', String(!isCollapsed));
+      });
+    });
+
+    // Status close button
+    const statusEl = document.getElementById('statusMessage');
+    statusEl?.querySelector?.('.btn-close')?.addEventListener?.('click', () => {
+      statusEl.classList.add('d-none');
+    });
 
     // Initial button state on form load
     // Requirement: Cancel + View must be enabled
