@@ -33,6 +33,7 @@
   };
 
   let branchLookupModalInstance = null;
+  let inlineAlertAutoHideTimer = null;
 
   function qs(sel, root = document) {
     return root.querySelector(sel);
@@ -185,6 +186,10 @@
     // Prefer on-page banner at the top of the form (matches Account Maintenance-style on-page feedback)
     if (inline && inlineText) {
       if (!msg) {
+        if (inlineAlertAutoHideTimer) {
+          clearTimeout(inlineAlertAutoHideTimer);
+          inlineAlertAutoHideTimer = null;
+        }
         inline.classList.add('d-none');
         inline.setAttribute('hidden', '');
         return;
@@ -196,9 +201,26 @@
       inline.classList.remove('d-none');
       inline.removeAttribute('hidden');
 
+      if (inlineAlertAutoHideTimer) {
+        clearTimeout(inlineAlertAutoHideTimer);
+        inlineAlertAutoHideTimer = null;
+      }
+      inlineAlertAutoHideTimer = setTimeout(() => {
+        try {
+          inline.classList.add('d-none');
+          inline.setAttribute('hidden', '');
+        } finally {
+          inlineAlertAutoHideTimer = null;
+        }
+      }, 6000);
+
       if (inlineClose && inlineClose.dataset.bound !== '1') {
         inlineClose.dataset.bound = '1';
         inlineClose.addEventListener('click', () => {
+          if (inlineAlertAutoHideTimer) {
+            clearTimeout(inlineAlertAutoHideTimer);
+            inlineAlertAutoHideTimer = null;
+          }
           inline.classList.add('d-none');
           inline.setAttribute('hidden', '');
         });

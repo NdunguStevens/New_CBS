@@ -10,92 +10,82 @@
 </head>
 <body>
   <div class="window">
-    <div class="am-header" role="banner" aria-label="Window title bar">
+    <div class="am-header" role="banner">
       <div class="am-header__left">
-        <i class="bi bi-power am-header__icon" aria-hidden="true"></i>
+        <i class="bi bi-unlock am-header__icon"></i>
         <span class="am-header__title">Activate Dormant Account</span>
       </div>
       <div class="am-header__right" role="toolbar" aria-label="Window controls">
         <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"></button>
+        <button class="am-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <main class="main-container">
+    <main class="main-container main-container--with-panel">
       <div class="form-content" role="region" aria-label="Activate Dormant Account form">
         <div class="form-card" data-main-form>
-          <div class="form-section" data-section="activation-details">
-            <div class="section-header" data-section-toggle>
-              <span class="section-header__title">Activation Details</span>
-              <button type="button" class="section-toggle-btn" aria-label="Toggle Activation Details" aria-expanded="true">
-                <i class="bi bi-chevron-up"></i>
-              </button>
+
+          <!-- ACCOUNT IDENTIFICATION SECTION -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-header__title"><i class="bi bi-building"></i>Account Identification</span>
             </div>
-            <div class="section-content" data-section-content>
-              <form autocomplete="off">
-                <!-- Row 1: Branch ID & Branch Name -->
-                <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="label-blue" for="branchId">Branch ID</label>
-                    <div class="d-flex gap-2">
-                      <input id="branchId" name="branchId" type="text" class="bs-input-text form-control" />
-                      <button class="btn-lookup" type="button" data-lookup="branchId" title="Lookup Branch" aria-label="Lookup Branch"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <label for="branchName">Branch Name</label>
-                    <input id="branchName" name="branchName" type="text" class="bs-input-text form-control" readonly />
+            <div class="section-content">
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue">Branch ID</label>
+                  <div class="kairo-branch-control" data-kairo-branch-control>
+                    <input type="text" id="branchId" name="branchId" class="kairo-branch-control__id" aria-label="Branch ID" />
+                    <input type="text" id="branchName" class="kairo-branch-control__name" aria-label="Branch Name" placeholder="Branch Name" readonly />
+                    <button type="button" class="btn-lookup kairo-branch-control__lookup" aria-label="Search branch"><i class="bi bi-search"></i></button>
                   </div>
                 </div>
-
-                <!-- Row 2: Account ID & Account Name -->
-                <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="label-blue" for="accountId">Account ID</label>
-                    <div class="d-flex gap-2">
-                      <input id="accountId" name="accountId" type="text" class="bs-input-text form-control" />
-                      <button class="btn-lookup" type="button" data-lookup="accountId" title="Lookup Account" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
-                    </div>
-                  </div>
-                  <div class="col-6">
-                    <label for="accountName">Account Name</label>
-                    <input id="accountName" name="accountName" type="text" class="bs-input-text form-control" readonly />
+                <div class="col">
+                  <label class="label-blue">Account ID</label>
+                  <div class="kairo-account-control" data-kairo-account-control>
+                    <input type="text" id="accountId" name="accountId" class="kairo-account-control__id" aria-label="Account ID" />
+                    <input type="text" id="accountName" class="kairo-account-control__name" aria-label="Account Name" placeholder="Account Name" readonly />
+                    <button type="button" class="btn-lookup kairo-account-control__lookup" aria-label="Search account"><i class="bi bi-search"></i></button>
                   </div>
                 </div>
-
-                <!-- Row 3: Instructed By & Dormant Date -->
-                <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label for="instructedBy">Instructed By</label>
-                    <input id="instructedBy" name="instructedBy" type="text" class="bs-input-text form-control" />
-                  </div>
-                  <div class="col-6">
-                    <label for="dormantDate">Dormant Date</label>
-                    <input id="dormantDate" name="dormantDate" type="text" class="bs-input-text form-control" readonly />
-                  </div>
-                </div>
-
-                <!-- Row 4: Comments -->
-                <div class="row g-2 mb-2">
-                  <div class="col-12">
-                    <label for="comments">Comments</label>
-                    <textarea id="comments" name="comments" class="bs-textarea form-control" rows="3"></textarea>
-                  </div>
-                </div>
-              </form>
+              </div>
             </div>
           </div>
 
-          <div class="form-section" data-section="behind-scene">
-          <div class="section-header" data-section-toggle>
-            <span class="section-header__title"><i class="bi bi-gear"></i>Behind the Scene</span>
-            <button type="button" class="section-toggle-btn" aria-label="Toggle Behind the Scene" aria-expanded="true">
-              <i class="bi bi-chevron-up"></i>
-            </button>
+          <!-- ACTIVATION DETAILS SECTION -->
+          <div class="form-section">
+            <div class="section-header">
+              <span class="section-header__title"><i class="bi bi-power"></i>Activation Details</span>
+            </div>
+            <div class="section-content">
+              <div class="form-row">
+                <div class="col">
+                  <label for="instructedBy">Instructed By</label>
+                  <input id="instructedBy" name="instructedBy" type="text" class="bs-input-text form-control" />
+                </div>
+                <div class="col">
+                  <label for="dormantDate">Dormant Date</label>
+                  <input id="dormantDate" name="dormantDate" type="text" class="bs-input-text form-control" readonly />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col">
+                  <label for="comments">Comments</label>
+                  <textarea id="comments" name="comments" class="bs-textarea form-control" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="section-content" data-section-content>
-            <div class="audit-section audit-section--summary">
+
+          <!-- BEHIND THE SCENE SECTION (COLLAPSIBLE) -->
+          <div class="form-section form-section--bts">
+            <div class="section-header" role="button" data-section-toggle aria-expanded="true">
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+              <button class="section-toggle-btn" type="button" aria-label="Toggle audit information"><i class="bi bi-chevron-up"></i></button>
+            </div>
+            <div class="section-content">
+              <div class="audit-section audit-section--summary">
               <div class="audit-cell">
                 <span class="audit-label">Created By</span>
                 <span class="audit-value" id="MakerID">-</span>
@@ -122,162 +112,53 @@
               </div>
             </div>
           </div>
+
         </div>
       </div>
 
-      <!-- Action Panel -->
-      <div class="action-panel" aria-label="Form actions">
-        <div class="action-buttons">
-          <button class="btn-action btn-view" type="button" data-action="view" title="View">
-            <i class="bi bi-eye"></i>View
-          </button>
-          <button class="btn-action" type="button" data-action="add" title="Add New">
-            <i class="bi bi-plus-circle"></i>Add
-          </button>
-          <button class="btn-action" type="button" data-action="edit" title="Edit">
-            <i class="bi bi-pencil-square"></i>Edit
-          </button>
-          <button class="btn-action" type="button" data-action="save" title="Save">
-            <i class="bi bi-check-lg"></i>Save
-          </button>
-          <button class="btn-action" type="button" data-action="delete" title="Delete">
-            <i class="bi bi-trash3"></i>Delete
-          </button>
-          <button class="btn-action btn-cancel" type="button" data-action="cancel" title="Cancel">
-            <i class="bi bi-x-lg"></i>Cancel
-          </button>
-          <button class="btn-action" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i>Close
-          </button>
+      <!-- ACTION PANEL -->
+      <aside class="action-panel">
+        <div class="d-flex flex-column gap-2 mt-auto">
+          <button class="btn-action" type="button" data-action="view" title="View record"><i class="bi bi-eye"></i><span>View</span></button>
+          <button class="btn-action" type="button" data-action="add" title="Add new activation"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+          <button class="btn-action" type="button" data-action="edit" title="Edit activation"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
+          <button class="btn-action" type="button" data-action="save" title="Save changes"><i class="bi bi-check-lg"></i><span>Save</span></button>
+          <button class="btn-action" type="button" data-action="delete" title="Delete activation"><i class="bi bi-trash3"></i><span>Delete</span></button>
+          <button class="btn-action" type="button" data-action="cancel" title="Cancel changes"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
         </div>
-      </div>
+      </aside>
     </main>
 
-    <div class="am-message-panel" role="alert" aria-live="polite">
-      <i class="bi bi-info-circle"></i>
-      <span></span>
-    </div>
-
-    <div class="loading-overlay" id="loadingOverlay" hidden>
-      <div class="loading-spinner">
-        <i class="bi bi-arrow-repeat"></i>
-        <span>Loading...</span>
-      </div>
-    </div>
+    <div class="de-message-bar" role="alert" aria-live="polite"><i class="bi bi-info-circle"></i><span></span></div>
+    <footer class="de-status-bar" role="status">Ready</footer>
+    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
   </div>
 
-  <!-- Service Scripts -->
   <script src="../../../assets/js/config.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../../assets/js/services/shared/lookupService.js"></script>
   <script src="../../../assets/js/services/shared/searchService.js"></script>
   <script src="../../../assets/js/shared/search-modal.js"></script>
-  <script src="../../../assets/js/services/Account/AccountService.js"></script>
+  <script src="../../../assets/js/services/account/accountservice.js"></script>
   <script src="dataentry-base.js?v=20250128"></script>
   <script src="dataentry-utils.js"></script>
   <script src="account-activate-dormant.js?v=20250128"></script>
-
-  <!-- Window Controls & Blur Behavior -->
   <script>
-    (function() {
-      /**
-       * Send message to parent when form opens
-       */
-      function notifyParentFormOpened() {
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ 
-              action: 'submoduleOpened',
-              source: 'Activate Dormant Account'
-            }, '*');
-          }
-        } catch (error) {
-          console.error('Error notifying parent of form open:', error);
-        }
-      }
-
-      /**
-       * Close the child form by notifying parent
-       */
-      function closeChildForm() {
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ 
-              action: 'submoduleClosed',
-              source: 'Activate Dormant Account'
-            }, '*');
-          } else {
-            window.close();
-          }
-        } catch (error) {
-          console.error('Error closing form:', error);
-        }
-      }
-
-      /**
-       * Handle window control actions
-       */
-      function handleWindowAction(action, btn) {
-        const windowEl = document.querySelector('.window');
-        
-        switch (action) {
-          case 'refresh':
-            document.querySelectorAll('[class*="invalid"]').forEach(el => {
-              el.classList.remove(...Array.from(el.classList).filter(c => c.includes('invalid')));
-            });
-            window.location.reload();
-            break;
-
-          case 'maximize':
-            if (windowEl) {
-              const isMaximized = windowEl.classList.toggle('maximized');
-              const icon = btn.querySelector('i');
-              if (icon) {
-                icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
-              }
-              btn.title = isMaximized ? 'Restore' : 'Maximize';
-              btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
-              
-              if (window.parent && window.parent !== window) {
-                window.parent.postMessage({ 
-                  action: 'toggleSidebarForMaximize',
-                  maximize: isMaximized
-                }, '*');
-              }
-            }
-            break;
-
-          case 'close':
-            closeChildForm();
-            break;
-        }
-      }
-
-      /**
-       * Initialize window control buttons
-       */
-      function initWindowControls() {
-        document.querySelectorAll('.de-title-btn[data-action]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const action = btn.getAttribute('data-action');
-            handleWindowAction(action, btn);
-          });
-        });
-      }
-
-      // Initialize on DOM ready
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-          initWindowControls();
-          notifyParentFormOpened();
-        });
-      } else {
-        initWindowControls();
-        notifyParentFormOpened();
-      }
-    })();
+function notifyParentFormOpened(){window.parent.postMessage({action:'submoduleOpened',source:'ActivateDormant'},'*');}
+function closeChildForm(){
+  console.log('[Window Control] Closing child form');
+  // Send message to parent to close this submodule
+  window.parent.postMessage({action:'submoduleClosed', source:'ActivateDormant'},'*');
+  // Also try to close the window directly
+  setTimeout(() => {
+    try {
+      window.close();
+    } catch(e) {
+      console.log('[Window Control] Could not close window:', e.message);
+    }
+  }, 100);
+}
   </script>
 </body>
 </html>

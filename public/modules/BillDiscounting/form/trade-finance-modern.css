@@ -33,6 +33,12 @@ body.tf-modern .window {
     overflow: hidden;
 }
 
+/* Round outer window and title-bar corners to match Account Application visuals */
+body.tf-modern .window {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
 /* Hide decorative background used by older Trade Finance pages */
 body.tf-modern .cm-react-orbs {
     display: none !important;
@@ -51,6 +57,11 @@ body.tf-modern .tf-title-bar {
     z-index: 1001;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+body.tf-modern .tf-title-bar {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
 }
 
 body.tf-modern .tf-title-text {
@@ -143,7 +154,7 @@ body.tf-modern .sidebar-header__title {
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
     font-size: 11px !important;
     font-weight: 600;
-    color: #64748b;
+    color: #000000 !important;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     display: flex;
@@ -221,16 +232,45 @@ body.tf-modern .nav-section--card {
 }
 
 body.tf-modern .nav-header--card {
-    background: linear-gradient(135deg, #4a7c95 0%, #3d6a7f 100%);
-    color: #ffffff;
-    padding: 10px 14px;
-    margin: 0;
-    border-radius: 0;
+    background: linear-gradient(135deg, #f1f5f9 0%, #e3e9ed 100%) !important;
+    color: #475569 !important;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
 body.tf-modern .nav-header--card:hover {
-    background: linear-gradient(135deg, #4a7c95 0%, #3d6a7f 100%);
-    filter: brightness(1.1);
+    background: linear-gradient(135deg, #e3e9ed 0%, #cbd5e1 100%) !important;
+    border-color: #94a3b8;
+}
+
+body.tf-modern .nav-label--card {
+    color: #475569 !important;
+    font-weight: 500;
+}
+
+body.tf-modern .nav-arrow--card {
+    color: #94a3b8 !important;
+}
+
+body.tf-modern .nav-header__icon {
+    color: #64748b !important;
+}
+
+body.tf-modern .nav-section--card.expanded .nav-header--card {
+    border-radius: 6px 6px 0 0;
+    border-bottom: none;
+    background: #ffffff !important;
+}
+
+body.tf-modern .nav-items--card {
+    padding: 8px;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    margin-top: 0;
 }
 
 body.tf-modern .nav-header__content {
@@ -281,7 +321,42 @@ body.tf-modern .nav-section.expanded .nav-arrow i {
 
 body.tf-modern .nav-items--card {
     padding: 8px;
-    background: #f8fafc;
+    background: #ffffff;
+}
+
+body.tf-modern .nav-items--card .nav-item span {
+    color: #000000 !important;
+    font-weight: 500;
+}
+
+body.tf-modern .nav-items--card .nav-item {
+    background: transparent !important;
+    border: none !important;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    border-radius: 4px;
+}
+
+body.tf-modern .nav-items--card .nav-item:hover {
+    background: rgba(74, 124, 149, 0.06) !important;
+}
+
+body.tf-modern .nav-items--card .nav-item:hover span {
+    color: #4a7c95 !important;
+}
+
+body.tf-modern .nav-items--card .nav-item.active {
+    background: rgba(74, 124, 149, 0.06) !important;
+    border-left: 2px solid #4a7c95 !important;
+}
+
+body.tf-modern .nav-items--card .nav-item.active span {
+    color: #4a7c95 !important;
+    font-weight: 600;
 }
 
 /* Sidebar Navigation Accordion */
@@ -341,6 +416,9 @@ body.tf-modern .sidebar-mini .nav-items {
 /* Sidebar Zoom (Mini State) */
 body.tf-modern .sidebar.sidebar-mini {
     width: 64px !important;
+    min-width: 64px !important;
+    max-width: 64px !important;
+    flex: 0 0 64px !important;
 }
 
 body.tf-modern .sidebar.sidebar-mini .sidebar-header__title,
@@ -373,20 +451,23 @@ body.tf-modern .sidebar.sidebar-mini .nav-header__icon {
 body.tf-modern .section-header {
     background: linear-gradient(135deg, #4a7c95 0%, #3d6a7f 100%) !important;
     color: #ffffff !important;
-    padding: 4px 12px 4px 8px !important;
+    padding: 2px 8px 2px 6px !important;
     /* Adjusted left padding for the accent bar */
-    border-left: 4px solid #00a8ff !important;
+    border-left: 3px solid #00a8ff !important;
     /* Bright blue accent bar */
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-family: "Segoe UI",
+        Tahoma,
+        Arial,
+        sans-serif;
     font-weight: 600 !important;
     font-size: 10px !important;
     text-transform: uppercase !important;
     letter-spacing: 0.5px !important;
-    min-height: 24px !important;
+    min-height: 18px !important;
     display: flex !important;
     align-items: center !important;
     border: none !important;
-    border-radius: 6px 6px 0 0 !important;
+    border-radius: 8px 8px 0 0 !important;
     margin: 0 !important;
     cursor: pointer !important;
     /* Indicate collapsible */
@@ -424,12 +505,12 @@ body.tf-modern .section-toggle-btn i {
 }
 
 body.tf-modern .form-section {
-    margin-bottom: 8px;
-    border-radius: 6px;
+    margin-bottom: 4px;
+    border-radius: 4px;
     overflow: hidden;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.02);
 }
 
 body.tf-modern .form-section.collapsed .section-toggle-btn i {
@@ -446,7 +527,7 @@ body.tf-modern .form-section.collapsed .section-toggle {
 }
 
 body.tf-modern .form-section.collapsed .section-header {
-    border-radius: 6px !important;
+    border-radius: 8px !important;
 }
 
 body.tf-modern .form-section.collapsed .section-content {
@@ -456,8 +537,8 @@ body.tf-modern .form-section.collapsed .section-content {
 /* Form Layout - ENSURE TOP LABELS - COMPACT */
 body.tf-modern .form-row {
     display: grid;
-    gap: 6px 12px;
-    margin-bottom: 6px;
+    gap: 2px 8px;
+    margin-bottom: 2px;
 }
 
 body.tf-modern .form-row.two-col {
@@ -491,13 +572,13 @@ body.tf-modern label,
 body.tf-modern .label-blue {
     display: block !important;
     font-family: "Segoe UI", Tahoma, Arial, sans-serif !important;
-    font-size: 11px !important;
+    font-size: 9px !important;
     font-weight: 500 !important;
     color: #5c6670 !important;
     margin: 0 !important;
-    margin-bottom: 2px !important;
+    margin-bottom: 0px !important;
     padding: 0 !important;
-    line-height: 1.2 !important;
+    line-height: 1.0 !important;
     text-align: left !important;
     width: auto !important;
     min-width: 0 !important;
@@ -514,21 +595,22 @@ body.tf-modern label.label-blue {
 
 /* Action Panel - Standard Right Sidebar (Matches AM Compact Style) */
 body.tf-modern .action-panel {
-    width: 130px !important;
-    min-width: 130px !important;
-    max-width: 130px !important;
-    flex: 0 0 130px !important;
-    background: #ffffff !important;
-    border-left: 1px solid #e2e8f0 !important;
-    padding: 10px 8px !important;
+    width: 110px !important;
+    min-width: 110px !important;
+    max-width: 110px !important;
+    flex: 0 0 110px !important;
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important;
+    border-left: 1px solid #cbd5e1 !important;
+    padding: 6px 4px !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
+    gap: 4px !important;
     flex-shrink: 0 !important;
     height: 100% !important;
     overflow-y: auto !important;
     align-self: stretch !important;
     order: 2 !important;
+    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.5) !important;
 }
 
 body.tf-modern .form-card {
@@ -549,7 +631,7 @@ body.tf-modern .action-panel .nav-group {
 body.tf-modern .action-panel .action-buttons {
     display: flex !important;
     flex-direction: column !important;
-    gap: 8px !important;
+    gap: 6px !important;
     width: 100% !important;
 }
 
@@ -564,12 +646,12 @@ body.tf-modern .action-panel .nav-group span {
 }
 
 body.tf-modern .btn-action {
-    height: 50px !important;
-    min-height: 50px !important;
+    height: 38px !important;
+    min-height: 38px !important;
     width: 100% !important;
     border-radius: 4px !important;
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    font-size: 10px !important;
+    font-size: 9px !important;
     font-weight: 500 !important;
     text-transform: uppercase !important;
     display: flex !important;
@@ -578,7 +660,7 @@ body.tf-modern .btn-action {
     justify-content: center !important;
     gap: 2px !important;
     transition: all 0.15s ease !important;
-    padding: 6px 6px !important;
+    padding: 4px 6px !important;
     line-height: 1.1 !important;
     cursor: pointer !important;
     box-shadow: none !important;
@@ -700,7 +782,7 @@ body.tf-modern .form-card {
     flex: 1 !important;
     overflow-y: auto !important;
     overflow-x: hidden !important;
-    padding: 10px !important;
+    padding: 8px !important;
     background: #ffffff !important;
     border: none !important;
     border-radius: 0 !important;
@@ -717,8 +799,8 @@ body.tf-modern .form-card form {
 body.tf-modern .audit-section {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6px 12px !important;
-    padding: 6px 0 !important;
+    gap: 4px 10px !important;
+    padding: 4px 0 !important;
 }
 
 body.tf-modern .audit-section .col-span-2 {
@@ -734,6 +816,79 @@ body.tf-modern .audit-card {
     flex-direction: column;
 }
 
+/* Ensure three-column form rows use full-width flexible controls
+   so fields like Bill No / Bill Reference No / LC-PO Ref expand consistently */
+body.tf-modern .form-row.three-col .kairo-control,
+body.tf-modern .form-row.three-col .kairo-account-control,
+body.tf-modern .form-row.three-col .kairo-product-control,
+body.tf-modern .form-row.three-col .kairo-client-control,
+body.tf-modern .form-row.three-col .kairo-branch-control {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+body.tf-modern .form-row.three-col .kairo-control__id,
+body.tf-modern .form-row.three-col .kairo-account-control__id,
+body.tf-modern .form-row.three-col .kairo-product-control__id,
+body.tf-modern .form-row.three-col .kairo-client-control__id,
+body.tf-modern .form-row.three-col .kairo-branch-control__id,
+body.tf-modern .form-row.three-col .bs-input-text {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+}
+
+/* Small tweak to ensure lookup buttons remain fixed and inputs expand */
+body.tf-modern .form-row.three-col .btn-lookup,
+body.tf-modern .form-row.three-col .kairo-control__lookup {
+    flex: 0 0 38px !important;
+}
+
+/* Wider variant for bill header controls - makes inputs noticeably longer */
+body.tf-modern .form-row.three-col .bill-wide-control {
+    gap: 6px !important;
+    width: 100% !important;
+    /* Force container to full width */
+    display: flex !important;
+}
+
+body.tf-modern .form-row.three-col .bill-wide-control .kairo-control__id,
+body.tf-modern .form-row.three-col .bill-wide-control .bs-input-text {
+    flex: 1 1 auto !important;
+    /* Grow to fill space */
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+body.tf-modern .form-row.three-col .bill-wide-control .btn-lookup,
+body.tf-modern .form-row.three-col .bill-wide-control .kairo-control__lookup {
+    flex: 0 0 32px !important;
+}
+
+/* Stronger enforcement: ensure bill header inputs truly fill the available column
+   and the lookup button remains compact at the far right. This makes the
+   textbox appear to span the row while keeping the search icon aligned. */
+body.tf-modern .form-row.three-col .bill-wide-control {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+body.tf-modern .form-row.three-col .bill-wide-control > input.bs-input-text,
+body.tf-modern .form-row.three-col .bill-wide-control > input.kairo-control__id {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+}
+
+body.tf-modern .form-row.three-col .bill-wide-control > .btn-lookup,
+body.tf-modern .form-row.three-col .bill-wide-control > .kairo-control__lookup {
+    flex: 0 0 38px !important;
+    width: 38px !important;
+}
 @media (max-width: 992px) {
     body.tf-modern .audit-section {
         grid-template-columns: repeat(1, 1fr) !important;
@@ -825,15 +980,15 @@ body.tf-modern .audit-card:hover {
 }
 
 body.tf-modern .section-content {
-    padding: 8px 12px;
+    padding: 4px 8px;
 }
 
 body.tf-modern .bs-input-text,
 body.tf-modern .bs-input-date,
 body.tf-modern .bs-select,
 body.tf-modern .bs-textarea {
-    height: 26px;
-    padding: 3px 8px;
+    height: 22px;
+    padding: 1px 6px;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
     font-family: "Segoe UI", Tahoma, Arial, sans-serif;
@@ -846,8 +1001,15 @@ body.tf-modern .bs-textarea {
 }
 
 body.tf-modern .bs-textarea {
-    height: auto;
-    min-height: 60px;
+    height: 22px !important;
+    min-height: 22px !important;
+    max-height: 120px;
+    resize: none;
+    overflow-y: hidden;
+    padding: 2px 6px !important;
+    line-height: 1.0;
+    white-space: pre-wrap;
+    word-break: break-all;
 }
 
 body.tf-modern .bs-input-text:focus,
@@ -1117,9 +1279,15 @@ body.tf-modern .btn-nav.green:hover {
         left: 10px;
         max-width: none;
     }
-    
+
     .toast-notification {
         min-width: auto;
         max-width: none;
     }
+}
+
+/* Page-specific: remove horizontal gutter between three-column fields
+   for the Inward/Outward Documentary Application so inputs span edge-to-edge */
+body.tf-modern [data-page="bill-inward-outward-documentary-application"] .form-row.three-col {
+    gap: 2px 0 !important;
 }

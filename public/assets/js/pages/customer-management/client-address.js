@@ -75,7 +75,7 @@
                     const addrType = document.getElementById('addressType');
                     if (addrType) addrType.disabled = false;
                     setInitialState();
-                } else if (action.includes('back')) {
+                } else if (action.includes('back') || action.includes('close')) {
                     global.parent?.postMessage({ type: 'CLOSE_DATAENTRY' }, '*');
                 }
             });
@@ -512,12 +512,12 @@
                 document.getElementById('region').value = record.RegionID || record.Region || '';
             }
 
-            document.getElementById('createdBy').value = record.CreatedBy || '';
-            document.getElementById('createdOn').value = record.CreatedOn || '';
-            document.getElementById('modifiedBy').value = record.ModifiedBy || '';
-            document.getElementById('modifiedOn').value = record.ModifiedOn || '';
-            document.getElementById('supervisedBy').value = record.ApprovedBy || '';
-            document.getElementById('supervisedOn').value = record.ApprovedOn || '';
+            document.getElementById('createdBy').textContent = record.CreatedBy || '-';
+            document.getElementById('createdOn').textContent = record.CreatedOn || '-';
+            document.getElementById('modifiedBy').textContent = record.ModifiedBy || '-';
+            document.getElementById('modifiedOn').textContent = record.ModifiedOn || '-';
+            document.getElementById('supervisedBy').textContent = record.ApprovedBy || '-';
+            document.getElementById('supervisedOn').textContent = record.ApprovedOn || '-';
 
             // Store NewRecord value for next Save
             currentNewRecordValue = parseInt(record.UpdateCount || 0, 10);
@@ -528,10 +528,10 @@
         const now = new Date().toLocaleString();
         const operator = 'SYSTEM';
 
-        document.getElementById('createdBy').value = operator;
-        document.getElementById('createdOn').value = now;
-        document.getElementById('modifiedBy').value = operator;
-        document.getElementById('modifiedOn').value = now;
+        document.getElementById('createdBy').textContent = operator;
+        document.getElementById('createdOn').textContent = now;
+        document.getElementById('modifiedBy').textContent = operator;
+        document.getElementById('modifiedOn').textContent = now;
 
         // Initialize button states
         setInitialState();

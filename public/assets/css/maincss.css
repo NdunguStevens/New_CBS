@@ -1,9 +1,3 @@
-<<<<<<< Updated upstream
-=======
-@import "../../assets/css/styles.css";
-@import "../../assets/css/maincss.css";
-
->>>>>>> Stashed changes
 /* Modern theme for signatories action buttons */
 .asg-action-btn {
   display: flex;
@@ -102,6 +96,57 @@ body {
   --am-danger-dark: #dc2626;
   --am-danger-light: #fee2e2;
   --am-radius-sm: 4px;
+}
+
+/* ============================================================================
+   WINDOW CONTROL BUTTONS - Header buttons (Refresh, Maximize, Close)
+   Central styling that applies across all submodules
+   ============================================================================ */
+.am-header__right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.am-header__right .am-btn {
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  pointer-events: auto;
+}
+
+.am-header__right .am-btn:disabled,
+.am-header__right .am-btn[disabled] {
+  opacity: 1 !important;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+
+.am-header__right .am-btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.am-header__right .am-btn:active {
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0.95);
+}
+
+.am-header__right .am-btn i {
+  font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* ============================================================================
@@ -1026,12 +1071,12 @@ body {
   border: none !important;
 }
 
-/* Mandatory field labels - subtle emphasis */
+/* Mandatory field labels - subtle emphasis 
 .form-card .label-blue,
 .form-card label.label-blue {
   color: var(--theme-primary) !important;
-  font-weight: 600 !important;
-}
+  font-weight: 700 !important;
+}*/
 
 /* ============================================================================
    FORM ROWS
@@ -1675,6 +1720,7 @@ body {
   font-weight: 600;
   color: var(--am-text-muted);
   letter-spacing: 0.1px;
+  text-align: left;
 }
 
 .audit-section--summary .audit-value {
@@ -2025,7 +2071,7 @@ body {
 .btn-maximize-child {
   position: absolute;
   top: 4px;
-  right: 48px;
+  right: 35px;
   z-index: 100;
   background: transparent;
   border: none;

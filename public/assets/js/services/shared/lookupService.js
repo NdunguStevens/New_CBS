@@ -321,6 +321,10 @@
       return getSystemCodeOptions("RevaluationTypeID");
     }
 
+    async getSystemColors() {
+      return getSystemCodeOptions("SystemColorID");
+    }
+
     async getDepreciationFrequencies() {
       const options = await getSystemCodeOptions("CompFrequencyID");
       if (options && options.length > 0) return options;
@@ -522,7 +526,8 @@
      * @returns {Promise} Search results
      */
     async getSearchResult(requestData) {
-      const envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
+      const formId = "dbo.p_GetSearchResult";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData, "PROJECT_KAIRO");
       return CoreApi.post(endpoints.getSystemSearch, envelope);
     }
 
