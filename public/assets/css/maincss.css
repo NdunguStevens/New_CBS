@@ -1071,12 +1071,12 @@ body {
   border: none !important;
 }
 
-/* Mandatory field labels - subtle emphasis */
+/* Mandatory field labels - subtle emphasis 
 .form-card .label-blue,
 .form-card label.label-blue {
   color: var(--theme-primary) !important;
-  font-weight: 600 !important;
-}
+  font-weight: 700 !important;
+}*/
 
 /* ============================================================================
    FORM ROWS
