@@ -321,6 +321,10 @@
       return getSystemCodeOptions("RevaluationTypeID");
     }
 
+    async getSystemColors() {
+      return getSystemCodeOptions("SystemColorID");
+    }
+
     async getDepreciationFrequencies() {
       const options = await getSystemCodeOptions("CompFrequencyID");
       if (options && options.length > 0) return options;
