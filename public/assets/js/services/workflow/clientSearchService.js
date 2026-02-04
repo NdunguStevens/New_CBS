@@ -5,17 +5,26 @@
 
 (function (global) {
     const CoreApi = global.CoreApi;
-    const Environment = global.Environment || {};
 
     if (!CoreApi) {
         console.error("CoreApi is not loaded. Ensure services/shared/coreApi.js is included before clientSearchService.js.");
         return;
     }
 
-    const BASE_URL = (Environment.baseUrlSystemCodes || "http://localhost:5059").replace(/\/+$/, "");
-    const SEARCH_ENDPOINT = `${BASE_URL}/api/OldAPI`;
+    // Get Environment dynamically at call time to ensure it's loaded
+    function getEnvironment() {
+        return global.Environment || {};
+    }
+
+    // Get API endpoint dynamically - resolved at call time, not load time
+    function getSearchEndpoint() {
+        const env = getEnvironment();
+        const baseUrl = (env.baseUrlSystemCodes || env.baseUrlCommon || env.baseUrlClient || "http://172.16.2.31:3306").replace(/\/+$/, "");
+        return `${baseUrl}/api/OldAPI`;
+    }
 
     function getContext() {
+        const Environment = getEnvironment();
         const session = global.AuthService?.getSession?.() || {};
 
         const operatorFromSessionStorage =
@@ -95,10 +104,13 @@
             );
 
             try {
-                console.log('[ClientSearchService] Calling API with:', envelope);
+                // Get endpoint dynamically at call time
+                const endpoint = getSearchEndpoint();
+                console.log('[ClientSearchService] Calling API endpoint:', endpoint);
+                console.log('[ClientSearchService] Request envelope:', envelope);
 
                 const result = await Promise.race([
-                    CoreApi.post(SEARCH_ENDPOINT, envelope),
+                    CoreApi.post(endpoint, envelope),
                     timeoutPromise
                 ]);
 
