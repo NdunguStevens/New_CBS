@@ -1,31 +1,76 @@
 // Sample data for Center Maintenance
 const centerData = [];
 
-function showSnackbar(message, type = 'info') {
-    const snackbar = document.getElementById('snackbar');
-    if (!snackbar) return;
-    
-    snackbar.textContent = message;
-    snackbar.className = 'snackbar show';
-    
-    // Add color based on type
-    switch (type) {
-        case 'success':
-            snackbar.style.backgroundColor = '#4CAF50';
-            break;
-        case 'error':
-            snackbar.style.backgroundColor = '#f44336';
-            break;
-        case 'warning':
-            snackbar.style.backgroundColor = '#ff9800';
-            break;
-        default:
-            snackbar.style.backgroundColor = '#333';
+// ---------------------------------------------------------------------------
+// Toast helpers (aligned with modern Account Maintenance system to show
+// system-level toasts like "Please close 'X' first" in a consistent style)
+// ---------------------------------------------------------------------------
+
+function ensureToastContainer() {
+    // Prefer a shared Kairo toast container if it already exists
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (!el) {
+        el = document.getElementById('toastContainer');
     }
-    
-    setTimeout(() => {
-        snackbar.className = snackbar.className.replace('show', '');
-    }, 3000);
+    if (el) return el;
+
+    // Otherwise create one (same pattern as modern-account-maintenance.js)
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+}
+
+function showToast(message, { title = 'Validation', variant = 'danger', timeoutMs = 9000 } = {}) {
+    const container = ensureToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast kairo-toast--${variant}`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const body = document.createElement('div');
+    body.className = 'kairo-toast__body';
+    body.textContent = String(message || '');
+
+    toast.appendChild(body);
+    container.appendChild(toast);
+
+    const remove = () => {
+        try {
+            toast.classList.remove('is-show');
+            setTimeout(() => toast.remove(), 160);
+        } catch {
+            // ignore
+        }
+    };
+
+    setTimeout(() => toast.classList.add('is-show'), 0);
+    if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+}
+
+function showSystemToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+    // Limit to one toast at a time for system-level messages
+    const container = ensureToastContainer();
+    const existingToasts = container.querySelectorAll('.kairo-toast');
+    existingToasts.forEach(t => t.remove());
+
+    showToast(message, { title, variant, timeoutMs });
+}
+
+// Backwards-compatible helper used throughout this module
+function showSnackbar(message, type = 'info') {
+    console.log('[CenterMaintenance] showSnackbar:', type, message);
+
+    let variant = 'info';
+    if (type === 'success') variant = 'success';
+    else if (type === 'error') variant = 'danger';
+    else if (type === 'warning') variant = 'warning';
+
+    showSystemToast(message, { title: 'Notice', variant });
 }
 
 let currentCenter = null;
@@ -33,16 +78,134 @@ let isEditMode = false;
 let isAddMode = false;
 let activeOfficerSearchContext = null; // Track which field triggered the officer search
 
+function canUseSearchDialogs() {
+    return isAddMode || isEditMode;
+}
+
+/**
+ * Displays a success message showing the newly created center's GroupID.
+ * The message appears under the Center Details section header.
+ * The message persists until the form is cleared or page is refreshed.
+ * @param {string} groupId - The GroupID of the newly created center
+ */
+function showCenterCreatedMessage(groupId) {
+    const messageContainer = document.getElementById('centerCreatedMessage');
+    const messageText = document.getElementById('centerCreatedText');
+    
+    if (messageContainer && messageText) {
+        messageText.textContent = `Center created successfully, group ID: ${groupId}`;
+        messageContainer.hidden = false;
+        // Message persists until form is cleared or page is refreshed
+    }
+}
+
+/**
+ * Hides the center created success message.
+ */
+function hideCenterCreatedMessage() {
+    const messageContainer = document.getElementById('centerCreatedMessage');
+    if (messageContainer) {
+        messageContainer.hidden = true;
+    }
+}
+
+/**
+ * Safely extracts date in YYYY-MM-DD format from various datetime string formats.
+ * Handles formats like "2007-04-02T18:35:00", "2007-04-02", etc.
+ * @param {string} dateString - The date string to parse
+ * @returns {string} - Date in YYYY-MM-DD format, or empty string if invalid
+ */
+function extractDateForInput(dateString) {
+    if (!dateString) return '';
+    
+    try {
+        // If the date contains 'T', extract the date part before it
+        if (dateString.includes('T')) {
+            const datePart = dateString.split('T')[0];
+            // Validate it's in YYYY-MM-DD format
+            if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+                return datePart;
+            }
+        }
+        
+        // Check if already in YYYY-MM-DD format
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+            return dateString;
+        }
+        
+        // Try parsing as Date object (fallback)
+        const date = new Date(dateString);
+        if (!isNaN(date.getTime())) {
+            // Use local date parts to avoid timezone issues
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        return '';
+    } catch (e) {
+        return '';
+    }
+}
+
+/**
+ * Sets a date input value and forces a visual update.
+ * HTML5 date inputs can be finicky about updating visually.
+ * @param {HTMLInputElement} inputEl - The date input element
+ * @param {string} dateValue - Date in YYYY-MM-DD format
+ */
+function setDateInputValue(inputEl, dateValue) {
+    if (!inputEl || !dateValue) return;
+
+    // If Kairo's Flatpickr wrapper is attached, use it so the
+    // visible altInput (e.g. "01 May 2025") updates correctly.
+    if (inputEl._flatpickr) {
+        try {
+            // triggerChange = true to force Flatpickr to refresh altInput
+            inputEl._flatpickr.setDate(dateValue, true, 'Y-m-d');
+        } catch (e) {
+            inputEl.value = dateValue;
+        }
+        return;
+    }
+
+    // Fallback for plain native inputs (no Flatpickr)
+    const wasDisabled = inputEl.disabled;
+    const wasReadonly = inputEl.readOnly;
+    inputEl.disabled = false;
+    inputEl.readOnly = false;
+
+    inputEl.value = '';
+
+    if (inputEl.type === 'date') {
+        try {
+            const [year, month, day] = dateValue.split('-').map(Number);
+            const dateObj = new Date(year, month - 1, day);
+            inputEl.valueAsDate = dateObj;
+            inputEl.value = dateValue;
+        } catch (e) {
+            inputEl.value = dateValue;
+        }
+    } else {
+        inputEl.value = dateValue;
+    }
+
+    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+
+    inputEl.disabled = wasDisabled;
+    inputEl.readOnly = wasReadonly;
+
+}
+
 async function initializeCenterMaintenance() {
     // Load services
     if (window.ServiceLoader) {
-        console.log('🔄 Loading services...');
         await window.ServiceLoader.loadCore();
         await window.ServiceLoader.loadScript('../../../assets/js/services/shared/lookupService.js');
         await window.ServiceLoader.loadGroupService();
-        console.log('✅ Services loaded, GroupService:', !!window.GroupService, 'LookupService:', !!window.LookupService);
     } else {
-        console.warn('⚠️ ServiceLoader not available');
     }
     
     setupEventListeners();
@@ -119,22 +282,29 @@ function setupEventListeners() {
 }
 
 function handleBranchSearch() {
+    // Branch search is always available (needed for View mode)
     const url = '../../common/searchDialogs/branch-search/branch-search.html';
     openSearchDialog(url, 'Branch Search');
 }
 
 function handleCenterSearch() {
     if (isAddMode) {
-        // showSnackbar('Center ID is auto-generated during Add mode. Please provide Center Name only.', 'info');
+        // In Add mode, Center ID is auto-generated
+        showSnackbar('Center ID is auto-generated during Add mode.', 'info');
         return;
     }
-    const url = '../../common/searchDialogs/group-search/group-search.html';
+    // Center search is available for View and Edit modes
+    const branchId = document.getElementById('branchId')?.value?.trim() || '';
+    let url = '../../common/searchDialogs/group-search/group-search.html';
+    if (branchId) {
+        url += `?branch=${encodeURIComponent(branchId)}&context=group`;
+    }
     openSearchDialog(url, 'Group Search');
 }
 
 function handleCenterProductSearch() {
-    if (!isAddMode) {
-        showSnackbar('Center Product can only be searched during Add mode', 'warning');
+    if (!canUseSearchDialogs()) {
+        showSnackbar('Center Product search is only available in Add or Edit mode.', 'warning');
         return;
     }
     const url = '../../common/searchDialogs/group-product-search/group-product-search.html';
@@ -142,23 +312,39 @@ function handleCenterProductSearch() {
 }
 
 function handlePrimarySchemeSearch() {
+    if (!canUseSearchDialogs()) {
+        showSnackbar('Scheme search is only available in Add or Edit mode.', 'warning');
+        return;
+    }
     const url = '../../common/searchDialogs/group-loan-scheme-search/group-loan-scheme-search.html';
     openSearchDialog(url, 'Group Loan Scheme Search');
 }
 
 function handleCreditOfficerSearch() {
+    if (!canUseSearchDialogs()) {
+        showSnackbar('Officer search is only available in Add or Edit mode.', 'warning');
+        return;
+    }
     activeOfficerSearchContext = 'creditOfficer';
     const url = '../../common/searchDialogs/active-officer-search/active-officer-search.html';
     openSearchDialog(url, 'Active Officer Search');
 }
 
 function handleGroupFormedBySearch() {
+    if (!canUseSearchDialogs()) {
+        showSnackbar('Officer search is only available in Add or Edit mode.', 'warning');
+        return;
+    }
     activeOfficerSearchContext = 'groupFormedBy';
     const url = '../../common/searchDialogs/active-officer-search/active-officer-search.html';
     openSearchDialog(url, 'Active Officer Search');
 }
 
 function handleNgoSearch() {
+    if (!canUseSearchDialogs()) {
+        showSnackbar('NGO search is only available in Add or Edit mode.', 'warning');
+        return;
+    }
     const url = '../../common/searchDialogs/ngo-search/ngo-search.html';
     openSearchDialog(url, 'NGO Search');
 }
@@ -170,7 +356,6 @@ async function fetchBranchDetails(branchId) {
         };
         
         const result = await window.LookupService.getBranches(requestData);
-        console.log('GetBranches Result:', result);
         
         if (result.success && result.data) {
             // Extract branches array
@@ -186,7 +371,6 @@ async function fetchBranchDetails(branchId) {
                 // Exact single match - populate
                 const branch = filteredBranches[0];
                 document.getElementById('branchName').value = branch.BranchName || '';
-                console.log('Branch details fetched:', branch);
             } else if (filteredBranches.length === 0) {
                 // No matches - clear name and show warning
                 document.getElementById('branchName').value = '';
@@ -201,7 +385,6 @@ async function fetchBranchDetails(branchId) {
             showSnackbar('Branch not found', 'warning');
         }
     } catch (error) {
-        console.error('Error fetching branch details:', error);
         document.getElementById('branchName').value = '';
         showSnackbar('Error fetching branch details', 'error');
     }
@@ -216,7 +399,6 @@ async function fetchGroupProductDetails(productId) {
         };
         
         const result = await window.GroupService.getGroupProductMinDetail(requestData);
-        console.log('GetGroupProductMinDetail Result:', result);
         
         if (result.success && result.data) {
             // Check different possible data structures
@@ -231,7 +413,6 @@ async function fetchGroupProductDetails(productId) {
                 // Populate product name field
                 const productName = productData.GroupProductName || productData.Description || '';
                 document.getElementById('centerProductName').value = productName;
-                console.log('Product details fetched:', productData);
             } else {
                 document.getElementById('centerProductName').value = '';
                 showSnackbar('Product not found', 'warning');
@@ -241,7 +422,6 @@ async function fetchGroupProductDetails(productId) {
             showSnackbar('Product not found', 'warning');
         }
     } catch (error) {
-        console.error('Error fetching product details:', error);
         document.getElementById('centerProductName').value = '';
         showSnackbar('Error fetching product details', 'error');
     }
@@ -275,7 +455,6 @@ async function fetchSchemeDetails(schemeId) {
         };
         
         const result = await window.LookupService.getSearchResult(requestData);
-        console.log('GetSchemeSearchResult Result:', result);
         
         if (result.success && result.data) {
             // Extract schemes from response
@@ -298,7 +477,6 @@ async function fetchSchemeDetails(schemeId) {
             showSnackbar('Scheme not found', 'warning');
         }
     } catch (error) {
-        console.error('Error fetching scheme details:', error);
         document.getElementById('primarySchemeName').value = '';
         showSnackbar('Error fetching scheme details', 'error');
     }
@@ -331,7 +509,6 @@ async function fetchOfficerDetails(officerId, fieldType) {
         };
         
         const result = await window.LookupService.getSearchResult(payload);
-        console.log('GetOfficerSearchResult Result:', result);
         
         if (result.success && result.data) {
             // Extract officers from response - check multiple possible locations
@@ -353,7 +530,6 @@ async function fetchOfficerDetails(officerId, fieldType) {
                 // Populate the appropriate name field
                 const nameFieldId = fieldType === 'creditOfficer' ? 'creditOfficerName' : 'groupFormedByName';
                 document.getElementById(nameFieldId).value = officer.Name || '';
-                console.log('Officer details fetched:', officer);
             } else {
                 // Clear the appropriate name field
                 const nameFieldId = fieldType === 'creditOfficer' ? 'creditOfficerName' : 'groupFormedByName';
@@ -367,7 +543,6 @@ async function fetchOfficerDetails(officerId, fieldType) {
             showSnackbar('Officer not found', 'warning');
         }
     } catch (error) {
-        console.error('Error fetching officer details:', error);
         // Clear the appropriate name field
         const nameFieldId = fieldType === 'creditOfficer' ? 'creditOfficerName' : 'groupFormedByName';
         document.getElementById(nameFieldId).value = '';
@@ -376,6 +551,7 @@ async function fetchOfficerDetails(officerId, fieldType) {
 }
 
 function populateForm(center) {
+    
     // Main form fields
     document.getElementById('branchId').value = center.OurBranchID || '';
     document.getElementById('branchName').value = center.BranchName || '';
@@ -394,59 +570,114 @@ function populateForm(center) {
     
     // Additional fields
     document.getElementById('village').value = center.VillageID || '';
-    document.getElementById('location').value = center.CityID || '';
-    document.getElementById('centre').value = center.CenterID || '';
     document.getElementById('ngoId').value = center.NGOID || '';
     document.getElementById('ngoName').value = center.NGOName || '';
     
-    // Date fields
-    if (center.FormationDate) {
-        const formationDate = new Date(center.FormationDate).toISOString().split('T')[0];
-        document.getElementById('formationDate').value = formationDate;
-    }
-    if (center.FirstMeetingDate) {
-        const firstMeetingDate = new Date(center.FirstMeetingDate).toISOString().split('T')[0];
-        document.getElementById('firstMeetingDate').value = firstMeetingDate;
-    }
-    if (center.NextMeetingDate) {
-        const nextMeetingDate = new Date(center.NextMeetingDate).toISOString().split('T')[0];
-        document.getElementById('nextMeetingDate').value = nextMeetingDate;
+    // Select fields - set value and add option if not exists
+    const locationSelect = document.getElementById('location');
+    if (center.CityID) {
+        locationSelect.value = center.CityID;
+        // If value not in options, add it dynamically
+        if (locationSelect.selectedIndex === -1) {
+            const option = document.createElement('option');
+            option.value = center.CityID;
+            option.textContent = center.CityID; // Use value as text since we don't have the name
+            locationSelect.appendChild(option);
+            locationSelect.value = center.CityID;
+        }
     }
     
-    // Select and other fields
-    document.getElementById('meetingDay').value = center.MeetingDayID || '';
-    document.getElementById('groupClass').value = center.GroupClassID || '';
-    document.getElementById('firstDay').value = center.FirstDay || '';
-    document.getElementById('nextDay').value = center.NextDay || '';
-    document.getElementById('meetingTime').value = center.MeetingTime || '';
+    const centreSelect = document.getElementById('centre');
+    if (center.CenterID) {
+        centreSelect.value = center.CenterID;
+        // If value not in options, add it dynamically
+        if (centreSelect.selectedIndex === -1) {
+            const option = document.createElement('option');
+            option.value = center.CenterID;
+            option.textContent = center.CenterID; // Use value as text since we don't have the name
+            centreSelect.appendChild(option);
+            centreSelect.value = center.CenterID;
+        }
+    }
+    
+    // Group Class - must match option value
+    const groupClassSelect = document.getElementById('groupClass');
+    if (center.GroupClassID) {
+        groupClassSelect.value = center.GroupClassID;
+    }
+    
+    // Date fields - handle null/undefined gracefully using robust date extraction
+    const formationDateEl = document.getElementById('formationDate');
+    const firstMeetingDateEl = document.getElementById('firstMeetingDate');
+    const nextMeetingDateEl = document.getElementById('nextMeetingDate');
+
+    
+    // Formation Date - use robust setter
+    const formationDate = extractDateForInput(center.FormationDate);
+    setDateInputValue(formationDateEl, formationDate);
+    
+    // First Meeting Date - use robust setter
+    const firstMeetingDate = extractDateForInput(center.FirstMeetingDate);
+    setDateInputValue(firstMeetingDateEl, firstMeetingDate);
+    
+    // Next Meeting Date - use robust setter
+    const nextMeetingDate = extractDateForInput(center.NextMeetingDate);
+    setDateInputValue(nextMeetingDateEl, nextMeetingDate);
+    
+    // Meeting Day select
+    const meetingDaySelect = document.getElementById('meetingDay');
+    if (center.MeetingDayID) {
+        meetingDaySelect.value = center.MeetingDayID;
+    }
+    
+    // Numeric fields - use nullish coalescing to handle 0 properly
+    document.getElementById('firstDay').value = center.FirstDay ?? '';
+    document.getElementById('nextDay').value = center.NextDay ?? '';
+    document.getElementById('meetingTime').value = center.MeetingTime ?? '';
     document.getElementById('meetingPlace').value = center.MeetingPlace || '';
-    document.getElementById('status').value = center.GroupStatusID || 'A';
+    
+    // Status select
+    const statusSelect = document.getElementById('status');
+    if (center.GroupStatusID) {
+        statusSelect.value = center.GroupStatusID;
+    } else {
+        statusSelect.value = 'A'; // Default to Active
+    }
     document.getElementById('statusReason').value = '';
     
     // Behind The Scene fields (from Details01)
-    document.getElementById('totalMembers').value = center.TotalMembers || '0';
-    document.getElementById('totalSavingsAcs').value = center.TotalSavingACs || '0';
-    document.getElementById('totalSavingsBalance').value = center.TotalSavingsBalance || '0';
-    document.getElementById('totalLoanAcs').value = center.TotalLoanACs || '0';
-    document.getElementById('totalLoanBalance').value = center.TotalLoanBalance || '0';
-    document.getElementById('zeroBalance').value = center.TotalZeroSavingACs || '0';
+    document.getElementById('totalMembers').value = center.TotalMembers ?? '0';
+    document.getElementById('totalSavingsAcs').value = center.TotalSavingACs ?? '0';
+    document.getElementById('totalSavingsBalance').value = center.TotalSavingsBalance ?? '0';
+    document.getElementById('totalLoanAcs').value = center.TotalLoanACs ?? '0';
+    document.getElementById('totalLoanBalance').value = center.TotalLoanBalance ?? '0';
+    document.getElementById('zeroBalance').value = center.TotalZeroSavingACs ?? '0';
     document.getElementById('loanCycleType').value = center.LoanCycleType || '';
-    document.getElementById('loanCycleNo').value = center.LoanCycleNo || '0';
-    document.getElementById('savingOsLoan').value = center.SavingsTOOSLoan || '0';
-    document.getElementById('meetingFrequency').value = center.MeetingFrequency || '';
+    document.getElementById('loanCycleNo').value = center.LoanCycleNo ?? '0';
+    document.getElementById('savingOsLoan').value = center.SavingsTOOSLoan ?? '0';
+    // MeetingFrequency comes from Details02 (may be null)
+    document.getElementById('meetingFrequency').value = center.MeetingFrequency || center.MeetingFrequencyID || '';
     
     // Audit fields
     document.getElementById('createdBy').value = center.CreatedBy || '';
     document.getElementById('modifiedBy').value = center.ModifiedBy || '';
     document.getElementById('supervisedBy').value = center.SupervisedBy || '';
     
-    if (center.CreatedOn) {
+    // Use global date-time formatter so audit fields follow the same
+    // "01 May 2025" style (with time) across the application.
+    if (center.CreatedOn && window.GlobalUtils?.formatDateTime) {
+        document.getElementById('createdOn').value = window.GlobalUtils.formatDateTime(center.CreatedOn);
+    } else if (center.CreatedOn) {
         document.getElementById('createdOn').value = new Date(center.CreatedOn).toLocaleString();
     }
-    if (center.ModifiedOn) {
+    if (center.ModifiedOn && window.GlobalUtils?.formatDateTime) {
+        document.getElementById('modifiedOn').value = window.GlobalUtils.formatDateTime(center.ModifiedOn);
+    } else if (center.ModifiedOn) {
         document.getElementById('modifiedOn').value = new Date(center.ModifiedOn).toLocaleString();
     }
-    if (center.SupervisedOn) {
+    if (center.SupervisedOn && window.GlobalUtils?.formatDateTime) {
+        document.getElementById('supervisedOn').value = window.GlobalUtils.formatDateTime(center.SupervisedOn);
+    } else if (center.SupervisedOn) {
         document.getElementById('supervisedOn').value = new Date(center.SupervisedOn).toLocaleString();
     }
 }
@@ -458,6 +689,9 @@ function clearForm() {
     
     // Clear center fields
     clearCenterFields();
+    
+    // Hide any success message
+    hideCenterCreatedMessage();
     
     // Reset current center and mode
     currentCenter = null;
@@ -497,9 +731,7 @@ function clearCenterFields() {
 async function handleView() {
     const centerId = document.getElementById('centerId').value.trim();
     const branchId = document.getElementById('branchId').value.trim();
-    console.log(`Viewing Center Details for CenterID='${centerId}', BranchID='${branchId}'`);
     if (!centerId || !branchId) {
-        console.warn('Center ID or Branch ID missing');
         showSnackbar('Please provide Center ID and Branch ID', 'error');
         return;
     }
@@ -518,7 +750,6 @@ async function handleView() {
         };
         
         const result = await window.GroupService.getGroupDetails(requestData);
-        console.log('GetGroupDetails Result:', result);
         
         if (result.success && result.data) {
             if (result.data.Details02 && result.data.Details02.length > 0) {
@@ -541,7 +772,6 @@ async function handleView() {
             showSnackbar(`Center '${centerId}' not found`, 'error');
         }
     } catch (error) {
-        console.error('Error fetching center details:', error);
         currentCenter = null;
         clearForm();
         showSnackbar('Error fetching center details: ' + error.message, 'error');
@@ -608,7 +838,6 @@ async function deleteCenter() {
             showSnackbar(errorMessage, 'error');
         }
     } catch (error) {
-        console.error('Delete error:', error);
         showSnackbar('Error deleting center', 'error');
     }
 }
@@ -654,16 +883,34 @@ async function handleSave() {
         SupervisedBy: 'CSADM',
         NewRecord: isNew ? 1 : (currentCenter?.UpdateCount || 0),
     };
-    console.log('Saving Center with data:', requestData);
    
     
     if (window.GroupService) {
         try {
             const result = await window.GroupService.addEditGroup(requestData);
-            console.log('AddEditGroup Result:', result);
             if (result.success) {
-                const savedGroupId = result.data?.GroupID || requestData.GroupID;
-                showSnackbar(`Center saved successfully`, 'success');
+                // Extract GroupID from response - API returns { data: [{ GroupID: '...' }], Details: [{ GroupID: '...' }] }
+                let savedGroupId = requestData.GroupID;
+                
+                // Check result.data as array first (primary location)
+                if (Array.isArray(result.data) && result.data.length > 0 && result.data[0].GroupID) {
+                    savedGroupId = result.data[0].GroupID;
+                }
+                // Then check result.Details as array
+                else if (Array.isArray(result.Details) && result.Details.length > 0 && result.Details[0].GroupID) {
+                    savedGroupId = result.Details[0].GroupID;
+                }
+                // Fallback: check nested result.data.Details
+                else if (result.data?.Details && Array.isArray(result.data.Details) && result.data.Details.length > 0) {
+                    savedGroupId = result.data.Details[0].GroupID || savedGroupId;
+                }
+                // Fallback: direct GroupID property
+                else if (result.data?.GroupID) {
+                    savedGroupId = result.data.GroupID;
+                }
+                
+                // Store whether this was a new center creation
+                const wasNewCenter = isNew && savedGroupId;
                 
                 // Clear fields and refresh
                 clearForm();
@@ -673,6 +920,15 @@ async function handleSave() {
                     document.getElementById('branchId').value = requestData.OurBranchID;
                     document.getElementById('centerId').value = savedGroupId;
                     await handleView();
+                }
+                
+                // Show success message with GroupID for new centers AFTER clearForm and handleView
+                // (both toast and text element above Branch ID)
+                if (wasNewCenter) {
+                    showCenterCreatedMessage(savedGroupId);
+                    showSnackbar(`Center created successfully, group ID: ${savedGroupId}`, 'success');
+                } else {
+                    showSnackbar(`Center saved successfully`, 'success');
                 }
             } else {
                 showSnackbar('Error saving center: ' + result.message, 'error');
@@ -701,6 +957,7 @@ function validateForm() {
     const centerName = document.getElementById('centerName').value.trim();
     const centerProductId = document.getElementById('centerProductId').value.trim();
     const primarySchemeId = document.getElementById('primarySchemeId').value.trim();
+    const groupClass = document.getElementById('groupClass').value;
     
     if (!centerName) {
         showSnackbar('Center Name is required', 'error');
@@ -717,6 +974,12 @@ function validateForm() {
         return false;
     }
     
+    // Group Class is mandatory during Add mode
+    if (isAddMode && !groupClass) {
+        showSnackbar('Group Class is required', 'error');
+        return false;
+    }
+    
     return true;
 }
 
@@ -728,39 +991,76 @@ function setEditMode(enabled) {
     const addBtn = document.querySelector('button[title="Add"]');
     const viewBtn = document.querySelector('button[title="View"]');
     
-    const inputs = document.querySelectorAll('.field-control input, .field-control select');
+    // Target all form inputs including date inputs (which are in .form-section, not .field-control)
+    const inputs = document.querySelectorAll('.form-section input, .form-section select');
+    
+    // List of date field IDs that need special handling
+    const dateFieldIds = ['formationDate', 'firstMeetingDate', 'nextMeetingDate'];
+    
     inputs.forEach(input => {
-        if (input.id === 'centerId') {
-            // Center ID: disabled during Add mode (auto-generated) or when a center is loaded
-            input.disabled = isAddMode || !!currentCenter;
-        } else if (enabled) {
-            if (isAddMode) {
-                // Add mode: enable all fields except status and centerId, remove readonly attributes except for description fields
-                input.disabled = (input.id === 'status');
-                // Description fields should remain readonly
-                if (!['branchName', 'centerProductName', 'primarySchemeName', 'creditOfficerName', 'groupFormedByName', 'ngoName'].includes(input.id)) {
-                    input.removeAttribute('readonly');
-                }
+        if (enabled) {
+            // In ADD / EDIT modes: all fields are editable except Center ID
+            if (input.id === 'centerId') {
+                input.disabled = true;
+                return;
+            }
+
+            input.disabled = false;
+
+            // Description / lookup name fields should still remain readonly
+            const readonlyNameFields = [
+                'branchName',
+                'centerProductName',
+                'primarySchemeName',
+                'creditOfficerName',
+                'groupFormedByName',
+                'ngoName'
+            ];
+
+            if (readonlyNameFields.includes(input.id)) {
+                input.setAttribute('readonly', 'readonly');
             } else {
-                // Edit mode: enable only specific fields
-                input.disabled = !['centerName', 'meetingTime', 'nextMeetingDate', 'meetingPlace', 'status'].includes(input.id);
-                // Handle readonly for centerName
-                if (input.id === 'centerName') {
-                    input.removeAttribute('readonly');
-                }
-                // Ensure description fields remain readonly
-                if (['branchName', 'centerProductName', 'primarySchemeName', 'creditOfficerName', 'groupFormedByName', 'ngoName'].includes(input.id)) {
-                    input.setAttribute('readonly', 'readonly');
-                }
+                input.removeAttribute('readonly');
+            }
+
+            // Date fields should be fully editable in edit/add modes
+            if (dateFieldIds.includes(input.id)) {
+                input.removeAttribute('readonly');
             }
         } else {
             // View mode
-            input.disabled = !['branchId', 'centerId'].includes(input.id);
+            // Date inputs: use readonly instead of disabled to ensure value displays properly
+            if (dateFieldIds.includes(input.id)) {
+                input.disabled = false;
+                input.setAttribute('readonly', 'readonly');
+            } else if (['branchId', 'centerId'].includes(input.id)) {
+                input.disabled = false;
+            } else {
+                input.disabled = true;
+            }
             // Set readonly for description fields in view mode
             if (['centerName', 'branchName', 'centerProductName', 'primarySchemeName', 
                  'creditOfficerName', 'groupFormedByName', 'ngoName'].includes(input.id)) {
                 input.setAttribute('readonly', 'readonly');
             }
+        }
+    });
+
+    // Enable/disable lookup buttons based on edit/add mode
+    // Exception: Branch and Center lookups are always enabled (needed for View)
+    const lookupButtons = document.querySelectorAll('.btn-lookup');
+    lookupButtons.forEach(btn => {
+        // Check if this is a branch or center lookup button
+        const parent = btn.closest('[data-kairo-branch-control], [data-kairo-control]');
+        const isBranchLookup = btn.closest('[data-kairo-branch-control]') !== null;
+        const isCenterLookup = parent && parent.querySelector('#centerId') !== null;
+        
+        if (isBranchLookup || isCenterLookup) {
+            // Branch and Center lookups are always enabled (for View mode)
+            btn.disabled = false;
+        } else {
+            // Other lookups only enabled in Add/Edit mode
+            btn.disabled = !enabled;
         }
     });
     
@@ -814,20 +1114,79 @@ style.textContent = `
     .field-control input {
         width: 100%;
     }
+    
+    /* Ensure date inputs display their values properly when readonly or disabled */
+    input[type="date"].bs-input-date {
+        color: var(--kairo-text-color, var(--bs-input-text, #333));
+    }
+    
+    input[type="date"].bs-input-date:read-only {
+        background-color: var(--glass-bg, #f8f9fa);
+        cursor: default;
+    }
+    
+    input[type="date"].bs-input-date:disabled {
+        opacity: 0.7;
+        background-color: var(--glass-bg-disabled, #e9ecef);
+    }
+    
+    /* Ensure the date value text is visible in webkit browsers */
+    input[type="date"].bs-input-date::-webkit-datetime-edit {
+        color: inherit;
+    }
+    
+    input[type="date"].bs-input-date::-webkit-datetime-edit-fields-wrapper {
+        color: inherit;
+    }
+    
+    input[type="date"].bs-input-date::-webkit-datetime-edit-text,
+    input[type="date"].bs-input-date::-webkit-datetime-edit-month-field,
+    input[type="date"].bs-input-date::-webkit-datetime-edit-day-field,
+    input[type="date"].bs-input-date::-webkit-datetime-edit-year-field {
+        color: inherit;
+    }
+    
+    /* Success message styling for newly created center */
+    .center-created-message {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        margin: 0.5rem 1rem;
+        background: linear-gradient(135deg, rgba(25, 135, 84, 0.1) 0%, rgba(25, 135, 84, 0.05) 100%);
+        border: 1px solid rgba(25, 135, 84, 0.3);
+        border-radius: 0.5rem;
+        color: #198754;
+        font-weight: 500;
+        font-size: 0.9rem;
+        animation: slideInDown 0.3s ease-out;
+    }
+    
+    .center-created-message i {
+        font-size: 1.1rem;
+    }
+    
+    .center-created-message[hidden] {
+        display: none;
+    }
+    
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 `;
 document.head.appendChild(style);
 
 // ═══════════════════════════════════════════════════════════════
 // CHILD FORM OVERLAY SYSTEM (matching user maintenance)
 // ═══════════════════════════════════════════════════════════════
-const CHILD_FORMS = {
-    'center-bank-details': 'dataEntry/center-bank-details.html',
-    'user-defined-fields': 'dataEntry/user-defined-fields.html',
-    'group-details': 'dataEntry/group-details.html',
-    'grt-details': 'dataEntry/grt-details.html',
-    'center-members': 'view/center-members.html',
-    'groups': 'view/groups.html'
-};
+// NOTE: openChildForm is now handled in center-maintenance.html inline script
 
 const THEME_VAR_KEYS = [
     // Core theme vars used by center-maintenance.css and DataEntry overlay
@@ -857,52 +1216,21 @@ function copyThemeVarsToDocument(targetDoc) {
 }
 
 function applyThemeVarsToChildIframe() {
-    const iframe = document.getElementById('dataEntryFrame');
+    const iframe = document.querySelector('[data-child-iframe]');
     if (!iframe) return;
     try {
         const doc = iframe.contentDocument;
         if (!doc) return;
         copyThemeVarsToDocument(doc);
     } catch {
-        // ignore
+        // ignore cross-origin restrictions
     }
 }
 
-function openChildForm(childKey) {
-    const path = CHILD_FORMS[childKey];
-    const container = document.getElementById('dataEntryContainer');
-    const iframe = document.getElementById('dataEntryFrame');
-
-    if (!path || !container || !iframe) return;
-
-    // Hide main content and action bar
-    const allCards = document.querySelectorAll('.content .card');
-    const actionBar = document.querySelector('.action-bar');
-    const moduleLayout = document.querySelector('.module-layout');
-
-    // Hide all cards in the content area
-    allCards.forEach(card => {
-        card.style.display = 'none';
-    });
-
-    // Hide action bar and adjust layout to full width
-    if (actionBar) actionBar.style.display = 'none';
-    if (moduleLayout) moduleLayout.style.gridTemplateColumns = '180px 1fr';
-
-    iframe.onload = function () {
-        applyThemeVarsToChildIframe();
-    };
-    iframe.src = path;
-    container.style.display = 'block';
-
-    // Scroll to the data entry container
-    container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
 function openSearchDialog(url, title) {
-    const modal = document.getElementById('centerMaintenanceDataEntryModal');
-    const iframe = document.getElementById('centerMaintenanceDataEntryFrame');
-    const modalTitle = document.getElementById('centerMaintenanceDataEntryTitle');
+    const modal = document.getElementById('searchModal');
+    const iframe = document.getElementById('searchModalFrame');
+    const modalTitle = document.getElementById('searchModalTitle');
 
     if (!modal || !iframe || !modalTitle) return;
 
@@ -919,31 +1247,7 @@ function openNestedDataEntry(url, title) {
     openSearchDialog(url, title);
 }
 
-function closeChildForm() {
-    const container = document.getElementById('dataEntryContainer');
-    const iframe = document.getElementById('dataEntryFrame');
-
-    if (iframe) {
-        iframe.src = 'about:blank';
-    }
-    if (container) {
-        container.style.display = 'none';
-    }
-
-    // Show main content and action bar again
-    const allCards = document.querySelectorAll('.content .card');
-    const actionBar = document.querySelector('.action-bar');
-    const moduleLayout = document.querySelector('.module-layout');
-
-    // Show all cards in the content area
-    allCards.forEach(card => {
-        card.style.display = '';
-    });
-
-    // Show action bar and restore layout
-    if (actionBar) actionBar.style.display = '';
-    if (moduleLayout) moduleLayout.style.gridTemplateColumns = '180px 1fr 120px';
-}
+// closeChildForm is now handled in center-maintenance.html inline script
 
 (() => {
     const setActiveNavItem = (btn) => {
@@ -1107,12 +1411,9 @@ function closeChildForm() {
             }
         } else if (event?.data?.type === 'GROUP_LOAN_SCHEME_SELECTED') {
             // Forward scheme selection to the child form (GRT Details)
-            console.log('[Center Maintenance] Forwarding GROUP_LOAN_SCHEME_SELECTED to child form:', event.data);
             const childFrame = document.getElementById('dataEntryFrame');
-            console.log('[Center Maintenance] dataEntryFrame:', childFrame);
             if (childFrame && childFrame.contentWindow) {
                 childFrame.contentWindow.postMessage(event.data, '*');
-                console.log('[Center Maintenance] Message forwarded to dataEntryFrame');
             }
             // Also close the search modal
             const modal = document.getElementById('centerMaintenanceDataEntryModal');

@@ -22,6 +22,7 @@
     hasLoaded: false,
     recordNotFound: false,
     currentUpdateCount: 0,
+    lastLoadedOfficerRow: null, // Store last loaded officer data for modal refresh
   };
 
   function qs(sel, root = document) {
@@ -254,7 +255,7 @@
 
     tbody.innerHTML = Array.isArray(rows)
       ? rows
-          .map((row) => {
+          .map((row, index) => {
             const id = row.ClientID || row.ClientId || row.ID || "";
             const name = row.Name || row.name || row.Description || "";
             if (!id) return "";
@@ -263,12 +264,10 @@
             const safeName = String(name || "").replace(/'/g, "\\'");
 
             return `
-              <tr>
+              <tr style="cursor: pointer;" ondblclick="window.selectLookupClient('${safeId}', '${safeName}')">
+                <td>${index + 1}</td>
                 <td>${id}</td>
                 <td>${name}</td>
-                <td class="text-end">
-                  <button type="button" class="btn btn-sm btn-primary" onclick="window.selectLookupClient('${safeId}', '${safeName}')">Select</button>
-                </td>
               </tr>
             `;
           })
@@ -322,11 +321,17 @@
     if (e) e.preventDefault();
 
     const idInput = (qs("#officerSearchId")?.value || "").trim();
-    const idMode = (qs("#officerSearchModeId")?.value || "like").trim();
+    const idModeRaw = (qs("#officerSearchModeId")?.value || "Like").trim();
     const nameInput = (qs("#officerSearchName")?.value || "").trim();
-    const nameMode = (qs("#officerSearchModeName")?.value || "like").trim();
+    const nameModeRaw = (qs("#officerSearchModeName")?.value || "Like").trim();
     const reportingBranchInput = (qs("#officerSearchReportingBranch")?.value || "").trim();
-    const reportingBranchMode = (qs("#officerSearchModeReportingBranch")?.value || "like").trim();
+    const reportingBranchModeRaw = (qs("#officerSearchModeReportingBranch")?.value || "Like").trim();
+
+    const normalizeMode = (v) => String(v || '').trim().toLowerCase();
+    const isExactMode = (v) => {
+      const m = normalizeMode(v);
+      return m === 'exact' || m === 'equals' || m === 'equal' || m === '=';
+    };
 
     const tbody = qs("#officerSearchResults");
     const emptyMsg = qs("#officerSearchEmpty");
@@ -345,7 +350,7 @@
 
       if (idInput) {
         const safeId = sanitizeSqlLiteral(idInput);
-        if (idMode === "equals") {
+        if (isExactMode(idModeRaw)) {
           clauses.push(`OfficerID = '${safeId}'`);
         } else {
           clauses.push(`OfficerID LIKE '%${safeId}%'`);
@@ -354,7 +359,7 @@
 
       if (nameInput) {
         const safeName = sanitizeSqlLiteral(nameInput);
-        if (nameMode === "equals") {
+        if (isExactMode(nameModeRaw)) {
           clauses.push(`(Name = '${safeName}' OR Names = '${safeName}' OR FullName = '${safeName}' OR OfficerName = '${safeName}')`);
         } else {
           clauses.push(`(Name LIKE '%${safeName}%' OR Names LIKE '%${safeName}%' OR FullName LIKE '%${safeName}%' OR OfficerName LIKE '%${safeName}%')`);
@@ -363,7 +368,7 @@
 
       if (reportingBranchInput) {
         const safeBranch = sanitizeSqlLiteral(reportingBranchInput);
-        if (reportingBranchMode === "equals") {
+        if (isExactMode(reportingBranchModeRaw)) {
           clauses.push(`ReportingBranchID = '${safeBranch}'`);
         } else {
           clauses.push(`ReportingBranchID LIKE '%${safeBranch}%'`);
@@ -469,7 +474,7 @@
     if (!tbody) return;
 
     tbody.innerHTML = Array.isArray(rows) ?
-      rows.map(row => {
+      rows.map((row, index) => {
         const id = row.OfficerID || '';
         const name = row.Name || row.OfficerName || '';
 
@@ -479,12 +484,10 @@
         const safeName = name.replace(/'/g, "\\'");
 
         return `
-          <tr>
+          <tr style="cursor: pointer;" ondblclick="window.selectLookupOfficer('${safeId}', '${safeName}')">
+            <td>${index + 1}</td>
             <td>${id}</td>
             <td>${name}</td>
-            <td class="text-end">
-              <button type="button" class="btn btn-sm btn-primary" onclick="window.selectLookupOfficer('${safeId}', '${safeName}')">Select</button>
-            </td>
           </tr>
         `;
       }).join("") : '';
@@ -1108,6 +1111,9 @@
   }
 
   function renderBranchAssignmentsGrid(rows) {
+    const countEl = qs('#baRecordCount');
+    if (countEl) countEl.textContent = `${(rows && rows.length) || 0} records`;
+
     const table = qs('.om-ba-grid table tbody');
     if (!table) return;
 
@@ -1182,6 +1188,9 @@
 
       applyOfficerToForm(row);
       
+      // Store the loaded officer row for modal refresh
+      state.lastLoadedOfficerRow = row;
+      
       // Fetch client name if not present in the officer data
       await ensureClientNameLoaded();
       
@@ -1206,21 +1215,27 @@
   function clearOfficerForm({ keepOfficerId = false } = {}) {
     const officerId = keepOfficerId ? (qs("#OfficerId")?.value || "") : "";
     
-    // Clear officer view
-    const officerRoot = qs('[data-om-view="officer"]');
-    if (officerRoot) {
-      qsa("input, select, textarea", officerRoot).forEach((el) => {
+    // Clear all form fields in main form container
+    const mainForm = qs('[data-main-form]') || qs('#mainFormContainer');
+    if (mainForm) {
+      qsa("input, select, textarea", mainForm).forEach((el) => {
         if (el.type === "button" || el.type === "submit" || el.type === "reset") return;
+        if (el.type === "hidden") return; // Don't clear hidden fields
         if (el.type === "checkbox") el.checked = false;
         else el.value = "";
+      });
+      // Clear span values in behind-scene section
+      qsa(".behind-scene-value", mainForm).forEach((el) => {
+        el.textContent = "";
       });
     }
     
     // Clear branch-assigned view
-    const branchRoot = qs('[data-om-view="branch-assigned"]');
+    const branchRoot = qs('#branchAssignedContainer');
     if (branchRoot) {
       qsa("input, select, textarea", branchRoot).forEach((el) => {
         if (el.type === "button" || el.type === "submit" || el.type === "reset") return;
+        if (el.type === "hidden") return;
         if (el.type === "checkbox") el.checked = false;
         else el.value = "";
       });
@@ -1237,7 +1252,11 @@
     state.hasLoaded = false;
     state.recordNotFound = false;
     state.currentUpdateCount = 0;
+    state.lastLoadedOfficerRow = null;
     updateBranchAssignedButtonState();
+    
+    // Update action buttons to reflect cleared state
+    updateActionButtons();
   }
 
   function buildOfficerSavePayload() {
@@ -1745,6 +1764,15 @@
 
   function updateBranchAssignedButtonState() {
     // Enable/disable branch-assigned button based on whether a record is loaded
+    const officerId = qs("#OfficerId")?.value || "";
+    const officerName = qs("#OfficerName")?.value || "";
+    
+    // Call the window function from HTML to update modal header and button state
+    if (typeof window.updateBranchAssignedAccess === 'function') {
+      window.updateBranchAssignedAccess(state.hasLoaded, officerId, officerName);
+    }
+    
+    // Fallback for direct button update
     const branchBtn = qs('[data-om-view-trigger="branch-assigned"]');
     if (branchBtn) {
       branchBtn.disabled = !state.hasLoaded;
@@ -1900,11 +1928,11 @@
       const branchEl = qs("#officerSearchReportingBranch");
       if (branchEl) branchEl.value = "";
       const idModeEl = qs("#officerSearchModeId");
-      if (idModeEl) idModeEl.value = "like";
+      if (idModeEl) idModeEl.value = "Like";
       const nameModeEl = qs("#officerSearchModeName");
-      if (nameModeEl) nameModeEl.value = "like";
+      if (nameModeEl) nameModeEl.value = "Like";
       const branchModeEl = qs("#officerSearchModeReportingBranch");
-      if (branchModeEl) branchModeEl.value = "like";
+      if (branchModeEl) branchModeEl.value = "Like";
       officerSearchState.currentPage = 0;
       officerSearchState.allResults = [];
       qs("#officerSearchResults").innerHTML = '';
@@ -2147,20 +2175,18 @@
 
       if (empty) empty.style.display = "none";
 
-      safeRows.forEach((r) => {
+      safeRows.forEach((r, index) => {
         // Data is already normalized with {id, name} structure
         const n = r;
         const row = document.createElement("tr");
         row.style.cursor = "pointer";
         row.innerHTML = `
+          <td>${index + 1}</td>
           <td>${n.id}</td>
           <td>${n.name}</td>
-          <td class="text-end">
-            <button type="button" class="btn btn-sm btn-primary">Select</button>
-          </td>
         `;
 
-        row.addEventListener("click", () => {
+        row.addEventListener("dblclick", () => {
           handleBranchSelect(n);
         });
 
@@ -2384,19 +2410,17 @@
 
       if (empty) empty.style.display = "none";
 
-      safeRows.forEach((r) => {
+      safeRows.forEach((r, index) => {
         const n = r;
         const row = document.createElement("tr");
         row.style.cursor = "pointer";
         row.innerHTML = `
+          <td>${index + 1}</td>
           <td>${n.id}</td>
           <td>${n.name}</td>
-          <td class="text-end">
-            <button type="button" class="btn btn-sm btn-primary">Select</button>
-          </td>
         `;
 
-        row.addEventListener("click", () => {
+        row.addEventListener("dblclick", () => {
           handleAccountSelect(n);
         });
 
@@ -2538,5 +2562,19 @@
         void fetchOfficer(qs("#OfficerId")?.value || "", 0);
       }
     });
+    
+    // Expose refresh function for modal to call
+    window.refreshBranchAssignments = function() {
+      const officerId = qs("#OfficerId")?.value || "";
+      if (officerId && state.hasLoaded) {
+        console.log('[refreshBranchAssignments] Refreshing data for officer:', officerId);
+        // Get the last loaded officer row if available
+        const officerRow = state.lastLoadedOfficerRow || null;
+        void loadBranchAssignments(officerId, officerRow);
+      } else {
+        console.log('[refreshBranchAssignments] No officer loaded, clearing grid');
+        renderBranchAssignmentsGrid([]);
+      }
+    };
   });
 })();

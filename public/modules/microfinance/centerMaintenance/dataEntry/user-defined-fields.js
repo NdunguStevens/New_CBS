@@ -152,27 +152,35 @@
       console.log('[User Defined Fields] API response:', result);
 
       if (result.success && result.data) {
-        userFieldsData = result.data.Details || [];
+        // User defined fields data is in Details01, not Details
+        userFieldsData = result.data.Details01 || [];
         
-        // Check if response is empty (contains only empty/null records)
-        const hasValidFields = userFieldsData.some(field => 
-          field && (
-            (field.FieldName && field.FieldName.trim()) ||
-            (field.Description && field.Description.trim()) ||
-            (field.FieldValue && field.FieldValue.trim()) ||
-            field.FieldID
-          )
-        );
-        
-        if (!hasValidFields || userFieldsData.length === 0) {
-          // Empty or invalid response - show no fields message
+        // Check if Details01 is empty - means no user-defined fields
+        if (!userFieldsData || userFieldsData.length === 0) {
+          // Empty response - show no fields message
           userFieldsData = [];
           populateUserFields([]);
           showInfo('No user-defined fields configured for this center.');
         } else {
-          // Valid fields found
-          populateUserFields(userFieldsData);
-          showSuccess(`Loaded ${userFieldsData.length} user-defined field(s).`);
+          // Check if response contains valid field data
+          const hasValidFields = userFieldsData.some(field => 
+            field && (
+              (field.FieldName && field.FieldName.trim()) ||
+              (field.Description && field.Description.trim()) ||
+              (field.FieldValue && field.FieldValue.trim()) ||
+              field.FieldID
+            )
+          );
+          
+          if (!hasValidFields) {
+            userFieldsData = [];
+            populateUserFields([]);
+            showInfo('No user-defined fields configured for this center.');
+          } else {
+            // Valid fields found
+            populateUserFields(userFieldsData);
+            showSuccess(`Loaded ${userFieldsData.length} user-defined field(s).`);
+          }
         }
       } else {
         showError(result.message || 'Failed to load user-defined fields');
@@ -187,7 +195,7 @@
    * Populate user defined fields in the form
    */
   function populateUserFields(fields) {
-    const container = document.querySelector('.cu-top-box');
+    const container = document.getElementById('userDefinedFieldsContainer');
     
     if (!fields || fields.length === 0) {
       container.innerHTML = `

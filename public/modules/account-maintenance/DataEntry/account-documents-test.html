@@ -1,4 +1,4 @@
-﻿<!-- Account Documents Search Test Page -->
+<!-- Account Documents Search Test Page -->
 <!-- Save as: public/modules/account-maintenance/DataEntry/account-documents-test.html -->
 <!-- Purpose: Test search functionality without loading full interface -->
 
@@ -78,7 +78,7 @@
             let html = '<h3>Service Check Results:</h3>';
             Object.entries(checks).forEach(([name, status]) => {
                 const className = status ? 'success' : 'error';
-                html += `<div class="${className}">âœ“ ${name}: ${status ? 'Available' : 'Missing'}</div>`;
+                html += `<div class="${className}">✓ ${name}: ${status ? 'Available' : 'Missing'}</div>`;
             });
             result.innerHTML = html;
             console.log('[Test] Service checks:', checks);

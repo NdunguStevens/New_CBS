@@ -9,8 +9,66 @@ document.addEventListener('DOMContentLoaded', function() {
   initializeServices();
   initializeDetailForm();
   setupDetailEventListeners();
+  setupStandardShell();
   disableDetailEdit();
 });
+
+function setupStandardShell() {
+  // Sidebar collapse
+  const sidebar = document.getElementById('main-sidebar');
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  if (sidebar && sidebarToggle) {
+    sidebarToggle.addEventListener('click', () => {
+      const isCollapsed = sidebar.classList.toggle('collapsed');
+      sidebarToggle.setAttribute('aria-expanded', String(!isCollapsed));
+    });
+  }
+
+  // Nav section expand/collapse
+  document.querySelectorAll('.nav-arrow[aria-controls]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const controlsId = btn.getAttribute('aria-controls');
+      const target = controlsId ? document.getElementById(controlsId) : null;
+      if (!target) return;
+
+      const isExpanded = btn.getAttribute('aria-expanded') !== 'false';
+      btn.setAttribute('aria-expanded', String(!isExpanded));
+      const section = btn.closest('[data-nav-section]');
+      if (section) section.classList.toggle('is-open', !isExpanded);
+    });
+  });
+
+  // Form section collapse/expand
+  document.querySelectorAll('[data-section-toggle]').forEach((header) => {
+    header.addEventListener('click', (e) => {
+      const toggleBtn = header.querySelector('.section-toggle-btn');
+      if (!toggleBtn) return;
+
+      // Ignore clicks on interactive elements inside header
+      if (e.target instanceof Element) {
+        const isInteractive = e.target.closest('button, a, input, select, textarea');
+        if (isInteractive && isInteractive !== toggleBtn) return;
+      }
+
+      const section = header.closest('.form-section');
+      const content = section ? section.querySelector('[data-section-content]') : null;
+      if (!section || !content) return;
+
+      const isCollapsed = section.classList.contains('collapsed');
+      section.classList.toggle('collapsed', !isCollapsed);
+      toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'true' : 'false');
+    });
+  });
+
+  // Window control wiring (iframe-safe)
+  document.querySelectorAll('[data-action="close"]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeModal();
+    });
+  });
+}
 
 // ========== SERVICE INITIALIZATION ==========
 async function initializeServices() {
@@ -329,11 +387,6 @@ function validateDetailForm() {
     if (!input.value.trim()) {
       showDetailStatusMessage(`${field.label} is required`, 'error');
       input.focus();
-      input.style.borderColor = '#E74C3C';
-      
-      setTimeout(() => {
-        input.style.borderColor = '';
-      }, 3000);
       
       return false;
     }
@@ -392,9 +445,21 @@ function showDetailStatusMessage(message, type = 'info') {
   // Try to show message in parent window if available
   if (window.parent && window.parent.showStatusMessage) {
     window.parent.showStatusMessage(message, type);
-  } else {
-    console.log(`[${type.toUpperCase()}] ${message}`);
+    return;
   }
+
+  // Local fallback (use shared message panel if present)
+  const panel = document.querySelector('.am-message-panel');
+  if (panel) {
+    panel.classList.remove('error', 'success', 'info', 'warning', 'show');
+    panel.classList.add(type);
+    const text = panel.querySelector('span');
+    if (text) text.textContent = message;
+    panel.classList.add('show');
+    return;
+  }
+
+  console.log(`[${type.toUpperCase()}] ${message}`);
 }
 
 // ========== KEYBOARD NAVIGATION ==========

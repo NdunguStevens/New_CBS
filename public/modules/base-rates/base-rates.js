@@ -122,35 +122,57 @@
     function formatIsoToDisplay(iso) {
         const v = String(iso || '').trim();
         if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
-        const [y, m, d] = v.split('-');
-        return `${d}/${m}/${y}`;
+
+        const [y, m, d] = v.split('-').map((x) => Number(x));
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        if (Number.isNaN(dt.getTime())) return '';
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const mon = months[dt.getUTCMonth()] || 'Jan';
+        return `${pad2(dt.getUTCDate())} ${mon} ${dt.getUTCFullYear()}`;
     }
 
     function parseDisplayToIso(display) {
         const raw = String(display || '').trim();
         if (!raw) return '';
 
+        // Accept ISO directly (flatpickr stores ISO in the real input)
+        if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+
         // Accept dd/mm/yyyy or dd-mm-yyyy or dd mm yyyy
         const m = raw.match(/^(\d{1,2})\s*[\/\-\s]\s*(\d{1,2})\s*[\/\-\s]\s*(\d{4})$/);
-        if (!m) return '';
+        if (m) {
+            const dd = Number(m[1]);
+            const mm = Number(m[2]);
+            const yyyy = Number(m[3]);
+            if (!Number.isFinite(dd) || !Number.isFinite(mm) || !Number.isFinite(yyyy)) return '';
+            if (yyyy < 1900 || yyyy > 2500) return '';
 
-        const dd = Number(m[1]);
-        const mm = Number(m[2]);
-        const yyyy = Number(m[3]);
-        if (!Number.isFinite(dd) || !Number.isFinite(mm) || !Number.isFinite(yyyy)) return '';
-        if (yyyy < 1900 || yyyy > 2500) return '';
+            // Validate using a Date roundtrip
+            const dt = new Date(Date.UTC(yyyy, mm - 1, dd));
+            if (dt.getUTCFullYear() !== yyyy || (dt.getUTCMonth() + 1) !== mm || dt.getUTCDate() !== dd) return '';
 
-        // Validate using a Date roundtrip
-        const dt = new Date(Date.UTC(yyyy, mm - 1, dd));
-        if (dt.getUTCFullYear() !== yyyy || (dt.getUTCMonth() + 1) !== mm || dt.getUTCDate() !== dd) return '';
+            return `${yyyy}-${pad2(mm)}-${pad2(dd)}`;
+        }
 
-        return `${yyyy}-${pad2(mm)}-${pad2(dd)}`;
+        // Accept dd/mmm/yyyy (e.g. 07/Jan/2026)
+        const ddMmm = raw.match(/^(\d{1,2})\s*[\/\-\s]\s*([A-Za-z]{3})\s*[\/\-\s]\s*(\d{4})$/);
+        if (ddMmm) {
+            const dd = Number(ddMmm[1]);
+            const mmm = String(ddMmm[2]).toLowerCase();
+            const yyyy = Number(ddMmm[3]);
+            const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+            const mi = months.indexOf(mmm);
+            if (mi < 0) return '';
+            const dt = new Date(Date.UTC(yyyy, mi, dd));
+            if (Number.isNaN(dt.getTime())) return '';
+            if (dt.getUTCFullYear() !== yyyy || dt.getUTCMonth() !== mi || dt.getUTCDate() !== dd) return '';
+            return `${yyyy}-${pad2(mi + 1)}-${pad2(dd)}`;
+        }
+
+        return '';
     }
 
     function getEffectiveDateIso() {
-        const nativeVal = String(els.effectiveDateNative?.value || '').trim();
-        if (nativeVal) return nativeVal;
-
         const displayVal = String(els.effectiveDate?.value || '').trim();
         const parsed = parseDisplayToIso(displayVal);
         return parsed;
@@ -158,13 +180,37 @@
 
     function setEffectiveDateIso(iso) {
         const v = String(iso || '').trim();
-        if (els.effectiveDateNative) els.effectiveDateNative.value = v;
-        if (els.effectiveDate) els.effectiveDate.value = formatIsoToDisplay(v);
+        if (els.effectiveDate?._flatpickr && typeof els.effectiveDate._flatpickr.setDate === 'function') {
+            try {
+                els.effectiveDate._flatpickr.setDate(v || null, true, 'Y-m-d');
+                return;
+            } catch {
+                // fall through
+            }
+        }
+
+        if (els.effectiveDate) {
+            // Store ISO if provided; otherwise clear.
+            if (!v) {
+                els.effectiveDate.value = '';
+            } else if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+                els.effectiveDate.value = v;
+            } else {
+                els.effectiveDate.value = formatIsoToDisplay(v);
+            }
+        }
     }
 
     function resetDetailInputs() {
-        if (els.effectiveDate) els.effectiveDate.value = '';
-        if (els.effectiveDateNative) els.effectiveDateNative.value = '';
+        if (els.effectiveDate?._flatpickr && typeof els.effectiveDate._flatpickr.clear === 'function') {
+            try {
+                els.effectiveDate._flatpickr.clear();
+            } catch {
+                if (els.effectiveDate) els.effectiveDate.value = '';
+            }
+        } else {
+            if (els.effectiveDate) els.effectiveDate.value = '';
+        }
         els.baseRateValue.value = '';
         selectedIndex = -1;
         isDetailEditing = false;
@@ -193,6 +239,10 @@
 
     function setDetailReadonly(isReadonly) {
         els.effectiveDate.disabled = isReadonly;
+        if (els.effectiveDate?._flatpickr?.altInput) {
+            els.effectiveDate._flatpickr.altInput.disabled = isReadonly;
+            els.effectiveDate._flatpickr.altInput.readOnly = isReadonly;
+        }
         els.baseRateValue.readOnly = isReadonly;
         els.cmdNew.disabled = isReadonly;
         els.cmdClear.disabled = isReadonly;
@@ -226,12 +276,56 @@
         els.btnView.disabled = false;
         els.btnAdd.disabled = false;
 
-        // Nav always available (no backend)
-        els.btnPrev.disabled = false;
-        els.btnNext.disabled = false;
-
         // Detail commands context
         updateDetailCommandButtons();
+    }
+
+    function setupStandardShell() {
+        // Section collapse behavior (standardized forms)
+        document.querySelectorAll('[data-section-toggle]').forEach((header) => {
+            header.addEventListener('click', (e) => {
+                const toggleBtn = header.querySelector('.section-toggle-btn');
+                if (!toggleBtn) return;
+
+                if (e.target instanceof Element) {
+                    const interactive = e.target.closest('button, a, input, select, textarea');
+                    if (interactive && interactive !== toggleBtn) return;
+                }
+
+                const section = header.closest('.form-section');
+                if (!section) return;
+
+                const isCollapsed = section.classList.contains('collapsed');
+                section.classList.toggle('collapsed', !isCollapsed);
+                toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'true' : 'false');
+            });
+        });
+
+        // Window control buttons
+        const windowEl = document.querySelector('.window');
+        document.querySelectorAll('.am-header [data-action]').forEach((btn) => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const action = btn.getAttribute('data-action');
+                if (!action) return;
+
+                switch (action) {
+                    case 'maximize':
+                        if (windowEl) windowEl.classList.toggle('maximized');
+                        break;
+                    case 'minimize':
+                        // no-op in browser
+                        break;
+                    case 'close':
+                        try {
+                            window.close();
+                        } catch {
+                            window.history.back();
+                        }
+                        break;
+                }
+            });
+        });
     }
 
     function enableEditButtonsForLoadedRecord() {
@@ -303,7 +397,7 @@
 
         rows.forEach((r, idx) => {
             const tr = document.createElement('tr');
-            if (idx === selectedIndex) tr.classList.add('is-selected');
+            if (idx === selectedIndex) tr.classList.add('is-selected', 'table-active');
             tr.tabIndex = 0;
             tr.setAttribute('data-index', String(idx));
 
@@ -581,7 +675,7 @@
 
         lookupRows.forEach((r, idx) => {
             const tr = document.createElement('tr');
-            if (idx === lookupSelectedIndex) tr.classList.add('is-selected');
+            if (idx === lookupSelectedIndex) tr.classList.add('is-selected', 'table-active');
             tr.tabIndex = 0;
 
             const td1 = document.createElement('td');
@@ -707,6 +801,7 @@
 
         // Enable/disable Update when user changes detail fields while editing
         els.effectiveDate?.addEventListener('input', updateDetailCommandButtons);
+        els.effectiveDate?.addEventListener('change', updateDetailCommandButtons);
         els.baseRateValue?.addEventListener('input', updateDetailCommandButtons);
 
         // Effective Date picker wiring
@@ -784,6 +879,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        setupStandardShell();
         applyMode(MODE.VIEW);
         setHeaderReadonly(false);
         setDetailReadonly(true);
