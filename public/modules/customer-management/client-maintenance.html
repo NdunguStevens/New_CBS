@@ -8,368 +8,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../../assets/css/maincss.css?v=20260203">
-  <link rel="stylesheet" href="../../assets/css/styles.css?v=20260201">
-  <style>
-    /* Absolute layout fixes for Action Rail alignment */
-    .main-container {
-      display: flex !important;
-      flex-direction: row !important;
-      flex-wrap: nowrap !important;
-      height: calc(100vh - 40px) !important;
-      overflow: hidden !important;
-      width: 100% !important;
-    }
-
-    .sidebar {
-      order: 1 !important;
-    }
-
-    .form-content {
-      order: 2 !important;
-      flex: 1 !important;
-      min-width: 0 !important;
-      width: auto !important;
-      overflow-y: auto !important;
-      background: #f8fafc !important;
-    }
-
-    .action-panel {
-      order: 3 !important;
-      flex: 0 0 140px !important;
-      width: 140px !important;
-      border-left: 1px solid #cbd5e1 !important;
-      background: #ffffff !important;
-      z-index: 10 !important;
-    }
-
-    /* Stepper Alignment & Design Optimization */
-    .cm-stepper__nav {
-      display: flex;
-      gap: 2px;
-      overflow-x: auto;
-      padding-bottom: 0;
-      border-bottom: 2px solid #e3e9ed;
-      margin-bottom: 20px;
-      scrollbar-width: thin;
-      background: rgba(255, 255, 255, 0.5);
-    }
-
-    .cm-stepper__trigger {
-      flex: 0 0 auto;
-      background: transparent;
-      border: 1px solid transparent;
-      padding: 8px 16px;
-      border-radius: 4px 4px 0 0;
-      color: #64748b;
-      font-size: 11px;
-      font-weight: 500;
-      transition: all 0.2s;
-    }
-
-    .cm-stepper__trigger.is-active,
-    .cm-stepper__trigger.active {
-      background: white;
-      color: var(--am-primary);
-      font-weight: 700;
-      border-bottom: 3px solid var(--am-primary);
-      box-shadow: 0 4px 12px rgba(74, 124, 149, 0.1);
-    }
-
-    .cm-stepper__trigger:hover:not(.active) {
-      background: rgba(74, 124, 149, 0.05);
-      color: #4a7c95;
-    }
-
-    /* Standardized labels to match Account Maintenance */
-    .label-blue {
-      color: #2563eb !important;
-      font-weight: 600 !important;
-    }
-
-    /* Behind the Scene & Audit Grid Optimization */
-    .behind-scene-grid {
-      display: grid !important;
-      grid-template-columns: repeat(3, 1fr) !important;
-      gap: 12px !important;
-    }
-
-    .audit-section {
-      display: grid !important;
-      grid-template-columns: repeat(3, 1fr) !important;
-      margin-top: 15px !important;
-      border: 1px solid #e3e9ed !important;
-      border-radius: 8px !important;
-      overflow: hidden !important;
-    }
-
-    .audit-block {
-      border-right: 1px solid #e3e9ed !important;
-      background: #f8fafc !important;
-      padding: 0 !important;
-      display: flex !important;
-      flex-direction: column !important;
-    }
-
-    .audit-item {
-      padding: 12px 14px !important;
-      border-bottom: 1px solid #e3e9ed !important;
-      text-align: center !important;
-      flex: 1 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      justify-content: center !important;
-    }
-
-    .audit-item:last-child {
-      border-bottom: none !important;
-    }
-
-    .audit-item label {
-      display: block !important;
-      font-size: 10px !important;
-      color: #718096 !important;
-      text-transform: uppercase !important;
-      letter-spacing: 1px !important;
-      margin-bottom: 6px !important;
-      font-weight: 600 !important;
-    }
-
-    .audit-value {
-      font-weight: 700 !important;
-      color: #1a365d !important;
-      font-size: 11px !important;
-      display: block !important;
-    }
-
-    /* Action Rail Enhancements */
-    .action-panel {
-      flex: 0 0 var(--action-panel-width) !important;
-      width: var(--action-panel-width) !important;
-      height: 100% !important;
-      background: #f1f5f9 !important;
-      border-left: 1px solid #cbd5e1 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      padding: 15px 10px !important;
-      position: sticky !important;
-      top: 0 !important;
-      right: 0 !important;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-      overflow-x: hidden !important;
-      z-index: 90 !important;
-    }
-
-    .action-panel.collapsed {
-      flex: 0 0 var(--action-panel-collapsed-width) !important;
-      width: var(--action-panel-collapsed-width) !important;
-      padding: 15px 0 !important;
-      border-left: none !important;
-    }
-
-    .action-panel .spacer {
-      flex: 1 !important;
-    }
-
-    .action-toggle-wrapper {
-      position: absolute;
-      top: 50%;
-      left: -12px;
-      transform: translateY(-50%);
-      z-index: 110;
-    }
-
-    .action-toggle {
-      width: 24px;
-      height: 24px;
-      background: white;
-      border: 1px solid #cbd5e1;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      color: #64748b;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      transition: all 0.2s;
-    }
-
-    .action-toggle:hover {
-      background: #f8fafc;
-      color: var(--am-primary);
-    }
-
-    .action-panel.collapsed .nav-group,
-    .action-panel.collapsed .action-buttons,
-    .action-panel.collapsed .spacer {
-      display: none !important;
-    }
-
-    .nav-group {
-      background: white !important;
-      border: 1px solid #e2e8f0 !important;
-      border-radius: 6px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      padding: 5px !important;
-      margin-bottom: 15px !important;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-    }
-
-    .btn-nav {
-      border: none !important;
-      background: transparent !important;
-      color: #64748b !important;
-      padding: 2px 8px !important;
-      font-size: 14px !important;
-    }
-
-    .btn-nav:hover {
-      color: var(--am-primary) !important;
-    }
-
-    .nav-group span {
-      font-size: 11px !important;
-      font-weight: 600 !important;
-      color: #475569 !important;
-    }
-
-    .action-buttons {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 8px !important;
-    }
-
-    .window {
-      height: 100vh !important;
-      display: flex !important;
-      flex-direction: column !important;
-      background: #f8fafc !important;
-      overflow: hidden !important;
-    }
-
-    .main-container {
-      display: flex !important;
-      flex: 1 !important;
-      height: 0 !important;
-      overflow: hidden !important;
-      position: relative !important;
-    }
-
-    /* Sidebar and Action Panel Widths */
-    :root {
-      --sidebar-width: 280px;
-      --sidebar-collapsed-width: 68px;
-      --action-panel-width: 140px;
-      --action-panel-collapsed-width: 0px;
-    }
-
-    .sidebar {
-      width: var(--sidebar-width) !important;
-      min-width: var(--sidebar-width) !important;
-      background: white !important;
-      color: #334155 !important;
-      display: flex !important;
-      flex-direction: column !important;
-      border-right: 1px solid #e2e8f0 !important;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-      z-index: 100 !important;
-      position: relative !important;
-    }
-
-    .sidebar.collapsed {
-      width: var(--sidebar-collapsed-width) !important;
-      min-width: var(--sidebar-collapsed-width) !important;
-    }
-
-    .sidebar-item {
-      display: flex !important;
-      align-items: center !important;
-      padding: 10px 12px !important;
-      margin-bottom: 4px !important;
-      border-radius: 6px !important;
-      cursor: pointer !important;
-      transition: all 0.2s !important;
-      color: #cbd5e1 !important;
-      text-decoration: none !important;
-      border: 1px solid transparent !important;
-    }
-
-    .btn-action {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 12px 8px !important;
-      border-radius: 6px !important;
-      border: 1px solid #e2e8f0 !important;
-      background: white !important;
-      color: #475569 !important;
-      font-size: 10px !important;
-      font-weight: 600 !important;
-      text-transform: uppercase !important;
-      letter-spacing: 0.5px !important;
-      transition: all 0.2s !important;
-      text-decoration: none !important;
-    }
-
-    .btn-action i {
-      font-size: 18px !important;
-      margin-bottom: 4px !important;
-    }
-
-    .btn-action:hover {
-      background: #f8fafc !important;
-      border-color: #cbd5e1 !important;
-      color: var(--am-primary) !important;
-    }
-
-    .btn-action.btn-view {
-      background: #4a7c95 !important;
-      color: white !important;
-      border-color: #3b6377 !important;
-    }
-
-    .btn-action.btn-save {
-      background: #e6fcf5 !important;
-      color: #0ca678 !important;
-      border-color: #c3fae8 !important;
-    }
-
-    .btn-action.btn-save:hover {
-      background: #c3fae8 !important;
-    }
-
-    .btn-action.btn-cancel {
-      background: white !important;
-      color: #fa5252 !important;
-      border-color: #ffc9c9 !important;
-    }
-
-    .btn-action.btn-cancel:hover {
-      background: #fff5f5 !important;
-    }
-
-    /* Behind the Scene Header */
-    .behind-scene-header {
-      background: #4a6d81 !important;
-      color: white !important;
-      padding: 8px 15px !important;
-      display: flex !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      border-radius: 6px 6px 0 0 !important;
-    }
-
-    .behind-scene-header h6 {
-      margin: 0 !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      display: flex !important;
-      align-items: center !important;
-      gap: 8px !important;
-    }
-  </style>
+  <link rel="stylesheet" href="../../assets/css/styles.css?v=20260204">
   <script>
     // Global date 'T' key handler - works with date text inputs
     (function () {
@@ -599,7 +238,7 @@
               <div class="sidebar-item sidebar-item--static sidebar-item--enhanced" data-tooltip="Recent Client">
                 <div class="sidebar-item__content">
                   <i class="bi bi-clock sidebar-item__icon"></i>
-                  <div class="sidebar-item__text" style="padding-left: 10px;">
+                  <div class="sidebar-item__text">
                     <div class="sidebar-item__title">CSK00092 ANTHONY MUNENE</div>
                     <div class="sidebar-item__description">Recently accessed client</div>
                   </div>
@@ -608,7 +247,7 @@
               <div class="sidebar-item sidebar-item--static sidebar-item--enhanced" data-tooltip="Recent Application">
                 <div class="sidebar-item__content">
                   <i class="bi bi-file-earmark-text sidebar-item__icon"></i>
-                  <div class="sidebar-item__text" style="padding-left: 10px;">
+                  <div class="sidebar-item__text">
                     <div class="sidebar-item__title">APP/2026/0012 Corporate App</div>
                     <div class="sidebar-item__description">Recently accessed application</div>
                   </div>
@@ -678,8 +317,8 @@
                     <i class="bi bi-chevron-down"></i>
                   </button>
                 </div>
-                <div class="section-content" data-section-content style="padding: 0;">
-                  <section class="cm-stepper" data-stepper style="border: none;">
+                <div class="section-content" data-section-content>
+                  <section class="cm-stepper" data-stepper>
                     <div class="cm-stepper__nav" data-stepper-nav>
                       <button type="button" class="cm-stepper__trigger is-active" data-step-id="personal"
                         data-step-index="1" data-step-default data-step-scope="individual,minor,employee"
@@ -900,7 +539,7 @@
                               <label class="label-blue" for="openedBy">Opened By</label>
                               <div class="kairo-control" data-kairo-control>
                                 <input type="text" id="openedBy" name="CreatedBy" class="bs-input-text uppercase"
-                                  readonly style="flex: 0 0 85px !important;" />
+                                  readonly />
                                 <input type="text" id="openedByName" class="bs-input-text" placeholder="User Name"
                                   readonly />
                                 <button type="button" class="btn-lookup" data-user-lookup aria-label="User Lookup"><i
@@ -1115,19 +754,138 @@
 
                       <!-- ADDRESS PANEL -->
                       <article class="cm-stepper__panel" data-step-panel="address" data-client-scope="all">
-                        <div class="section-content">
-                          <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div>
-                              <h5 class="mb-0">Physical & Mailing Addresses</h5>
-                              <p class="text-muted small mb-0">At least one primary address is required.</p>
+                        <div class="section-content" data-address-form>
+                          <!-- Step Title -->
+                          <h5 class="mb-4">Physical & Mailing Addresses</h5>
+
+                          <div class="form-row four-col">
+                            <div class="col">
+                              <label class="label-blue" for="addressType">Address Type</label>
+                              <select id="addressType" class="bs-select" data-address-field="AddressTypeID"
+                                data-lookup="addressTypes" data-placeholder="Select..."></select>
                             </div>
-                            <button type="button" class="btn btn-sm btn-primary" data-collection-add="addresses">
-                              <i class="bi bi-plus-lg me-1"></i>Add Address
-                            </button>
+                            <div class="col">
+                              <label class="label-blue" for="addressIsMailing">Mailing Address?</label>
+                              <div class="form-row checkbox-row pt-1">
+                                <input type="checkbox" id="addressIsMailing" data-address-field="IsMailingAddress" />
+                                <label for="addressIsMailing">Use for Mailing</label>
+                              </div>
+                            </div>
+                            <div class="col">
+                              <label class="label-blue" for="address1">Address 1</label>
+                              <input type="text" id="address1" class="bs-input-text" data-address-field="Address1" />
+                            </div>
+                            <div class="col">
+                              <label for="address2">Address 2</label>
+                              <input type="text" id="address2" class="bs-input-text" data-address-field="Address2" />
+                            </div>
                           </div>
 
-                          <div class="collection-items" data-collection="addresses">
-                            <!-- Address cards will be injected here from template -->
+                          <div class="form-row four-col">
+                            <div class="col">
+                              <label class="label-blue" for="addressCity">City</label>
+                              <select id="addressCity" class="bs-select" data-address-field="CityID"
+                                data-lookup="cities" data-placeholder="Select..."></select>
+                            </div>
+                            <div class="col">
+                              <label class="label-blue" for="addressCountry">Country</label>
+                              <select id="addressCountry" class="bs-select" data-address-field="CountryID"
+                                data-lookup="countries" data-placeholder="Select..."></select>
+                            </div>
+                            <div class="col">
+                              <label class="label-blue" for="addressRegion">Region</label>
+                              <select id="addressRegion" class="bs-select" data-address-field="Region"
+                                data-lookup="regions" data-placeholder="Select..."></select>
+                            </div>
+                            <div class="col">
+                              <label class="label-blue" for="addressSubCity">Sub-City / Zone</label>
+                              <select id="addressSubCity" class="bs-select" data-address-field="SubCityZone"
+                                data-lookup="subCityZones" data-placeholder="Select..."></select>
+                            </div>
+                          </div>
+
+                          <div class="form-row four-col">
+                            <div class="col">
+                              <label class="label-blue" for="addressWereda">Wereda</label>
+                              <input type="text" id="addressWereda" class="bs-input-text" data-address-field="Wereda" />
+                            </div>
+                            <div class="col">
+                              <label class="label-blue" for="addressKebele">Kebele</label>
+                              <input type="text" id="addressKebele" class="bs-input-text" data-address-field="Kebele" />
+                            </div>
+                            <div class="col">
+                              <label class="label-blue" for="addressHouseNo">House Number</label>
+                              <input type="text" id="addressHouseNo" class="bs-input-text" data-address-field="HouseNumber" />
+                            </div>
+                            <div class="col">
+                              <label for="addressZipCode">Zip Code</label>
+                              <input type="text" id="addressZipCode" class="bs-input-text" data-address-field="ZipCode" />
+                            </div>
+                          </div>
+
+                          <div class="form-row four-col">
+                            <div class="col">
+                              <label for="addressLanguage">Language</label>
+                              <select id="addressLanguage" class="bs-select" data-address-field="Language"
+                                data-lookup="languages" data-placeholder="Select..."></select>
+                            </div>
+                            <div class="col">
+                              <label for="addressLandMark">Landmark</label>
+                              <input type="text" id="addressLandMark" class="bs-input-text" data-address-field="LandMark" />
+                            </div>
+                            <div class="col">
+                              <label for="addressPhoneWork">Phone (Work)</label>
+                              <input type="text" id="addressPhoneWork" class="bs-input-text" data-address-field="PhoneWork" />
+                            </div>
+                            <div class="col">
+                              <label for="addressPhoneHome">Phone (Home)</label>
+                              <input type="text" id="addressPhoneHome" class="bs-input-text" data-address-field="PhoneHome" />
+                            </div>
+                          </div>
+
+                          <div class="form-row four-col">
+                            <div class="col">
+                              <label for="addressMobile">Mobile</label>
+                              <input type="text" id="addressMobile" class="bs-input-text" data-address-field="Mobile" />
+                            </div>
+                            <div class="col">
+                              <label for="addressEmail">Email</label>
+                              <input type="email" id="addressEmail" class="bs-input-text" data-address-field="Email" />
+                            </div>
+                            <div class="col"></div>
+                            <div class="col"></div>
+                          </div>
+
+                          <div class="d-flex justify-content-center gap-2 my-4">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-address-action="new"><i
+                                class="bi bi-plus-lg me-1"></i>New</button>
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-address-action="alter"><i
+                                class="bi bi-pencil-square me-1"></i>Alter</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-address-action="remove"><i
+                                class="bi bi-trash me-1"></i>Remove</button>
+                            <button type="button" class="btn btn-sm btn-primary" data-address-action="update"><i
+                                class="bi bi-check2-circle me-1"></i>Update</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary"
+                              data-address-action="clear">Clear</button>
+                          </div>
+
+                          <div class="section-header py-1 mb-2 bg-light border">
+                            <span class="small fw-bold px-2">ADDRESSES</span>
+                          </div>
+                          <div class="table-responsive border rounded bg-white mb-4">
+                            <table class="table table-sm table-hover mb-0" data-table="addresses">
+                              <thead class="table-light">
+                                <tr>
+                                  <th class="ps-2">Type</th>
+                                  <th>Address</th>
+                                  <th>City</th>
+                                  <th>Region</th>
+                                  <th>Mobile</th>
+                                  <th class="text-center">Mailing</th>
+                                </tr>
+                              </thead>
+                              <tbody data-address-body></tbody>
+                            </table>
                           </div>
 
                           <div class="cm-stepper__actions">
@@ -1196,7 +954,7 @@
                             <div class="col">
                               <label class="label-blue" for="relationRelation">Relation</label>
                               <select id="relationRelation" class="bs-select" data-relation-field="RelationID"
-                                data-lookup="relations" data-placeholder="Select..." required></select>
+                                data-lookup="relations" data-placeholder="Select..."></select>
                             </div>
                             <div class="col">
                               <label for="relationShare">Share %</label>
@@ -1239,31 +997,6 @@
                               </thead>
                               <tbody data-relations-body></tbody>
                             </table>
-                          </div>
-
-                          <div class="cm-stepper__actions">
-                            <button type="button" class="btn btn-outline-secondary"
-                              data-stepper-action="prev">Back</button>
-                            <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
-                          </div>
-                        </div>
-                      </article>
-
-                      <!-- ADDRESS PANEL -->
-                      <article class="cm-stepper__panel" data-step-panel="address" data-client-scope="all">
-                        <div class="section-content">
-                          <div class="d-flex justify-content-between align-items-center mb-4">
-                            <div>
-                              <h5 class="mb-0">Physical & Mailing Addresses</h5>
-                              <p class="text-muted small mb-0">At least one primary address is required.</p>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-primary" data-collection-action="add">
-                              <i class="bi bi-plus-lg me-1"></i>Add Address
-                            </button>
-                          </div>
-
-                          <div class="collection-items" data-collection-container>
-                            <!-- Address cards will be injected here from template -->
                           </div>
 
                           <div class="cm-stepper__actions">
@@ -1760,15 +1493,12 @@
 
                           <!-- Preview Area -->
                           <div class="form-row mb-4">
-                            <div
-                              class="preview-box border rounded bg-light d-flex align-items-center justify-content-center"
-                              style="min-height: 300px; position: relative; overflow: hidden;">
-                              <img id="photoPreview" class="img-fluid" style="max-height: 290px; display: none;"
-                                alt="Preview" />
-                              <video id="photoCameraVideo" style="max-height: 290px; display: none;" autoplay></video>
+                            <div class="preview-box border rounded bg-light d-flex align-items-center justify-content-center">
+                              <img id="photoPreview" class="img-fluid" alt="Preview" style="display: none;" />
+                              <video id="photoCameraVideo" autoplay style="display: none;"></video>
                               <canvas id="photoCameraCanvas" style="display: none;"></canvas>
                               <div class="text-center p-4" data-photo-placeholder>
-                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                <i class="bi bi-image text-muted fs-1"></i>
                                 <p class="text-muted small mt-2">No image selected or captured.</p>
                               </div>
                             </div>
@@ -1800,15 +1530,15 @@
                             </table>
                           </div>
 
+                          <input type="file" id="photoFileInput" class="d-none" accept="image/*"
+                            data-photo-field="File" />
+
                           <div class="cm-stepper__actions">
                             <button type="button" class="btn btn-outline-secondary"
                               data-stepper-action="prev">Back</button>
                             <button type="button" class="btn btn-primary" data-stepper-action="next">Next</button>
                           </div>
                         </div>
-                        <input type="file" id="photoFileInput" class="d-none" accept="image/*"
-                          data-photo-field="File" />
-                      </article>
                       </article>
 
                       <!-- DOCUMENTS PANEL -->
@@ -1962,71 +1692,68 @@
 
               <!-- BEHIND THE SCENE Section -->
               <div class="form-section" data-section="behind-scene">
-                <div class="behind-scene-header" data-section-toggle>
-                  <h6><i class="bi bi-gear-fill"></i>BEHIND THE SCENE</h6>
-                  <button type="button" class="section-toggle-btn" aria-label="Toggle Behind the Scene"
-                    aria-expanded="true" style="background: transparent; border: none; color: white;">
+                <div class="section-header" data-section-toggle>
+                  <span class="section-header__title"><i class="bi bi-gear"></i> Behind The Scene</span>
+                  <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
                     <i class="bi bi-chevron-up"></i>
                   </button>
                 </div>
-                <div class="section-content border border-top-0" data-section-content>
+                <div class="section-content" data-section-content>
                   <div class="behind-scene">
-                    <div class="behind-scene-grid"
-                      style="grid-template-columns: repeat(3, 1fr) !important; text-align: center !important;">
+                    <div class="behind-scene-grid">
                       <div class="behind-scene-item">
-                        <label
-                          style="font-size: 10px; color: #718096; text-transform: uppercase; font-weight: 600;">Status</label>
-                        <div class="value-row"><span class="behind-scene-value" id="auditStatus" data-field="status"
-                            style="font-weight: 700; color: #1a365d;">—</span></div>
-                      </div>
-                      <div class="behind-scene-item">
-                        <label
-                          style="font-size: 10px; color: #718096; text-transform: uppercase; font-weight: 600;">Open
-                          Date</label>
-                        <div class="value-row"><span class="behind-scene-value" id="auditOpenDate" data-field="openDate"
-                            style="font-weight: 700; color: #1a365d;">—</span>
+                        <label>Status</label>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditStatus" data-field="status"></span>
                         </div>
                       </div>
                       <div class="behind-scene-item">
-                        <label
-                          style="font-size: 10px; color: #718096; text-transform: uppercase; font-weight: 600;">Closed
-                          Date</label>
-                        <div class="value-row"><span class="behind-scene-value" id="auditClosedDate"
-                            data-field="closedDate" style="font-weight: 700; color: #1a365d;">—</span></div>
+                        <label>Open Date</label>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditOpenDate" data-field="openDate"></span>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-
-                  <!-- Audit Trail - Static Display -->
-                  <div class="audit-section">
-                    <div class="audit-block">
-                      <div class="audit-item">
+                      <div class="behind-scene-item">
+                        <label>Closed Date</label>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditClosedDate" data-field="closedDate"></span>
+                        </div>
+                      </div>
+                      <div class="behind-scene-item">
                         <label>Created By</label>
-                        <span class="audit-value" id="auditCreatedBy" data-field="createdBy"></span>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditCreatedBy" data-field="createdBy"></span>
+                        </div>
                       </div>
-                      <div class="audit-item">
-                        <label>Created On</label>
-                        <span class="audit-value" id="auditCreatedOn" data-field="createdOn"></span>
-                      </div>
-                    </div>
-                    <div class="audit-block">
-                      <div class="audit-item">
+                      <div class="behind-scene-item">
                         <label>Modified By</label>
-                        <span class="audit-value" id="auditModifiedBy" data-field="modifiedBy"></span>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditModifiedBy" data-field="modifiedBy"></span>
+                        </div>
                       </div>
-                      <div class="audit-item">
-                        <label>Modified On</label>
-                        <span class="audit-value" id="auditModifiedOn" data-field="modifiedOn"></span>
-                      </div>
-                    </div>
-                    <div class="audit-block">
-                      <div class="audit-item">
+                      <div class="behind-scene-item">
                         <label>Supervised By</label>
-                        <span class="audit-value" id="auditSupervisedBy" data-field="supervisedBy"></span>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditSupervisedBy" data-field="supervisedBy"></span>
+                        </div>
                       </div>
-                      <div class="audit-item">
+                      <div class="behind-scene-item">
+                        <label>Created On</label>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditCreatedOn" data-field="createdOn"></span>
+                        </div>
+                      </div>
+                      <div class="behind-scene-item">
+                        <label>Modified On</label>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditModifiedOn" data-field="modifiedOn"></span>
+                        </div>
+                      </div>
+                      <div class="behind-scene-item">
                         <label>Supervised On</label>
-                        <span class="audit-value" id="auditSupervisedOn" data-field="supervisedOn"></span>
+                        <div class="value-row">
+                          <span class="behind-scene-value" id="auditSupervisedOn" data-field="supervisedOn"></span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -2039,12 +1766,6 @@
 
       <!-- Right Action Panel -->
       <aside class="action-panel" id="action-panel">
-        <div class="action-toggle-wrapper">
-          <button type="button" class="action-toggle" id="actionToggle" aria-label="Toggle Action Panel">
-            <i class="bi bi-chevron-right"></i>
-          </button>
-        </div>
-
         <div class="nav-group">
           <button class="btn-nav green" type="button" data-record-nav="prev" disabled aria-label="Previous Record">
             <i class="bi bi-chevron-left"></i>
@@ -2076,99 +1797,6 @@
     </div> <!-- End main-container -->
   </div> <!-- End window -->
 
-
-  <template id="address-template">
-    <article class="section-content border rounded p-3 mb-3 bg-light" data-collection-item>
-      <div class="form-row four-col">
-        <div class="col">
-          <label class="label-blue">Address Type</label>
-          <select class="bs-select" name="AddressTypeID" data-lookup="addressTypes" data-placeholder="Select..."
-            required></select>
-        </div>
-        <div class="col">
-          <label class="label-blue">Mailing Address?</label>
-          <div class="form-row checkbox-row pt-1">
-            <input type="checkbox" name="IsMailingAddress" id="isMailingAddress" />
-            <label for="isMailingAddress">Use for Mailing</label>
-          </div>
-        </div>
-        <div class="col">
-          <label class="label-blue">Address 1</label>
-          <input type="text" class="bs-input-text" name="Address1" required />
-        </div>
-        <div class="col">
-          <label for="address2">Address 2</label>
-          <input type="text" class="bs-input-text" name="Address2" id="address2" />
-        </div>
-      </div>
-
-      <div class="form-row four-col">
-        <div class="col">
-          <label class="label-blue">City</label>
-          <select class="bs-select" name="CityID" data-lookup="cities" required></select>
-        </div>
-        <div class="col">
-          <label class="label-blue">Country</label>
-          <select class="bs-select" name="CountryID" data-lookup="countries" required></select>
-        </div>
-        <div class="col">
-          <label class="label-blue">Region</label>
-          <select class="bs-select" name="Region" data-lookup="regions" required></select>
-        </div>
-        <div class="col">
-          <label class="label-blue">Sub-City / Zone</label>
-          <select class="bs-select" name="SubCityZone" data-lookup="subCityZones" required></select>
-        </div>
-      </div>
-
-      <div class="form-row four-col">
-        <div class="col">
-          <label class="label-blue">Wereda</label>
-          <input type="text" class="bs-input-text" name="Wereda" required />
-        </div>
-        <div class="col">
-          <label class="label-blue">Kebele</label>
-          <input type="text" class="bs-input-text" name="Kebele" required />
-        </div>
-        <div class="col">
-          <label class="label-blue">House Number</label>
-          <input type="text" class="bs-input-text" name="HouseNumber" required />
-        </div>
-        <div class="col">
-          <label for="zipCode">Zip Code</label>
-          <input type="text" class="bs-input-text" name="ZipCode" id="zipCode" />
-        </div>
-      </div>
-
-      <div class="form-row four-col">
-        <div class="col">
-          <label for="language">Language</label>
-          <select class="bs-select" name="Language" data-lookup="languages" data-placeholder="Select..."></select>
-        </div>
-        <div class="col">
-          <label for="landMark">Landmark</label>
-          <input type="text" class="bs-input-text" name="LandMark" id="landMark" />
-        </div>
-        <div class="col"></div>
-        <div class="col"></div>
-      </div>
-
-      <div class="form-row four-col">
-        <div class="col"><label for="phoneWork">Phone (Work)</label><input type="text" class="bs-input-text"
-            name="PhoneWork" /></div>
-        <div class="col"><label for="phoneHome">Phone (Home)</label><input type="text" class="bs-input-text"
-            name="PhoneHome" /></div>
-        <div class="col"><label for="mobile">Mobile</label><input type="text" class="bs-input-text" name="Mobile" />
-        </div>
-        <div class="col"><label for="email">Email</label><input type="email" class="bs-input-text" name="Email" /></div>
-      </div>
-
-      <div class="d-flex justify-content-end mt-2">
-        <button type="button" class="btn btn-sm btn-outline-danger" data-collection-action="remove"><i
-            class="bi bi-trash me-1"></i>Remove Address</button>
-      </div>
-    </article>
-  </template>
 
   <!-- Client Lookup Modal -->
   <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel"
@@ -2245,7 +1873,7 @@
             </div>
           </form>
 
-          <div class="position-relative" style="min-height: 300px;">
+          <div class="position-relative">
             <div class="table-responsive">
               <table class="table table-sm table-hover align-middle mb-0">
                 <thead>
@@ -2325,9 +1953,9 @@
             </div>
           </form>
 
-          <div class="position-relative" style="min-height: 300px;">
+          <div class="position-relative">
             <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0" style="cursor: pointer;">
+              <table class="table table-sm table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th scope="col">Request ID</th>
@@ -2404,9 +2032,9 @@
             </div>
           </form>
 
-          <div class="position-relative" style="min-height: 300px;">
+          <div class="position-relative">
             <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0" style="cursor: pointer;">
+              <table class="table table-sm table-hover align-middle mb-0">
                 <thead>
                   <tr>
                     <th scope="col">Account ID</th>
@@ -2644,8 +2272,8 @@
           <h6 class="modal-title mb-0" id="dataEntryModalLabel">Data Entry</h6>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body p-0" style="height: 80vh;">
-          <iframe id="dataEntryFrame" name="dataEntryFrame" style="width: 100%; height: 100%; border: none;"></iframe>
+        <div class="modal-body modal-body--iframe">
+          <iframe id="dataEntryFrame" name="dataEntryFrame" class="child-iframe"></iframe>
         </div>
       </div>
     </div>
