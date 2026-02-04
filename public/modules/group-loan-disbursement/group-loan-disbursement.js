@@ -105,39 +105,34 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
     
-    // Charges button
-    document.getElementById('chargesBtn').addEventListener('click', function() {
-        alert('Charges functionality will be implemented');
-    });
-    
-    // Pending Disb button
-    document.getElementById('pendingDisbBtn').addEventListener('click', function() {
-        alert('Pending Disbursement functionality will be implemented');
-    });
-    
-    // Denomination button
-    document.getElementById('denominationBtn').addEventListener('click', function() {
-        alert('Denomination functionality will be implemented');
-    });
-    
-    // Group Detail button
-    document.getElementById('groupDetailBtn').addEventListener('click', function() {
-        alert('Group Detail functionality will be implemented');
-    });
-    
-    // Client Image button
-    document.getElementById('clientImageBtn').addEventListener('click', function() {
-        alert('Client Image functionality will be implemented');
-    });
-    
-    // Inst Schedule button
-    document.getElementById('instScheduleBtn').addEventListener('click', function() {
-        alert('Installment Schedule functionality will be implemented');
-    });
-    
-    // Print Contract button
-    document.getElementById('printContractBtn').addEventListener('click', function() {
-        alert('Print Contract functionality will be implemented');
+    // Sidebar action items using data-action attributes
+    document.querySelectorAll('.sidebar-item[data-action]').forEach(item => {
+        item.addEventListener('click', function() {
+            const action = this.getAttribute('data-action');
+            switch(action) {
+                case 'charges':
+                    alert('Charges functionality will be implemented');
+                    break;
+                case 'pending-disb':
+                    alert('Pending Disbursement functionality will be implemented');
+                    break;
+                case 'denomination':
+                    alert('Denomination functionality will be implemented');
+                    break;
+                case 'group-detail':
+                    alert('Group Detail functionality will be implemented');
+                    break;
+                case 'client-image':
+                    alert('Client Image functionality will be implemented');
+                    break;
+                case 'inst-schedule':
+                    alert('Installment Schedule functionality will be implemented');
+                    break;
+                case 'print-contract':
+                    alert('Print Contract functionality will be implemented');
+                    break;
+            }
+        });
     });
     
     // Search button handlers
