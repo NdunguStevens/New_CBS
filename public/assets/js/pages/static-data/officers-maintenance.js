@@ -255,7 +255,7 @@
 
     tbody.innerHTML = Array.isArray(rows)
       ? rows
-          .map((row) => {
+          .map((row, index) => {
             const id = row.ClientID || row.ClientId || row.ID || "";
             const name = row.Name || row.name || row.Description || "";
             if (!id) return "";
@@ -264,12 +264,10 @@
             const safeName = String(name || "").replace(/'/g, "\\'");
 
             return `
-              <tr>
+              <tr style="cursor: pointer;" ondblclick="window.selectLookupClient('${safeId}', '${safeName}')">
+                <td>${index + 1}</td>
                 <td>${id}</td>
                 <td>${name}</td>
-                <td class="text-end">
-                  <button type="button" class="btn btn-sm btn-primary" onclick="window.selectLookupClient('${safeId}', '${safeName}')">Select</button>
-                </td>
               </tr>
             `;
           })
@@ -476,7 +474,7 @@
     if (!tbody) return;
 
     tbody.innerHTML = Array.isArray(rows) ?
-      rows.map(row => {
+      rows.map((row, index) => {
         const id = row.OfficerID || '';
         const name = row.Name || row.OfficerName || '';
 
@@ -486,12 +484,10 @@
         const safeName = name.replace(/'/g, "\\'");
 
         return `
-          <tr>
+          <tr style="cursor: pointer;" ondblclick="window.selectLookupOfficer('${safeId}', '${safeName}')">
+            <td>${index + 1}</td>
             <td>${id}</td>
             <td>${name}</td>
-            <td class="text-end">
-              <button type="button" class="btn btn-sm btn-primary" onclick="window.selectLookupOfficer('${safeId}', '${safeName}')">Select</button>
-            </td>
           </tr>
         `;
       }).join("") : '';
@@ -1219,21 +1215,27 @@
   function clearOfficerForm({ keepOfficerId = false } = {}) {
     const officerId = keepOfficerId ? (qs("#OfficerId")?.value || "") : "";
     
-    // Clear officer view
-    const officerRoot = qs('[data-om-view="officer"]');
-    if (officerRoot) {
-      qsa("input, select, textarea", officerRoot).forEach((el) => {
+    // Clear all form fields in main form container
+    const mainForm = qs('[data-main-form]') || qs('#mainFormContainer');
+    if (mainForm) {
+      qsa("input, select, textarea", mainForm).forEach((el) => {
         if (el.type === "button" || el.type === "submit" || el.type === "reset") return;
+        if (el.type === "hidden") return; // Don't clear hidden fields
         if (el.type === "checkbox") el.checked = false;
         else el.value = "";
+      });
+      // Clear span values in behind-scene section
+      qsa(".behind-scene-value", mainForm).forEach((el) => {
+        el.textContent = "";
       });
     }
     
     // Clear branch-assigned view
-    const branchRoot = qs('[data-om-view="branch-assigned"]');
+    const branchRoot = qs('#branchAssignedContainer');
     if (branchRoot) {
       qsa("input, select, textarea", branchRoot).forEach((el) => {
         if (el.type === "button" || el.type === "submit" || el.type === "reset") return;
+        if (el.type === "hidden") return;
         if (el.type === "checkbox") el.checked = false;
         else el.value = "";
       });
@@ -1252,6 +1254,9 @@
     state.currentUpdateCount = 0;
     state.lastLoadedOfficerRow = null;
     updateBranchAssignedButtonState();
+    
+    // Update action buttons to reflect cleared state
+    updateActionButtons();
   }
 
   function buildOfficerSavePayload() {
@@ -2170,20 +2175,18 @@
 
       if (empty) empty.style.display = "none";
 
-      safeRows.forEach((r) => {
+      safeRows.forEach((r, index) => {
         // Data is already normalized with {id, name} structure
         const n = r;
         const row = document.createElement("tr");
         row.style.cursor = "pointer";
         row.innerHTML = `
+          <td>${index + 1}</td>
           <td>${n.id}</td>
           <td>${n.name}</td>
-          <td class="text-end">
-            <button type="button" class="btn btn-sm btn-primary">Select</button>
-          </td>
         `;
 
-        row.addEventListener("click", () => {
+        row.addEventListener("dblclick", () => {
           handleBranchSelect(n);
         });
 
@@ -2407,19 +2410,17 @@
 
       if (empty) empty.style.display = "none";
 
-      safeRows.forEach((r) => {
+      safeRows.forEach((r, index) => {
         const n = r;
         const row = document.createElement("tr");
         row.style.cursor = "pointer";
         row.innerHTML = `
+          <td>${index + 1}</td>
           <td>${n.id}</td>
           <td>${n.name}</td>
-          <td class="text-end">
-            <button type="button" class="btn btn-sm btn-primary">Select</button>
-          </td>
         `;
 
-        row.addEventListener("click", () => {
+        row.addEventListener("dblclick", () => {
           handleAccountSelect(n);
         });
 

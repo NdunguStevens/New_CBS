@@ -6,556 +6,622 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Product (FD,RD,SC)</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="../../assets/css/maincss.css">
   <link rel="stylesheet" href="../../assets/css/styles.css">
-  <style>
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .form-row.full {
-      grid-template-columns: 1fr;
-    }
-
-    .form-row.three-col {
-      grid-template-columns: 1fr 1fr 1fr;
-    }
-
-    .form-col {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .form-col label {
-      font-weight: 800;
-      font-size: 10px;
-      color: var(--primary);
-      text-align: left;
-    }
-
-    .form-col input,
-    .form-col select {
-      padding: 5px 8px;
-      font-size: 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      height: 24px;
-    }
-
-    .form-col textarea {
-      padding: 5px 8px;
-      font-size: 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      resize: none;
-    }
-
-    .input-group-sm {
-      display: flex;
-      gap: 4px;
-      align-items: flex-end;
-    }
-
-    .input-group-sm input {
-      flex: 1;
-    }
-
-    .input-group-sm button {
-      padding: 5px 8px;
-      font-size: 10px;
-      height: 24px;
-      border: 1px solid var(--border);
-      background: var(--white);
-      color: var(--primary);
-      border-radius: var(--radius);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .input-group-sm button:hover {
-      background: var(--primary);
-      color: var(--white);
-    }
-
-    .section-header {
-      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: var(--white);
-      padding: 6px 10px;
-      font-weight: 700;
-      font-size: 10.5px;
-      border-radius: var(--radius) var(--radius) 0 0;
-      margin-bottom: 0;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .section-header input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-      margin-top: 0;
-    }
-
-    .section-content {
-      background: white;
-      border: 1px solid var(--border);
-      border-top: none;
-      border-radius: 0 0 var(--radius) var(--radius);
-      padding: 10px 15px;
-      margin-bottom: 8px;
-    }
-
-    .behind-scene-section {
-      margin-top: 6px;
-      padding: 10px 15px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--white);
-    }
-
-    .behind-scene-header {
-      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: var(--white);
-      padding: 6px 10px;
-      font-weight: 700;
-      font-size: 10.5px;
-      margin: -10px -15px 10px -15px;
-      border-radius: var(--radius) var(--radius) 0 0;
-    }
-
-    .behind-scene-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .behind-scene-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .behind-scene-item label {
-      min-width: 100px;
-      text-align: right;
-      font-size: 10px;
-      color: var(--primary);
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .behind-scene-item input {
-      flex: 1;
-      min-width: 0;
-    }
-  </style>
 </head>
 
 <body>
   <div class="window">
+    <!-- Header -->
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <!-- <div class="am-header__left">
+        <i class="bi bi-box-seam am-header__icon" aria-hidden="true"></i>
+        <span class="am-header__title">Product (FD, RD, SC)</span>
+      </div> -->
+      <!-- <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window">
+          <i class="bi bi-square"></i>
+        </button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div> -->
+    </div>
+
+    <!-- Main Container -->
     <div class="main-container">
       <!-- Sidebar Navigation -->
       <div class="sidebar">
-        <div class="nav-section is-open" data-nav-section>
-          <div class="nav-header">
-            <span class="nav-label"><i class="bi bi-pencil-square me-2"></i>DataEntry</span>
-            <button type="button" class="nav-arrow" aria-label="Toggle DataEntry" aria-expanded="true" aria-controls="nav-dataentry">
-              <i class="bi bi-chevron-down"></i>
-            </button>
-          </div>
-          <div class="nav-items" id="nav-dataentry">
-            <div class="sidebar-item" data-child-form="product-gl-interface"><i class="bi bi-file-text me-2"></i>Product GL Interface</div>
-            <div class="sidebar-item" data-child-form="product-documents"><i class="bi bi-file-earmark me-2"></i>Product Documents</div>
-            <div class="sidebar-item" data-child-form="user-defined-fields"><i class="bi bi-list-ul me-2"></i>User Defined Fields</div>
-            <div class="sidebar-item" data-child-form="product-charges"><i class="bi bi-currency-dollar me-2"></i>Product Charges</div>
-            <div class="sidebar-item" data-child-form="product-notification"><i class="bi bi-bell me-2"></i>Product Notification</div>
-          </div>
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+          <span class="sidebar-header__title">
+            <i class="bi bi-grid-3x3-gap"></i>
+            <span>SUBMODULES</span>
+          </span>
+          <button type="button" class="sidebar-toggle" aria-label="Toggle sidebar">
+            <i class="bi bi-list"></i>
+          </button>
         </div>
 
-        <div class="nav-section" data-nav-section>
-          <div class="nav-header">
-            <span class="nav-label"><i class="bi bi-clock-history me-2"></i>Recent Activities</span>
-            <button type="button" class="nav-arrow" aria-label="Toggle Recent Activities" aria-expanded="false" aria-controls="nav-recent">
-              <i class="bi bi-chevron-right"></i>
-            </button>
+        <!-- Search -->
+        <div class="sidebar-search">
+          <i class="bi bi-search sidebar-search__icon"></i>
+          <input type="text" class="sidebar-search__input" placeholder="Search submodules..." />
+        </div>
+
+        <!-- Sidebar Content -->
+        <div class="sidebar-content">
+          <!-- Data Entry Section -->
+          <div class="nav-section--card expanded" data-nav-section>
+            <div class="nav-header--card" data-tooltip="Data Entry">
+              <div class="nav-header__content">
+                <i class="bi bi-folder nav-header__icon"></i>
+                <span class="nav-label--card">Data Entry</span>
+              </div>
+              <div class="nav-header__badge">
+                <span class="nav-badge">5</span>
+                <button type="button" class="nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="true">
+                  <i class="bi bi-chevron-down"></i>
+                </button>
+              </div>
+            </div>
+            <div class="nav-items--card" id="nav-dataentry">
+              <div class="sidebar-item--enhanced" data-child-form="product-gl-interface" data-tooltip="Product GL Interface">
+                <div class="sidebar-item__content">
+                  <i class="bi bi-file-text sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <span class="sidebar-item__title">Product GL Interface</span>
+                  </div>
+                </div>
+              </div>
+              <div class="sidebar-item--enhanced" data-child-form="product-documents" data-tooltip="Product Documents">
+                <div class="sidebar-item__content">
+                  <i class="bi bi-file-earmark sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <span class="sidebar-item__title">Product Documents</span>
+                  </div>
+                </div>
+              </div>
+              <div class="sidebar-item--enhanced" data-child-form="user-defined-fields" data-tooltip="User Defined Fields">
+                <div class="sidebar-item__content">
+                  <i class="bi bi-list-ul sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <span class="sidebar-item__title">User Defined Fields</span>
+                  </div>
+                </div>
+              </div>
+              <div class="sidebar-item--enhanced" data-child-form="product-charges" data-tooltip="Product Charges">
+                <div class="sidebar-item__content">
+                  <i class="bi bi-currency-dollar sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <span class="sidebar-item__title">Product Charges</span>
+                  </div>
+                </div>
+              </div>
+              <div class="sidebar-item--enhanced" data-child-form="product-notification" data-tooltip="Product Notification">
+                <div class="sidebar-item__content">
+                  <i class="bi bi-bell sidebar-item__icon"></i>
+                  <div class="sidebar-item__text">
+                    <span class="sidebar-item__title">Product Notification</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="nav-items" id="nav-recent" hidden></div>
+
+          <!-- View Section -->
+          <div class="nav-section--card" data-nav-section>
+            <div class="nav-header--card" data-tooltip="View">
+              <div class="nav-header__content">
+                <i class="bi bi-eye nav-header__icon"></i>
+                <span class="nav-label--card">View</span>
+              </div>
+              <div class="nav-header__badge">
+                <span class="nav-badge">0</span>
+                <button type="button" class="nav-arrow--card" aria-label="Toggle View" aria-expanded="false">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="nav-items--card" id="nav-view" hidden></div>
+          </div>
+
+          <!-- Recent Activities Section -->
+          <div class="nav-section--card" data-nav-section>
+            <div class="nav-header--card" data-tooltip="Recent Activities">
+              <div class="nav-header__content">
+                <i class="bi bi-clock-history nav-header__icon"></i>
+                <span class="nav-label--card">Recent Activities</span>
+              </div>
+              <div class="nav-header__badge">
+                <button type="button" class="nav-arrow--card" aria-label="Toggle Recent Activities" aria-expanded="false">
+                  <i class="bi bi-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="nav-items--card" id="nav-recent" hidden></div>
+          </div>
         </div>
       </div>
 
       <!-- Form Content -->
       <div class="form-content">
-        <h2 style="margin: 0; padding: 0 10px; font-size: 14px; color: #333;">Product (FD, RD, SC)</h2>
+        <div class="form-card" data-main-form>
+          <!-- Product Section -->
+          <div class="form-section" data-section="product">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-search"></i>Product Search</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Product Section" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="ProductID">Product</label>
+                  <div class="input-with-lookup">
+                    <input type="text" class="bs-input" id="ProductID" name="ProductID" />
+                    <button type="button" class="btn-lookup" aria-label="Search Product">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="col"></div>
+              </div>
 
-        <!-- Product Section -->
-        <div style="background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 15px; margin-top: 10px;">
-          <div class="form-row full">
-            <div class="form-col">
-              <label>Product</label>
-              <div class="input-group-sm">
-                <input type="text" id="ProductID" />
-                <button type="button"><i class="bi bi-search"></i></button>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="ProductTypes">Product Types</label>
+                  <select class="bs-select" id="ProductTypes" name="ProductTypes">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="ProductCategory">Product Category</label>
+                  <select class="bs-select" id="ProductCategory" name="ProductCategory">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="Currency">Currency</label>
+                  <div class="input-with-lookup">
+                    <input type="text" class="bs-input" id="Currency" name="Currency" />
+                    <button type="button" class="btn-lookup" aria-label="Search Currency">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="col"></div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="ValidFrom">Valid From</label>
+                  <input type="date" class="bs-input" id="ValidFrom" name="ValidFrom" />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="ValidTo">Valid To</label>
+                  <input type="date" class="bs-input" id="ValidTo" name="ValidTo" />
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="ProductCode">Product Code</label>
+                  <input type="text" class="bs-input" id="ProductCode" name="ProductCode" />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="CustomerRestriction">Customer Restriction</label>
+                  <select class="bs-select" id="CustomerRestriction" name="CustomerRestriction">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="AccountingRule">Accounting Rule</label>
+                  <select class="bs-select" id="AccountingRule" name="AccountingRule">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="DepositType">Deposit Type</label>
+                  <select class="bs-select" id="DepositType" name="DepositType">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="AccountClassID">Account Class ID</label>
+                  <select class="bs-select" id="AccountClassID" name="AccountClassID">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col"></div>
               </div>
             </div>
           </div>
 
-          <div class="form-row">
-            <div class="form-col">
-              <label>Product Types</label>
-              <select id="ProductTypes"><option>--Select--</option></select>
+          <!-- Credit Interest Setting Section -->
+          <div class="form-section" data-section="credit-interest">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <input type="checkbox" id="isCreditInterestApplicable" class="section-checkbox">
+                <i class="bi bi-percent"></i>Credit Interest Setting
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Credit Interest Setting" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
             </div>
-            <div class="form-col">
-              <label>Product Category</label>
-              <select id="ProductCategory"><option>--Select--</option></select>
-            </div>
-          </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="PeriodType">Period Type</label>
+                  <select class="bs-select" id="PeriodType" name="PeriodType">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="DayCountBasis">Day Count Basis</label>
+                  <select class="bs-select" id="DayCountBasis" name="DayCountBasis">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
 
-          <div class="form-row">
-            <div class="form-col">
-              <label>Currency</label>
-              <div class="input-group-sm">
-                <input type="text" id="Currency" />
-                <button type="button"><i class="bi bi-search"></i></button>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="InterestType">Interest Type</label>
+                  <select class="bs-select" id="InterestType" name="InterestType">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="InterestMenuID">Interest Menu ID</label>
+                  <select class="bs-select" id="InterestMenuID" name="InterestMenuID">
+                    <option>--Select--</option>
+                  </select>
+                </div>
               </div>
-            </div>
-          </div>
 
-          <div class="form-row">
-            <div class="form-col">
-              <label>Valid From</label>
-              <input type="date" id="ValidFrom" />
-            </div>
-            <div class="form-col">
-              <label>Valid To</label>
-              <input type="date" id="ValidTo" />
-            </div>
-          </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue checkbox-label">
+                    <input type="checkbox" id="IsInterestTaxable" class="bs-checkbox">
+                    Is Interest Taxable
+                  </label>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="TaxRule">Tax Rule</label>
+                  <select class="bs-select" id="TaxRule" name="TaxRule">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
 
-          <div class="form-row">
-            <div class="form-col">
-              <label>Product Code</label>
-              <input type="text" id="ProductCode" />
-            </div>
-            <div class="form-col">
-              <label>Customer Restriction</label>
-              <select id="CustomerRestriction"><option>--Select--</option></select>
-            </div>
-          </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="CalculationMethod">Calculation Method</label>
+                  <select class="bs-select" id="CalculationMethod" name="CalculationMethod">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="InterestRounding">Interest Rounding</label>
+                  <select class="bs-select" id="InterestRounding" name="InterestRounding">
+                    <option>Nearest 0.01</option>
+                  </select>
+                </div>
+              </div>
 
-          <div class="form-row">
-            <div class="form-col">
-              <label>Accounting Rule</label>
-              <select id="AccountingRule"><option>--Select--</option></select>
-            </div>
-            <div class="form-col">
-              <label>Deposit Type</label>
-              <select id="DepositType"><option>--Select--</option></select>
-            </div>
-          </div>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="CompoundingFrequency">Compounding Frequency</label>
+                  <select class="bs-select" id="CompoundingFrequency" name="CompoundingFrequency">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="MinPeriodForCompounding">Min. Period For Compounding</label>
+                  <input type="text" class="bs-input" id="MinPeriodForCompounding" name="MinPeriodForCompounding" />
+                </div>
+              </div>
 
-          <div class="form-row">
-            <div class="form-col">
-              <label>Account Class ID</label>
-              <select id="AccountClassID"><option>--Select--</option></select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Credit Interest Setting Section -->
-        <div style="margin-top: 8px;">
-          <div class="section-header">
-            <input type="checkbox" id="isCreditInterestApplicable">
-            <span>Credit Interest Setting</span>
-          </div>
-          <div class="section-content">
-            <div class="form-row">
-              <div class="form-col">
-                <label>Period Type</label>
-                <select id="PeriodType"><option>--Select--</option></select>
-              </div>
-              <div class="form-col">
-                <label>Day Count Basis</label>
-                <select id="DayCountBasis"><option>--Select--</option></select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-col">
-                <label>Interest Type</label>
-                <select id="InterestType"><option>--Select--</option></select>
-              </div>
-              <div class="form-col">
-                <label>Interest Menu ID</label>
-                <select id="InterestMenuID"><option>--Select--</option></select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-col">
-                <label class="cbs-label" style="display: flex; align-items: center; gap: 4px;">
-                  <input type="checkbox" id="IsInterestTaxable" style="height: 14px; width: 14px; margin: 0;">
-                  Is Interest Taxable
-                </label>
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label">Tax Rule</label>
-                <select class="form-select" id="TaxRule"><option>--Select--</option></select>
-              </div>
-            </div>
-
-            <div class="cbs-grid--product">
-              <div class="cbs-field">
-                <label class="cbs-label">Calculation Method</label>
-                <select class="form-select" id="CalculationMethod"><option>--Select--</option></select>
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label">Interest Rounding</label>
-                <select class="form-select" id="InterestRounding"><option>Nearest 0.01</option></select>
-              </div>
-            </div>
-
-            <div class="cbs-grid--product">
-              <div class="cbs-field">
-                <label class="cbs-label">Compounding Frequency</label>
-                <select class="form-select" id="CompoundingFrequency"><option>--Select--</option></select>
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label">Min. Period For Compounding</label>
-                <input type="text" class="form-control" id="MinPeriodForCompounding" />
-              </div>
-            </div>
-
-            <div class="cbs-grid--product">
-              <div class="cbs-field">
-                <label class="cbs-label" style="display: flex; align-items: center; gap: 4px;">
-                  <input type="checkbox" id="AccrueInterest" style="height: 14px; width: 14px; margin: 0;">
-                  Accrue Interest
-                </label>
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label">Accrual Frequency</label>
-                <select class="form-select" id="AccrualFrequency"><option>--Select--</option></select>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Parameter Settings Section -->
-        <div>
-          <div class="section-header">
-            <input type="checkbox" id="isParameterSettingsApplicable">
-            <span>Parameter Settings In</span>
-          </div>
-          <div class="section-content">
-            <div class="cbs-grid--product">
-              <div class="cbs-field">
-                <label class="cbs-label">Min. Deposit Amount</label>
-                <input type="text" class="form-control" id="MinDepositAmount" />
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label">Max. Deposit Amount</label>
-                <input type="text" class="form-control" id="MaxDepositAmount" />
-              </div>
-            </div>
-
-            <div class="cbs-grid--product">
-              <div class="cbs-field">
-                <label class="cbs-label">Min. Term</label>
-                <input type="text" class="form-control" id="MinTerm" />
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label">Max. Term</label>
-                <input type="text" class="form-control" id="MaxTerm" />
-              </div>
-            </div>
-
-            <div class="cbs-grid--product">
-              <div class="cbs-field">
-                <label class="cbs-label" style="display: flex; align-items: center; gap: 4px;">
-                  <input type="checkbox" id="AllowInterestWithdrawal" style="height: 14px; width: 14px; margin: 0;">
-                  Allow Interest Withdrawal
-                </label>
-              </div>
-              <div class="cbs-field">
-                <label class="cbs-label">Interest Payout Mode</label>
-                <select class="form-select" id="InterestPayoutMode"><option>--Select--</option></select>
-              </div>
-            </div>
-
-            <div class="cbs-grid--product">
-              <div class="form-col">
-                <label style="display: flex; align-items: center; gap: 4px;">
-                  <input type="checkbox" id="AccrueInterestAfterMaturity" style="height: 14px; width: 14px; margin: 0;">
-                  Accrue Interest After Maturity
-                </label>
-              </div>
-              <div class="form-col">
-                <label>Min. Withdrawal Frequency</label>
-                <select id="MinWithdrawalFrequency"><option>--Select--</option></select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-col">
-                <label>Renewal Rate Type</label>
-                <select id="RenewalRateType"><option>--Select--</option></select>
-              </div>
-              <div class="form-col">
-                <label>Max Days Allowed For Renewal From Maturity Date</label>
-                <input type="text" id="MaxDaysAllowedForRenewal" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-col">
-                <label>Savings Rate Menu</label>
-                <select id="SavingsRateMenu"><option>--Select--</option></select>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pay Interest After Maturity Section -->
-        <div style="margin-top: 0;">
-          <div class="section-header">
-            <input type="checkbox" id="isPayInterestAfterMaturity">
-            <span>Pay Interest After Maturity</span>
-          </div>
-          <div class="section-content">
-            <div class="form-row">
-              <div class="form-col">
-                <label>ROI After Maturity</label>
-                <select id="ROIAfterMaturity"><option>--Select--</option></select>
-              </div>
-              <div class="form-col">
-                <label>Min. Days</label>
-                <input type="text" id="MinDaysAfterMaturity" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Change Product On Maturity Section -->
-        <div style="margin-top: 0;">
-          <div class="section-header">
-            <input type="checkbox" id="isChangeProductOnMaturity">
-            <span>Change Product On Maturity</span>
-          </div>
-          <div class="section-content">
-            <div class="form-row">
-              <div class="form-col">
-                <label>After No. Of Days</label>
-                <input type="text" id="AfterNoOfDays" />
-              </div>
-              <div class="form-col">
-                <label>Product ID</label>
-                <div class="input-group-sm">
-                  <input type="text" id="ChangeProductID" />
-                  <button type="button"><i class="bi bi-search"></i></button>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue checkbox-label">
+                    <input type="checkbox" id="AccrueInterest" class="bs-checkbox">
+                    Accrue Interest
+                  </label>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="AccrualFrequency">Accrual Frequency</label>
+                  <select class="bs-select" id="AccrualFrequency" name="AccrualFrequency">
+                    <option>--Select--</option>
+                  </select>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Premature Closure Allowed Section -->
-        <div style="margin-top: 0;">
-          <div class="section-header">
-            <input type="checkbox" id="isPrematureClosureApplicable">
-            <span>Premature Closure Allowed</span>
-          </div>
-          <div class="section-content">
-            <div class="form-row">
-              <div class="form-col">
-                <label>Min. Days For Interest</label>
-                <input type="text" id="MinDaysForInterest" />
-              </div>
-              <div class="form-col">
-                <label>Penalty Applicable</label>
-                <select id="PenaltyApplicable"><option>--Select--</option></select>
-              </div>
+          <!-- Parameter Settings Section -->
+          <div class="form-section" data-section="parameter-settings">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <input type="checkbox" id="isParameterSettingsApplicable" class="section-checkbox">
+                <i class="bi bi-sliders"></i>Parameter Settings In
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Parameter Settings" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
             </div>
-          </div>
-        </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="MinDepositAmount">Min. Deposit Amount</label>
+                  <input type="text" class="bs-input" id="MinDepositAmount" name="MinDepositAmount" />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="MaxDepositAmount">Max. Deposit Amount</label>
+                  <input type="text" class="bs-input" id="MaxDepositAmount" name="MaxDepositAmount" />
+                </div>
+              </div>
 
-        <!-- Delayed Payment Section -->
-        <div style="margin-top: 0; margin-bottom: 10px;">
-          <div class="section-header">
-            <input type="checkbox" id="isDelayedPaymentApplicable">
-            <span>Delayed Payment</span>
-          </div>
-          <div class="section-content">
-            <div class="form-row">
-              <div class="form-col">
-                <label>Penalty Grace Days</label>
-                <input type="text" id="PenaltyGraceDays" />
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="MinTerm">Min. Term</label>
+                  <input type="text" class="bs-input" id="MinTerm" name="MinTerm" />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="MaxTerm">Max. Term</label>
+                  <input type="text" class="bs-input" id="MaxTerm" name="MaxTerm" />
+                </div>
               </div>
-              <div class="form-col">
-                <label>Penalty Rule</label>
-                <select id="PenaltyRule"><option>--Select--</option></select>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Behind The Scene Section -->
-        <div class="behind-scene-section">
-          <div class="behind-scene-header">Behind The Scene</div>
-          <div class="behind-scene-grid">
-            <div class="behind-scene-item">
-              <label>Created By</label>
-              <input type="text" class="bs-input-text" readonly />
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue checkbox-label">
+                    <input type="checkbox" id="AllowInterestWithdrawal" class="bs-checkbox">
+                    Allow Interest Withdrawal
+                  </label>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="InterestPayoutMode">Interest Payout Mode</label>
+                  <select class="bs-select" id="InterestPayoutMode" name="InterestPayoutMode">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue checkbox-label">
+                    <input type="checkbox" id="AccrueInterestAfterMaturity" class="bs-checkbox">
+                    Accrue Interest After Maturity
+                  </label>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="MinWithdrawalFrequency">Min. Withdrawal Frequency</label>
+                  <select class="bs-select" id="MinWithdrawalFrequency" name="MinWithdrawalFrequency">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="RenewalRateType">Renewal Rate Type</label>
+                  <select class="bs-select" id="RenewalRateType" name="RenewalRateType">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="MaxDaysAllowedForRenewal">Max Days Allowed For Renewal From Maturity Date</label>
+                  <input type="text" class="bs-input" id="MaxDaysAllowedForRenewal" name="MaxDaysAllowedForRenewal" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="col">
+                  <label class="label-blue" for="SavingsRateMenu">Savings Rate Menu</label>
+                  <select class="bs-select" id="SavingsRateMenu" name="SavingsRateMenu">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col"></div>
+              </div>
             </div>
-            <div class="behind-scene-item">
-              <label>Created On</label>
-              <input type="text" class="bs-input-text" readonly />
+          </div>
+
+          <!-- Pay Interest After Maturity Section -->
+          <div class="form-section" data-section="pay-interest-maturity">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <input type="checkbox" id="isPayInterestAfterMaturity" class="section-checkbox">
+                <i class="bi bi-calendar-check"></i>Pay Interest After Maturity
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Pay Interest After Maturity" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
             </div>
-            <div class="behind-scene-item">
-              <label>Modified By</label>
-              <input type="text" class="bs-input-text" readonly />
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="ROIAfterMaturity">ROI After Maturity</label>
+                  <select class="bs-select" id="ROIAfterMaturity" name="ROIAfterMaturity">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="MinDaysAfterMaturity">Min. Days</label>
+                  <input type="text" class="bs-input" id="MinDaysAfterMaturity" name="MinDaysAfterMaturity" />
+                </div>
+              </div>
             </div>
-            <div class="behind-scene-item">
-              <label>Modified On</label>
-              <input type="text" class="bs-input-text" readonly />
+          </div>
+
+          <!-- Change Product On Maturity Section -->
+          <div class="form-section" data-section="change-product-maturity">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <input type="checkbox" id="isChangeProductOnMaturity" class="section-checkbox">
+                <i class="bi bi-arrow-repeat"></i>Change Product On Maturity
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Change Product On Maturity" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
             </div>
-            <div class="behind-scene-item">
-              <label>Supervised By</label>
-              <input type="text" class="bs-input-text" readonly />
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="AfterNoOfDays">After No. Of Days</label>
+                  <input type="text" class="bs-input" id="AfterNoOfDays" name="AfterNoOfDays" />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="ChangeProductID">Product ID</label>
+                  <div class="input-with-lookup">
+                    <input type="text" class="bs-input" id="ChangeProductID" name="ChangeProductID" />
+                    <button type="button" class="btn-lookup" aria-label="Search Product">
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="behind-scene-item">
-              <label>Supervised On</label>
-              <input type="text" class="bs-input-text" readonly />
+          </div>
+
+          <!-- Premature Closure Allowed Section -->
+          <div class="form-section" data-section="premature-closure">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <input type="checkbox" id="isPrematureClosureApplicable" class="section-checkbox">
+                <i class="bi bi-door-open"></i>Premature Closure Allowed
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Premature Closure" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="MinDaysForInterest">Min. Days For Interest</label>
+                  <input type="text" class="bs-input" id="MinDaysForInterest" name="MinDaysForInterest" />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="PenaltyApplicable">Penalty Applicable</label>
+                  <select class="bs-select" id="PenaltyApplicable" name="PenaltyApplicable">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Delayed Payment Section -->
+          <div class="form-section" data-section="delayed-payment">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <input type="checkbox" id="isDelayedPaymentApplicable" class="section-checkbox">
+                <i class="bi bi-hourglass-split"></i>Delayed Payment
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Delayed Payment" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="PenaltyGraceDays">Penalty Grace Days</label>
+                  <input type="text" class="bs-input" id="PenaltyGraceDays" name="PenaltyGraceDays" />
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="PenaltyRule">Penalty Rule</label>
+                  <select class="bs-select" id="PenaltyRule" name="PenaltyRule">
+                    <option>--Select--</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Behind The Scene Section -->
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell">
+                  <span class="audit-label">Created By</span>
+                  <span class="audit-value" id="CreatedBy" data-field="createdBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified By</span>
+                  <span class="audit-value" id="ModifiedBy" data-field="modifiedBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised By</span>
+                  <span class="audit-value" id="SupervisedBy" data-field="supervisedBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Created On</span>
+                  <span class="audit-value" id="CreatedOn" data-field="createdOn"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified On</span>
+                  <span class="audit-value" id="ModifiedOn" data-field="modifiedOn"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised On</span>
+                  <span class="audit-value" id="SupervisedOn" data-field="supervisedOn"></span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Action Panel -->
-      <div class="action-panel">
+      <div class="action-panel" aria-label="Form actions">
+        <!-- Navigation Groups -->
+        <div class="nav-group">
+          <button type="button" class="btn-nav" aria-label="Previous Product">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <span>Product</span>
+          <button type="button" class="btn-nav" aria-label="Next Product">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- Action Buttons -->
         <div class="action-buttons">
-          <button type="button" class="btn-action" id="viewBtn" data-shell-mode="View">
-            <i class="bi bi-eye me-1"></i>View
+          <button type="button" class="btn-action btn-view" id="viewBtn" data-shell-mode="View">
+            <i class="bi bi-eye"></i>View
           </button>
           <button type="button" class="btn-action" id="addBtn" data-shell-mode="Add">
-            <i class="bi bi-plus-lg me-1"></i>Add
+            <i class="bi bi-plus-lg"></i>Add
           </button>
           <button type="button" class="btn-action" id="editBtn" data-shell-mode="Edit">
-            <i class="bi bi-pencil me-1"></i>Edit
+            <i class="bi bi-pencil-square"></i>Edit
           </button>
-          <button type="button" class="btn-action" id="deleteBtn" data-shell-mode="Delete">
-            <i class="bi bi-trash me-1"></i>Delete
+          <button type="button" class="btn-action btn-save" id="saveBtn" data-submit-action="save">
+            <i class="bi bi-check-lg"></i>Save
           </button>
-          <button type="button" class="btn-action" id="saveBtn" data-submit-action="save">
-            <i class="bi bi-floppy me-1"></i>Save
-          </button>
-          <button type="button" class="btn-action" id="cancelBtn" data-submit-action="cancel">
-            <i class="bi bi-x-circle me-1"></i>Cancel
+          <button type="button" class="btn-action btn-cancel" id="cancelBtn" data-submit-action="cancel">
+            <i class="bi bi-x-lg"></i>Cancel
           </button>
         </div>
       </div>
@@ -567,6 +633,9 @@
         </div>
       </div>
     </div>
+
+    <!-- Message Panel -->
+    <div class="am-message-panel" id="messagePanel" hidden></div>
   </div>
 
   <script src="../../assets/js/config.js"></script>
@@ -576,12 +645,72 @@
   <script>
     console.warn('=== Product FD/RD/SC Script Starting ===');
     
+    // Section toggle functionality
+    document.querySelectorAll('[data-section-toggle]').forEach(header => {
+      header.addEventListener('click', (e) => {
+        // Don't toggle if clicking the checkbox
+        if (e.target.type === 'checkbox') return;
+        
+        const section = header.closest('.form-section');
+        const toggleBtn = header.querySelector('.section-toggle-btn');
+        const isCollapsed = section.classList.toggle('collapsed');
+        
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-expanded', !isCollapsed);
+        }
+      });
+    });
+
+    // Sidebar nav section toggle
+    document.querySelectorAll('.nav-header--card').forEach(header => {
+      header.addEventListener('click', () => {
+        const section = header.closest('.nav-section--card');
+        const arrow = header.querySelector('.nav-arrow--card');
+        const navItems = section.querySelector('.nav-items--card');
+        const isExpanded = section.classList.toggle('expanded');
+        
+        if (arrow) {
+          arrow.setAttribute('aria-expanded', isExpanded);
+          const icon = arrow.querySelector('i');
+          icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-right';
+        }
+        
+        if (navItems) {
+          if (isExpanded) {
+            navItems.removeAttribute('hidden');
+            navItems.classList.add('is-visible');
+          } else {
+            navItems.classList.remove('is-visible');
+            setTimeout(() => navItems.setAttribute('hidden', ''), 300);
+          }
+        }
+      });
+    });
+
+    // Window control actions
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      const action = btn.getAttribute('data-action');
+      btn.addEventListener('click', () => {
+        if (action === 'refresh') {
+          window.location.reload();
+        } else if (action === 'maximize') {
+          const windowEl = document.querySelector('.window');
+          const isMaximized = windowEl.classList.toggle('maximized');
+          const icon = btn.querySelector('i');
+          icon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+          btn.title = isMaximized ? 'Restore' : 'Maximize';
+        } else if (action === 'close') {
+          window.close();
+        }
+      });
+    });
+    
     // Wait for DOM to be fully loaded
     function initializeForm() {
       console.warn('[FD/RD/SC] DOM ready, initializing...');
       
       // Setup sidebar clicks
-      const sidebarItems = document.querySelectorAll('.sidebar-item[data-child-form]');
+      const sidebarItems = document.querySelectorAll('.sidebar-item--enhanced[data-child-form]');
       console.warn('[FD/RD/SC] Found sidebar items:', sidebarItems.length);
       
       sidebarItems.forEach((item, index) => {
@@ -592,6 +721,11 @@
           e.preventDefault();
           e.stopPropagation();
           console.warn('[FD/RD/SC] *** CLICK EVENT FIRED ***', formKey);
+          
+          // Remove active from all items, add to clicked
+          sidebarItems.forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          
           handleDataEntryClick(formKey);
         });
       });
@@ -674,6 +808,20 @@
           console.error('[FD/RD/SC] Error sending postMessage:', error);
         }
       }, 500);
+    }
+    
+    // Sidebar toggle (hamburger menu)
+    const sidebarToggle = document.querySelector('.sidebar-toggle');
+    const sidebar = document.querySelector('.sidebar');
+    
+    if (sidebarToggle && sidebar) {
+      sidebarToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isCollapsed = sidebar.classList.toggle('collapsed');
+        sidebarToggle.setAttribute('aria-expanded', !isCollapsed);
+        const icon = sidebarToggle.querySelector('i');
+        icon.className = isCollapsed ? 'bi bi-list' : 'bi bi-x-lg';
+      });
     }
     
     // Initialize when DOM is ready
