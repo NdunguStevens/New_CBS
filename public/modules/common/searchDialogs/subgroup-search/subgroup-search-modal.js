@@ -152,9 +152,9 @@
     }
     if (searchDescription) {
       if (descriptionOp === 'Exact') {
-        conditions.push(`Description='${searchDescription}'`);
+        conditions.push(`subgroupname='${searchDescription}'`);
       } else {
-        conditions.push(`Description LIKE '%${searchDescription}%'`);
+        conditions.push(`subgroupname LIKE '%${searchDescription}%'`);
       }
     }
     const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : '';
