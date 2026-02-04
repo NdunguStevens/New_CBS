@@ -244,6 +244,146 @@
   window.ProductMaintenanceTreasuryUi = { uiAlert, uiConfirm };
 
   // =========================================================================
+  // CUSTOMER RESTRICTION CHECKBOX LIST (Multi-select dropdown)
+  // =========================================================================
+  /**
+   * Render checkbox list for Customer Restriction multi-select dropdown
+   * @param {HTMLElement} container - The container element to populate
+   * @param {Array} options - Array of {value, label} objects
+   */
+  function renderCustomerRestrictionCheckboxList(container, options) {
+    if (!container || !Array.isArray(options)) return;
+    
+    container.innerHTML = options
+      .map(opt => {
+        const value = opt.value || "";
+        const label = opt.label || value;
+        const id = `cr-${value.replace(/[^a-zA-Z0-9]/g, "")}`;
+        
+        return `
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" value="${value}" id="${id}" data-label="${label}">
+            <label class="form-check-label" for="${id}">
+              ${label}
+            </label>
+          </div>`;
+      })
+      .join("");
+    
+    // Setup dropdown behavior
+    const input = qs("#CustomerRestrictionInput");
+    const wrapper = qs("#CustomerRestrictionWrapper");
+    
+    if (input && wrapper) {
+      // Toggle dropdown on input click
+      input.addEventListener("click", (e) => {
+        e.stopPropagation();
+        container.classList.toggle("d-none");
+      });
+      
+      // Update display when checkboxes change
+      container.addEventListener("change", (e) => {
+        if (e.target.type === "checkbox") {
+          updateCustomerRestrictionDisplay();
+        }
+      });
+      
+      // Close dropdown when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!wrapper.contains(e.target)) {
+          container.classList.add("d-none");
+        }
+      });
+    }
+    
+    console.log("[ProductMaintenanceTreasury] ✅ Customer Restriction checkbox list rendered with", options.length, "items");
+  }
+
+  /**
+   * Update the Customer Restriction input display with selected values
+   */
+  function updateCustomerRestrictionDisplay() {
+    const container = qs("#CustomerRestriction");
+    const input = qs("#CustomerRestrictionInput");
+    if (!container || !input) return;
+    
+    const checked = Array.from(container.querySelectorAll('input[type="checkbox"]:checked'))
+      .map(cb => cb.getAttribute("data-label") || cb.value);
+    
+    input.value = checked.length > 0 ? checked.join(", ") : "";
+    input.placeholder = checked.length > 0 ? "" : "Select customer restrictions...";
+  }
+
+  /**
+   * Set customer restriction checkboxes based on values array
+   * @param {Array} values - Array of CustomerRestrictionID values to check
+   */
+  function setCustomerRestrictionCheckboxes(values) {
+    const crEl = qs("#CustomerRestriction");
+    if (!crEl) return;
+    
+    // Uncheck all first
+    Array.from(crEl.querySelectorAll('input[type="checkbox"]')).forEach(cb => cb.checked = false);
+    
+    // Check matching values
+    if (Array.isArray(values) && values.length > 0) {
+      values.forEach(val => {
+        const checkbox = crEl.querySelector(`input[type="checkbox"][value="${val}"]`);
+        if (checkbox) checkbox.checked = true;
+      });
+    }
+    
+    // Update display
+    updateCustomerRestrictionDisplay();
+  }
+
+  /**
+   * Load Customer Restriction options from LookupService.getClientTypes()
+   */
+  async function loadCustomerRestrictionOptions() {
+    const container = qs("#CustomerRestriction");
+    if (!container) {
+      console.warn("[ProductMaintenanceTreasury] Customer Restriction container not found");
+      return;
+    }
+    
+    // Skip if already populated
+    if (container.children.length > 0) {
+      console.log("[ProductMaintenanceTreasury] Customer Restriction already populated");
+      return;
+    }
+    
+    const LookupService = window.LookupService;
+    if (LookupService?.getClientTypes) {
+      try {
+        console.log("[ProductMaintenanceTreasury] Loading Customer Restriction from LookupService.getClientTypes()...");
+        const opts = await LookupService.getClientTypes();
+        if (opts && opts.length > 0) {
+          renderCustomerRestrictionCheckboxList(container, opts);
+          return;
+        }
+      } catch (error) {
+        console.error("[ProductMaintenanceTreasury] Error loading Customer Restriction from LookupService:", error);
+      }
+    }
+    
+    // Fallback: try system codes
+    if (LookupService?.getSystemCodeOptions) {
+      try {
+        const opts = await LookupService.getSystemCodeOptions("CustomerRestrictionID");
+        if (opts && opts.length > 0) {
+          renderCustomerRestrictionCheckboxList(container, opts);
+          return;
+        }
+      } catch (error) {
+        console.warn("[ProductMaintenanceTreasury] Fallback Customer Restriction load failed:", error);
+      }
+    }
+    
+    console.warn("[ProductMaintenanceTreasury] Could not load Customer Restriction options");
+  }
+
+  // =========================================================================
   // LOAD PRODUCT TREASURY COMBO DATA ON PAGE LOAD
   // =========================================================================
   function formatRequestTime(d = new Date()) {
@@ -411,13 +551,13 @@
       ? data.Details01[0] 
       : {};
 
-    // Customer Restriction is in Details02 array
-    const customerRestriction = Array.isArray(data.Details02) && data.Details02.length > 0
-      ? data.Details02[0]?.CustomerRestrictionID || ""
-      : "";
+    // Customer Restriction is in Details02 array - extract all CustomerRestrictionID values
+    const customerRestrictionValues = Array.isArray(data.Details02)
+      ? data.Details02.map((row) => row?.CustomerRestrictionID).filter(Boolean)
+      : [];
 
     console.log("[ProductMaintenanceTreasury] Product from Details01:", product);
-    console.log("[ProductMaintenanceTreasury] Customer Restriction from Details02:", customerRestriction);
+    console.log("[ProductMaintenanceTreasury] Customer Restriction values from Details02:", customerRestrictionValues);
 
     // Product Search Section
     setFieldValue("#Product", product.ProductID || "");
@@ -427,7 +567,9 @@
     setFieldValue("#ProductCategory", product.ProductCategoryID || "");
     setFieldValue("#TreasuryProductType", product.ProductSubTypeID || "");
     setFieldValue("#AccountClassId", product.ProductClassID || "");
-    setFieldValue("#CustomerRestriction", customerRestriction);
+    
+    // Customer Restriction: check checkboxes based on Details02 array
+    setCustomerRestrictionCheckboxes(customerRestrictionValues);
     setFieldValue("#ValidFrom", formatDateForDisplay(product.ValidFrom || ""));
     setFieldValue("#ValidTo", formatDateForDisplay(product.ValidTo || ""));
     setFieldValue("#Description", product.Description || "");
@@ -537,6 +679,17 @@
       el.checked = false;
     });
 
+    // Clear Customer Restriction checkboxes and display
+    const crEl = qs("#CustomerRestriction");
+    if (crEl) {
+      Array.from(crEl.querySelectorAll('input[type="checkbox"]')).forEach(cb => cb.checked = false);
+    }
+    const crInput = qs("#CustomerRestrictionInput");
+    if (crInput) {
+      crInput.value = "";
+      crInput.placeholder = "Select customer restrictions...";
+    }
+
     state.updateCount = 0;
     state.loadedProductId = "";
     state.isNewProduct = false;
@@ -551,11 +704,13 @@
     // Details02 - Treasury Product Type (SubCodeID, Description)
     // Details03 - Tax Rule (SubCodeID, Description)
 
-    // Populate Account Class ID dropdown from Details
+    // Populate Account Class ID dropdown from customCodesLookupService using TreasuryAccountClassID
     const accountClassSelect = qs("#AccountClassId");
-    if (accountClassSelect && data.Details) {
-      populateSelect(accountClassSelect, data.Details, ["SubCodeID", "ID"], ["Description", "Name"]);
-      console.log("[ProductMaintenanceTreasury] ✅ Account Class ID dropdown populated with", data.Details.length, "items");
+    if (accountClassSelect) {
+      // Call async but don't block other dropdowns
+      loadAccountClassFromCustomCodes(accountClassSelect).catch(err => {
+        console.error("[ProductMaintenanceTreasury] Account Class ID load error:", err);
+      });
     }
 
     // Populate Treasury Product Type dropdown from Details02
@@ -565,11 +720,13 @@
       console.log("[ProductMaintenanceTreasury] ✅ Treasury Product Type dropdown populated with", data.Details02.length, "items");
     }
 
-    // Populate Accounting Rule dropdown from Details01
+    // Populate Accounting Rule dropdown from customCodesLookupService using TreasuryAccountRuleID
     const accountingRuleSelect = qs("#AccountingRule");
-    if (accountingRuleSelect && data.Details01) {
-      populateSelect(accountingRuleSelect, data.Details01, ["ID", "SubCodeID"], ["Description", "Name"]);
-      console.log("[ProductMaintenanceTreasury] ✅ Accounting Rule dropdown populated with", data.Details01.length, "items");
+    if (accountingRuleSelect) {
+      // Call async but don't block other dropdowns
+      loadAccountingRuleFromCustomCodes(accountingRuleSelect).catch(err => {
+        console.error("[ProductMaintenanceTreasury] Accounting Rule load error:", err);
+      });
     }
 
     // Populate Credit Tax Rule dropdown from Details03
@@ -598,11 +755,8 @@
       }
     }
 
-    // Populate Customer Restriction dropdown if available
-    const customerRestrictionSelect = qs("#CustomerRestriction");
-    if (customerRestrictionSelect && data.CustomerRestriction) {
-      populateSelect(customerRestrictionSelect, data.CustomerRestriction, ["RestrictionID", "ID", "SubCodeID"], ["RestrictionName", "Description", "Name"]);
-    }
+    // Customer Restriction - load as checkbox list (loaded via loadCustomerRestrictionOptions)
+    // No longer populate as a select dropdown
   }
 
   /**
@@ -640,6 +794,98 @@
     }
 
     console.warn("[ProductMaintenanceTreasury] Could not load Product Category options");
+  }
+
+  /**
+   * Load Accounting Rule dropdown from customCodesLookupService using TreasuryAccountRuleID
+   * Uses stored procedure: dbo.p_v1_GetCustomDropDownCodes
+   */
+  async function loadAccountingRuleFromCustomCodes(selectElement) {
+    if (!selectElement) {
+      console.warn("[ProductMaintenanceTreasury] Accounting Rule select element not found");
+      return;
+    }
+
+    console.log("[ProductMaintenanceTreasury] Loading Accounting Rule from customCodesLookupService...");
+
+    const CustomCodesLookupService = window.customCodesLookupService || window.CustomCodesLookupService;
+    console.log("[ProductMaintenanceTreasury] customCodesLookupService available:", !!CustomCodesLookupService);
+    
+    if (!CustomCodesLookupService) {
+      console.warn("[ProductMaintenanceTreasury] customCodesLookupService not available for Accounting Rule");
+      return;
+    }
+
+    try {
+      // Use getCustomCodeOptions with TreasuryAccountRuleID
+      console.log("[ProductMaintenanceTreasury] Calling getCustomCodeOptions('TreasuryAccountRuleID')...");
+      const options = await CustomCodesLookupService.getCustomCodeOptions("TreasuryAccountRuleID");
+      console.log("[ProductMaintenanceTreasury] Accounting Rule API response:", options);
+      
+      if (options && options.length > 0) {
+        // Map to {value, text} format expected by setSelectOptions
+        const mappedOpts = options.map(opt => ({
+          value: opt.value || "",
+          text: opt.label || opt.value || ""
+        }));
+        console.log("[ProductMaintenanceTreasury] Mapped Accounting Rule options:", mappedOpts);
+        setSelectOptions(selectElement, mappedOpts);
+        console.log("[ProductMaintenanceTreasury] ✅ Accounting Rule dropdown populated from customCodesLookupService with", mappedOpts.length, "items");
+        return;
+      } else {
+        console.warn("[ProductMaintenanceTreasury] No options returned from customCodesLookupService for TreasuryAccountRuleID");
+      }
+    } catch (error) {
+      console.error("[ProductMaintenanceTreasury] Failed to load Accounting Rule from customCodesLookupService:", error);
+    }
+
+    console.warn("[ProductMaintenanceTreasury] Could not load Accounting Rule options");
+  }
+
+  /**
+   * Load Account Class ID dropdown from customCodesLookupService using TreasuryAccountClassID
+   * Uses stored procedure: dbo.p_v1_GetCustomDropDownCodes
+   */
+  async function loadAccountClassFromCustomCodes(selectElement) {
+    if (!selectElement) {
+      console.warn("[ProductMaintenanceTreasury] Account Class ID select element not found");
+      return;
+    }
+
+    console.log("[ProductMaintenanceTreasury] Loading Account Class ID from customCodesLookupService...");
+
+    const CustomCodesLookupService = window.customCodesLookupService || window.CustomCodesLookupService;
+    console.log("[ProductMaintenanceTreasury] customCodesLookupService available:", !!CustomCodesLookupService);
+    
+    if (!CustomCodesLookupService) {
+      console.warn("[ProductMaintenanceTreasury] customCodesLookupService not available for Account Class ID");
+      return;
+    }
+
+    try {
+      // Use getCustomCodeOptions with TreasuryAccountClassID
+      console.log("[ProductMaintenanceTreasury] Calling getCustomCodeOptions('TreasuryAccountClassID')...");
+      const options = await CustomCodesLookupService.getCustomCodeOptions("TreasuryAccountClassID");
+      console.log("[ProductMaintenanceTreasury] Account Class ID API response:", options);
+      
+      if (options && options.length > 0) {
+        // Map to {value, text} format expected by setSelectOptions
+        const mappedOpts = options.map(opt => ({
+          value: opt.value || "",
+          text: opt.label || opt.value || ""
+        }));
+        console.log("[ProductMaintenanceTreasury] Mapped Account Class ID options:", mappedOpts);
+        setSelectOptions(selectElement, mappedOpts);
+        console.log("[ProductMaintenanceTreasury] ✅ Account Class ID dropdown populated from customCodesLookupService with", mappedOpts.length, "items");
+        return;
+      } else {
+        console.warn("[ProductMaintenanceTreasury] No options returned from customCodesLookupService for TreasuryAccountClassID");
+      }
+    } catch (error) {
+      console.error("[ProductMaintenanceTreasury] Failed to load Account Class ID from customCodesLookupService:", error);
+    }
+
+    console.warn("[ProductMaintenanceTreasury] Could not load Account Class ID options");
   }
 
   /**
@@ -813,11 +1059,17 @@
         return;
       }
 
-      // Keep search/filter fields enabled in View mode (Product ID, Currency, Treasury Product Type)
-      const searchFilterIds = ["#Product", "#Currency", "#TreasuryProductType"];
+      // Keep search/filter fields enabled in View mode (Product ID, Currency)
+      const searchFilterIds = ["#Product", "#Currency"];
       const isSearchFilter = searchFilterIds.some(id => el.matches(id));
       if (isSearchFilter) {
         el.disabled = false;
+        return;
+      }
+
+      // Treasury Product Type: only enabled in View mode (for filtering records)
+      if (el.matches("#TreasuryProductType")) {
+        el.disabled = isEditable; // disabled in Add/Edit, enabled in View
         return;
       }
 
@@ -841,7 +1093,7 @@
     const deleteBtn = qs('[data-pmt-action="delete"]');
     
     if (saveBtn) saveBtn.disabled = !isEditable;
-    if (cancelBtn) cancelBtn.disabled = !isEditable;
+    if (cancelBtn) cancelBtn.disabled = false; // Cancel always enabled to clear the page
     
     // Delete button: enabled in View or Update mode when a product is loaded
     if (deleteBtn) {
@@ -863,13 +1115,18 @@
           loadProductTreasury();
         }
 
-        // When Add button is clicked, clear the form for new entry (but keep Product ID)
+        // When Add button is clicked, clear the form for new entry (but keep Product ID and Treasury Product Type)
         if (mode === MODES.ADD) {
           const productId = (qs("#Product")?.value || "").trim();
+          const treasuryProductType = (qs("#TreasuryProductType")?.value || "").trim();
           clearForm();
           // Restore Product ID if user had entered one
           if (productId) {
             setFieldValue("#Product", productId);
+          }
+          // Restore Treasury Product Type that was selected during View
+          if (treasuryProductType) {
+            setFieldValue("#TreasuryProductType", treasuryProductType);
           }
           state.isNewProduct = true;
           setToast("Ready to add new product. Fill in the details and click Save.", "info");
@@ -962,9 +1219,14 @@
       });
       
       if (confirmed) {
-        setToast("Changes cancelled.", "info");
+        setToast("Page cleared.", "info");
         clearForm();
+        // Also clear the Product ID field
+        const productField = qs("#Product");
+        if (productField) productField.value = "";
         state.isNewProduct = false;
+        state.loadedProductId = "";
+        state.updateCount = 0;
         setMode(MODES.VIEW);
       }
     });
@@ -1034,6 +1296,15 @@
     const productId = (qs("#Product")?.value || "").trim();
     if (!productId) {
       await uiAlert('Please enter a Product ID before saving.', { title: "Product ID Required", variant: "warning" });
+      return;
+    }
+
+    const description = (qs("#Description")?.value || "").trim();
+    if (!description) {
+      console.log("[ProductMaintenanceTreasury] Description validation failed - showing popup");
+      setToast('Description is required.', 'warning');
+      await uiAlert('Description is a mandatory field. Please enter a description before saving.', { title: "Description Required", variant: "warning" });
+      qs("#Description")?.focus();
       return;
     }
 
@@ -1182,11 +1453,15 @@
     const getVal = (sel) => (qs(sel)?.value || "").trim();
     const getChecked = (sel) => qs(sel)?.checked ? 1 : 0;
 
+    // ProductTypeID is same as ProductSubTypeID (Treasury Product Type)
+    const productSubTypeId = getVal("#TreasuryProductType");
+
     return {
       // Product Details
+      ProductID: (qs("#Product")?.value || "").trim(),
       Description: getVal("#Description"),
-      ProductTypeID: "", // Treasury product type ID (system-generated, leave empty)
-      ProductSubTypeID: getVal("#TreasuryProductType"),
+      ProductTypeID: productSubTypeId, // Same as ProductSubTypeID
+      ProductSubTypeID: productSubTypeId,
       ProductCategoryID: getVal("#ProductCategory"),
       ProductClassID: getVal("#AccountClassId"),
       CurrencyID: getVal("#Currency"),
@@ -1246,14 +1521,31 @@
   }
 
   /**
-   * Build Customer Restriction XML (placeholder - implement as needed)
+   * Build Customer Restriction XML from checked checkboxes
+   * Match SP expectation:
+   * @p28 = convert(xml, N'<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>')
    */
   function buildCustomerRestrictionXml() {
-    const restrictionVal = (qs("#CustomerRestriction")?.value || "").trim();
-    if (!restrictionVal) return "";
+    const crEl = qs("#CustomerRestriction");
+    if (!crEl) {
+      return "<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>";
+    }
     
-    // Simple XML wrapper - adjust based on actual requirements
-    return `<CustomerRestrictions><Restriction>${restrictionVal}</Restriction></CustomerRestrictions>`;
+    // Get checked checkboxes
+    const checkedBoxes = Array.from(crEl.querySelectorAll('input[type="checkbox"]:checked'))
+      .map(cb => cb.value)
+      .filter(v => v); // Remove empty values
+    
+    if (checkedBoxes.length === 0) {
+      return "<dt_ProductRestrictions><CustomerRestrictionID>M</CustomerRestrictionID></dt_ProductRestrictions>";
+    }
+    
+    // Build XML with multiple CustomerRestrictionID elements
+    const xmlRows = checkedBoxes
+      .map(id => `<dt_ProductRestrictions><CustomerRestrictionID>${id}</CustomerRestrictionID></dt_ProductRestrictions>`)
+      .join("");
+    
+    return xmlRows;
   }
 
   // =========================================================================
@@ -1460,6 +1752,72 @@
     }
   }
 
+  // =========================================================================
+  // DATE PICKER INITIALIZATION (Flatpickr)
+  // =========================================================================
+  function initDatePickers() {
+    if (typeof flatpickr === 'undefined') {
+      console.warn("[ProductMaintenanceTreasury] Flatpickr not loaded - date pickers will not be available");
+      return;
+    }
+
+    const dateConfig = {
+      dateFormat: "d/M/Y", // DD/MMM/YYYY format (e.g., 01/Jan/2026)
+      allowInput: true,
+      altInput: false,
+      clickOpens: true,
+      disableMobile: true, // Use flatpickr on mobile too for consistent UX
+      monthSelectorType: "dropdown",
+      yearSelectorType: "dropdown",
+      // Custom month names for the format
+      locale: {
+        months: {
+          shorthand: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+          longhand: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+        }
+      }
+    };
+
+    // Initialize Valid From datepicker
+    const validFromInput = qs("#ValidFrom");
+    if (validFromInput) {
+      const validFromPicker = flatpickr(validFromInput, {
+        ...dateConfig,
+        onChange: function(selectedDates, dateStr, instance) {
+          console.log("[ProductMaintenanceTreasury] Valid From changed:", dateStr);
+        }
+      });
+      // Store reference for later access
+      validFromInput._flatpickr = validFromPicker;
+    }
+
+    // Initialize Valid To datepicker
+    const validToInput = qs("#ValidTo");
+    if (validToInput) {
+      const validToPicker = flatpickr(validToInput, {
+        ...dateConfig,
+        onChange: function(selectedDates, dateStr, instance) {
+          console.log("[ProductMaintenanceTreasury] Valid To changed:", dateStr);
+        }
+      });
+      // Store reference for later access
+      validToInput._flatpickr = validToPicker;
+    }
+
+    // Wire up calendar icon buttons
+    qsa('[data-toggle-datepicker]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-datepicker');
+        const targetInput = qs(`#${targetId}`);
+        if (targetInput && targetInput._flatpickr) {
+          targetInput._flatpickr.toggle();
+        }
+      });
+    });
+
+    console.log("[ProductMaintenanceTreasury] ✅ Date pickers initialized");
+  }
+
   window.addEventListener("load", () => {
     wireNavSections();
     wireSidebarToggle();
@@ -1471,6 +1829,9 @@
     bindActions();
     renderRecent();
     setMode(MODES.VIEW);
+
+    // Initialize date pickers for Valid From and Valid To fields
+    initDatePickers();
 
     // Load product treasury combo data on page load to activate View functionality
     loadProductTreasuryCombo();
@@ -1540,35 +1901,20 @@
       }
     }
 
-    // Load Account Class ID if empty
+    // Load Account Class ID if empty - use customCodesLookupService with TreasuryAccountClassID
     const accountClassEl = qs("#AccountClassId");
     if (isPlaceholderOnly(accountClassEl)) {
-      const opts = await loadCodes(["ProductClassID", "AccountClassID", "AccountClassId", "AccountingClassID"]);
-      if (opts.length > 0) {
-        setSelectOptions(accountClassEl, opts);
-        console.log("[ProductMaintenanceTreasury] ✅ Account Class ID loaded from LookupService with", opts.length, "items");
-      }
+      await loadAccountClassFromCustomCodes(accountClassEl);
     }
 
-    // Load Accounting Rule if empty
+    // Load Accounting Rule if empty - use customCodesLookupService with TreasuryAccountRuleID
     const accountingRuleEl = qs("#AccountingRule");
     if (isPlaceholderOnly(accountingRuleEl)) {
-      const opts = await loadCodes(["AccountingRuleID", "AccountingRule", "AcRuleID"]);
-      if (opts.length > 0) {
-        setSelectOptions(accountingRuleEl, opts);
-        console.log("[ProductMaintenanceTreasury] ✅ Accounting Rule loaded from LookupService with", opts.length, "items");
-      }
+      await loadAccountingRuleFromCustomCodes(accountingRuleEl);
     }
 
-    // Load Customer Restriction if empty
-    const customerRestrictionEl = qs("#CustomerRestriction");
-    if (isPlaceholderOnly(customerRestrictionEl)) {
-      const opts = await loadCodes(["CustomerRestrictionID", "CustomerRestriction", "ClientTypeID"]);
-      if (opts.length > 0) {
-        setSelectOptions(customerRestrictionEl, opts);
-        console.log("[ProductMaintenanceTreasury] ✅ Customer Restriction loaded from LookupService with", opts.length, "items");
-      }
-    }
+    // Load Customer Restriction checkboxes using LookupService.getClientTypes()
+    await loadCustomerRestrictionOptions();
 
     // Load Day Count Basis for Credit Interest
     const creditDayCountEl = qs("#CreditDayCountBasis");
