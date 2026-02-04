@@ -2166,11 +2166,21 @@
       // View button: disabled in Add mode (to prevent leaving unsaved new record)
       if (viewBtn) viewBtn.disabled = this.state.pageFunction === "Add";
 
-      // New button: enabled only in View mode (to start fresh entry)
-      if (newBtn) newBtn.disabled = this.state.pageFunction !== "View";
+      // New button: disabled when client data is loaded, or when in Update mode
+      // (once you load a client or are editing, you can't start a fresh one without clearing first)
+      if (newBtn) newBtn.disabled = this.state.clientDataLoaded || this.state.pageFunction === "Update";
 
       // Edit button: enabled only when client data is loaded and in View mode
       if (editBtn) editBtn.disabled = !this.state.clientDataLoaded || this.state.pageFunction !== "View";
+
+      // Client ID input and lookup buttons: disabled in Add mode
+      const clientIdInput = this.form.elements.ClientID;
+      const clientLookupBtn = document.querySelector('[data-client-search]');
+      const appLookupBtn = document.querySelector('[data-application-search]');
+      const isAddMode = this.state.pageFunction === "Add";
+      if (clientIdInput) clientIdInput.disabled = isAddMode;
+      if (clientLookupBtn) clientLookupBtn.disabled = isAddMode;
+      if (appLookupBtn) appLookupBtn.disabled = isAddMode;
 
       // Record navigation buttons: enabled only when client data is loaded AND not a pipeline application
       // (pipeline apps don't have a real ClientID for navigation)
@@ -5262,7 +5272,7 @@
             LanguageID: this.form.elements.LanguageID?.value || "",
             RecommendedBy: this.form.elements.RecommendedBy?.value || "",
             KnowFrom: this.form.elements.KnowFrom?.value || "",
-            RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || (this.form.elements.RelationshipManager?.length ? this.form.elements.RelationshipManager[0]?.value : this.form.elements.RelationshipManager?.value) || "",
+            RelationshipManagerID: (isCorporate ? this.form.querySelector('#corpRelationshipManager')?.value : this.form.querySelector('#relationshipManager')?.value) || "",
             IdentificationTypeID: this.form.querySelector('#idType')?.value || "",
             AMLStatusID: this.form.elements.AMLStatusID?.value || ""
           }
@@ -5328,17 +5338,18 @@
             PassportIssuedCityID: "",
             PassportExpiryDate: this.form.elements.IDExpiryDate?.value || "",
             MaritalStatusID: this.form.elements.MaritalStatus?.value || "",
+            MotherName: this.form.elements.MotherName?.value || "",
             SpouseID: "",
             NextOfKinID: "",
             NumberOfHouseMembers: String(readNumber(this.form.elements.NumberOfHouseMembers?.value, 0)),
             NumberOfChildren: String(readNumber(this.form.elements.NumberOfChildren?.value, 0)),
             NumberOfDependents: String(readNumber(this.form.elements.NumberOfDependents?.value, 0)),
             IsSalaried: isSalaried ? "1" : "0",
-            OccupationID: this.form.elements.Occupation?.value || "",
-            DesignationID: this.form.elements.Designation?.value || "",
-            CompanyTypeID: this.form.elements.CompanyType?.value || "",
-            EmployerName: this.form.elements.EmploymentCompanyName?.value || "",
-            EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
+            OccupationID: this.form.querySelector('#Occupation')?.value || "",
+            DesignationID: this.form.querySelector('#Designation')?.value || "",
+            CompanyTypeID: this.form.querySelector('#CompanyType')?.value || "",
+            EmployerName: this.form.querySelector('#EmploymentCompanyName')?.value || "",
+            EmployerCode: this.form.querySelector('#EmploymentCompanyCode')?.value || "",
             WorkingSince: this.form.elements.WorkingSince?.value || "",
             Salary: String(readNumber(this.form.elements.MonthlyIncome?.value, 0)),
             FamilyIncome: String(readNumber(this.form.elements.FamilyIncome?.value, 0)),
@@ -5382,7 +5393,7 @@
             UpdateCount: this.form.elements.UpdateCount?.value || "0",
             ClientClassID: "",
             BaseID: "",
-            RelationshipManagerID: this.form.elements.RelationshipManagerID?.value || (this.form.elements.RelationshipManager?.length ? this.form.elements.RelationshipManager[0]?.value : this.form.elements.RelationshipManager?.value) || "",
+            RelationshipManagerID: (isCorporate ? this.form.querySelector('#corpRelationshipManager')?.value : this.form.querySelector('#relationshipManager')?.value) || "",
             Region: "",
             Street: "",
             KRAPin: "",
@@ -5418,17 +5429,18 @@
             PassportIssuedCityID: "",
             PassportExpiryDate: this.form.elements.IDExpiryDate?.value || "",
             MaritalStatusID: this.form.elements.MaritalStatus?.value || "",
+            MotherName: this.form.elements.MotherName?.value || "",
             SpouseID: "",
             NextOfKinID: "",
             NumberOfHouseMembers: String(readNumber(this.form.elements.NumberOfHouseMembers?.value, 0)),
             NumberOfChildren: String(readNumber(this.form.elements.NumberOfChildren?.value, 0)),
             NumberOfDependents: String(readNumber(this.form.elements.NumberOfDependents?.value, 0)),
             IsSalaried: isSalaried ? "1" : "0",
-            OccupationID: this.form.elements.Occupation?.value || "",
-            DesignationID: this.form.elements.Designation?.value || "",
-            CompanyTypeID: this.form.elements.CompanyType?.value || "",
-            EmployerName: this.form.elements.EmploymentCompanyName?.value || "",
-            EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
+            OccupationID: this.form.querySelector('#Occupation')?.value || "",
+            DesignationID: this.form.querySelector('#Designation')?.value || "",
+            CompanyTypeID: this.form.querySelector('#CompanyType')?.value || "",
+            EmployerName: this.form.querySelector('#EmploymentCompanyName')?.value || "",
+            EmployerCode: this.form.querySelector('#EmploymentCompanyCode')?.value || "",
             WorkingSince: this.form.elements.WorkingSince?.value || "",
             Salary: String(readNumber(this.form.elements.MonthlyIncome?.value, 0)),
             FamilyIncome: String(readNumber(this.form.elements.FamilyIncome?.value, 0)),
@@ -5631,12 +5643,15 @@
           RentExpense: readNumber(this.form.elements.RentExpenses?.value, 0),
           OtherExpenses: readNumber(this.form.elements.OtherExpenses?.value, 0),
           WorkPermitNo: this.form.elements.WorkPermitNo?.value || "",
-          EmployerCode: this.form.elements.EmploymentCompanyCode?.value || "",
+          EmployerCode: this.form.querySelector('#EmploymentCompanyCode')?.value || "",
           AverageMonthlyIncome: monthlyIncome,
           AverageAnnualIncome: annualIncome,
           Occupationdescription: "",
           DesignationDescription: "",
           CompanytypeDescription: "",
+          OccupationID: this.form.querySelector('#Occupation')?.value || "",
+          DesignationID: this.form.querySelector('#Designation')?.value || "",
+          CompanyTypeID: this.form.querySelector('#CompanyType')?.value || "",
           CreatedBy: createdBy,
           CreatedOn: createdOn,
           ModifiedBy: modifiedBy,
@@ -6565,7 +6580,10 @@
       setFormFieldValue(this.form, "OtherExpenses", row.OtherExpenses);
       setFormFieldValue(this.form, "AverageAnnualIncome", row.AverageAnnualIncome);
 
-      // Dropdown IDs are not provided by this proc sample (it provides descriptions), so leave them.
+      // Dropdown IDs for Occupation, Position (Designation), Company Type
+      setFormFieldValue(this.form, "Occupation", row.OccupationID);
+      setFormFieldValue(this.form, "Designation", row.DesignationID);
+      setFormFieldValue(this.form, "CompanyType", row.CompanyTypeID);
     }
 
     applySpecialOffersStepper(details) {

@@ -521,8 +521,8 @@
                           <!-- ROW 6: Mother Name, Blood Group, Can Donate Blood, Opened By -->
                           <div class="form-row four-col">
                             <div class="col">
-                              <label for="motherName">Mother Name</label>
-                              <input type="text" id="motherName" name="MotherName" class="bs-input-text" />
+                              <label class="label-blue" for="motherName">Mother Name</label>
+                              <input type="text" id="motherName" name="MotherName" class="bs-input-text" required />
                             </div>
                             <div class="col">
                               <label for="bloodGroup">Blood Group</label>
@@ -648,23 +648,15 @@
                             </div>
                           </div>
 
-                          <!-- ROW 4: Sector, Sub-Sector, Country of Incorporation -->
+                          <!-- ROW 4: Country of Incorporation -->
                           <div class="form-row four-col">
-                            <div class="col">
-                              <label class="label-blue" for="corpSector">Sector</label>
-                              <select id="corpSector" name="SectorID" class="bs-select" data-lookup="sectors"
-                                data-corporate-field required></select>
-                            </div>
-                            <div class="col">
-                              <label class="label-blue" for="corpSubSector">Sub-Sector</label>
-                              <select id="corpSubSector" name="SubSectorID" class="bs-select" data-lookup="subSectors"
-                                data-corporate-field required></select>
-                            </div>
                             <div class="col">
                               <label for="corpCountryOfIncorporation">Country of Incorporation</label>
                               <select id="corpCountryOfIncorporation" name="CountryOfIncorporation" class="bs-select"
                                 data-lookup="countries" data-corporate-field></select>
                             </div>
+                            <div class="col"></div>
+                            <div class="col"></div>
                             <div class="col"></div>
                           </div>
 
@@ -734,7 +726,7 @@
                             </div>
                             <div class="col">
                               <label class="label-blue" for="corpRelationshipManager">Relationship Manager</label>
-                              <select id="corpRelationshipManager" name="RelationshipManager" class="bs-select"
+                              <select id="corpRelationshipManager" name="RelationshipManagerID" class="bs-select"
                                 data-lookup="relationshipManagers" data-corporate-field required></select>
                             </div>
                             <div class="col">
@@ -1019,7 +1011,7 @@
                               <div class="d-flex align-items-center gap-4 py-2">
                                 <div class="form-check">
                                   <input class="form-check-input" type="radio" name="IsSalaried" id="incomeSalaried"
-                                    value="true" />
+                                    value="true" checked />
                                   <label class="form-check-label fw-semibold" for="incomeSalaried">Salaried</label>
                                 </div>
                                 <div class="form-check">
