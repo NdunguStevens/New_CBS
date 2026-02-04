@@ -1254,6 +1254,8 @@
         loadedClientId: "",
         // Flag to track if we're continuing a pipeline application (no real ClientID yet)
         isPipelineApplication: false,
+        // Track if client type has been selected (required before populating fields in Add mode)
+        clientTypeSelected: false,
         // Track which steps have existing data (for pipeline applications - use UPDATE instead of CREATE)
         existingStepData: {
           basicDetails: false,
@@ -2209,13 +2211,29 @@
     toggleReadOnlyMode() {
       const lockModes = ["View", "Supervise"];
       const shouldLock = lockModes.includes(this.state.pageFunction);
-      // ClientTypeID should always be editable to allow switching client types before loading data
-      const exemptFields = new Set(["ClientID", "ClientTypeID"]);
+      
+      // In Add mode, also lock fields if client type hasn't been selected yet
+      const isAddModeWithoutType = this.state.pageFunction === "Add" && !this.state.clientTypeSelected;
+      
+      // ClientTypeID should always be editable to allow switching client types
+      // ClientGroupID should also remain editable in Add mode
+      const exemptFields = new Set(["ClientID", "ClientTypeID", "ClientGroupID"]);
+      
       // Only toggle input, select, textarea - NOT buttons (so search buttons remain active)
       this.form.querySelectorAll("input:not([type='button']), select, textarea").forEach((field) => {
         if (exemptFields.has(field.name)) return;
+        
+        // Skip collection form fields (Address, Relations, Documents have their own enable/disable logic)
+        if (field.hasAttribute('data-address-field') || 
+            field.hasAttribute('data-relation-field') || 
+            field.hasAttribute('data-document-field')) {
+          return;
+        }
+        
         const key = "prevDisabledMode";
-        if (shouldLock) {
+        const shouldDisable = shouldLock || isAddModeWithoutType;
+        
+        if (shouldDisable) {
           if (!field.disabled) {
             field.dataset[key] = "true";
             field.disabled = true;
@@ -2244,8 +2262,14 @@
 
       const clientTypeField = this.form.elements.ClientTypeID;
       clientTypeField?.addEventListener("change", () => {
+        const hasValue = !!clientTypeField.value;
+        if (hasValue && !this.state.clientTypeSelected) {
+          this.state.clientTypeSelected = true;
+        }
         this.updateScope();
         this.resetProductsAndServices();
+        // Re-sync form state in case we're in Add mode and type was just selected
+        this.syncActionButtons();
       });
 
       // RelationshipManager may have multiple elements (Personal and Corporate steppers)
@@ -2824,6 +2848,7 @@
 
         // Mark that data has been loaded (enables Edit button, record navigation)
         this.state.clientDataLoaded = true;
+        this.state.clientTypeSelected = true; // Client type is known from loaded data
         this.state.loadedClientId = ""; // Pipeline apps don't have a ClientID yet
         this.syncActionButtons();
 
@@ -5046,6 +5071,7 @@
 
         // Client loaded successfully
         this.state.clientDataLoaded = true;
+        this.state.clientTypeSelected = true; // Client type is known from loaded data
         this.state.loadedClientId = clientId;
         this.syncActionButtons();
         this.showInlineMessage(`Client ${clientId} loaded successfully.`, "success");
@@ -7058,6 +7084,7 @@
           if (isAddMode) {
             this.state.pageFunction = "Update";
             this.state.clientDataLoaded = true;
+            this.state.clientTypeSelected = true;
             this.syncActionButtons();
           }
           this.updateSummaryMeta();
@@ -7203,6 +7230,9 @@
       // Reset client data loaded state
       this.state.clientDataLoaded = false;
       this.state.loadedClientId = "";
+      
+      // Reset client type selection state (user must select type again in Add mode)
+      this.state.clientTypeSelected = false;
 
       // Reset existing step data tracking
       this.state.existingStepData = {
