@@ -239,14 +239,14 @@
         const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
         modalInstance.show();
 
-        const idInput = document.getElementById('productSearchId');
-        if (idInput) {
-            setTimeout(() => idInput.focus(), 300);
-        }
         resetProductSearchPanel();
         
         // Automatically perform search to show all products
-        setTimeout(() => performProductSearch(), 100);
+        setTimeout(() => {
+            performProductSearch();
+            const idInput = document.getElementById('productSearchId');
+            if (idInput) idInput.focus();
+        }, 100);
     }
 
     function closeProductSearchPanel() {
@@ -260,18 +260,21 @@
         }
     }
 
+    let selectedProductRow = null;
+
     function resetProductSearchPanel() {
         const form = document.getElementById('productLookupForm');
         const results = document.getElementById('productSearchResults');
-        const empty = document.getElementById('productSearchEmpty');
         const loading = document.getElementById('productSearchLoading');
+        const selectBtn = document.getElementById('productSelectBtn');
+        
         if (form) form.reset();
-        if (results) results.innerHTML = '';
-        if (empty) {
-            empty.style.display = 'block';
-            empty.textContent = 'Enter at least one filter above and click Search to query products.';
+        if (results) {
+            results.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">No results. Click "Search" to find products.</td></tr>`;
         }
         if (loading) loading.classList.add('d-none');
+        if (selectBtn) selectBtn.disabled = true;
+        selectedProductRow = null;
     }
 
     async function performProductSearch(event) {
@@ -283,12 +286,13 @@
         const productName = document.getElementById('productSearchName')?.value?.trim() || '';
 
         const results = document.getElementById('productSearchResults');
-        const empty = document.getElementById('productSearchEmpty');
         const loading = document.getElementById('productSearchLoading');
+        const selectBtn = document.getElementById('productSelectBtn');
 
-        if (empty) empty.style.display = 'none';
         if (loading) loading.classList.remove('d-none');
         if (results) results.innerHTML = '';
+        if (selectBtn) selectBtn.disabled = true;
+        selectedProductRow = null;
 
         try {
             const SearchService = window.SearchService;
@@ -333,9 +337,8 @@
             if (loading) loading.classList.add('d-none');
 
             if (!rows.length) {
-                if (empty) {
-                    empty.style.display = 'block';
-                    empty.textContent = 'No products found matching your search criteria.';
+                if (results) {
+                    results.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4">No products found matching your search criteria.</td></tr>';
                 }
                 return;
             }
@@ -344,42 +347,34 @@
                 results.innerHTML = rows.map((r, idx) => {
                     const pid = r.ProductID || r.productId || '';
                     const desc = r.Description || r.description || r.Name || '';
-                    return `<tr data-result-index="${idx}" style="cursor: pointer;">
+                    return `<tr data-result-index="${idx}" data-product-id="${pid}" data-product-name="${desc}" style="cursor: pointer;">
+                        <td class="text-center">${idx + 1}</td>
                         <td>${pid}</td>
                         <td>${desc}</td>
-                        <td class="text-end">
-                            <button type="button" class="btn btn-sm btn-primary" data-result-index="${idx}">
-                                <i class="bi bi-check-circle me-1"></i>Select
-                            </button>
-                        </td>
                     </tr>`;
                 }).join('');
 
-                // Add click handlers for select buttons
-                results.querySelectorAll('button[data-result-index]').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const idx = Number(btn.getAttribute('data-result-index'));
-                        const row = rows[idx];
-                        const pid = row?.ProductID || row?.productId || '';
-                        const desc = row?.Description || row?.description || row?.Name || '';
-                        
-                        const productField = document.getElementById('Product');
-                        const productNameField = document.getElementById('ProductName');
-                        
-                        if (productField) productField.value = pid;
-                        if (productNameField) productNameField.value = desc;
-                        
-                        closeProductSearchPanel();
-                    });
-                });
-
-                // Add double-click handlers for rows
+                // Add click handlers for rows
                 results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+                    tr.addEventListener('click', () => {
+                        // Remove previous selection
+                        results.querySelectorAll('tr').forEach(row => row.classList.remove('table-active'));
+                        
+                        // Add selection to clicked row
+                        tr.classList.add('table-active');
+                        selectedProductRow = {
+                            productId: tr.getAttribute('data-product-id'),
+                            productName: tr.getAttribute('data-product-name')
+                        };
+                        
+                        // Enable OK button
+                        if (selectBtn) selectBtn.disabled = false;
+                    });
+
+                    // Double-click to select and close
                     tr.addEventListener('dblclick', () => {
-                        const idx = Number(tr.getAttribute('data-result-index'));
-                        const row = rows[idx];
-                        const pid = row?.ProductID || row?.productId || '';
-                        const desc = row?.Description || row?.description || row?.Name || '';
+                        const pid = tr.getAttribute('data-product-id');
+                        const desc = tr.getAttribute('data-product-name');
                         
                         const productField = document.getElementById('Product');
                         const productNameField = document.getElementById('ProductName');
@@ -394,9 +389,8 @@
         } catch (error) {
             console.error('[ProductMaintenanceLoan] Search error:', error);
             if (loading) loading.classList.add('d-none');
-            if (empty) {
-                empty.style.display = 'block';
-                empty.textContent = 'Error performing search. Please try again.';
+            if (results) {
+                results.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-4">Error performing search. Please try again.</td></tr>';
             }
         }
     }
@@ -404,13 +398,24 @@
     function wireProductSearchPanel() {
         const form = document.getElementById('productLookupForm');
         const submitBtn = document.getElementById('productSearchSubmit');
-        const resetBtn = document.getElementById('productSearchReset');
-        const refreshBtn = document.getElementById('productSearchRefresh');
+        const selectBtn = document.getElementById('productSelectBtn');
 
         if (form) form.addEventListener('submit', performProductSearch);
         if (submitBtn) submitBtn.addEventListener('click', performProductSearch);
-        if (resetBtn) resetBtn.addEventListener('click', (e) => { e.preventDefault(); resetProductSearchPanel(); });
-        if (refreshBtn) refreshBtn.addEventListener('click', (e) => { e.preventDefault(); resetProductSearchPanel(); });
+        
+        if (selectBtn) {
+            selectBtn.addEventListener('click', () => {
+                if (selectedProductRow) {
+                    const productField = document.getElementById('Product');
+                    const productNameField = document.getElementById('ProductName');
+                    
+                    if (productField) productField.value = selectedProductRow.productId;
+                    if (productNameField) productNameField.value = selectedProductRow.productName;
+                    
+                    closeProductSearchPanel();
+                }
+            });
+        }
 
         document.addEventListener('keydown', (e) => {
             const modalElement = document.getElementById('productLookupModal');
