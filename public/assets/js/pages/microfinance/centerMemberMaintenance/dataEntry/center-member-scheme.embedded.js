@@ -1,4 +1,17 @@
 (function () {
+			// If running embedded inside the parent (iframe), hide this page's own title bar
+			// so the parent overlay provides the single clean header like Account Maintenance.
+			try {
+				const isEmbedded = window.self !== window.top;
+				if (isEmbedded) {
+					document.documentElement.style.setProperty('--title-bar-height', '0px');
+					const titleBar = document.querySelector('.title-bar');
+					if (titleBar) titleBar.style.display = 'none';
+				}
+			} catch {
+				// ignore
+			}
+
 			const close = () => {
 				// Primary: Send postMessage to parent
 				window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');

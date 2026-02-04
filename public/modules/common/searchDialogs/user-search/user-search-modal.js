@@ -1,156 +1,219 @@
 (function (global) {
-    const btnSearch = document.getElementById('btnSearch');
-    const tableBody = document.getElementById('resultsBody');
-    const searchFields = document.querySelectorAll('.search-field');
+  // DOM Elements
+  const searchBtn = document.getElementById('user-search-btn');
+  const loadingEl = document.getElementById('user-loading');
+  const resultsEl = document.getElementById('user-results');
+  const emptyEl = document.getElementById('user-empty');
+  const criteriaEl = document.getElementById('user-criteria');
 
-    let selectedRow = null;
-    let selectedData = null;
+  let selectedRow = null;
+  let selectedData = null;
 
-    // Load dependencies using ServiceLoader
-    (async () => {
-        const { ServiceLoader } = global;
-        if (!ServiceLoader) return;
-        try {
-            await ServiceLoader.loadCore();
-            await ServiceLoader.loadCommonServices(); // Loads SearchService
-            await ServiceLoader.loadScript('../../../../assets/js/auth/auth.service.js');
-            init();
-        } catch (err) {
-            console.error('Error loading services:', err);
-        }
-    })();
+  // Load dependencies using ServiceLoader
+  (async () => {
+    const { ServiceLoader } = global;
+    if (!ServiceLoader) return;
+    try {
+      await ServiceLoader.loadCore();
+      await ServiceLoader.loadScript('../../../../assets/js/services/shared/lookupService.js');
+      await ServiceLoader.loadScript('../../../../assets/js/auth/auth.service.js');
+      init();
+    } catch (err) {
+      console.error('Error loading services:', err);
+    }
+  })();
 
-    function init() {
-        if (btnSearch) btnSearch.addEventListener('click', onSearch);
+  function init() {
+    // Search button click
+    if (searchBtn) {
+      searchBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        executeSearch();
+      });
+    }
 
-        // Allow Enter key to search
-        searchFields.forEach(field => {
-            field.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') onSearch();
-            });
+    // Enter key to search
+    if (criteriaEl) {
+      criteriaEl.querySelectorAll('input').forEach(input => {
+        input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            executeSearch();
+          }
         });
-
-        // Handle table row clicks for selection and confirmation
-        if (tableBody) {
-            tableBody.addEventListener('click', (e) => {
-                const tr = e.target.closest('tr');
-                if (!tr || !tr.dataset.row) return;
-
-                // Highlight logic
-                if (selectedRow) selectedRow.classList.remove('selected');
-                selectedRow = tr;
-                selectedRow.classList.add('selected');
-
-                selectedData = JSON.parse(tr.dataset.row);
-
-                // Single click selects and confirms (closes dialog)
-                onConfirmSelection();
-            });
-        }
+      });
     }
 
-    async function onSearch() {
-        const conditions = [];
+    // Load all users on init
+    executeSearch();
+  }
 
-        searchFields.forEach(field => {
-            const val = field.value.trim();
-            if (val) {
-                const fieldName = field.dataset.field;
-                const select = field.previousElementSibling;
-                const op = select ? select.value : 'Like';
+  async function executeSearch() {
+    // Show loading state
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (resultsEl) resultsEl.style.display = 'none';
+    if (emptyEl) emptyEl.style.display = 'none';
 
-                if (op === 'Like') {
-                    conditions.push(`${fieldName} LIKE '%${val}%'`);
-                } else if (op === 'Exactly') {
-                    conditions.push(`${fieldName} = '${val}'`);
-                }
-            }
+    // Get search values from inputs
+    const operatorIdInput = criteriaEl?.querySelector('[data-search-field="operatorId"]');
+    const operatorIdMode = criteriaEl?.querySelector('[data-search-mode="operatorId"]');
+
+    const searchOperatorId = operatorIdInput?.value.trim() || '';
+    const operatorIdOp = operatorIdMode?.value || 'Like';
+
+    // Build WhereStmt based on search conditions
+    const conditions = [];
+    if (searchOperatorId) {
+      if (operatorIdOp === 'Exact') {
+        conditions.push(`OperatorID='${searchOperatorId}'`);
+      } else {
+        conditions.push(`OperatorID LIKE '%${searchOperatorId}%'`);
+      }
+    }
+    const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : '';
+
+    // Get Session
+    let operatorId = 'CSADM';
+    let branchId = '0603';
+    try {
+      const session = global.AuthService?.getSession?.();
+      if (session) {
+        operatorId = session.operatorId || operatorId;
+        branchId = session.branchId || branchId;
+      }
+    } catch (e) { }
+
+    const payload = {
+      WhereStmt: whereStmt,
+      OperatorID: operatorId,
+      OurBranchID: '0603',
+      RefID: '',
+      TableID: 'OperatorID',
+      ModuleID: 2315,
+      PrevOrNext: 0,
+      SearchKey: '',
+      LanguageID: 'en',
+      AdvFilterString: 'IsLoginDeleted = 0'
+    };
+
+    try {
+      const result = await global.LookupService.searchOperators(payload);
+
+      if (loadingEl) loadingEl.style.display = 'none';
+
+      if (result.success) {
+        renderResults(result.data);
+      } else {
+        showError(result.message || 'Search failed');
+      }
+    } catch (err) {
+      console.error('User Search Error:', err);
+      showError('Error occurred during search');
+    }
+  }
+
+  function showError(msg) {
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (resultsEl) resultsEl.style.display = 'none';
+    if (emptyEl) {
+      emptyEl.textContent = msg;
+      emptyEl.style.display = 'block';
+    }
+  }
+
+  function renderResults(data) {
+    const rows = Array.isArray(data) ? data : (data.Details || []);
+
+    if (rows.length === 0) {
+      if (emptyEl) emptyEl.style.display = 'block';
+      if (resultsEl) resultsEl.style.display = 'none';
+      return;
+    }
+
+    // Build table HTML
+    let html = `
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Operator ID</th>
+            <th>Client Name</th>
+            <th>Branch ID</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    rows.forEach((row, idx) => {
+      const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
+      html += `
+        <tr data-row="${jsonData}" data-idx="${idx}">
+          <td>${row.OperatorID || row.LoginID || ''}</td>
+          <td>${row.ClientName || ''}</td>
+          <td>${row.OurBranchID || ''}</td>
+        </tr>
+      `;
+    });
+
+    html += '</tbody></table>';
+
+    if (resultsEl) {
+      resultsEl.innerHTML = html;
+      resultsEl.style.display = 'block';
+
+      // Attach row click handlers
+      resultsEl.querySelectorAll('tbody tr').forEach(tr => {
+        tr.addEventListener('click', () => selectResult(tr));
+        tr.addEventListener('dblclick', () => {
+          selectResult(tr);
+          setSelected();
         });
+      });
+    }
+  }
 
-        const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : "";
+  function selectResult(tr) {
+    if (selectedRow) selectedRow.classList.remove('selected');
+    selectedRow = tr;
+    selectedRow.classList.add('selected');
+    selectedData = JSON.parse(tr.dataset.row);
+  }
 
-        // Get Session
-        let operatorId = "CSADM";
-        let branchId = "0603";
-        try {
-            const session = global.AuthService?.getSession?.();
-            if (session) {
-                operatorId = session.operatorId || operatorId;
-                branchId = session.branchId || branchId;
-            }
-        } catch (e) { }
-        console.log("whereStmt:", whereStmt, "OperatorID:", operatorId, "BranchID:", branchId);
+  function setSelected() {
+    if (!selectedData) return;
 
-        const payload = {
-            WhereStmt: whereStmt,
-            OperatorID: operatorId,
-            OurBranchID: '0603',
-            RefID: "",
-            TableID: "OperatorID",
-            ModuleID: 2315,
-            PrevOrNext: 0,
-            SearchKey: "",
-            LanguageID: "en",
-            AdvFilterString: "IsLoginDeleted = 0"
-        };
+    // Send message to parent
+    window.parent.postMessage({
+      type: 'USER_SELECTED',
+      loginId: selectedData.OperatorID || selectedData.LoginID,
+      data: selectedData
+    }, '*');
 
-        console.log('Search Payload:', payload);
+    // Close the modal
+    close();
+  }
 
-        if (tableBody) tableBody.innerHTML = '<tr><td colspan="3" class="text-center">Searching...</td></tr>';
-
-        try {
-            const result = await global.SearchService.searchClients(payload);
-            console.log('Search Result:', result);
-
-            if (result && Array.isArray(result)) {
-                renderResults(result);
-            } else {
-                renderError("Search failed.");
-            }
-        } catch (err) {
-            console.error('Search Error:', err);
-            renderError("Error occurred during search.");
+  function close() {
+    try {
+      // Try to close the Bootstrap modal in the parent
+      const parentModal = window.parent.document.getElementById('searchModal');
+      if (parentModal) {
+        const bsModal = window.parent.bootstrap?.Modal?.getInstance(parentModal);
+        if (bsModal) {
+          bsModal.hide();
+          return;
         }
-    }
-
-    function renderResults(data) {
-        if (!tableBody) return;
-
-        const rows = Array.isArray(data) ? data : (data.Details || []);
-
-        if (rows.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No results found.</td></tr>';
-            return;
+        // Fallback: click close button
+        const closeBtn = parentModal.querySelector('[data-bs-dismiss="modal"]');
+        if (closeBtn) {
+          closeBtn.click();
+          return;
         }
-
-        tableBody.innerHTML = rows.map((row) => {
-            const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
-            return `
-                <tr data-row="${jsonData}">
-                    <td>${row.OperatorID || row.LoginID || ''}</td>
-                    <td>${row.ClientName || ''}</td>
-                    <td>${row.OurBranchID || ''}</td>
-                </tr>
-            `;
-        }).join('');
+      }
+    } catch (e) {
+      console.warn('Could not close parent modal:', e);
     }
-
-    function renderError(msg) {
-        if (tableBody) tableBody.innerHTML = `<tr><td colspan="3" class="text-center" style="color:red">${msg}</td></tr>`;
-    }
-
-    function onConfirmSelection() {
-        if (!selectedData) return;
-
-        // Send message to parent
-        window.parent.postMessage({
-            type: 'USER_SELECTED',
-            loginId: selectedData.OperatorID || selectedData.LoginID,
-            data: selectedData
-        }, '*');
-
-        // Close the dialog
-        window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
-    }
+    // Fallback to postMessage
+    window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+  }
 
 })(window);

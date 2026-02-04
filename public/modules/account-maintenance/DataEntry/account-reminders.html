@@ -17,8 +17,8 @@
       </div>
       <div class="am-header__right" role="toolbar" aria-label="Window controls">
         <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"></button>
+        <button class="am-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
@@ -121,57 +121,50 @@
               <button class="section-toggle-btn" type="button" aria-label="Toggle section"><i class="bi bi-chevron-up"></i></button>
             </div>
             <div class="section-content">
-              <div class="form-row">
-                <div class="col">
-                  <label class="label-blue" for="clientId">Client ID</label>
-                  <div class="d-flex gap-1">
-                    <input id="clientId" type="text" class="bs-input-text form-control" readonly />
-                    <input id="clientName" type="text" class="bs-input-text form-control" readonly />
-                  </div>
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell">
+                  <span class="audit-label">Client ID</span>
+                  <span class="audit-value" id="clientId">-</span>
                 </div>
-                <div class="col">
-                  <label class="label-blue" for="address1">Address 1</label>
-                  <input id="address1" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">Client Name</span>
+                  <span class="audit-value" id="clientName">-</span>
                 </div>
-              </div>
-              <div class="form-row">
-                <div class="col">
-                  <label class="label-blue" for="address2">Address 2</label>
-                  <input id="address2" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">Address 1</span>
+                  <span class="audit-value" id="address1">-</span>
                 </div>
-                <div class="col">
-                  <label class="label-blue" for="city">City</label>
-                  <input id="city" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">Address 2</span>
+                  <span class="audit-value" id="address2">-</span>
                 </div>
-              </div>
-              <div class="form-row">
-                <div class="col">
-                  <label class="label-blue" for="country">Country</label>
-                  <input id="country" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">City</span>
+                  <span class="audit-value" id="city">-</span>
                 </div>
-                <div class="col">
-                  <label class="label-blue" for="phoneHome">Phone (Home)</label>
-                  <input id="phoneHome" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">Country</span>
+                  <span class="audit-value" id="country">-</span>
                 </div>
-              </div>
-              <div class="form-row">
-                <div class="col">
-                  <label class="label-blue" for="phoneWork">Phone (Work)</label>
-                  <input id="phoneWork" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">Phone (Home)</span>
+                  <span class="audit-value" id="phoneHome">-</span>
                 </div>
-                <div class="col">
-                  <label class="label-blue" for="faxNo">Fax No</label>
-                  <input id="faxNo" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">Phone (Work)</span>
+                  <span class="audit-value" id="phoneWork">-</span>
                 </div>
-              </div>
-              <div class="form-row">
-                <div class="col">
-                  <label class="label-blue" for="mobile">Mobile</label>
-                  <input id="mobile" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">Fax No</span>
+                  <span class="audit-value" id="faxNo">-</span>
                 </div>
-                <div class="col">
-                  <label class="label-blue" for="emailId">Email ID</label>
-                  <input id="emailId" type="text" class="bs-input-text form-control" readonly />
+                <div class="audit-cell">
+                  <span class="audit-label">Mobile</span>
+                  <span class="audit-value" id="mobile">-</span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Email ID</span>
+                  <span class="audit-value" id="emailId">-</span>
                 </div>
               </div>
             </div>
@@ -225,7 +218,6 @@
           <button class="btn-action" type="button" data-action="save" title="Save changes"><i class="bi bi-check-lg"></i><span>Save</span></button>
           <button class="btn-action" type="button" data-action="delete" title="Delete reminder"><i class="bi bi-trash3"></i><span>Delete</span></button>
           <button class="btn-action" type="button" data-action="cancel" title="Cancel changes"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
-          <button class="btn-action btn-cancel" type="button" data-action="close" title="Close window"><i class="bi bi-box-arrow-right"></i><span>Close</span></button>
         </div>
       </aside>
     </main>
@@ -245,10 +237,51 @@
   <script src="dataentry-utils.js"></script>
   <script src="account-reminders.js?v=20250128"></script>
   <script>
-function notifyParentFormOpened(){window.parent.postMessage({type:'submoduleOpened',source:'Reminders'},'*');}
-function closeChildForm(){window.parent.postMessage({type:'submoduleClosed'},'*');window.close();}
-function handleWindowAction(action){if(action==='refresh'){location.reload();}else if(action==='maximize'){window.parent.postMessage({type:'toggleSidebarForMaximize'},'*');}else if(action==='close'){closeChildForm();}}
-function initWindowControls(){document.querySelectorAll('[data-action]').forEach(btn=>{const action=btn.getAttribute('data-action');if(['refresh','maximize','close'].includes(action)){btn.addEventListener('click',()=>handleWindowAction(action));}});}
+function notifyParentFormOpened(){window.parent.postMessage({action:'submoduleOpened',source:'Reminders'},'*');}
+function closeChildForm(){
+  console.log('[Window Control] Closing child form');
+  // Send message to parent to close this submodule
+  window.parent.postMessage({action:'submoduleClosed', source:'Reminders'},'*');
+  // Also try to close the window directly
+  setTimeout(() => {
+    try {
+      window.close();
+    } catch(e) {
+      console.log('[Window Control] Could not close window:', e.message);
+    }
+  }, 100);
+}
+function handleWindowAction(action){
+  console.log('[Window Control] Handling action:', action);
+  if(action==='refresh'){
+    console.log('[Window Control] Refreshing page');
+    location.reload();
+  }else if(action==='maximize'){
+    console.log('[Window Control] Toggling maximize');
+    window.parent.postMessage({type:'toggleSidebarForMaximize'},'*');
+  }else if(action==='close'){
+    console.log('[Window Control] Closing form');
+    closeChildForm();
+  }
+}
+function initWindowControls(){
+  console.log('[Window Control] Initializing window controls');
+  const buttons = document.querySelectorAll('[data-action]');
+  console.log('[Window Control] Found buttons:', buttons.length);
+  buttons.forEach(btn=>{
+    const action=btn.getAttribute('data-action');
+    console.log('[Window Control] Processing button with action:', action);
+    if(['refresh','maximize','close'].includes(action)){
+      // Force remove disabled attribute from window control buttons
+      btn.removeAttribute('disabled');
+      btn.addEventListener('click',()=>{
+        console.log('[Window Control] Button clicked:', action);
+        handleWindowAction(action);
+      });
+      console.log('[Window Control] Wired button for action:', action);
+    }
+  });
+}
 
 // DATE PICKER FUNCTIONALITY
 function pickDate(inputId, buttonEl) {

@@ -54,9 +54,9 @@
 }
 
 .am-header__right .am-btn {
-  background: #ffffff;
-  border: 1px solid #e0e0e0;
-  color: #3d6a80;
+  background: rgba(255, 255, 255, 0.15);
+  border: none;
+  color: #fff;
   width: 28px;
   height: 28px;
   padding: 0;
@@ -66,42 +66,72 @@
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  filter: none !important;
-  opacity: 1 !important;
+  flex-shrink: 0;
+  pointer-events: auto;
 }
 
 .am-header__right .am-btn:hover {
-  background: #f5f5f5;
-  border-color: #b0b0b0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Message panel (shared across standardized forms) */
+.am-message-panel {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  background: #fef3c7;
+  border-top: 1px solid #f59e0b;
+  color: #92400e;
+  flex-shrink: 0;
+}
+
+.am-message-panel.show {
+  display: flex;
+}
+
+.am-message-panel.error {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #991b1b;
+}
+
+.am-message-panel.success {
+  background: #d1fae5;
+  border-color: #10b981;
+  color: #065f46;
+}
+
+.am-message-panel.info {
+  background: #dbeafe;
+  border-color: #3b82f6;
+  color: #1e40af;
+}
+
+.am-message-panel.warning {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.am-message-panel i {
+  font-size: 14px;
 }
 
 .am-header__right .am-btn:active {
-  background: #eeeeee;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.35);
   transform: scale(0.95);
 }
 
 .am-header__right .am-btn i {
   font-size: 14px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.am-header__right .am-btn--close {
-  background: #e74c3c;
-  border-color: #c0392b;
-}
-
-.am-header__right .am-btn--close:hover {
-  background: #c0392b;
-  border-color: #a93226;
-}
-
-.am-header__right .am-btn--close:active {
-  background: #a93226;
-}
 
 /* Form Title Bar - Above form card */
 .form-title-bar {
@@ -167,6 +197,7 @@
   display: flex;
   flex-direction: column;
   width: 100%;
+  margin-left:-20px;
 }
 
 .form-card {
@@ -212,7 +243,7 @@
 .bs-textarea {
   width: 100%;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 12px!important;
   resize: vertical;
   font-family: inherit;
 }
@@ -995,8 +1026,7 @@ textarea.form-control {
   --action-panel-width: clamp(110px, 10vw, 150px);
   gap: clamp(6px, 1vw, 12px);
   padding: clamp(4px, 0.8vw, 10px);
-  min-height: calc(100vh - var(--title-bar-height));
-  border-left: 3px solid var(--kairo-primary-color, #2563eb);
+  min-height: calc(100vh - var(--title-bar-height));  
   box-shadow: -2px 0 8px rgba(37, 99, 235, 0.1);
 }
 
@@ -1257,8 +1287,9 @@ textarea.form-control {
 
 .nav-header__content {
   display: flex;
+  justify-content: flex-start;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   flex: 1;
   padding: 10px 14px;
 }
@@ -1266,10 +1297,7 @@ textarea.form-control {
 .nav-header__icon {
   font-size: 16px;
   color: #3b82f6;
-    justify-content: flex-start;
-  gap: 12px;
 }
-
 .nav-label--card {
   font-size: 12px;
   font-weight: 600;
@@ -6989,6 +7017,11 @@ body[data-page="module-dashboard"] .desktop-window {
 
 #productDataEntryModal .modal-body--iframe {
   height: min(72vh, 760px);
+}
+
+/* Collateral > More Details: give the iframe a bit more vertical room within the modal frame */
+#moreDetailsModal .modal-body--iframe {
+  height: min(88vh, 860px);
 }
 
 .modal-body--iframe {
@@ -28735,7 +28768,6 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
 }
 
 /* ============================================================================
-<<<<<<< Updated upstream
    PAGE LOADING OVERLAY
    ============================================================================ */
 
@@ -28773,7 +28805,6 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
     color: #2c3e50;
     text-align: center;
 }
-=======
    GROUP LOAN PROJECTION - ACTION PANEL OVERRIDES
    Ported from Modern Account Maintenance
    ============================================================================ */
@@ -29393,4 +29424,3 @@ body[data-page="group-loan-projection"] .table td {
   color: #2563eb;
 }
 
->>>>>>> Stashed changes
