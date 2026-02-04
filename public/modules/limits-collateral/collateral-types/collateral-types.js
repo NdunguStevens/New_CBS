@@ -57,11 +57,61 @@
 
         // Lookups
         btnSearchType: document.getElementById('btnSearchType'),
-        btnSearchCurrency: document.getElementById('btnSearchCurrency'),
-
-        // UI Helpers
-        toast: document.getElementById('formToast')
+        btnSearchCurrency: document.getElementById('btnSearchCurrency')
     };
+
+    // ============================================================================
+    // COLLAPSIBLE SECTION FUNCTIONALITY
+    // ============================================================================
+    function initCollapsibleSections() {
+        const sectionToggles = document.querySelectorAll('[data-section-toggle]');
+        
+        sectionToggles.forEach(toggle => {
+            toggle.addEventListener('click', function(e) {
+                // Prevent toggle if clicking on input elements inside header
+                if (e.target.closest('input, select, button:not(.section-toggle-btn)')) {
+                    return;
+                }
+                
+                const section = this.closest('.form-section');
+                const content = section.querySelector('[data-section-content]');
+                const toggleBtn = this.querySelector('.section-toggle-btn');
+                const icon = toggleBtn?.querySelector('i');
+                
+                if (!content) return;
+                
+                const isExpanded = toggleBtn?.getAttribute('aria-expanded') === 'true';
+                
+                if (isExpanded) {
+                    // Collapse
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                    content.offsetHeight; // Force reflow
+                    content.style.maxHeight = '0';
+                    content.style.opacity = '0';
+                    content.style.overflow = 'hidden';
+                    toggleBtn?.setAttribute('aria-expanded', 'false');
+                    if (icon) icon.className = 'bi bi-chevron-down';
+                } else {
+                    // Expand
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                    content.style.opacity = '1';
+                    toggleBtn?.setAttribute('aria-expanded', 'true');
+                    if (icon) icon.className = 'bi bi-chevron-up';
+                    
+                    // Remove max-height after transition to allow dynamic content
+                    setTimeout(() => {
+                        content.style.maxHeight = '';
+                        content.style.overflow = '';
+                    }, 300);
+                }
+            });
+        });
+        
+        // Initialize all sections as expanded
+        document.querySelectorAll('[data-section-content]').forEach(content => {
+            content.style.transition = 'max-height 0.3s ease, opacity 0.3s ease';
+        });
+    }
 
     function getEnv() {
         const e = window.Environment || {};
@@ -349,17 +399,71 @@
 
     function formatDT(s) {
         if (!s) return '';
+        // Use GlobalUtils.formatDate if available for consistent date formatting
+        if (window.GlobalUtils && window.GlobalUtils.formatDate) {
+            return window.GlobalUtils.formatDate(s);
+        }
         const d = new Date(s);
         return isNaN(d.getTime()) ? s : d.toLocaleString();
     }
 
+    // ============================================================================
+    // TOAST NOTIFICATION SYSTEM - Matching Client Limit pattern
+    // ============================================================================
+    let toastTimer = null;
+    let toastEl = null;
+
+    function ensureToastElement() {
+        if (toastEl) return toastEl;
+        toastEl = document.getElementById('formToast');
+        if (toastEl) return toastEl;
+        
+        // Create toast element if not exists
+        toastEl = document.createElement('div');
+        toastEl.id = 'formToast';
+        toastEl.className = 'am-message-panel hidden';
+        document.body.appendChild(toastEl);
+        return toastEl;
+    }
+
     function showMessage(msg, type = 'info') {
-        if (!els.toast) return;
-        els.toast.innerText = msg;
-        const mapped = (type === 'danger') ? 'error' : type;
-        els.toast.className = `alert-message ${mapped}`;
-        els.toast.style.display = 'block';
-        setTimeout(() => els.toast.style.display = 'none', 3000);
+        const toast = ensureToastElement();
+        if (!toast) return;
+
+        if (toastTimer) {
+            clearTimeout(toastTimer);
+            toastTimer = null;
+        }
+
+        // Add icon based on type
+        let icon = 'bi-info-circle';
+        if (type === 'success') icon = 'bi-check-circle';
+        if (type === 'error') icon = 'bi-x-circle';
+        if (type === 'warning') icon = 'bi-exclamation-triangle';
+
+        toast.innerHTML = `<i class="bi ${icon}"></i><span class="message-text">${msg}</span>`;
+        toast.className = `am-message-panel ${type} show`;
+        toast.setAttribute('role', 'alert');
+        toast.setAttribute('aria-live', 'assertive');
+
+        // Click-to-dismiss
+        toast.onclick = () => {
+            toast.classList.remove('show');
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 300);
+        };
+
+        // Ensure visible even if previously hidden
+        toast.classList.remove('hidden');
+        void toast.offsetWidth; // Force reflow
+
+        toastTimer = setTimeout(() => {
+            toast.classList.remove('show');
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 300);
+        }, 4000);
     }
 
     // --- Actions ---
@@ -639,17 +743,12 @@
         });
     }
 
-    function setHeaderTitle() {
-        const header = document.querySelector('.form-content .section-title');
-        if (header && !header.textContent.trim()) {
-            header.textContent = 'Collateral Types';
-        }
-    }
-
     // --- Init ---
 
     async function init() {
-        setHeaderTitle();
+        // Initialize collapsible sections
+        initCollapsibleSections();
+        
         await populateDropdowns();
 
         if (els.btnView) els.btnView.addEventListener('click', () => loadData());

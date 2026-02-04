@@ -57,6 +57,30 @@
     .sp-zoom-close:hover {
       background: #c82333;
     }
+    
+    /* Image sizing - prevent stretching */
+    .de-image-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      background: #f8f9fa;
+      padding: 1rem;
+    }
+    
+    .de-image-placeholder img {
+      max-width: 100%;
+      max-height: 300px;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    
+    .de-image-placeholder span {
+      color: #6c757d;
+      font-style: italic;
+    }
   </style>
 </head>
 <body>

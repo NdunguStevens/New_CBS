@@ -7,7 +7,7 @@
   <title>Device Maintenance · Static Data</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <link rel="stylesheet" href="../../assets/css/oldcss.css" />
 </head>
 
 <body class="device-maintenance">
@@ -34,9 +34,9 @@
               <div class="section-content" data-section-content>
                 <div class="form-row">
                   <label class="label-blue bs-label-mand" for="BranchId">Branch ID</label>
-                  <div class="dm-lookup-controls d-flex w-100 gap-0">
-                    <input type="text" class="bs-input-text flex-fill rounded-end-0" id="BranchId" name="BranchId" required data-always-enabled />
-                    <input type="text" class="bs-input-text flex-fill rounded-0" id="BranchName" name="BranchName" readonly />
+                  <div class="dm-lookup-controls d-flex w-100 gap-0" style="max-width: 620px;">
+                    <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" id="BranchId" name="BranchId" required data-always-enabled />
+                    <input type="text" class="bs-input-text form-control rounded-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" id="BranchName" name="BranchName" readonly aria-readonly="true" />
                     <button class="btn-lookup rounded-start-0" type="button" aria-label="Search branch" data-dm-lookup="branch" data-always-enabled>
                       <i class="bi bi-search" aria-hidden="true"></i>
                     </button>
@@ -44,23 +44,24 @@
                 </div>
 
                 <div class="form-row">
-                  <div class="d-flex gap-0 w-100">
-                    <div class="flex-fill">
+                  <div class="dm-lookup-controls d-flex w-100 gap-0" style="max-width: 620px;">
+                    <div class="flex-fill" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;">
                       <label class="label-blue bs-label-mand" for="DeviceId">Device ID</label>
-                      <input type="text" class="bs-input-text flex-fill rounded-end-0" id="DeviceId" name="DeviceId" required />
+                      <input type="text" class="bs-input-text form-control flex-fill rounded-end-0" id="DeviceId" name="DeviceId" required />
                     </div>
-                    <div class="flex-fill">
+                    <div class="flex-fill" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;">
                       <label class="label-blue" for="DeviceDescription">Device Description</label>
-                      <input type="text" class="bs-input-text flex-fill rounded-start-0" id="DeviceDescription" name="DeviceDescription" />
+                      <input type="text" class="bs-input-text form-control flex-fill rounded-start-0" id="DeviceDescription" name="DeviceDescription" />
                     </div>
+                    <button type="button" class="btn-lookup invisible" style="flex: 0 0 28px;" tabindex="-1" aria-hidden="true"></button>
                   </div>
                 </div>
 
                 <div class="form-row">
                   <label class="label-blue" for="SettlementGl">Settlement GL</label>
-                  <div class="dm-lookup-controls d-flex w-100 gap-0">
-                    <input type="text" class="bs-input-text flex-fill rounded-end-0" id="SettlementGl" name="SettlementGl" />
-                    <input type="text" class="bs-input-text flex-fill rounded-0" id="SettlementGlName" name="SettlementGlName" readonly />
+                  <div class="dm-lookup-controls d-flex w-100 gap-0" style="max-width: 620px;">
+                    <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" id="SettlementGl" name="SettlementGl" />
+                    <input type="text" class="bs-input-text form-control rounded-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" id="SettlementGlName" name="SettlementGlName" readonly aria-readonly="true" />
                     <button class="btn-lookup rounded-start-0" type="button" aria-label="Search settlement GL" data-dm-lookup="settlementGl" data-always-enabled>
                       <i class="bi bi-search" aria-hidden="true"></i>
                     </button>
@@ -69,9 +70,9 @@
 
                 <div class="form-row">
                   <label class="label-blue" for="ReceivableGl">Receivable GL</label>
-                  <div class="dm-lookup-controls d-flex w-100 gap-0">
-                    <input type="text" class="bs-input-text flex-fill rounded-end-0" id="ReceivableGl" name="ReceivableGl" />
-                    <input type="text" class="bs-input-text flex-fill rounded-0" id="ReceivableGlName" name="ReceivableGlName" readonly />
+                  <div class="dm-lookup-controls d-flex w-100 gap-0" style="max-width: 620px;">
+                    <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" id="ReceivableGl" name="ReceivableGl" />
+                    <input type="text" class="bs-input-text form-control rounded-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" id="ReceivableGlName" name="ReceivableGlName" readonly aria-readonly="true" />
                     <button class="btn-lookup rounded-start-0" type="button" aria-label="Search receivable GL" data-dm-lookup="receivableGl" data-always-enabled>
                       <i class="bi bi-search" aria-hidden="true"></i>
                     </button>
@@ -93,12 +94,11 @@
                   </div>
                 </div>
 
-                <div class="form-row two-col">
-                  <div class="col">
-                    <label class="label-blue" for="BankId">Bank ID</label>
-                    <input type="text" class="bs-input-text" id="BankId" name="BankId" />
+                <div class="form-row">
+                  <label class="label-blue" for="BankId">Bank ID</label>
+                  <div class="w-100" style="max-width: 620px;">
+                    <input type="text" class="bs-input-text form-control" style="width: calc((100% - 28px) * 0.4) !important; min-width: 0;" id="BankId" name="BankId" />
                   </div>
-                  <div class="col"></div>
                 </div>
               </div>
             </div>
@@ -166,31 +166,31 @@
                 </button>
               </div>
               <div class="section-content" data-section-content>
-                <div class="behind-scene p-4 p-lg-5 bg-white">
+                <div class="behind-scene p-4 p-lg-5">
                   <div class="dm-audit-grid">
                     <div>
                       <label class="label-blue mb-2" for="CreatedBy">Created By</label>
-                      <input type="text" class="bs-input-text w-100 d-block" id="CreatedBy" name="CreatedBy" disabled />
+                      <input type="text" class="bs-input-text form-control w-100 d-block" id="CreatedBy" name="CreatedBy" disabled readonly aria-readonly="true" />
                     </div>
                     <div>
                       <label class="label-blue mb-2" for="ModifiedBy">Modified By</label>
-                      <input type="text" class="bs-input-text w-100 d-block" id="ModifiedBy" name="ModifiedBy" disabled />
+                      <input type="text" class="bs-input-text form-control w-100 d-block" id="ModifiedBy" name="ModifiedBy" disabled readonly aria-readonly="true" />
                     </div>
                     <div>
                       <label class="label-blue mb-2" for="SupervisedBy">Supervised By</label>
-                      <input type="text" class="bs-input-text w-100 d-block" id="SupervisedBy" name="SupervisedBy" disabled />
+                      <input type="text" class="bs-input-text form-control w-100 d-block" id="SupervisedBy" name="SupervisedBy" disabled readonly aria-readonly="true" />
                     </div>
                     <div>
                       <label class="label-blue mb-2" for="CreatedOn">Created On</label>
-                      <input type="text" class="bs-input-text w-100 d-block" id="CreatedOn" name="CreatedOn" disabled />
+                      <input type="text" class="bs-input-text form-control w-100 d-block" id="CreatedOn" name="CreatedOn" disabled readonly aria-readonly="true" />
                     </div>
                     <div>
                       <label class="label-blue mb-2" for="ModifiedOn">Modified On</label>
-                      <input type="text" class="bs-input-text w-100 d-block" id="ModifiedOn" name="ModifiedOn" disabled />
+                      <input type="text" class="bs-input-text form-control w-100 d-block" id="ModifiedOn" name="ModifiedOn" disabled readonly aria-readonly="true" />
                     </div>
                     <div>
                       <label class="label-blue mb-2" for="SupervisedOn">Supervised On</label>
-                      <input type="text" class="bs-input-text w-100 d-block" id="SupervisedOn" name="SupervisedOn" disabled />
+                      <input type="text" class="bs-input-text form-control w-100 d-block" id="SupervisedOn" name="SupervisedOn" disabled readonly aria-readonly="true" />
                     </div>
                   </div>
                 </div>
@@ -217,87 +217,68 @@
     </div>
   </div>
 
-  <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+  <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-white justify-content-between">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-search"></i>
-            <h5 class="modal-title" id="branchLookupModalLabel">Find a Branch</h5>
-          </div>
+        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center py-3 px-4">
+          <h5 class="modal-title mb-0" id="branchLookupModalLabel">Find a Branch</h5>
           <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
 
         <div class="modal-body">
-          <form id="branchLookupForm" class="container-fluid p-0">
-            <div class="row g-3 align-items-center">
-              <div class="col-12 col-lg-8">
-                <div class="row g-2 align-items-center">
-                  <div class="col-12 col-md-2 text-md-end">
-                    <label class="form-label mb-0" for="branchSearchId">Branch ID</label>
-                  </div>
-                  <div class="col-12 col-md-3">
-                    <select class="form-select" id="branchSearchModeId">
-                      <option value="Like" selected>Like</option>
-                      <option value="Exact">Exact</option>
-                    </select>
-                  </div>
-                  <div class="col-12 col-md-7">
-                    <input type="text" class="form-control" id="branchSearchId" />
-                  </div>
-                </div>
-                <div class="row g-2 align-items-center mt-2">
-                  <div class="col-12 col-md-2 text-md-end">
-                    <label class="form-label mb-0" for="branchSearchName">Branch Name</label>
-                  </div>
-                  <div class="col-12 col-md-3">
-                    <select class="form-select" id="branchSearchModeName">
-                      <option value="Like" selected>Like</option>
-                      <option value="Exact">Exact</option>
-                    </select>
-                  </div>
-                  <div class="col-12 col-md-7">
-                    <input type="text" class="form-control" id="branchSearchName" />
-                  </div>
-                </div>
+          <form class="row g-4 justify-content-center" id="branchLookupForm">
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="branchSearchId">Branch ID</label>
+              <div class="input-group shadow-sm">
+                <select class="form-select fw-semibold" id="branchSearchModeId">
+                  <option value="Like" selected>Like</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="branchSearchId" placeholder="Enter Branch ID" />
               </div>
-              <div class="col-12 col-lg-4 d-flex justify-content-lg-end gap-2">
-                <button type="submit" class="btn btn-primary" id="branchSearchSubmit">
-                  <i class="bi bi-search me-1"></i>Search
-                </button>
-                <button type="button" class="btn btn-outline-primary" id="branchSearchRefresh" title="Refresh list">
-                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                </button>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label" for="branchSearchName">Branch Name</label>
+              <div class="input-group shadow-sm">
+                <select class="form-select fw-semibold" id="branchSearchModeName">
+                  <option value="Like" selected>Like</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="branchSearchName" placeholder="Enter Branch Name" />
               </div>
+            </div>
+
+            <div class="col-12 text-center">
+              <button type="submit" class="btn btn-light border px-5" id="branchSearchSubmit">Search</button>
+              <button type="button" class="d-none" id="branchSearchRefresh" aria-label="Refresh"></button>
             </div>
           </form>
 
-          <div class="mt-3">
-            <div class="fw-semibold mb-2 border-bottom pb-2">Search Results</div>
-            <div class="position-relative">
-              <div class="table-responsive">
-                <table class="table table-sm table-hover align-middle mb-0">
-                  <thead>
-                    <tr>
-                      <th scope="col">BranchID</th>
-                      <th scope="col">BranchName</th>
-                      <th scope="col" class="text-end">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody id="branchSearchResults"></tbody>
-                </table>
-              </div>
-              <div id="branchSearchEmpty" class="text-center py-5 text-muted">No branches found.</div>
-              <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-                <div class="spinner-border text-primary" role="status"></div>
+          <div class="position-relative" style="min-height: 300px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="bg-primary text-white">
+                  <tr>
+                    <th scope="col">BranchID</th>
+                    <th scope="col">BranchName</th>
+                    <th scope="col" class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="branchSearchResults"></tbody>
+              </table>
+            </div>
+            <div id="branchSearchEmpty" class="text-center py-5 text-muted">Enter at least one filter above and click Search to query branches.</div>
+            <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <div class="modal-footer bg-primary justify-content-center">
+          <button type="button" class="btn btn-light border px-5" data-bs-dismiss="modal">OK</button>
         </div>
       </div>
     </div>

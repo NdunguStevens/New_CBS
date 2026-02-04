@@ -37,9 +37,9 @@
       if (window.flatpickr) {
         const inputs = document.querySelectorAll("[data-date-picker]");
         inputs.forEach((el) => {
-          // Initialize flatpickr
+          // Initialize flatpickr with DD-MMM-YYYY format to match GlobalUtils.formatDate
           const fp = flatpickr(el, {
-            dateFormat: "d/M/Y",
+            dateFormat: "d-M-Y",
             allowInput: true,
             disableMobile: true,
           });
@@ -332,7 +332,8 @@
       ) {
         el.value = val;
       } else {
-        el.innerText = val;
+        // For span elements (used in audit section)
+        el.textContent = val;
       }
     }
 
@@ -360,14 +361,16 @@
 
     function parseDate(val) {
       if (!val) return "";
-      // Accepts 'YYYY-MM-DD', 'YYYY-MM-DDTHH:mm:ss', dd-MMM-yyyy etc.
+      // Use GlobalUtils.formatDate for consistent date formatting (DD-MMM-YYYY)
+      if (window.GlobalUtils && window.GlobalUtils.formatDate) {
+        return window.GlobalUtils.formatDate(val);
+      }
+      // Fallback if GlobalUtils is not available
       let d = new Date(val);
-      // Handle dd-MMM-yyyy with dashes if Date fails
       if (isNaN(d.getTime()) && typeof val === "string" && val.includes("-")) {
         d = new Date(val.replace(/-/g, " "));
       }
       if (isNaN(d.getTime())) return "";
-      // Format as dd/M/yyyy (e.g. 29/Aug/2025) for display in text input
       const day = String(d.getDate()).padStart(2, "0");
       const months = [
         "Jan",
@@ -385,7 +388,7 @@
       ];
       const month = months[d.getMonth()];
       const year = d.getFullYear();
-      return `${day} /${month}/${year} `;
+      return `${day}-${month}-${year}`;
     }
 
     function formatDateForAPI(val) {
@@ -833,7 +836,7 @@
       btnRefresh: document.getElementById("btnRefresh"),
       btnMinimize: document.getElementById("btnMinimize"),
       btnMaximize: document.getElementById("btnMaximize"),
-      btnCloseWin: document.querySelector(".btn-close-win"),
+      btnCloseWin: document.querySelector("[data-window-action='close']"),
 
       // UI Helpers
       toast: document.getElementById("formToast"),
@@ -1026,11 +1029,11 @@
 
       // Hide containers
       if (els.limitDetailsContainer)
-        els.limitDetailsContainer.style.display = "none";
+        els.limitDetailsContainer.classList.add("hidden");
       if (els.limitDetailsActions)
-        els.limitDetailsActions.style.display = "none";
+        els.limitDetailsActions.classList.add("hidden");
       if (els.collateralContainer)
-        els.collateralContainer.style.display = "none";
+        els.collateralContainer.classList.add("hidden");
 
       currentData = null;
       console.log("[ClientLimit] Form and data cleared");
@@ -1416,7 +1419,7 @@
       if (type === "warning") icon = "bi-exclamation-triangle";
 
       els.toast.innerHTML = `<i class="bi ${icon}"></i><span class="message-text">${msg}</span>`;
-      els.toast.className = `alert-message ${type} show`;
+      els.toast.className = `am-message-panel ${type} show`;
       els.toast.setAttribute("role", "alert");
       els.toast.setAttribute("aria-live", "assertive");
 
@@ -1424,18 +1427,18 @@
       els.toast.onclick = () => {
         els.toast.classList.remove("show");
         toastTimer = setTimeout(() => {
-          els.toast.style.display = "none";
+          els.toast.classList.add("hidden");
         }, 300);
       };
 
       // Ensure visible even if previously hidden
-      els.toast.style.display = "flex";
+      els.toast.classList.remove("hidden");
       void els.toast.offsetWidth; // Force reflow
 
       toastTimer = setTimeout(() => {
         els.toast.classList.remove("show");
         toastTimer = setTimeout(() => {
-          els.toast.style.display = "none";
+          els.toast.classList.add("hidden");
         }, 300);
       }, 4000);
     }
@@ -1484,36 +1487,36 @@
       const sanctionedLimitVal =
         parseFloat((els.sanctionedLimit.value || "0").replace(/,/g, "")) || 0;
 
-      // Hide both by default
+      // Hide both by default (on load when --Select-- is chosen)
       if (els.limitDetailsContainer) {
-        els.limitDetailsContainer.style.display = "none";
+        els.limitDetailsContainer.classList.add("hidden");
       }
       if (els.limitDetailsActions) {
-        els.limitDetailsActions.style.display = "none";
+        els.limitDetailsActions.classList.add("hidden");
       }
       if (els.collateralContainer) {
-        els.collateralContainer.style.display = "none";
+        els.collateralContainer.classList.add("hidden");
       }
 
-      if (selectedText === "Fixed Value") {
-        // State: Fixed Value (Show Limit Details)
+      if (selectedText.toLowerCase().includes("fixed value")) {
+        // State: Fixed Value (Show Limit Details, Hide Collateral)
         if (els.limitDetailsContainer) {
-          els.limitDetailsContainer.style.display = "block";
+          els.limitDetailsContainer.classList.remove("hidden");
         }
         if (els.limitDetailsActions) {
-          els.limitDetailsActions.style.display = "flex";
+          els.limitDetailsActions.classList.remove("hidden");
         }
         // In Fixed Value, Drawing Power is often the Sanctioned Limit
         setElValue(els.drawingPower, formatNum(sanctionedLimitVal));
         renderCollateralDetailsGrid([]);
-      } else if (selectedText === "Derived From Linked Collaterals") {
-        // State: Derived From Linked Collaterals (Show Collateral Details)
+      } else if (selectedText.toLowerCase().includes("derived from linked collateral")) {
+        // State: Derived From Linked Collaterals (Show Collateral, Hide Limit Details)
         if (els.collateralContainer) {
-          els.collateralContainer.style.display = "block";
+          els.collateralContainer.classList.remove("hidden");
         }
         await loadLinkedCollaterals();
       } else {
-        // Default: Keep hidden
+        // Default (--Select--): Keep both hidden
         renderCollateralDetailsGrid([]);
       }
     }
@@ -1733,12 +1736,8 @@
     // Refresh Handler
     if (els.btnRefresh) {
       els.btnRefresh.addEventListener("click", () => {
-        const id = (els.limitId?.value || "").trim();
-        if (id) {
-          void viewRecord();
-        } else {
-          notifyParent("refresh");
-        }
+        clearForm();
+        showMessage("Form cleared", "info");
       });
     }
 
@@ -2040,21 +2039,27 @@
         whereStmt: "",
         searchFields: [
           { name: "limitId", label: "Limit ID", column: "LimitID" },
+          { name: "clientId", label: "Client ID", column: "ClientID" },
+          { name: "clientName", label: "Client Name", column: "Name" },
         ],
         displayFields: [
-          { key: "ClientID", label: "ClientID" },
-          { key: "Name", label: "ClientName" },
-          { key: "LimitID", label: "LimitID" },
+          { key: "LimitID", label: "Limit ID" },
+          { key: "ClientID", label: "Client ID" },
+          { key: "Name", label: "Client Name" },
+          { key: "EffectiveDate", label: "Effective Date" },
         ],
         onSelect: (record) => {
           const limitId = record.LimitID || record.limitid || "";
           setElValue(els.limitId, limitId);
-          // Optionally populate other fields from the record
+          // Update Branch ID if available
+          const branchId = record.OurBranchID || record.ourbranchid || record.BranchID || record.branchid || "";
+          if (branchId) setElValue(els.branchId, branchId);
+          // Populate client fields
           if (record.ClientID || record.clientid) {
             setElValue(els.clientId, record.ClientID || record.clientid);
           }
-          if (record.ClientName || record.clientname) {
-            setElValue(els.clientName, record.ClientName || record.clientname);
+          if (record.Name || record.name || record.ClientName || record.clientname) {
+            setElValue(els.clientName, record.Name || record.name || record.ClientName || record.clientname);
           }
           showMessage("Limit selected", "success");
           // Automatically fetch full record details
@@ -2131,17 +2136,17 @@
             label: "Collateral ID",
             column: "CollateralID",
           },
-          { name: "referenceNo", label: "Reference No", column: "ReferenceNo" },
+          { name: "description", label: "Description", column: "Description" },
         ],
         displayFields: [
           { key: "CollateralID", label: "Collateral ID" },
-          { key: "ReferenceNo", label: "Reference No" },
-          { key: "Owner", label: "Owner" },
+          { key: "Description", label: "Description" },
+          { key: "OwnerClientID", label: "Owner" },
         ],
         onSelect: (record) => {
           const collateralId = record.CollateralID || record.collateralid || "";
           const refNo =
-            record.ReferenceNo || record.referenceno || record.RefNo || "";
+            record.Description || record.description || "";
           setElValue(els.collateralId, collateralId);
           setElValue(els.collateralRefNo, refNo);
           showMessage("Collateral selected", "success");
@@ -2222,11 +2227,17 @@
 
     function wireCollapseButtons() {
       document.querySelectorAll(".section-header").forEach((header) => {
-        header.addEventListener("click", function () {
+        header.addEventListener("click", function (e) {
           // Find the nearest card container (could be a .form-card or a div with ID like LimitDetailsContainer)
           const card = this.closest(".form-card") || this.parentElement;
           if (card) {
             card.classList.toggle("collapsed");
+            // Toggle the chevron icon direction
+            const toggleBtn = this.querySelector(".section-toggle-btn i");
+            if (toggleBtn) {
+              toggleBtn.classList.toggle("bi-chevron-up");
+              toggleBtn.classList.toggle("bi-chevron-down");
+            }
           }
         });
       });
@@ -2385,40 +2396,51 @@
         const selectedText = this.options[this.selectedIndex]?.text || "";
         const selectedValue = this.value || "";
 
-        // Show collateral container if "Derived from Linked Collaterals" is selected
-        // Check both the text and common value patterns
-        const showCollateral =
-          selectedText
-            .toLowerCase()
-            .includes("derived from linked collateral") ||
-          selectedText.toLowerCase().includes("linked collateral") ||
-          selectedValue === "2" || // Common value for this option
-          selectedValue.toLowerCase().includes("collateral");
+        // Default: Hide both on initial load or when --Select-- is chosen
+        let showCollateral = false;
+        let showLimitDetails = false;
 
-        // Show limit details if "Sanction Limit" or similar is selected
-        const showLimitDetails =
-          selectedText.toLowerCase().includes("sanction") ||
-          selectedText.toLowerCase().includes("limit") ||
-          selectedValue === "1" || // Common value for sanction limit
-          (selectedValue && !showCollateral); // Show for any non-collateral option
+        // Show collateral container if "Derived from Linked Collaterals" is selected
+        if (
+          selectedText.toLowerCase().includes("derived from linked collateral") ||
+          selectedText.toLowerCase().includes("linked collateral") ||
+          selectedValue.toLowerCase().includes("collateral")
+        ) {
+          showCollateral = true;
+          showLimitDetails = false;
+        }
+        // Show limit details if "Fixed Value" is selected
+        else if (
+          selectedText.toLowerCase().includes("fixed value") ||
+          selectedText.toLowerCase().includes("sanction")
+        ) {
+          showCollateral = false;
+          showLimitDetails = true;
+        }
 
         // Toggle Collateral Details
         if (els.collateralContainer) {
-          els.collateralContainer.style.display = showCollateral
-            ? "block"
-            : "none";
+          if (showCollateral) {
+            els.collateralContainer.classList.remove("hidden");
+          } else {
+            els.collateralContainer.classList.add("hidden");
+          }
         }
 
         // Toggle Limit Details
         if (els.limitDetailsContainer) {
-          els.limitDetailsContainer.style.display = showLimitDetails
-            ? "block"
-            : "none";
+          if (showLimitDetails) {
+            els.limitDetailsContainer.classList.remove("hidden");
+          } else {
+            els.limitDetailsContainer.classList.add("hidden");
+          }
         }
         if (els.limitDetailsActions) {
-          els.limitDetailsActions.style.display = showLimitDetails
-            ? "flex"
-            : "none";
+          if (showLimitDetails) {
+            els.limitDetailsActions.classList.remove("hidden");
+          } else {
+            els.limitDetailsActions.classList.add("hidden");
+          }
         }
 
         console.log(
@@ -2430,7 +2452,7 @@
           showLimitDetails,
         );
       });
-      // Trigger on page load to set initial state
+      // Trigger on page load to set initial state (both hidden when --Select--)
       els.dpDefinition.dispatchEvent(new Event("change"));
     }
 

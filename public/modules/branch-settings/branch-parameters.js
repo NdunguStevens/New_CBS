@@ -175,14 +175,15 @@
             session.ProductID,
             session.productID,
             session.productId,
-            localStorage.getItem('ProductID')
+            localStorage.getItem('ProductID'),
+            branchId // Default ProductID to BranchID if not specified
         );
 
         return {
             operatorId: String(operatorId || '').trim(),
             branchId: String(branchId || '').trim(),
             bankId: String(bankId || '').trim(),
-            productId: String(productId || '').trim()
+            productId: String(productId || branchId || '').trim()
         };
     }
 
@@ -357,16 +358,22 @@
     function normalizeRows(rawRows) {
         const rows = Array.isArray(rawRows) ? rawRows : [];
 
+        console.log('[BranchParameters] Raw rows before normalize:', rawRows);
+
         // For safety, only keep objects.
-        return rows
+        const normalized = rows
             .filter(r => r && typeof r === 'object' && !Array.isArray(r))
             .map((r) => ({
-                SysParamID: firstTruthy(r.SysParamID, r.ParamID, r.SystemParamID),
-                Grouping: firstTruthy(r.SysParamGrp, r.SysParamGrpID, r.Grouping, r.GroupName, r.Group, r.Category),
-                Description: firstTruthy(r.Description, r.DetailValues, r.DetailValue, r.Detail, r.ParamDescription),
-                Narration: firstTruthy(r.Narration, r.Narr, r.ParamNarration),
-                ParamValue: firstTruthy(r.ParamValue, r.Applicable, r.Value, r.Param, r.Enabled)
+                SysParamID: String(firstTruthy(r.SysParamID, r.ParamID, r.SystemParamID) ?? '').trim(),
+                Grouping: String(firstTruthy(r.SysParamGrp, r.SysParamGrpID, r.Grouping, r.GroupName, r.Group, r.Category) ?? '').trim(),
+                Description: String(firstTruthy(r.Description, r.DetailValues, r.DetailValue, r.Detail, r.ParamDescription) ?? '').trim(),
+                Narration: String(firstTruthy(r.Narration, r.Narr, r.ParamNarration) ?? '').trim(),
+                ParamValue: String(firstTruthy(r.ParamValue, r.Applicable, r.Value, r.Param, r.Enabled) ?? '').trim(),
+                UpdateCount: r.UpdateCount ?? r.updateCount ?? 0
             }));
+
+        console.log('[BranchParameters] Normalized rows:', normalized);
+        return normalized;
     }
 
     function renderTable(rows) {
@@ -426,7 +433,60 @@
             .replace(/'/g, '&#39;');
     }
 
-    function setBehindScene(meta) {
+    /**
+     * Extract audit/behind-the-scene metadata from API response.
+     * OldAPI responses may have audit fields in various locations:
+     * - Directly on the response object
+     * - In resp.data or resp.Details
+     * - In the first row of an array (Details01, etc.)
+     */
+    function extractAuditMeta(resp) {
+        // Helper to check if object has audit fields
+        const hasAuditFields = (obj) => obj && (
+            obj.ModifiedBy || obj.modifiedBy ||
+            obj.ModifiedOn || obj.modifiedOn ||
+            obj.SupervisedBy || obj.supervisedBy ||
+            obj.SupervisedOn || obj.supervisedOn
+        );
+
+        // Check direct properties first
+        if (hasAuditFields(resp)) return resp;
+        if (hasAuditFields(resp?.data)) return resp.data;
+        if (hasAuditFields(resp?.Details)) return resp.Details;
+
+        // Check if Details is an array with audit fields in first row
+        if (Array.isArray(resp?.Details) && resp.Details.length > 0 && hasAuditFields(resp.Details[0])) {
+            return resp.Details[0];
+        }
+
+        // Check numbered Details (Details01, Details02, etc.)
+        if (resp?.data) {
+            for (const key of Object.keys(resp.data)) {
+                if (/^Details\d*$/i.test(key)) {
+                    const val = resp.data[key];
+                    if (hasAuditFields(val)) return val;
+                    if (Array.isArray(val) && val.length > 0 && hasAuditFields(val[0])) return val[0];
+                }
+            }
+        }
+
+        // Fallback: check first row of any array we find
+        const dataObj = resp?.data ?? resp;
+        if (dataObj) {
+            for (const key of Object.keys(dataObj)) {
+                const val = dataObj[key];
+                if (Array.isArray(val) && val.length > 0 && hasAuditFields(val[0])) {
+                    return val[0];
+                }
+            }
+        }
+
+        return resp?.data ?? resp ?? {};
+    }
+
+    function setBehindScene(resp) {
+        const meta = extractAuditMeta(resp);
+        
         const set = (id, val) => {
             const el = document.getElementById(id);
             if (!el) return;
@@ -461,7 +521,7 @@
             const resp = await window.CoreApi.post(resolveOldApiEndpoint(), envelope);
 
             if (!resp?.success) {
-                alert(resp?.message || 'Failed to load Branch Parameters');
+                showErrorToast(resp?.message || 'Failed to load Branch Parameters');
                 return;
             }
 
@@ -471,11 +531,11 @@
             lastLoadedRows = rows;
             renderTable(rows);
 
-            // If meta exists on the response object, bind it.
-            setBehindScene(resp?.data ?? resp);
+            // Bind Behind The Scene audit fields from response
+            setBehindScene(resp);
         } catch (e) {
             console.error('Failed to load Branch Parameters:', e);
-            alert(e?.message || 'Failed to load Branch Parameters');
+            showErrorToast(e?.message || 'Failed to load Branch Parameters');
         } finally {
             setLoading(false);
         }
@@ -486,12 +546,77 @@
         document.querySelectorAll('.parameters-table tbody tr').forEach((tr) => {
             const sysParamId = String(tr.dataset.sysParamId ?? '').trim();
             const grouping = tr.querySelector('td.col-grouping')?.textContent ?? '';
-            const description = tr.querySelector('input.param-description')?.value ?? '';
-            const narration = tr.querySelector('input.param-narration')?.value ?? '';
-            const value = tr.querySelector('input.param-value')?.value ?? '';
+            const description = (tr.querySelector('input.param-description')?.value ?? '').trim();
+            const narration = (tr.querySelector('input.param-narration')?.value ?? '').trim();
+            const value = (tr.querySelector('input.param-value')?.value ?? '').trim();
             rows.push({ SysParamID: sysParamId, Grouping: grouping, Description: description, Narration: narration, ParamValue: value });
         });
         return rows;
+    }
+
+    // ==================== TOAST HELPERS ====================
+    function showSuccessToast(message) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: message,
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+        } else {
+            alert(message);
+        }
+    }
+
+    function showErrorToast(message) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: message,
+                showConfirmButton: false,
+                timer: 4000,
+                timerProgressBar: true
+            });
+        } else {
+            alert(message);
+        }
+    }
+
+    function showWarningToast(message) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'warning',
+                title: message,
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+        } else {
+            alert(message);
+        }
+    }
+
+    function showInfoToast(message) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'info',
+                title: message,
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+        } else {
+            alert(message);
+        }
     }
 
     function normalizeBit(value) {
@@ -502,24 +627,48 @@
         return 1;
     }
 
+    function formatSqlDateTime(d = new Date()) {
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        const mm = pad2(d.getMonth() + 1);
+        const dd = pad2(d.getDate());
+        const hh = pad2(d.getHours());
+        const mi = pad2(d.getMinutes());
+        const ss = pad2(d.getSeconds());
+        return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+    }
+
     async function saveSystemParameters() {
         const ctx = getContext();
-        if (!ctx.productId) {
-            // Avoid silent server errors; product is commonly required.
-            if (!confirm('ProductID is blank. Save anyway?')) return;
-        }
+        console.log('[BranchParameters] Context:', ctx);
 
         const currentRows = readTableRows();
         const originalById = new Map(lastLoadedRows.map(r => [String(r.SysParamID ?? '').trim(), r]));
 
+        console.log('[BranchParameters] Current rows:', currentRows);
+        console.log('[BranchParameters] Original rows:', lastLoadedRows);
+
         const changed = currentRows.filter(r => {
             const orig = originalById.get(String(r.SysParamID ?? '').trim());
-            if (!orig) return false;
-            return String(orig.Description ?? '') !== String(r.Description ?? '') || String(orig.ParamValue ?? '') !== String(r.ParamValue ?? '');
+            if (!orig) {
+                console.log('[BranchParameters] No original found for:', r.SysParamID);
+                return false;
+            }
+            const descChanged = String(orig.Description ?? '').trim() !== String(r.Description ?? '').trim();
+            const valueChanged = String(orig.ParamValue ?? '').trim() !== String(r.ParamValue ?? '').trim();
+            if (descChanged || valueChanged) {
+                console.log('[BranchParameters] Change detected for SysParamID:', r.SysParamID, {
+                    origDesc: orig.Description, newDesc: r.Description,
+                    origValue: orig.ParamValue, newValue: r.ParamValue
+                });
+            }
+            return descChanged || valueChanged;
         });
 
+        console.log('[BranchParameters] Changed rows:', changed);
+
         if (changed.length === 0) {
-            alert('No changes to save.');
+            showInfoToast('No changes to save.');
             setEditMode(false);
             return;
         }
@@ -528,6 +677,12 @@
 
         try {
             for (const row of changed) {
+                // Get the original row to retrieve UpdateCount
+                const origRow = originalById.get(String(row.SysParamID ?? '').trim());
+                const updateCount = origRow?.UpdateCount ?? 0;
+
+                // Build request matching: exec p_EditSystemParameters @SysParamType, @BankID, @ProductID, 
+                // @OurBranchID, @SysParamID, @ParamValue, @DetailValues, @ModifiedBy, @ModifiedOn, @SupervisedBy, @NewRecord
                 const requestData = {
                     SysParamType: getSysParamType(),
                     BankID: ctx.bankId,
@@ -535,12 +690,14 @@
                     OurBranchID: ctx.branchId,
                     SysParamID: Number(row.SysParamID),
                     ParamValue: normalizeBit(row.ParamValue),
-                    DetailValues: String(row.Description ?? '').trim(),
+                    DetailValues: String(row.Description ?? '').trim() || null,
                     ModifiedBy: ctx.operatorId,
-                    ModifiedOn: formatLegacyRequestTime(),
+                    ModifiedOn: formatSqlDateTime(),
                     SupervisedBy: ctx.operatorId,
-                    NewRecord: 0
+                    NewRecord: updateCount
                 };
+
+                console.log('[BranchParameters] Saving row:', requestData);
 
                 const envelope = makeLegacyEnvelope(FORM_IDS.EDIT, requestData);
                 const resp = await window.CoreApi.post(resolveOldApiEndpoint(), envelope);
@@ -550,12 +707,12 @@
                 }
             }
 
-            alert('Branch Parameters saved successfully!');
+            showSuccessToast('Branch Parameters saved successfully!');
             setEditMode(false);
             await loadSystemParameters();
         } catch (e) {
             console.error('Failed to save Branch Parameters:', e);
-            alert(e?.message || 'Failed to save Branch Parameters');
+            showErrorToast(e?.message || 'Failed to save Branch Parameters');
         } finally {
             setLoading(false);
         }

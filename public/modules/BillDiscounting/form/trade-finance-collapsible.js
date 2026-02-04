@@ -8,13 +8,21 @@
     function initCollapsible() {
         // Use event delegation for section headers
         document.addEventListener('click', function (event) {
-            // Handle sidebar toggle (zoom)
+            // Handle sidebar toggle (hamburger button)
             const sidebarBtn = event.target.closest('#sidebarToggle');
             if (sidebarBtn) {
                 const sidebar = document.getElementById('main-sidebar');
                 if (sidebar) {
                     sidebar.classList.toggle('sidebar-mini');
                 }
+                return;
+            }
+
+            // Handle clicking the collapsed sidebar itself to expand it
+            const sidebarMini = event.target.closest('.sidebar.sidebar-mini');
+            if (sidebarMini) {
+                // If clicking content inside the mini sidebar, expand it
+                sidebarMini.classList.remove('sidebar-mini');
                 return;
             }
 
