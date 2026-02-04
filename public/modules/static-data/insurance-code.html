@@ -117,53 +117,62 @@
 
   <!-- Insurance Code Lookup Modal -->
   <div class="modal fade" id="insuranceCodeLookupModal" tabindex="-1" aria-labelledby="insuranceCodeLookupModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
-        <div class="modal-header bg-primary text-white justify-content-between">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-search"></i>
+        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <div>
+            <p class="mb-0 small">Static Data</p>
             <h5 class="modal-title" id="insuranceCodeLookupModalLabel">Find an Insurance Code</h5>
           </div>
-          <div class="d-flex align-items-center gap-2 ms-auto">
-            <button type="button" class="btn btn-sm btn-light" id="insuranceCodeSearchRefresh" title="Refresh list">
-              <i class="bi bi-arrow-clockwise"></i>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" id="insuranceCodeSearchRefresh" aria-label="Refresh" title="Refresh">
+              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
             </button>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
         </div>
 
         <div class="modal-body">
-          <form id="insuranceCodeLookupForm" class="row g-2 align-items-end">
-            <div class="col-12 col-md-4">
+          <form id="insuranceCodeLookupForm" class="row g-3 align-items-end mb-3">
+            <div class="col-md-4">
               <label class="form-label" for="insuranceCodeSearchCode">Insurance Code</label>
-              <input type="text" class="form-control" id="insuranceCodeSearchCode" placeholder="Insurance Code" />
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="insuranceCodeSearchModeCode" aria-label="Insurance code match mode">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="insuranceCodeSearchCode" placeholder="Enter Insurance Code" />
+              </div>
             </div>
 
-            <div class="col-12 col-md-5">
+            <div class="col-md-4">
               <label class="form-label" for="insuranceCodeSearchDesc">Description</label>
-              <input type="text" class="form-control" id="insuranceCodeSearchDesc" placeholder="Description" />
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="insuranceCodeSearchModeDesc" aria-label="Description match mode">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="insuranceCodeSearchDesc" placeholder="Enter Description" />
+              </div>
             </div>
 
-            <div class="col-12 col-md-3">
+            <div class="col-md-4">
               <label class="form-label" for="insuranceCodeSearchStatus">Status</label>
-              <select class="form-select" id="insuranceCodeSearchStatus">
+              <select class="form-select form-select-sm" id="insuranceCodeSearchStatus">
                 <option value="all" selected>All</option>
                 <option value="active">Active</option>
                 <option value="inactive">Inactive</option>
               </select>
             </div>
 
-            <div class="col-12 text-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="insuranceCodeSearchReset">
-                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-              </button>
+            <div class="col-12 text-center">
               <button type="submit" class="btn btn-primary btn-sm" id="insuranceCodeSearchSubmit">
-                <i class="bi bi-search"></i> Search
+                <i class="bi bi-search" aria-hidden="true"></i> Search
               </button>
             </div>
           </form>
 
-          <div class="position-relative">
+          <div class="position-relative" style="min-height: 300px;">
             <div class="table-responsive">
               <table class="table table-sm table-hover align-middle mb-0">
                 <thead>
@@ -188,17 +197,8 @@
           </div>
         </div>
 
-        <div class="modal-footer">
-          <div class="d-flex align-items-center gap-2 me-auto">
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="insuranceCodeSearchPrev" disabled>
-              <i class="bi bi-chevron-left me-1"></i>Prev
-            </button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="insuranceCodeSearchNext" disabled>
-              Next<i class="bi bi-chevron-right ms-1"></i>
-            </button>
-            <small class="text-muted ms-2" id="insuranceCodeSearchPageInfo"></small>
-          </div>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1"></i>Close</button>
+        <div class="modal-footer bg-primary justify-content-center">
+          <button type="button" class="btn btn-light border px-5" data-bs-dismiss="modal">OK</button>
         </div>
       </div>
     </div>
