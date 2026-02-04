@@ -8,13 +8,13 @@
   // ============================================================================
   // DOM REFERENCES
   // ============================================================================
-  const windowEl = document.querySelector('.asg-window');
-  const form = document.querySelector('.asg-card__body');
+  const windowEl = document.querySelector('.window');
+  const form = document.querySelector('.form-card');
   const tableBody = document.getElementById('signatoryTableBody');
   const loadingOverlay = document.getElementById('loadingOverlay');
-  const statusText = document.querySelector('.asg-status-text');
-  const messageBar = document.querySelector('.asg-message-bar');
-  const messageText = document.querySelector('.asg-message');
+  const statusText = document.querySelector('.de-status-bar');
+  const messageBar = document.querySelector('.de-message-bar');
+  const messageText = messageBar?.querySelector('span');
 
   // ============================================================================
   // STATE
@@ -26,7 +26,6 @@
     pendingDeleteIndex: null, // Index of signatory pending delete confirmation
     pendingChanges: [], // Track new/modified/deleted items: { action: 'add'|'edit'|'delete', data: {...}, index: number }
     isLoading: false,
-    updateCount: 0,
     context: {
       OurBranchID: '',   // Inherited from parent AccountMaintenanceState
       AccountID: '',     // Inherited from parent AccountMaintenanceState
@@ -73,24 +72,24 @@
    * Show validation/error message in summary area at top of form
    */
   const showErrorMessage = (message) => {
-    const formBody = document.querySelector('.asg-card__body');
-    if (!formBody) return;
+    const formSection = document.querySelector('.form-section .section-content');
+    if (!formSection) return;
     
-    let summary = formBody.querySelector('.asg-validation-summary');
+    let summary = formSection.querySelector('.validation-summary');
     if (!summary) {
       summary = document.createElement('div');
-      summary.className = 'asg-validation-summary';
+      summary.className = 'validation-summary';
       summary.setAttribute('role', 'alert');
       summary.setAttribute('aria-live', 'polite');
       
       const icon = document.createElement('i');
-      icon.className = 'bi bi-exclamation-circle asg-validation-summary__icon';
+      icon.className = 'bi bi-exclamation-circle validation-summary__icon';
       
       const text = document.createElement('span');
-      text.className = 'asg-validation-summary__text';
+      text.className = 'validation-summary__text';
       
       const closeBtn = document.createElement('button');
-      closeBtn.className = 'asg-validation-summary__close';
+      closeBtn.className = 'validation-summary__close';
       closeBtn.setAttribute('type', 'button');
       closeBtn.setAttribute('aria-label', 'Close notification');
       closeBtn.innerHTML = '<i class="bi bi-x"></i>';
@@ -100,15 +99,15 @@
       summary.appendChild(text);
       summary.appendChild(closeBtn);
       
-      formBody.insertBefore(summary, formBody.firstChild);
+      formSection.insertBefore(summary, formSection.firstChild);
     }
     
     // Update for error styling
-    summary.classList.remove('asg-validation-summary--success');
-    const iconEl = summary.querySelector('.asg-validation-summary__icon');
-    if (iconEl) iconEl.className = 'bi bi-exclamation-circle asg-validation-summary__icon';
+    summary.classList.remove('validation-summary--success');
+    const iconEl = summary.querySelector('.validation-summary__icon');
+    if (iconEl) iconEl.className = 'bi bi-exclamation-circle validation-summary__icon';
     
-    const textEl = summary.querySelector('.asg-validation-summary__text');
+    const textEl = summary.querySelector('.validation-summary__text');
     if (textEl) textEl.textContent = message;
     summary.classList.add('is-visible');
   };
@@ -117,24 +116,24 @@
    * Show success message in summary area at top of form
    */
   const showSuccessMessage = (message) => {
-    const formBody = document.querySelector('.asg-card__body');
-    if (!formBody) return;
+    const formSection = document.querySelector('.form-section .section-content');
+    if (!formSection) return;
     
-    let summary = formBody.querySelector('.asg-validation-summary');
+    let summary = formSection.querySelector('.validation-summary');
     if (!summary) {
       summary = document.createElement('div');
-      summary.className = 'asg-validation-summary';
+      summary.className = 'validation-summary';
       summary.setAttribute('role', 'status');
       summary.setAttribute('aria-live', 'polite');
       
       const icon = document.createElement('i');
-      icon.className = 'bi bi-check-circle asg-validation-summary__icon';
+      icon.className = 'bi bi-check-circle validation-summary__icon';
       
       const text = document.createElement('span');
-      text.className = 'asg-validation-summary__text';
+      text.className = 'validation-summary__text';
       
       const closeBtn = document.createElement('button');
-      closeBtn.className = 'asg-validation-summary__close';
+      closeBtn.className = 'validation-summary__close';
       closeBtn.setAttribute('type', 'button');
       closeBtn.setAttribute('aria-label', 'Close notification');
       closeBtn.innerHTML = '<i class="bi bi-x"></i>';
@@ -144,15 +143,15 @@
       summary.appendChild(text);
       summary.appendChild(closeBtn);
       
-      formBody.insertBefore(summary, formBody.firstChild);
+      formSection.insertBefore(summary, formSection.firstChild);
     }
     
     // Update for success styling
-    summary.classList.add('asg-validation-summary--success');
-    const iconEl = summary.querySelector('.asg-validation-summary__icon');
-    if (iconEl) iconEl.className = 'bi bi-check-circle asg-validation-summary__icon';
+    summary.classList.add('validation-summary--success');
+    const iconEl = summary.querySelector('.validation-summary__icon');
+    if (iconEl) iconEl.className = 'bi bi-check-circle validation-summary__icon';
     
-    const textEl = summary.querySelector('.asg-validation-summary__text');
+    const textEl = summary.querySelector('.validation-summary__text');
     if (textEl) textEl.textContent = message;
     summary.classList.add('is-visible');
   };
@@ -217,25 +216,25 @@
    * Show delete confirmation in validation summary with Yes/No buttons
    */
   const showDeleteConfirmation = (message) => {
-    const formBody = document.querySelector('.asg-card__body');
-    if (!formBody) return;
+    const formSection = document.querySelector('.form-section .section-content');
+    if (!formSection) return;
     
     // Remove existing summary
-    let summary = formBody.querySelector('.asg-validation-summary');
+    let summary = formSection.querySelector('.validation-summary');
     if (summary) {
       summary.remove();
     }
     
     summary = document.createElement('div');
-    summary.className = 'asg-validation-summary asg-validation-summary--warning';
+    summary.className = 'validation-summary validation-summary--warning';
     summary.setAttribute('role', 'alert');
     summary.setAttribute('aria-live', 'polite');
     
     const icon = document.createElement('i');
-    icon.className = 'bi bi-exclamation-triangle asg-validation-summary__icon';
+    icon.className = 'bi bi-exclamation-triangle validation-summary__icon';
     
     const text = document.createElement('span');
-    text.className = 'asg-validation-summary__text';
+    text.className = 'validation-summary__text';
     text.textContent = message;
     
     const btnGroup = document.createElement('div');
@@ -378,16 +377,16 @@
   };
 
   const initBtsToggle = () => {
-    const btsSection = document.getElementById('btsSection');
-    const btsHeader = document.getElementById('btsHeader');
-    const btsToggle = btsHeader?.querySelector('.asg-bts-toggle');
+    const btsSection = document.querySelector('.form-section[data-section="behind-scene"]');
+    const btsHeader = btsSection?.querySelector('.section-header');
+    const btsToggle = btsHeader?.querySelector('.section-toggle-btn');
     
     if (!btsHeader || !btsSection) return;
     
     // Toggle collapse on header click
     btsHeader.addEventListener('click', (e) => {
       // Prevent toggle if clicking on specific interactive elements
-      if (e.target.closest('button') && !e.target.closest('.asg-bts-toggle')) return;
+      if (e.target.closest('button') && !e.target.closest('.section-toggle-btn')) return;
       
       const isCollapsed = btsSection.classList.contains('collapsed');
       btsSection.classList.toggle('collapsed', !isCollapsed);
@@ -485,12 +484,10 @@
     
     if (!Array.isArray(data) || data.length === 0) {
       tableBody.innerHTML = `
-        <tr class="asg-table__empty">
-          <td colspan="7">
-            <div class="asg-empty-state">
-              <i class="bi bi-inbox"></i>
-              <span>No signatories found</span>
-            </div>
+        <tr>
+          <td colspan="7" class="text-center py-4 text-muted">
+            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+            <span>No signatories found</span>
           </td>
         </tr>
       `;
@@ -584,11 +581,11 @@
       // Check for new/modified status
       const isNewRow = row._isNew === true;
       const isModifiedRow = row._isModified === true;
-      const rowClass = isNewRow ? 'asg-table__row asg-table__row--new' : 
-                       isModifiedRow ? 'asg-table__row asg-table__row--modified' : 
-                       'asg-table__row';
-      const statusIndicator = isNewRow ? '<span class="asg-row-status asg-row-status--new" title="New (unsaved)">NEW</span>' :
-                              isModifiedRow ? '<span class="asg-row-status asg-row-status--modified" title="Modified (unsaved)">MOD</span>' : '';
+      const rowClass = isNewRow ? 'table-info' : 
+                       isModifiedRow ? 'table-warning' : 
+                       '';
+      const statusIndicator = isNewRow ? '<span class=\"badge bg-success\" title=\"New (unsaved)\">NEW</span>' :
+                              isModifiedRow ? '<span class=\"badge bg-warning\" title=\"Modified (unsaved)\">MOD</span>' : '';
       
       return `
       <tr class="${rowClass}" data-index="${idx}" tabindex="0">
@@ -599,15 +596,15 @@
         <td>${escapeHtml(displaySeqNo)}</td>
         <td>
           ${isMandatory ? 
-            '<i class="bi bi-check-circle-fill asg-icon--yes" title="Yes"></i>' : 
-            '<i class="bi bi-dash-circle asg-icon--no" title="No"></i>'}
+            '<i class="bi bi-check-circle-fill text-success" title="Yes"></i>' : 
+            '<i class="bi bi-dash-circle text-muted" title="No"></i>'}
         </td>
-        <td>
-          <div class="asg-row-actions">
-            <button class="asg-row-btn asg-row-btn--edit" type="button" data-action="edit-row" data-index="${idx}" title="Edit" disabled>
+        <td class="text-end">
+          <div class="btn-group btn-group-sm" role="group">
+            <button class="btn btn-sm btn-outline-primary" type="button" data-action="edit" data-index="${idx}" title="Edit">
               <i class="bi bi-pencil"></i>
             </button>
-            <button class="asg-row-btn asg-row-btn--danger asg-row-btn--delete" type="button" data-action="delete-row" data-index="${idx}" title="Delete" disabled>
+            <button class="btn btn-sm btn-outline-danger" type="button" data-action="delete" data-index="${idx}" title="Delete">
               <i class="bi bi-trash3"></i>
             </button>
           </div>
@@ -626,9 +623,58 @@
    * Enable or disable row action buttons (edit/delete on each row)
    */
   const setRowActionsEnabled = (enabled) => {
-    document.querySelectorAll('.asg-row-btn--edit, .asg-row-btn--delete').forEach(btn => {
+    document.querySelectorAll('.btn-sm[data-action="edit"], .btn-sm[data-action="delete"]').forEach(btn => {
       btn.disabled = !enabled;
     });
+  };
+
+  /**
+   * Enable or disable the Add button
+   */
+  const setAddEnabled = (enabled) => {
+    const addBtn = document.querySelector('.btn-action[data-action="add"]');
+    if (addBtn) addBtn.disabled = !enabled;
+  };
+
+  /**
+   * Enable or disable Save/Cancel buttons
+   */
+  const setSaveCancelEnabled = (enabled) => {
+    document.querySelectorAll('.btn-action[data-action="save"], .btn-action[data-action="cancel"]').forEach(btn => {
+      btn.disabled = !enabled;
+    });
+  };
+
+  /**
+   * Enable or disable the Edit button
+   */
+  const setEditEnabled = (enabled) => {
+    const editBtn = document.querySelector('.btn-action[data-action="edit"]');
+    if (editBtn) editBtn.disabled = !enabled;
+  };
+
+  /**
+   * Update button states based on current mode
+   */
+  const updateButtonStates = () => {
+    switch (state.mode) {
+      case 'ADD':
+      case 'EDIT':
+        // In edit/add mode: Save/Cancel enabled, View/Add/Edit disabled
+        setSaveCancelEnabled(true);
+        setAddEnabled(false);
+        setEditEnabled(false);
+        setRowActionsEnabled(false);
+        break;
+      case 'VIEW':
+      default:
+        // In view mode: View/Add enabled, Save/Cancel/Edit disabled
+        setSaveCancelEnabled(false);
+        setAddEnabled(true);
+        setEditEnabled(state.selectedRow !== null); // Edit only if row selected
+        setRowActionsEnabled(true);
+        break;
+    }
   };
 
   const escapeHtml = (text) => {
@@ -641,13 +687,13 @@
 
   const bindRowEvents = () => {
     // Row selection
-    tableBody.querySelectorAll('.asg-table__row').forEach((row) => {
+    tableBody.querySelectorAll('tr[data-index]').forEach((row) => {
       row.addEventListener('click', (e) => {
         // Don't select if clicking action buttons
-        if (e.target.closest('.asg-row-btn')) return;
+        if (e.target.closest('.btn-sm')) return;
         
         // Remove previous selection
-        tableBody.querySelectorAll('.asg-table__row.selected').forEach(r => r.classList.remove('selected'));
+        tableBody.querySelectorAll('tr.selected').forEach(r => r.classList.remove('selected'));
         
         // Select this row
         row.classList.add('selected');
@@ -805,10 +851,21 @@
   const loadSignatories = async () => {
     console.log('[AccountSignatories] Loading signatories...');
     
-    // Check if accountservice is available
-    if (!window.accountservice?.getAccountOperatedBy) {
-      console.error('[AccountSignatories] accountservice.getAccountOperatedBy not available');
+    // Check if AccountService is available
+    if (!window.AccountService && !window.accountservice) {
+      console.error('[AccountSignatories] AccountService not available');
       showMessage('Account service not available. Please refresh the page.', 'error');
+      renderGrid([]);
+      return;
+    }
+
+    const service = window.AccountService || window.accountservice;
+    
+    // Use getAccountOperatedBy method
+    if (!service.getAccountOperatedBy) {
+      console.error('[AccountSignatories] getAccountOperatedBy method not found');
+      console.log('[AccountSignatories] Available methods:', Object.keys(service));
+      showMessage('Signatory service method not available. Please check the service configuration.', 'error');
       renderGrid([]);
       return;
     }
@@ -832,7 +889,7 @@
 
       console.log('[AccountSignatories] Request:', requestData);
 
-      const result = await window.accountservice.getAccountOperatedBy(requestData);
+      const result = await service.getAccountOperatedBy(requestData);
       
       console.log('[AccountSignatories] Response:', result);
 
@@ -854,7 +911,6 @@
       console.log('[AccountSignatories] result.Details:', result.Details);
       
       const responseData = result.data;
-      let statusRow = null;
       
       // Helper function to check if an array contains signatory data (not status data)
       const isSignatoryData = (arr) => {
@@ -880,29 +936,6 @@
                 firstItem.EventID !== undefined ||
                 (firstItem.OperatorID !== undefined && firstItem.SignatoryID === undefined));
       };
-
-      // Capture status/audit row (typically Details01) to retain UpdateCount
-      if (responseData) {
-        if (responseData.Details01 && isStatusData(responseData.Details01)) {
-          statusRow = responseData.Details01[0];
-        } else if (responseData.Details && isStatusData(responseData.Details)) {
-          statusRow = responseData.Details[0];
-        }
-
-        if (!statusRow) {
-          for (const key of Object.keys(responseData)) {
-            const val = responseData[key];
-            if (isStatusData(val)) {
-              statusRow = val[0];
-              break;
-            }
-          }
-        }
-      }
-
-      if (!statusRow && result.Details && isStatusData(result.Details)) {
-        statusRow = result.Details[0];
-      }
       
       if (responseData) {
         console.log('[AccountSignatories] responseData type:', typeof responseData);
@@ -960,11 +993,6 @@
           console.log('[AccountSignatories] Found signatory data in result.Details:', rows.length, 'rows');
         }
       }
-
-      if (statusRow && statusRow.UpdateCount !== undefined) {
-        state.updateCount = Number(statusRow.UpdateCount) || 0;
-        console.log('[AccountSignatories] Captured UpdateCount:', state.updateCount);
-      }
       
       // Log what we found
       if (rows.length > 0) {
@@ -1000,152 +1028,10 @@
     }
   };
 
-  const persistSignatories = async () => {
-    if (!window.accountservice?.addEditAccountOperatedBy) {
-      console.error('[AccountSignatories] accountservice.addEditAccountOperatedBy not available');
-      showMessage('Account service not available. Please refresh and try again.', 'error');
-      return;
-    }
-
-    if (!state.context.OurBranchID || !state.context.AccountID) {
-      showMessage('Branch and Account are required to save signatories.', 'error');
-      return;
-    }
-
-    if (!Array.isArray(state.signatories) || state.signatories.length === 0) {
-      showMessage('No signatories in the grid to save.', 'warning');
-      return;
-    }
-
-    const requestData = {
-      OurBranchID: state.context.OurBranchID,
-      AccountID: state.context.AccountID,
-      OperatedBy: state.context.OperatorID || '',
-      OperatedOn: null,
-      SupervisedBy: state.context.SupervisedBy || state.context.OperatorID || '',
-      UpdateCount: state.updateCount || 0,
-      signatories: state.signatories
-    };
-
-    console.log('[AccountSignatories] Persisting signatories with request:', requestData);
-
-    showLoader(true);
-
-    try {
-      const result = await window.accountservice.addEditAccountOperatedBy(requestData);
-      console.log('[AccountSignatories] Persist response:', result);
-
-      if (!result?.success) {
-        showMessage(result?.message || 'Failed to save signatories.', 'error');
-        return;
-      }
-
-      const responseData = result.data || {};
-      const nextUpdateCount = responseData.UpdateCount ?? responseData?.Details01?.[0]?.UpdateCount ?? state.updateCount;
-      if (nextUpdateCount !== undefined) {
-        state.updateCount = Number(nextUpdateCount) || state.updateCount;
-      }
-
-      // Clear new/modified markers after successful save
-      state.signatories = state.signatories.map((row) => ({ ...row, _isNew: false, _isModified: false }));
-      state.pendingChanges = [];
-
-      showMessage('Signatories saved successfully.', 'success');
-    } catch (err) {
-      console.error('[AccountSignatories] Persist error:', err);
-      showMessage(err?.message || 'Failed to save signatories.', 'error');
-    } finally {
-      showLoader(false);
-    }
-  };
-
   const handleDelete = async (index) => {
     // TODO: Implement delete API call
     console.log('[AccountSignatories] Delete requested for index:', index);
     showMessage('Delete functionality - to be implemented.', 'info');
-  };
-
-  let signaturePhotoOverlay = null;
-  let signaturePhotoIframe = null;
-  let signaturePhotoListenerBound = false;
-
-  const ensureSignaturePhotoOverlay = () => {
-    if (signaturePhotoOverlay && signaturePhotoIframe) return;
-
-    // Inject minimal styles once for the overlay
-    if (!document.getElementById('signaturePhotoOverlayStyles')) {
-      const style = document.createElement('style');
-      style.id = 'signaturePhotoOverlayStyles';
-      style.textContent = `
-        .sp-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 9999; display: flex; align-items: center; justify-content: center; }
-        .sp-overlay__card { position: relative; width: 90vw; height: 88vh; background: #0d1b2a; border-radius: 12px; box-shadow: 0 16px 48px rgba(0,0,0,0.35); overflow: hidden; border: 1px solid #16324f; }
-        .sp-overlay__iframe { width: 100%; height: 100%; border: none; background: #0d1b2a; }
-      `;
-      document.head.appendChild(style);
-    }
-
-    signaturePhotoOverlay = document.createElement('div');
-    signaturePhotoOverlay.className = 'sp-overlay';
-    signaturePhotoOverlay.hidden = true;
-
-    const card = document.createElement('div');
-    card.className = 'sp-overlay__card';
-
-    signaturePhotoIframe = document.createElement('iframe');
-    signaturePhotoIframe.className = 'sp-overlay__iframe';
-    signaturePhotoIframe.allowFullscreen = true;
-    signaturePhotoIframe.setAttribute('title', 'Signature and Photo');
-
-    card.appendChild(signaturePhotoIframe);
-    signaturePhotoOverlay.appendChild(card);
-    document.body.appendChild(signaturePhotoOverlay);
-
-    // Allow clicking the dark backdrop to close
-    signaturePhotoOverlay.addEventListener('click', (e) => {
-      if (e.target === signaturePhotoOverlay) {
-        closeSignaturePhotoOverlay();
-      }
-    });
-  };
-
-  const closeSignaturePhotoOverlay = () => {
-    if (signaturePhotoOverlay) signaturePhotoOverlay.hidden = true;
-    if (signaturePhotoIframe) signaturePhotoIframe.src = 'about:blank';
-  };
-
-  const openSignaturePhotoOverlay = () => {
-    ensureSignaturePhotoOverlay();
-
-    if (!signaturePhotoListenerBound) {
-      window.addEventListener('message', (event) => {
-        const data = event?.data;
-        if (!data || typeof data !== 'object') return;
-        if (data.type === 'accountMaintenanceChildClose') {
-          closeSignaturePhotoOverlay();
-        }
-      });
-      signaturePhotoListenerBound = true;
-    }
-
-    // Expose current context so the view inside iframe can read it from parent
-    window.AccountMaintenanceState = {
-      OurBranchID: state.context.OurBranchID,
-      AccountID: state.context.AccountID,
-      ClientID: state.context.ClientID,
-      OperatorID: state.context.OperatorID,
-      OperatingMode: state.context.OperatingMode,
-      OperatingInstruction: state.context.OperatingInstruction
-    };
-
-    if (signaturePhotoIframe) {
-      // Bust cache to force reload with latest context
-      const cacheBust = `t=${Date.now()}`;
-      signaturePhotoIframe.src = `../view/signature-photo.html?${cacheBust}`;
-    }
-
-    if (signaturePhotoOverlay) {
-      signaturePhotoOverlay.hidden = false;
-    }
   };
 
   /**
@@ -1163,14 +1049,104 @@
     const signatoryId = signatory.SignatoryID || signatory.OperatorID || signatory.signatoryID || '';
     const signatoryName = signatory.SignatoryName || signatory.OperatorName || signatory.signatoryName || '';
 
-    console.log('[AccountSignatories] Opening Signature/Photo overlay for signatory:', signatoryId, signatoryName, 'captureType:', captureType);
+    console.log('[AccountSignatories] Opening signature/photo viewer:', captureType, 'for signatory:', signatoryId, signatoryName);
 
-    // Store selected signatory hints in context for the overlay (optional use by iframe)
-    state.context.SelectedSignatoryID = signatoryId;
-    state.context.SelectedSignatoryName = signatoryName;
-    state.context.CaptureType = captureType;
-
-    openSignaturePhotoOverlay();
+    try {
+      // Create backdrop
+      const backdrop = document.createElement('div');
+      backdrop.id = 'signaturePhotoBackdrop';
+      backdrop.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 9999;
+      `;
+      
+      // Create modal container
+      const modal = document.createElement('div');
+      modal.id = 'signaturePhotoModal';
+      modal.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 85%;
+        max-width: 1200px;
+        height: 80%;
+        max-height: 700px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      `;
+      
+      // Create iframe
+      const iframe = document.createElement('iframe');
+      iframe.id = 'signaturePhotoFrame';
+      iframe.src = '../view/signature-photo.html';
+      iframe.style.cssText = `
+        width: 100%;
+        height: 100%;
+        border: none;
+        border-radius: 8px;
+      `;
+      
+      modal.appendChild(iframe);
+      document.body.appendChild(backdrop);
+      document.body.appendChild(modal);
+      
+      // Set up AccountMaintenanceState for the iframe to access
+      if (!window.AccountMaintenanceState) {
+        window.AccountMaintenanceState = {};
+      }
+      window.AccountMaintenanceState = {
+        ...window.AccountMaintenanceState,
+        OurBranchID: state.context.OurBranchID || '',
+        AccountID: state.context.AccountID || '',
+        OperatorID: state.context.OperatorID || '',
+        ClientID: state.context.ClientID || ''
+      };
+      
+      // Close handler
+      const closeModal = () => {
+        backdrop.remove();
+        modal.remove();
+        document.removeEventListener('keydown', handleEscape);
+        window.removeEventListener('message', handleCloseMessage);
+      };
+      
+      // Close on backdrop click
+      backdrop.addEventListener('click', closeModal);
+      
+      // Close on Escape key
+      const handleEscape = (e) => {
+        if (e.key === 'Escape') {
+          closeModal();
+        }
+      };
+      document.addEventListener('keydown', handleEscape);
+      
+      // Listen for close message from iframe (from signature-photo.html close button)
+      const handleCloseMessage = (event) => {
+        if (event.data && (event.data.type === 'accountMaintenanceChildClose' || event.data.type === 'closeSignaturePhotoModal')) {
+          console.log('[AccountSignatories] Received close message from iframe');
+          closeModal();
+        }
+      };
+      window.addEventListener('message', handleCloseMessage);
+      
+      showMessage(`Opened signature/photo viewer for ${signatoryName}`, 'success');
+      
+    } catch (err) {
+      console.error('[AccountSignatories] Error opening signature/photo viewer:', err);
+      showMessage('Failed to open signature/photo viewer: ' + (err?.message || err), 'error');
+    }
   };
 
   /**
@@ -1182,8 +1158,8 @@
     if (!signatoryId) return null;
 
     try {
-      if (!window.accountservice?.getSignatoryImage) {
-        console.warn('[AccountSignatories] accountservice.getSignatoryImage not available');
+      if (!window.AccountService?.getSignatoryImage) {
+        console.warn('[AccountSignatories] AccountService.getSignatoryImage not available');
         return null;
       }
 
@@ -1193,7 +1169,7 @@
         DocumentID: 0
       };
 
-      const response = await window.accountservice.getSignatoryImage(requestData);
+      const response = await window.AccountService.getSignatoryImage(requestData);
       console.log('[AccountSignatories] Image response:', response);
 
       if (response?.success && response?.data) {
@@ -1220,7 +1196,7 @@
   // DROPDOWN LOADING
   // ============================================================================
   const loadSignatoryTypes = async () => {
-    console.log('[AccountSignatories] Loading signatory types via LookupService...');
+    console.log('[AccountSignatories] Loading signatory types via AccountService...');
     
     const select = document.getElementById('signatoryType');
     if (!select) {
@@ -1228,30 +1204,53 @@
       return;
     }
 
-    if (!window.LookupService?.getSignatoryTypes) {
-      console.error('[AccountSignatories] LookupService.getSignatoryTypes not available');
+    const service = window.AccountService || window.accountservice;
+    if (!service?.getSignatoryTypes) {
+      console.error('[AccountSignatories] AccountService.getSignatoryTypes not available');
       return;
     }
 
     try {
-      // Use LookupService - same pattern as city/country in Account Maintenance
-      const options = await window.LookupService.getSignatoryTypes();
+      // Call AccountService.getSignatoryTypes with branch ID if available
+      const requestData = {
+        OurBranchID: state.context.OurBranchID || '',
+        OperatorID: state.context.OperatorID || ''
+      };
       
-      console.log('[AccountSignatories] getSignatoryTypes Response:', options);
+      const result = await service.getSignatoryTypes(requestData);
+      
+      console.log('[AccountSignatories] getSignatoryTypes Response:', result);
 
-      // Populate dropdown - LookupService returns { value, label, order } format
+      // Extract options from response
+      let options = [];
+      
+      if (result?.success && result?.data) {
+        // Handle various response structures
+        if (Array.isArray(result.data)) {
+          options = result.data;
+        } else if (result.data.Details && Array.isArray(result.data.Details)) {
+          options = result.data.Details;
+        } else if (result.data.Details01 && Array.isArray(result.data.Details01)) {
+          options = result.data.Details01;
+        }
+      }
+
+      // Populate dropdown
       select.innerHTML = '<option value="">Select...</option>';
       
       if (Array.isArray(options) && options.length > 0) {
         options.forEach((opt) => {
           const option = document.createElement('option');
-          option.value = opt.value;
-          option.textContent = opt.label;
-          select.appendChild(option);
+          // Map common field names
+          option.value = opt.SignatoryTypeID || opt.ID || opt.id || '';
+          option.textContent = opt.SignatoryType || opt.Name || opt.name || '';
+          if (option.value) {
+            select.appendChild(option);
+          }
         });
         console.log(`[AccountSignatories] Loaded ${options.length} signatory types`);
       } else {
-        console.warn('[AccountSignatories] No signatory types returned from LookupService');
+        console.warn('[AccountSignatories] No signatory types returned from API');
       }
 
     } catch (err) {
@@ -1314,63 +1313,10 @@
     }
   };
 
-  // Update trigger text based on selected mandates
-  const updateMandatesTriggerText = () => {
-    const trigger = document.getElementById('mandatesTrigger');
-    const textSpan = trigger?.querySelector('.asg-multiselect__text');
-    if (!textSpan) return;
-
-    const checkboxes = document.querySelectorAll('#mandatesList input[type="checkbox"]:checked');
-    
-    if (checkboxes.length === 0) {
-      textSpan.textContent = 'Select mandates...';
-      textSpan.classList.add('asg-multiselect__text--placeholder');
-    } else if (checkboxes.length === 1) {
-      textSpan.textContent = checkboxes[0].dataset.label || checkboxes[0].value;
-      textSpan.classList.remove('asg-multiselect__text--placeholder');
-    } else {
-      textSpan.textContent = `${checkboxes.length} mandates selected`;
-      textSpan.classList.remove('asg-multiselect__text--placeholder');
-    }
-  };
-
-  // Get selected mandate values
+  // Get selected mandate value
   const getSelectedMandates = () => {
-    const checkboxes = document.querySelectorAll('#mandatesList input[type="checkbox"]:checked');
-    return Array.from(checkboxes).map(cb => cb.value);
-  };
-
-  // Initialize multiselect dropdown behavior
-  const initMultiselectDropdown = () => {
-    const trigger = document.getElementById('mandatesTrigger');
-    const dropdown = document.getElementById('mandatesDropdown');
-    const container = document.getElementById('mandatesContainer');
-    
-    if (!trigger || !dropdown) return;
-
-    // Toggle dropdown on trigger click
-    trigger.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      
-      const isOpen = !dropdown.hidden;
-      
-      if (isOpen) {
-        dropdown.hidden = true;
-        trigger.classList.remove('active');
-      } else {
-        dropdown.hidden = false;
-        trigger.classList.add('active');
-      }
-    });
-
-    // Close dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-      if (container && !container.contains(e.target)) {
-        dropdown.hidden = true;
-        trigger.classList.remove('active');
-      }
-    });
+    const mandatesSelect = document.getElementById('mandates');
+    return mandatesSelect?.value || '';
   };
 
   const loadDropdowns = async () => {
@@ -1414,7 +1360,7 @@
 
   const bindEvents = () => {
     // Title bar buttons (refresh, maximize, close)
-    document.querySelectorAll('.asg-title-btn[data-action]').forEach((btn) => {
+    document.querySelectorAll('.am-btn[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const action = btn.getAttribute('data-action');
         
@@ -1423,7 +1369,7 @@
             refreshPage();
             break;
           case 'maximize':
-            const isMaximized = windowEl?.classList.toggle('asg-window--maximized');
+            const isMaximized = windowEl?.classList.toggle('maximized');
             // Toggle icon between square and restore
             const maxIcon = btn.querySelector('i');
             if (maxIcon) {
@@ -1440,7 +1386,7 @@
     });
 
     // Lookup buttons
-    document.querySelectorAll('.asg-btn-lookup').forEach((btn) => {
+    document.querySelectorAll('.btn-lookup').forEach((btn) => {
       btn.addEventListener('click', () => {
         const targetId = btn.getAttribute('data-lookup') || '';
         
@@ -1462,15 +1408,15 @@
     });
 
     // Action panel buttons
-    document.querySelectorAll('.asg-action-btn').forEach((btn) => {
+    document.querySelectorAll('.btn-action').forEach((btn) => {
       btn.addEventListener('click', () => {
         const action = btn.getAttribute('data-action');
         handleAction(action);
       });
     });
 
-    // Grid toolbar buttons
-    document.querySelectorAll('.asg-btn-tool').forEach((btn) => {
+    // Grid toolbar buttons (refresh list button)
+    document.querySelectorAll('.btn-icon[data-action]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const action = btn.getAttribute('data-action');
         if (action === 'add') {
@@ -1493,57 +1439,8 @@
         state.context = { ...state.context, ...event.data.context };
         console.log('[AccountSignatories] Context updated from parent:', state.context);
         loadSignatories();
-      } else if (event.data?.type === 'accountMaintenanceChildClose') {
-        closeSignaturePhotoOverlay();
       }
     });
-  };
-
-  /**
-   * Enable or disable the Save and Cancel buttons
-   */
-  const setSaveCancelEnabled = (enabled) => {
-    const saveBtn = document.querySelector('.asg-action-btn[data-action="save"]');
-    const cancelBtn = document.querySelector('.asg-action-btn[data-action="cancel"]');
-    if (saveBtn) saveBtn.disabled = !enabled;
-    if (cancelBtn) cancelBtn.disabled = !enabled;
-  };
-
-  /**
-   * Enable or disable the Add button
-   */
-  const setAddEnabled = (enabled) => {
-    const addBtn = document.querySelector('.asg-action-btn[data-action="add"]');
-    if (addBtn) addBtn.disabled = !enabled;
-  };
-
-  /**
-   * Enable or disable the Edit button (only if grid has rows)
-   */
-  const setEditEnabled = (enabled) => {
-    const editBtn = document.querySelector('.asg-action-btn[data-action="edit"]');
-    const hasRows = Array.isArray(state.signatories) && state.signatories.length > 0;
-    if (editBtn) editBtn.disabled = !(enabled && hasRows);
-  };
-
-  /**
-   * Unified button state updater
-   */
-  const updateButtonStates = () => {
-    const hasRows = Array.isArray(state.signatories) && state.signatories.length > 0;
-    const isEditing = state.mode === 'EDIT' || state.mode === 'ADD';
-
-    // Add only in VIEW mode
-    setAddEnabled(state.mode === 'VIEW');
-
-    // Edit only if rows exist and in VIEW mode
-    setEditEnabled(state.mode === 'VIEW' && hasRows);
-
-    // Save/Cancel only in edit/add modes
-    setSaveCancelEnabled(isEditing);
-
-    // Row buttons only in EDIT mode
-    setRowActionsEnabled(state.mode === 'EDIT');
   };
 
   const handleAction = (action) => {
@@ -1617,30 +1514,23 @@
       return;
     }
     
-    let hasChanges = false;
-    
     if (state.mode === 'ADD') {
       // Add to grid locally (staging)
       addToGridLocally(formData);
-      showMessage('Signatory added. Saving changes...', 'success');
-      hasChanges = true;
+      showMessage('Signatory added to grid. Click Save All to persist changes.', 'success');
       
       // Clear form for next entry
       clearForm();
       state.mode = 'VIEW';
+      updateButtonStates();
       
     } else if (state.mode === 'EDIT' && state.selectedRow !== null) {
       // Update existing row in grid locally
       updateGridRowLocally(state.selectedRow, formData);
-      showMessage('Signatory updated. Saving changes...', 'success');
-      hasChanges = true;
+      showMessage('Signatory updated. Click Save All to persist changes.', 'success');
       
       state.mode = 'VIEW';
-    }
-
-    if (hasChanges) {
       updateButtonStates();
-      await persistSignatories();
     }
   };
 
@@ -1761,8 +1651,8 @@
    * - Tab order places View before Save
    */
   const initDefaultButton = () => {
-    const viewBtn = document.querySelector('.asg-action-btn[data-action="view"]');
-    const saveBtn = document.querySelector('.asg-action-btn[data-action="save"]');
+    const viewBtn = document.querySelector('.btn-action[data-action="view"]');
+    const saveBtn = document.querySelector('.btn-action[data-action="save"]');
     
     // Set tabindex to ensure View comes before Save in tab order
     if (viewBtn) {
@@ -1814,9 +1704,6 @@
     
     // Bind event handlers first
     bindEvents();
-    
-    // Initialize multiselect dropdown behavior
-    initMultiselectDropdown();
     
     // Initialize BTS section toggle
     initBtsToggle();
@@ -1903,4 +1790,3 @@
     init();
   }
 })();
-

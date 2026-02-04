@@ -9,7 +9,7 @@
     // ============================================
 
     const form = document.getElementById("bill-contract-form");
-    const toastEl = document.getElementById("billContractToast");
+    const toastContainer = document.getElementById("toastContainer");
 
     const supportedPages = ["bill-contract-maintenance"];
     const activePage = document.body?.dataset?.page;
@@ -48,14 +48,51 @@
     // ============================================
 
     function setToast(message, variant = "success") {
-        if (!toastEl) return;
-        toastEl.classList.remove("d-none", "alert-success", "alert-info", "alert-warning", "alert-danger");
-        toastEl.classList.add(`alert-${variant}`);
-        toastEl.textContent = message;
+        if (!toastContainer) return;
+
+        // Create toast element
+        const toastHtml = `
+      <div class="toast align-items-center text-white bg-${variant} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+          <div class="toast-body">
+            ${variant === 'success' ? '<i class="bi bi-check-circle-fill me-2"></i>' :
+                variant === 'danger' ? '<i class="bi bi-exclamation-circle-fill me-2"></i>' :
+                    '<i class="bi bi-info-circle-fill me-2"></i>'}
+            ${message}
+          </div>
+          <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+      </div>
+    `;
+
+        // Append to container
+        toastContainer.innerHTML = toastHtml; // Replace existing for now to avoid stack buildup
+        const toastEl = toastContainer.lastElementChild;
+        const bsToast = new bootstrap.Toast(toastEl, { delay: 3000 });
+        bsToast.show();
     }
 
     function hideToast() {
-        toastEl?.classList.add("d-none");
+        // No-op for floating toasts as they auto-hide or are dismissed
+    }
+
+    function setupRemarksAutoResize() {
+        const textareas = form?.querySelectorAll('textarea.bs-textarea');
+        textareas?.forEach(textarea => {
+            // Set initial height
+            textarea.style.height = '22px';
+            textarea.style.overflowY = 'hidden';
+
+            // Expand on input
+            textarea.addEventListener('input', function () {
+                if (this.value.length > 0) {
+                    this.style.height = '22px'; // Reset to minimum
+                    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+                } else {
+                    this.style.height = '22px'; // Reset when empty
+                }
+            });
+        });
     }
 
     function setFieldValue(fieldName, value) {
@@ -209,7 +246,7 @@
 
         const tableHeaders = displayKeys.slice(0, 5).map(key => `<th style="background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%) !important; color: white !important;">${key}</th>`).join('');
 
-                const modalHTML = `
+        const modalHTML = `
             <div class="modal fade" id="${modalId}" tabindex="-1" role="dialog">
                 <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" style="--bs-modal-width: 50vw;">
           <div class="modal-content">
@@ -670,6 +707,7 @@
         console.log("[BillContractMaintenance] Initializing...");
 
         // Title bar button handlers - with debugging
+        setupRemarksAutoResize();
         const titleBtns = document.querySelectorAll(".tf-title-btn");
         console.log("[BillContractMaintenance] Found title buttons:", titleBtns.length);
 
@@ -851,7 +889,62 @@
             });
         });
 
+        // Auto-load logged-in user's branch on initialization
+        autoLoadLoggedInBranch();
+
         console.log("[BillContractMaintenance] Initialization complete");
+    }
+
+    /**
+     * Auto-load the logged-in user's branch into the BranchID field
+     * Only loads if the field is empty (allows manual override)
+     */
+    async function autoLoadLoggedInBranch() {
+        try {
+            const branchIdInput = form?.querySelector('[name="BranchID"]');
+            const branchNameInput = form?.querySelector('[name="BranchName"]');
+
+            if (!branchIdInput) {
+                console.warn("[BillContractMaintenance] BranchID input not found");
+                return;
+            }
+
+            // Only auto-load if the field is empty
+            const currentValue = (branchIdInput.value || '').trim();
+            if (currentValue) {
+                console.log("[BillContractMaintenance] BranchID already has value:", currentValue);
+                return;
+            }
+
+            // Get logged-in user's branch from session
+            const session = global.AuthService?.getSession?.();
+            const loggedInBranch = session?.branchId || session?.branchID || session?.OurBranchID || "";
+
+            if (!loggedInBranch) {
+                console.warn("[BillContractMaintenance] No logged-in branch found in session");
+                return;
+            }
+
+            console.log("[BillContractMaintenance] Auto-loading logged-in branch:", loggedInBranch);
+
+            // Set the BranchID
+            branchIdInput.value = loggedInBranch;
+
+            // Resolve and set the BranchName
+            if (branchNameInput) {
+                const branchName = await resolveBranchName(loggedInBranch);
+                if (branchName) {
+                    branchNameInput.value = branchName;
+                    console.log("[BillContractMaintenance] Successfully resolved branch name:", branchName);
+                } else {
+                    console.warn("[BillContractMaintenance] Could not resolve branch name for:", loggedInBranch);
+                }
+            }
+
+            console.log("[BillContractMaintenance] Successfully auto-loaded branch:", loggedInBranch);
+        } catch (error) {
+            console.error("[BillContractMaintenance] Error auto-loading branch:", error);
+        }
     }
 
 })(window);

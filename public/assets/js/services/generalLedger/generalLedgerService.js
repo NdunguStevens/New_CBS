@@ -104,6 +104,26 @@
     },
 
     /**
+     * Add/Edit GL Sub Account Type (batch operation with XML)
+     * @param {Object} requestData - { BankID, GLAccountTypeID, GLTypeGroupID, OperatedBy, OperatedOn, SupervisedBy, UpdateCount, DetailRecords }
+     * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
+     */
+    addEditGLSubAccountType(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddEditGLSubAccountType", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Delete GL Sub Account Type
+     * @param {Object} requestData - { BankID, GLAccountTypeID, GLTypeGroupID }
+     * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
+     */
+    deleteGLSubAccountType(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_DeleteGLSubAccountType", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
      * Save GL Sub Account Type
      * @param {Object} requestData - { BankID, GLAccountTypeID, GLTypeGroupID, GLSubAccountTypeID, Description, OperatorID, ... }
      * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
@@ -474,6 +494,26 @@
     },
 
     /**
+     * Get GL Branch Details using dbo.p_getGLBranches
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID, Direction }
+     * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
+     */
+    getGLBranches(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_getGLBranches", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Add GL Branch
+     * @param {Object} requestData - { OurBranchID, AccountID, BankID, CreatedBy, CreatedOn, SupervisedBy }
+     * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
+     */
+    addGLBranches(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddGLBranches", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
      * Get Currencies (for Currency Search Modal)
      * @param {Object} requestData - Search/filter parameters (optional)
      * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
@@ -532,6 +572,21 @@
       const envelope = {
         RequestID: "dbo.p_AddEditGLTypeGroup",
         FormId: "dbo.p_AddEditGLTypeGroup",
+        RequestData: requestData,
+        RequestTime: reqTime,
+        AppName: "PROJECT_KAIRO",
+        Checksum: ""
+      };
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    deleteGLTypeGroup(requestData) {
+      const now = new Date();
+      const pad = n => n.toString().padStart(2, '0');
+      const reqTime = `${pad(now.getMonth()+1)}/${pad(now.getDate())}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+      const envelope = {
+        RequestID: "dbo.p_DeleteGLTypeGroup",
+        FormId: "dbo.p_DeleteGLTypeGroup",
         RequestData: requestData,
         RequestTime: reqTime,
         AppName: "PROJECT_KAIRO",

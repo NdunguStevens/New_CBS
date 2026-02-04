@@ -1830,6 +1830,247 @@ body {
     cursor: not-allowed;
 }
 
+/* =====================================================
+   KAIRO SEARCH MODAL - EXTENDED STYLES
+   Added for complete search modal UI standardization
+   ===================================================== */
+
+/* Search Row Grid Layout */
+.kairo-search-modal .search-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+/* Search Field Container */
+.kairo-search-modal .search-field {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Search Labels */
+.kairo-search-modal .search-label {
+    min-width: 90px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #2563eb;
+    text-align: right;
+    padding-right: 6px;
+}
+
+/* Search Input Group (Select + Input) */
+.kairo-search-modal .search-input-group {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+}
+
+/* Search Select (Operator dropdown) */
+.kairo-search-modal .search-select,
+.kairo-search-modal .search-operator {
+    width: 90px;
+    min-width: 90px;
+    height: 28px;
+    padding: 4px 8px;
+    font-size: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: white;
+    color: #1e293b;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.kairo-search-modal .search-select:focus,
+.kairo-search-modal .search-operator:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* Search Input Fields */
+.kairo-search-modal .search-input {
+    flex: 1;
+    height: 28px;
+    padding: 4px 10px;
+    font-size: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: white;
+    color: #1e293b;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.kairo-search-modal .search-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.kairo-search-modal .search-input::placeholder {
+    color: #94a3b8;
+}
+
+/* Search Action Buttons Container */
+.kairo-search-modal .search-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Results Table Wrapper */
+.kairo-search-modal .results-table-wrapper {
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 0 0 8px 8px;
+    background: white;
+}
+
+/* Results Container */
+.kairo-search-modal .results-container {
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+/* Results Table */
+.kairo-search-modal .results-table {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 11px;
+    border-collapse: collapse;
+}
+
+.kairo-search-modal .results-table tbody td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.kairo-search-modal .results-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Pagination Bar */
+.kairo-search-modal .pagination-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.kairo-search-modal .pagination-buttons {
+    display: flex;
+    gap: 6px;
+}
+
+.kairo-search-modal .pagination-info {
+    font-size: 11px;
+    color: #64748b;
+}
+
+/* Pagination Section (Alternative) */
+.kairo-search-modal .pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.kairo-search-modal .page-info {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.kairo-search-modal .pagination-btns {
+    display: flex;
+    gap: 6px;
+}
+
+.kairo-search-modal .page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid #2563eb;
+    border-radius: 4px;
+    background: white;
+    color: #2563eb;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.kairo-search-modal .page-btn:hover:not(:disabled) {
+    background: #2563eb;
+    color: white;
+}
+
+.kairo-search-modal .page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.kairo-search-modal .page-btn i {
+    font-size: 11px;
+}
+
+/* No Results Message */
+.kairo-search-modal .no-results {
+    text-align: center;
+    padding: 40px 20px !important;
+    color: #64748b;
+    font-style: italic;
+}
+
+.kairo-search-modal .no-results i {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 10px;
+    opacity: 0.5;
+    color: #94a3b8;
+}
+
+/* Modal Button Primary (for OK button) */
+.kairo-search-modal .modal-btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25);
+}
+
+.kairo-search-modal .modal-btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.kairo-search-modal .modal-btn-primary:disabled,
+.kairo-search-modal .modal-btn-success:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Selected row styling */
+.kairo-search-modal .results-table tbody tr.selected {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+}
+
+/* Modal Dialog Sizing */
+.kairo-search-modal .modal-dialog {
+    max-width: 750px;
+}
+
 /* Scrollbar Styling */
 .content-scroll::-webkit-scrollbar,
 .loan-sidebar::-webkit-scrollbar,
@@ -2262,3 +2503,69 @@ select.form-input option {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
 }
+
+/* ============================================================================
+   SUBMODULE MODAL STYLING - Covers main form area, leaves sidebar visible
+   ============================================================================ */
+.submodule-modal {
+    position: fixed !important;
+    top: 0 !important;
+    left: 250px !important; /* Width of sidebar when expanded */
+    right: 0 !important;
+    bottom: 0 !important;
+    width: calc(100% - 250px) !important;
+    z-index: 1050;
+    background: transparent;
+    display: none;
+}
+
+.submodule-modal.show {
+    display: block !important;
+}
+
+/* Modal dialog fills the available space */
+.submodule-modal .modal-dialog {
+    position: relative;
+    margin: 0;
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+}
+
+/* When sidebar is collapsed, adjust modal position */
+body:has(.sidebar.collapsed) .submodule-modal {
+    left: 56px !important;
+    width: calc(100% - 56px) !important;
+}
+
+.submodule-modal .modal-content {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: #f4f8f9;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+}
+
+.submodule-modal .modal-content iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    flex: 1;
+}
+
+/* Override Bootstrap modal backdrop for submodule modals */
+.submodule-modal ~ .modal-backdrop,
+.submodule-modal + .modal-backdrop {
+    display: none !important;
+}
+
+/* Ensure sidebar remains visible when modal is open */
+body.modal-open .sidebar {
+    z-index: 1060;
+}
+

@@ -5,126 +5,132 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Fixed Asset Sub Type · Fixed Asset</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="../../../assets/css/maincss.css" />
   <link rel="stylesheet" href="../../../assets/css/styles.css" />
-  <link rel="stylesheet" href="../../../assets/css/pages/fixed-asset/fixed-asset-premium.css" />
 </head>
 
-<body class="client-maintenance copilot-theme fixed-asset fixed-asset-subtype" data-page="client-maintenance">
-  <div class="cm-react-orbs" aria-hidden="true">
-    <span class="cm-react-orb cm-react-orb--primary"></span>
-    <span class="cm-react-orb cm-react-orb--secondary"></span>
-    <span class="cm-react-orb cm-react-orb--accent"></span>
-  </div>
+<body>
+  <div class="window">
+    <!-- Title Bar -->
+    <div class="am-header" role="banner" aria-label="Window title bar">
 
-  <div class="cm-workspace">
-    <div class="fa-main-content">
-      <form class="cm-shell-form" autocomplete="off" novalidate>
-        <section class="card-surface p-3">
-          <header>
-            <h3 class="section-title">Fixed Asset Sub Type</h3>
-          </header>
-          <div class="fa-grid mt-3">
-            <div class="fa-form-group">
-              <label>Asset Type</label>
-              <select id="assetType" class="form-select">
-                <option>--Select--</option>
-              </select>
-            </div>
-
-            <div class="fa-form-group">
-              <label>Asset Sub Type</label>
-              <div class="input-group">
-                <input id="assetSubType" type="text" class="form-control" />
-                <button type="button" class="btn btn-lookup" aria-label="Lookup asset sub type" title="Lookup">
-                  <i class="bi bi-search"></i>
-                </button>
-              </div>
-            </div>
-
-            <div class="fa-form-group" style="grid-column: span 2;">
-              <label>Description</label>
-              <input id="description" type="text" class="form-control" />
-            </div>
-          </div>
-        </section>
-
-        <section class="card-surface mt-3 p-3">
-          <header>
-            <h3 class="section-title">Behind The Scene</h3>
-          </header>
-          <div class="fa-bts-grid mt-3">
-            <div class="fa-bts-col">
-              <div class="fa-bts-row">
-                <label class="fa-bts-label" for="createdBy">Created By</label>
-                <input type="text" id="createdBy" name="createdBy" readonly />
-              </div>
-              <div class="fa-bts-row">
-                <label class="fa-bts-label" for="createdOn">Created On</label>
-                <input type="text" id="createdOn" name="createdOn" readonly />
-              </div>
-            </div>
-
-            <div class="fa-bts-col">
-              <div class="fa-bts-row">
-                <label class="fa-bts-label" for="modifiedBy">Modified By</label>
-                <input type="text" id="modifiedBy" name="modifiedBy" readonly />
-              </div>
-              <div class="fa-bts-row">
-                <label class="fa-bts-label" for="modifiedOn">Modified On</label>
-                <input type="text" id="modifiedOn" name="modifiedOn" readonly />
-              </div>
-            </div>
-
-            <div class="fa-bts-col">
-              <div class="fa-bts-row">
-                <label class="fa-bts-label" for="supervisedBy">Supervised By</label>
-                <input type="text" id="supervisedBy" name="supervisedBy" readonly />
-              </div>
-              <div class="fa-bts-row">
-                <label class="fa-bts-label" for="supervisedOn">Supervised On</label>
-                <input type="text" id="supervisedOn" name="supervisedOn" readonly />
-              </div>
-            </div>
-          </div>
-        </section>
-      </form>
     </div>
 
-    <aside class="cm-legacy-actions card-surface" aria-label="Actions">
-      <div class="cm-legacy-actions__group">
-        <p class="cm-legacy-actions__title">Actions</p>
-        <div class="cp-actions">
-          <button type="button" class="cm-shell__action btn-view" data-shell-mode="View">
-            <i class="bi bi-eye"></i>
-            <span>View</span>
+    <!-- Main Container -->
+    <main class="main-container">
+      <!-- Form Content -->
+      <div class="form-content" role="region">
+        <div class="form-card" data-main-form>
+          <!-- Fixed Asset Sub Type Section -->
+          <div class="form-section" data-section="subtype-info">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-grid"></i>Fixed Asset Sub Type
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Fixed Asset Sub Type" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="form-row two-col">
+                <div class="col">
+                  <label class="label-blue" for="assetType">Asset Type</label>
+                  <select id="assetType" class="bs-input" data-always-enabled>
+                    <option value="">--Select--</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="label-blue" for="assetSubType">Asset Sub Type</label>
+                  <div class="kairo-product-control">
+                    <input id="assetSubType" type="text" class="bs-input kairo-product-control__id" data-always-enabled />
+                    <button type="button" class="btn-lookup" aria-label="Lookup asset sub type" data-always-enabled>
+                      <i class="bi bi-search"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="col" style="grid-column: span 2;">
+                  <label class="label-blue" for="description">Description</label>
+                  <input id="description" type="text" class="bs-input" disabled />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Behind The Scene Section -->
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">
+                <i class="bi bi-gear"></i>Behind The Scene
+              </span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell">
+                  <span class="audit-label">Created By</span>
+                  <span class="audit-value" id="createdBy" data-field="createdBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified By</span>
+                  <span class="audit-value" id="modifiedBy" data-field="modifiedBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised By</span>
+                  <span class="audit-value" id="supervisedBy" data-field="supervisedBy"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Created On</span>
+                  <span class="audit-value" id="createdOn" data-field="createdOn"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Modified On</span>
+                  <span class="audit-value" id="modifiedOn" data-field="modifiedOn"></span>
+                </div>
+                <div class="audit-cell">
+                  <span class="audit-label">Supervised On</span>
+                  <span class="audit-value" id="supervisedOn" data-field="supervisedOn"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="action-panel" aria-label="Form actions">
+        <div class="action-buttons">
+          <button type="button" class="btn-action btn-view" data-action="view">
+            <i class="bi bi-eye"></i>View
           </button>
-          <button type="button" class="cm-shell__action btn-add" data-shell-mode="Add" disabled>
-            <i class="bi bi-plus-lg"></i>
-            <span>Add</span>
+          <button type="button" class="btn-action btn-add" data-action="add" disabled>
+            <i class="bi bi-plus-lg"></i>Add
           </button>
-          <button type="button" class="cm-shell__action btn-edit" data-shell-mode="Edit" disabled>
-            <i class="bi bi-pencil-square"></i>
-            <span>Edit</span>
+          <button type="button" class="btn-action btn-edit" data-action="edit" disabled>
+            <i class="bi bi-pencil-square"></i>Edit
           </button>
-          <button type="button" class="cm-shell__action btn-delete" data-fa-subtype-action="delete" disabled>
-            <i class="bi bi-trash"></i>
-            <span>Delete</span>
+          <button type="button" class="btn-action btn-delete" data-action="delete" disabled>
+            <i class="bi bi-trash"></i>Delete
           </button>
-          <button type="button" class="cm-shell__action cm-shell__action--success btn-save"
-            data-fa-subtype-action="save" disabled>
-            <i class="bi bi-check-lg"></i>
-            <span>Save</span>
+          <button type="button" class="btn-action btn-save" data-action="save" disabled>
+            <i class="bi bi-floppy"></i>Save
           </button>
-          <button type="button" class="cm-shell__action cm-shell__action--danger btn-cancel"
-            data-fa-subtype-action="cancel">
-            <i class="bi bi-x-lg"></i>
-            <span>Cancel</span>
+          <button type="button" class="btn-action btn-cancel" data-action="cancel">
+            <i class="bi bi-x-circle"></i>Cancel
           </button>
         </div>
       </div>
-    </aside>
+    </main>
+
+    <!-- Message Panel -->
+    <div class="am-message-panel" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span id="faSubtypeToast"></span>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -132,8 +138,36 @@
   <script src="../../../assets/js/config.js"></script>
   <script src="../../../assets/js/services/shared/coreApi.js"></script>
   <script src="../../../assets/js/services/shared/customCodesLookupService.js"></script>
+  <script src="../../../assets/js/services/shared/searchService.js"></script>
   <script src="../../../assets/js/services/fixedAssets/fixedAssetsService.js"></script>
+  <script src="../../../assets/js/utils/global-utils.js"></script>
   <script src="../../../assets/js/pages/fixed-asset/views/FixedAssetSubType.js"></script>
+  <script>
+    (function() {
+      // Section toggle functionality
+      document.querySelectorAll('[data-section-toggle]').forEach(function(header) {
+        header.addEventListener('click', function() {
+          const section = header.closest('.form-section');
+          const content = section.querySelector('[data-section-content]');
+          const toggleBtn = header.querySelector('.section-toggle-btn');
+          const icon = toggleBtn?.querySelector('i');
+          
+          if (section.classList.contains('collapsed')) {
+            section.classList.remove('collapsed');
+            if (content) content.hidden = false;
+            if (icon) icon.className = 'bi bi-chevron-up';
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            section.classList.add('collapsed');
+            if (content) content.hidden = true;
+            if (icon) icon.className = 'bi bi-chevron-down';
+            if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+    })();
+  </script>
 </body>
 
 </html>

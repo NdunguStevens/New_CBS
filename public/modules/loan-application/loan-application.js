@@ -680,13 +680,15 @@ let currentProductRateSlabs = []; // Store product rate slabs
 let activeSection = 'dataentry';
 
 // Event Listeners
-moreInfoBtn.addEventListener('click', showMoreInfo);
-viewBtn.addEventListener('click', viewApplication);
-addBtn.addEventListener('click', enableAdd);
-editBtn.addEventListener('click', enableEdit);
-deleteBtn.addEventListener('click', deleteApplication);
-saveBtn.addEventListener('click', saveApplication);
-cancelBtn.addEventListener('click', cancelOperation);
+if (moreInfoBtn) moreInfoBtn.addEventListener('click', showMoreInfo);
+
+// Action buttons (check existence before adding listeners)
+if (viewBtn) viewBtn.addEventListener('click', viewApplication);
+if (addBtn) addBtn.addEventListener('click', enableAdd);
+if (editBtn) editBtn.addEventListener('click', enableEdit);
+if (deleteBtn) deleteBtn.addEventListener('click', deleteApplication);
+if (saveBtn) saveBtn.addEventListener('click', saveApplication);
+if (cancelBtn) cancelBtn.addEventListener('click', cancelOperation);
 
 // Clear Form button
 const clearFormBtn = document.getElementById('clearFormBtn');
@@ -729,17 +731,17 @@ if (branchId) {
     });
 }
 
-// Sidebar Navigation - Account Maintenance Style
-initSidebarNavigation();
-initSectionToggles();
-initSidebarToggle();
-collapseAllSubmodules(); // Auto-collapse all submodules on form entry
-
 // Collapse sidebar on form load
 function collapseSidebarOnLoad() {
+    console.log('collapseSidebarOnLoad called');
     const sidebar = document.getElementById('main-sidebar');
     if (sidebar) {
-        sidebar.classList.add('collapsed');
+        // Only add if not already present (though classList.add handles that)
+        if (!sidebar.classList.contains('collapsed')) {
+             sidebar.classList.add('collapsed');
+        }
+        // Removed the aggressive loop as it might interfere with immediate user interaction
+        // The CSS and HTML structure change handles the initial state better now.
     }
 }
 
@@ -761,9 +763,22 @@ function collapseAllSubmodules() {
 }
 
 function initSidebarNavigation() {
+    console.log('initSidebarNavigation: Initializing...');
+    
     // Add click handlers to all sidebar items (new enhanced style)
-    document.querySelectorAll('.sidebar-item--enhanced[data-section]').forEach(item => {
-        item.addEventListener('click', function() {
+    const sidebarItems = document.querySelectorAll('.sidebar-item--enhanced[data-section]');
+    console.log('initSidebarNavigation: Found', sidebarItems.length, 'sidebar items with data-section');
+    
+    sidebarItems.forEach((item, index) => {
+        const sectionName = item.getAttribute('data-section');
+        console.log('initSidebarNavigation: Attaching listener to item', index, '- section:', sectionName);
+        
+        item.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Sidebar item clicked! Section:', sectionName);
+            
             const section = this.getAttribute('data-section');
             
             // Update active state
@@ -772,31 +787,75 @@ function initSidebarNavigation() {
             
             // Load section
             activeSection = section;
+            console.log('Calling loadSection with:', section);
             loadSection(section);
         });
     });
     
     // Add click handlers to nav headers for expanding/collapsing
-    document.querySelectorAll('.nav-header--card').forEach(header => {
-        header.addEventListener('click', function() {
+    const navHeaders = document.querySelectorAll('.nav-header--card');
+    console.log('initSidebarNavigation: Found', navHeaders.length, 'nav headers');
+    
+    navHeaders.forEach((header, index) => {
+        console.log('initSidebarNavigation: Attaching listener to header', index);
+        
+        header.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Nav header clicked!');
+            
+            const sidebar = document.getElementById('main-sidebar');
+            
+            // If sidebar is collapsed, expand it first!
+            if (sidebar && sidebar.classList.contains('collapsed')) {
+                console.log('Sidebar was collapsed, expanding...');
+                sidebar.classList.remove('collapsed');
+            }
+
             const section = this.closest('.nav-section--card');
-            const navItems = section.querySelector('.nav-items--card');
+            const navItems = section ? section.querySelector('.nav-items--card') : null;
             const arrow = this.querySelector('.nav-arrow--card');
+            
+            console.log('Section found:', !!section, 'NavItems found:', !!navItems);
+            
+            if (!section) return;
             
             if (section.classList.contains('expanded')) {
                 section.classList.remove('expanded');
-                navItems.classList.remove('is-visible');
-                navItems.hidden = true;
-                arrow.setAttribute('aria-expanded', 'false');
+                if (navItems) {
+                    navItems.classList.remove('is-visible');
+                    navItems.hidden = true;
+                }
+                if (arrow) arrow.setAttribute('aria-expanded', 'false');
             } else {
+                // Collapse other sections for accordion effect (optional but cleaner)
+                document.querySelectorAll('.nav-section--card.expanded').forEach(s => {
+                    if (s !== section) {
+                        s.classList.remove('expanded');
+                        const items = s.querySelector('.nav-items--card');
+                        const arr = s.querySelector('.nav-arrow--card');
+                        if (items) {
+                            items.classList.remove('is-visible');
+                            items.hidden = true;
+                        }
+                        if (arr) arr.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
                 section.classList.add('expanded');
-                navItems.classList.add('is-visible');
-                navItems.hidden = false;
-                arrow.setAttribute('aria-expanded', 'true');
+                if (navItems) {
+                    navItems.classList.add('is-visible');
+                    navItems.hidden = false;
+                }
+                if (arrow) arrow.setAttribute('aria-expanded', 'true');
             }
         });
     });
+    
+    console.log('initSidebarNavigation: Complete');
 }
+
 
 function initSectionToggles() {
     // Form section collapsible toggles
@@ -815,14 +874,43 @@ function initSectionToggles() {
 }
 
 function initSidebarToggle() {
+    console.log('initSidebarToggle: Initializing...');
     const sidebarToggle = document.getElementById('sidebarToggle');
     const sidebar = document.getElementById('main-sidebar');
     
-    if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', function() {
-            sidebar.classList.toggle('collapsed');
-        });
+    if (!sidebarToggle) {
+        console.error('initSidebarToggle: #sidebarToggle not found!');
+        return;
     }
+    if (!sidebar) {
+        console.error('initSidebarToggle: #main-sidebar not found!');
+        return;
+    }
+
+    console.log('initSidebarToggle: Elements found. Attaching listener.');
+    
+    // Remove old listener if possible (not possible with anonymous functions but strict mode helps)
+    // We'll use a named function for the handler to be cleaner if we wanted, but closure is fine.
+    
+    sidebarToggle.onclick = function(e) {
+        // Stop propagation and default behavior to ensure clean event handling
+        e.preventDefault();
+        e.stopPropagation();
+        
+        console.log('Sidebar toggle clicked. Current classes:', sidebar.classList.toString());
+        
+        if (sidebar.classList.contains('collapsed')) {
+            console.log('Removing collapsed class...');
+            sidebar.classList.remove('collapsed');
+        } else {
+            console.log('Adding collapsed class...');
+            sidebar.classList.add('collapsed');
+        }
+        
+        // Update aria-expanded for accessibility
+        const isExpanded = !sidebar.classList.contains('collapsed');
+        this.setAttribute('aria-expanded', isExpanded);
+    };
     
     // Submodule search functionality
     const searchInput = document.getElementById('submoduleSearch');
@@ -865,6 +953,40 @@ if (sectionDropdown) {
 
 // Listen for messages from iframe modals
 window.addEventListener('message', function(event) {
+    // Handle new submodule message format
+    if (event.data.type === 'submoduleClosed') {
+        // Close any open submodule modal
+        const openModals = document.querySelectorAll('.submodule-modal.show');
+        openModals.forEach(modal => {
+            const bsModal = bootstrap.Modal.getInstance(modal);
+            if (bsModal) {
+                bsModal.hide();
+            }
+        });
+        if (sectionDropdown) sectionDropdown.value = 'dataentry';
+        // Re-activate Main Form in sidebar
+        document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+        const mainFormItem = document.querySelector('.sidebar-item[data-section="dataentry"]');
+        if (mainFormItem) mainFormItem.classList.add('active');
+        return;
+    }
+    
+    if (event.data.type === 'toggleSidebarForMaximize') {
+        // Toggle sidebar collapsed state for maximize
+        const sidebar = document.getElementById('main-sidebar');
+        if (sidebar) {
+            sidebar.classList.toggle('collapsed');
+        }
+        return;
+    }
+    
+    if (event.data.type === 'submoduleOpened') {
+        // Submodule has opened - can be used for logging or state tracking
+        console.log('Submodule opened:', event.data.source);
+        return;
+    }
+    
+    // Legacy message format support
     if (event.data.action === 'closeGuarantorModal') {
         const guarantorModalElement = document.getElementById('guarantorModal');
         const guarantorModal = bootstrap.Modal.getInstance(guarantorModalElement);
@@ -926,33 +1048,46 @@ window.addEventListener('message', function(event) {
 
 // Load section based on selection
 function loadSection(section) {
+    console.log('loadSection called with:', section);
     switch(section) {
         case 'guarantor':
+            console.log('Opening Guarantor modal...');
             openGuarantorModal();
             break;
         case 'charge-rates':
+            console.log('Opening Charge Rates modal...');
             openChargeRatesModal();
             break;
         case 'loan-utilization':
+            console.log('Opening Loan Utilization modal...');
             openLoanUtilizationModal();
             break;
         case 'collateral':
+            console.log('Opening Collateral modal...');
             openCollateralModal();
             break;
         case 'document':
+            console.log('Opening Document modal...');
             openDocumentModal();
             break;
         case 'user-defined':
         case 'user-defined-loan':
+            console.log('Opening User Defined Fields modal...');
             openUserDefinedFieldsModal();
             break;
         case 'manual-schedule':
+            console.log('Opening Manual Schedule modal...');
             openManualScheduleModal();
             break;
         case 'repayment-accounts':
+            console.log('Opening Repayment Accounts modal...');
             openRepaymentAccountsModal();
             break;
+        case 'dataentry':
+            console.log('Staying on main form (dataentry)');
+            break;
         default:
+            console.log('Unknown section:', section, '- staying on main form');
             // For dataentry and other sections, stay on main form
             break;
     }
@@ -960,25 +1095,44 @@ function loadSection(section) {
 
 // Open Guarantor Modal
 function openGuarantorModal() {
+    console.log('openGuarantorModal: Starting...');
     const guarantorModalElement = document.getElementById('guarantorModal');
+    
+    if (!guarantorModalElement) {
+        console.error('openGuarantorModal: Modal element #guarantorModal not found!');
+        showMessage('Guarantor modal not found. Please refresh the page.', 'error');
+        return;
+    }
+    
+    console.log('openGuarantorModal: Modal element found, creating Bootstrap modal...');
     const guarantorModal = new bootstrap.Modal(guarantorModalElement);
+    console.log('openGuarantorModal: Showing modal...');
     guarantorModal.show();
     
     // Reset dropdown when modal is hidden
     guarantorModalElement.addEventListener('hidden.bs.modal', function () {
-        sectionDropdown.value = 'dataentry';
+        if (sectionDropdown) sectionDropdown.value = 'dataentry';
     });
+    console.log('openGuarantorModal: Complete');
 }
 
 // Open Charge Rates Modal
 function openChargeRatesModal() {
+    console.log('openChargeRatesModal: Starting...');
     const chargeRatesModalElement = document.getElementById('chargeRatesModal');
+    
+    if (!chargeRatesModalElement) {
+        console.error('openChargeRatesModal: Modal element #chargeRatesModal not found!');
+        showMessage('Charge Rates modal not found. Please refresh the page.', 'error');
+        return;
+    }
+    
     const chargeRatesModal = new bootstrap.Modal(chargeRatesModalElement);
     chargeRatesModal.show();
     
     // Reset dropdown when modal is hidden
     chargeRatesModalElement.addEventListener('hidden.bs.modal', function () {
-        sectionDropdown.value = 'dataentry';
+        if (sectionDropdown) sectionDropdown.value = 'dataentry';
     });
 }
 
@@ -1114,10 +1268,25 @@ taxRate.addEventListener('input', calculateEffectiveRate);
 
 // Initialize
 document.addEventListener('DOMContentLoaded', async function() {
+    console.log('[LoanApplication] DOMContentLoaded - Starting initialization...');
+    
     disableEdit();
     
+    // Initialize sidebar navigation
+    console.log('[LoanApplication] Calling initSidebarNavigation...');
+    initSidebarNavigation();
+    console.log('[LoanApplication] Calling initSectionToggles...');
+    initSectionToggles();
+    console.log('[LoanApplication] Calling initSidebarToggle...');
+    initSidebarToggle();
+    
     // Collapse sidebar on form load
+    console.log('[LoanApplication] Calling collapseSidebarOnLoad...');
     collapseSidebarOnLoad();
+    console.log('[LoanApplication] Calling collapseAllSubmodules...');
+    collapseAllSubmodules(); // Auto-collapse all submodules on form entry
+    
+    console.log('[LoanApplication] Sidebar initialization complete');
     
     // Load dropdowns from database
     await loadLineOfBusinessDropdown();
@@ -1202,12 +1371,12 @@ function enableAdd() {
     applicationId.value = ''; // Clear any existing value
     applicationId.placeholder = 'Auto-generated';
     
-    viewBtn.disabled = true;
-    addBtn.disabled = true;
-    editBtn.disabled = true;
-    deleteBtn.disabled = true;
-    saveBtn.disabled = false;
-    cancelBtn.disabled = false;
+    if (viewBtn) viewBtn.disabled = true;
+    if (addBtn) addBtn.disabled = true;
+    if (editBtn) editBtn.disabled = true;
+    if (deleteBtn) deleteBtn.disabled = true;
+    if (saveBtn) saveBtn.disabled = false;
+    if (cancelBtn) cancelBtn.disabled = false;
     
     showMessage('Add new loan application', 'info');
 }
@@ -1221,12 +1390,12 @@ function enableEdit() {
     isEditMode = true;
     enableFormFields();
     
-    viewBtn.disabled = true;
-    addBtn.disabled = true;
-    editBtn.disabled = true;
-    deleteBtn.disabled = true;
-    saveBtn.disabled = false;
-    cancelBtn.disabled = false;
+    if (viewBtn) viewBtn.disabled = true;
+    if (addBtn) addBtn.disabled = true;
+    if (editBtn) editBtn.disabled = true;
+    if (deleteBtn) deleteBtn.disabled = true;
+    if (saveBtn) saveBtn.disabled = false;
+    if (cancelBtn) cancelBtn.disabled = false;
     
     showMessage('Edit mode enabled', 'info');
 }
@@ -1834,12 +2003,12 @@ async function cancelOperation() {
         currentApplication = null;
         
         // Reset button states
-        viewBtn.disabled = false;
-        addBtn.disabled = false;
-        editBtn.disabled = true;
-        deleteBtn.disabled = true;
-        saveBtn.disabled = true;
-        cancelBtn.disabled = false;
+        if (viewBtn) viewBtn.disabled = false;
+        if (addBtn) addBtn.disabled = false;
+        if (editBtn) editBtn.disabled = true;
+        if (deleteBtn) deleteBtn.disabled = true;
+        if (saveBtn) saveBtn.disabled = true;
+        if (cancelBtn) cancelBtn.disabled = false;
         
         showMessage('Form cleared', 'info');
     }
@@ -1928,12 +2097,12 @@ function disableEdit() {
     applicationId.disabled = false;
     applicationId.placeholder = 'ID';
     
-    viewBtn.disabled = false;
-    addBtn.disabled = false;
-    editBtn.disabled = false;
-    deleteBtn.disabled = false;
-    saveBtn.disabled = true;
-    cancelBtn.disabled = true;
+    if (viewBtn) viewBtn.disabled = false;
+    if (addBtn) addBtn.disabled = false;
+    if (editBtn) editBtn.disabled = false;
+    if (deleteBtn) deleteBtn.disabled = false;
+    if (saveBtn) saveBtn.disabled = true;
+    if (cancelBtn) cancelBtn.disabled = true;
 }
 
 function validateForm() {
@@ -1992,36 +2161,8 @@ function calculateEffectiveRate() {
     effectiveRate.value = effective.toFixed(2);
 }
 
-function loadSection(section) {
-    console.log('Loading section:', section);
-    
-    if (section === 'guarantor') {
-        openGuarantorModal();
-    } else if (section === 'charge-rates') {
-        openChargeRatesModal();
-    } else if (section === 'loan-utilization') {
-        openLoanUtilizationModal();
-    } else if (section === 'collateral') {
-        openCollateralModal();
-    } else if (section === 'document') {
-        openDocumentModal();
-    } else if (section === 'user-defined-fields' || section === 'user-defined-fields-loan') {
-        openUserDefinedFieldsModal();
-    } else if (section === 'manual-schedule') {
-        openManualScheduleModal();
-    } else if (section === 'repayment-accounts') {
-        openRepaymentAccountsModal();
-    } else if (section === 'dataentry') {
-        // Close any open modals
-        closeAllModals();
-    } else {
-        showMessage(`Loading ${section} section - connect to backend`, 'info');
-        // Reset to dataentry after showing message
-        setTimeout(() => {
-            sectionDropdown.value = 'dataentry';
-        }, 100);
-    }
-}
+// NOTE: loadSection function is defined earlier in this file (around line 1017)
+// This duplicate has been removed to avoid redefinition errors
 
 function closeAllModals() {
     // Close Guarantor Modal
@@ -2190,15 +2331,8 @@ function clearFormKeepBranch() {
 }
 
 function loadApplicationData(data) {
-<<<<<<< Updated upstream
     console.log('[loadApplicationData] Raw data from API:', data);
     
-    // Populate form with application data from backend response
-    branchId.value = data.OurBranchID || data.BranchID || '';
-    centerId.value = data.CenterID || '';
-    groupId.value = data.GroupID || '';
-    applicationId.value = data.ApplicationID || '';
-=======
     // Helper function to safely set value
     const setValue = (element, value) => {
         if (element) {
@@ -2207,18 +2341,18 @@ function loadApplicationData(data) {
     };
     
     // Populate form with application data from backend response
-    setValue(branchId, data.OurBranchID);
+    setValue(branchId, data.OurBranchID || data.BranchID);
     setValue(branchName, ''); // Will be populated by branch lookup
     
-    setValue(centerId, ''); // Not in response
-    setValue(centerName, data.GroupName); // GroupName maps to center name in some cases
+    setValue(centerId, data.CenterID || ''); 
+    setValue(centerName, data.CenterName || data.GroupName); // GroupName maps to center name in some cases
     
     setValue(groupId, data.GroupID);
     setValue(groupName, data.GroupName);
     
     setValue(applicationId, data.ApplicationID);
     setValue(applicationName, data.ProductName); // ProductName can be used as description
->>>>>>> Stashed changes
+
     
     // Format date for input field (YYYY-MM-DD)
     if (applicationDate) {
@@ -2230,65 +2364,47 @@ function loadApplicationData(data) {
         }
     }
     
-<<<<<<< Updated upstream
-    clientBranchId.value = data.ClientBranchID || data.OurBranchID || '';
-    clientId.value = data.ClientID || '';
-    productId.value = data.ProductID || '';
-    repaymentAccountId.value = data.RepaymentAccountID || data.MainRepaymentAccountID || '';
-    donorId.value = data.DonorID || '';
-    lineOfBusiness.value = data.BusinessLineID || data.LineOfBusinessID || '';
-    loanPurpose.value = data.PurposeCodeID || data.LoanPurposeID || '';
-    officerId.value = data.CreditOfficerID || data.OfficerID || '';
-    loanAmount.value = data.LoanAmount || data.Amount || '';
-    currencyId.value = data.CurrencyID || 'ETB';
-    term.value = data.LoanTerm || data.Term || '';
-    
-    // Use helper for numeric fields that can be 0 (should display 0, not empty)
-    const getNumericValue = (val) => (val !== null && val !== undefined && val !== '') ? val : '';
-    
-    interestRate.value = getNumericValue(data.InterestRate) || getNumericValue(data.EffectiveRate) || '';
-    commissionRate.value = getNumericValue(data.CommissionRate);
-    taxRate.value = getNumericValue(data.TaxRate);
-    effectiveRate.value = getNumericValue(data.EffectiveRate);
-    spread.value = getNumericValue(data.Spread);
-    fileNumber.value = data.FileNumber || '';
-    applicationStatus.value = data.WFAppStatus || data.ApplicationStatus || data.Status || '';
-    salesOfficerId.value = data.SalesOfficerID || '';
-=======
     // Client and Product Details
     setValue(clientBranchId, data.ClientBranchID || data.OurBranchID);
-    setValue(clientBranchName, ''); // Will be populated by branch lookup
+    setValue(clientBranchName, data.ClientBranchName || ''); // Will be populated by branch lookup
     
     setValue(clientId, data.ClientID);
-    setValue(clientName, ''); // Will be populated by client lookup
+    setValue(clientName, data.ClientName || ''); // Will be populated by client lookup
     
     setValue(productId, data.ProductID);
     setValue(productName, data.ProductName);
     
-    setValue(repaymentAccountId, data.RepaymentAccountID);
+    setValue(repaymentAccountId, data.RepaymentAccountID || data.MainRepaymentAccountID);
     setValue(repaymentAccountName, data.RepaymentAccountName);
     
     setValue(donorId, data.DonorID);
     setValue(donorName, data.DonorName);
     
     // Loan Details
-    setValue(lineOfBusiness, data.BusinessLineID);
-    setValue(loanPurpose, data.PurposeCodeID);
+    setValue(lineOfBusiness, data.BusinessLineID || data.LineOfBusinessID);
+    setValue(loanPurpose, data.PurposeCodeID || data.LoanPurposeID);
     
-    setValue(officerId, data.CreditOfficerID);
-    setValue(officerName, data.CreditOfficerName);
+    setValue(officerId, data.CreditOfficerID || data.OfficerID);
+    setValue(officerName, data.CreditOfficerName || data.OfficerName);
     
-    setValue(loanAmount, data.LoanAmount);
-    setValue(currencyId, data.CurrencyID);
+    setValue(loanAmount, data.LoanAmount || data.Amount);
+    setValue(currencyId, data.CurrencyID || 'ETB');
     
-    setValue(term, data.LoanTerm);
+    setValue(term, data.LoanTerm || data.Term);
     setValue(termPeriod, data.LoanPeriodID || 'M'); // Default to months
     
-    setValue(interestRate, data.EffectiveRate);
-    setValue(commissionRate, data.CommissionRate);
-    setValue(taxRate, data.TaxRate);
-    setValue(effectiveRate, data.EffectiveRate);
->>>>>>> Stashed changes
+    // Use helper for numeric fields that can be 0 (should display 0, not empty)
+    const getNumericValue = (val) => (val !== null && val !== undefined && val !== '') ? val : '';
+    
+    setValue(interestRate, getNumericValue(data.InterestRate) || getNumericValue(data.EffectiveRate));
+    setValue(commissionRate, getNumericValue(data.CommissionRate));
+    setValue(taxRate, getNumericValue(data.TaxRate));
+    setValue(effectiveRate, getNumericValue(data.EffectiveRate));
+    setValue(spread, getNumericValue(data.Spread));
+    setValue(fileNumber, data.FileNumber);
+    setValue(applicationStatus, data.WFAppStatus || data.ApplicationStatus || data.Status);
+    setValue(salesOfficerId, data.SalesOfficerID);
+
     
     // Format disbursement date
     if (disbursementDate) {
@@ -2303,7 +2419,6 @@ function loadApplicationData(data) {
     // Business Details - can be either JSON string or object
     if (data.BusinessDetails) {
         try {
-<<<<<<< Updated upstream
             // Handle case where it's already an object (not stringified)
             const businessDetails = typeof data.BusinessDetails === 'object' 
                 ? data.BusinessDetails 
@@ -2312,28 +2427,14 @@ function loadApplicationData(data) {
             // Use helper for numeric fields that can be 0
             const getNum = (val) => (val !== null && val !== undefined && val !== '') ? val : '';
             
-            monthlyProfit.value = getNum(businessDetails.MonthlyProfit);
-            monthlyTurnOver.value = getNum(businessDetails.MonthlyTurnOver);
-            totalAssets.value = getNum(businessDetails.TotalAssets);
-            businessLocation.value = businessDetails.BusinessLocation || '';
-            businessStatus.value = businessDetails.BusinessStatus || '';
-            startupCapital.value = businessDetails.StartUpCapitalCollatelar || businessDetails.StartupCapital || '';
-            collateralType.value = businessDetails.CollateralType || '';
-            loanLimitType.value = businessDetails.LoanLimitType || '';
-=======
-            const businessDetails = typeof data.BusinessDetails === 'string' 
-                ? JSON.parse(data.BusinessDetails) 
-                : data.BusinessDetails;
-            
-            setValue(monthlyProfit, businessDetails.MonthlyProfit);
-            setValue(monthlyTurnOver, businessDetails.MonthlyTurnOver);
-            setValue(totalAssets, businessDetails.TotalAssets);
+            setValue(monthlyProfit, getNum(businessDetails.MonthlyProfit));
+            setValue(monthlyTurnOver, getNum(businessDetails.MonthlyTurnOver));
+            setValue(totalAssets, getNum(businessDetails.TotalAssets));
             setValue(businessLocation, businessDetails.BusinessLocation);
             setValue(businessStatus, businessDetails.BusinessStatus);
-            setValue(startupCapital, businessDetails.StartUpCapitalCollatelar);
+            setValue(startupCapital, businessDetails.StartUpCapitalCollatelar || businessDetails.StartupCapital);
             setValue(collateralType, businessDetails.CollateralType);
             setValue(loanLimitType, businessDetails.LoanLimitType);
->>>>>>> Stashed changes
         } catch (error) {
             console.error('Error parsing BusinessDetails:', error);
         }
@@ -2342,18 +2443,42 @@ function loadApplicationData(data) {
         // Use helper for numeric fields that can be 0
         const getNum = (val) => (val !== null && val !== undefined && val !== '') ? val : '';
         
-        monthlyProfit.value = getNum(data.MonthlyProfit);
-        monthlyTurnOver.value = getNum(data.MonthlyTurnOver);
-        totalAssets.value = getNum(data.TotalAssets);
-        businessLocation.value = data.BusinessLocation || '';
-        businessStatus.value = data.BusinessStatus || '';
-        startupCapital.value = data.StartupCapital || '';
-        collateralType.value = data.CollateralType || '';
-        loanLimitType.value = data.LoanLimitType || '';
+        setValue(monthlyProfit, getNum(data.MonthlyProfit));
+        setValue(monthlyTurnOver, getNum(data.MonthlyTurnOver));
+        setValue(totalAssets, getNum(data.TotalAssets));
+        setValue(businessLocation, data.BusinessLocation);
+        setValue(businessStatus, data.BusinessStatus);
+        setValue(startupCapital, data.StartupCapital);
+        setValue(collateralType, data.CollateralType);
+        setValue(loanLimitType, data.LoanLimitType);
     }
     
-<<<<<<< Updated upstream
-    // Direct name fields from response if available
+    // Format disbursement date
+    if (disbursementDate) {
+        if (data.DisbursementDate) {
+            const disbDate = new Date(data.DisbursementDate);
+            disbursementDate.value = disbDate.toISOString().split('T')[0];
+        } else {
+            disbursementDate.value = '';
+        }
+    }
+    
+    // Other fields
+    setValue(spread, data.Spread || '0.00'); // Default value
+    setValue(fileNumber, data.FileNumber);
+    setValue(applicationStatus, data.WFAppStatus || data.ApplicationStatus || data.Status);
+    
+    setValue(salesOfficerId, data.SalesOfficerID);
+    setValue(salesOfficerName, data.SalesOfficerName);
+    
+    // Workflow Information
+    if (data.WFAdvTypeID) {
+        // Store workflow info for reference
+        console.log('Workflow Type:', data.WFAdvType);
+        console.log('Workflow Stage:', data.WFAdvStageID);
+    }
+    
+    // Direct name fields from response if available (override setValue defaults)
     if (data.BranchName) branchName.value = data.BranchName;
     if (data.ClientName) clientName.value = data.ClientName;
     if (data.ProductName) productName.value = data.ProductName;
@@ -2526,21 +2651,6 @@ function loadApplicationData(data) {
             console.warn('[loadApplicationData] Error fetching descriptions:', error);
         }
     })();
-=======
-    // Other fields
-    setValue(spread, '0.00'); // Default value
-    setValue(fileNumber, data.FileNumber);
-    setValue(applicationStatus, data.WFAppStatus);
-    
-    setValue(salesOfficerId, data.SalesOfficerID);
-    setValue(salesOfficerName, data.SalesOfficerName);
-    
-    // Workflow Information
-    if (data.WFAdvTypeID) {
-        // Store workflow info for reference
-        console.log('Workflow Type:', data.WFAdvType);
-        console.log('Workflow Stage:', data.WFAdvStageID);
-    }
     
     // Set readonly fields based on application status
     if (data.AllowEdit === false || data.DataEditable === false) {
@@ -2558,7 +2668,6 @@ function setFormReadOnly(readonly) {
             element.disabled = readonly;
         }
     });
->>>>>>> Stashed changes
 }
 
 // Search Handlers - Branch lookup from database

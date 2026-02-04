@@ -240,12 +240,55 @@
       const formId = "dbo.P_GetAcClosingDetails";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get batch transaction list details
+     * @param {Object} requestData - { OurBranchID, BatchID, ModuleID, TrxDate, TrxRowID }
+     * @returns {Promise} API response
+     */
+    getBatchTrxList(requestData) {
+      const formId = "dbo.p_GetBatchTrxList";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account reminders
+     * @param {Object} requestData - { OurBranchID, AccountID, ReminderID, OperatorID, Direction }
+     * @returns {Promise} API response with reminder records
+     */
+    getAccountReminders(requestData) {
+      const formId = "dbo.p_GetAccountReminders";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Save account reminder (create/update)
+     * @param {Object} requestData - Reminder data including { OurBranchID, AccountID, ReminderID, Reminder, ColorID, ReminderStartDate, ReminderEndDate, CreatedBy, CreatedOn, ModifiedBy, ModifiedOn, SupervisedBy, NewRecord }
+     * @returns {Promise} API response
+     */
+    saveAccountReminder(requestData) {
+      const formId = "dbo.p_AddEditAccountReminders";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get account activation details
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID }
+     * @returns {Promise} API response with account activation data
+     */
+    getAccountActivation(requestData) {
+      const formId = "dbo.p_GetAccountActivation";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 
+  // Export as both AccountService and accountservice for compatibility
   global.AccountService = AccountService;
-  // Preserve legacy lowercase accessor
   global.accountservice = AccountService;
-})
-(window);
+})(window);
 

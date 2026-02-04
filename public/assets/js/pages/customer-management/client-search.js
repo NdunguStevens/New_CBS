@@ -44,11 +44,14 @@
                 selectedRow.classList.add('selected');
 
                 selectedData = JSON.parse(tr.dataset.row);
+            });
 
-                // User requested "click on a row and paste the details".
-                // This implies single click should trigger selection immediately.
-                // Previously double-click was used.
-                onConfirmSelection();
+            tableBody.addEventListener('dblclick', (e) => {
+                const tr = e.target.closest('tr');
+                if (tr && tr.dataset.row) {
+                    selectedData = JSON.parse(tr.dataset.row);
+                    onConfirmSelection();
+                }
             });
         }
     }
@@ -167,30 +170,7 @@
         if (tableBody) tableBody.innerHTML = `<tr><td colspan="5" class="text-center" style="color:red">${msg}</td></tr>`;
     }
 
-    // Expose selectRow globally so onclick attribute works (not ideal but quick)
-    // Better: use delegation
-    // Let's use delegation
-    if (tableBody) {
-        tableBody.addEventListener('click', (e) => {
-            const tr = e.target.closest('tr');
-            if (!tr || !tr.dataset.row) return;
 
-            // Clear previous selection
-            if (selectedRow) selectedRow.classList.remove('selected');
-
-            selectedRow = tr;
-            selectedRow.classList.add('selected');
-            selectedData = JSON.parse(tr.dataset.row);
-        });
-
-        tableBody.addEventListener('dblclick', (e) => {
-            const tr = e.target.closest('tr');
-            if (tr && tr.dataset.row) {
-                selectedData = JSON.parse(tr.dataset.row);
-                onConfirmSelection();
-            }
-        });
-    }
 
     function onConfirmSelection() {
         if (!selectedData) {

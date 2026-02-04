@@ -7,6 +7,7 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
   <link rel="stylesheet" href="../../assets/css/styles.css">
+  <link rel="stylesheet" href="loan-classification.css">
 </head>
 <body data-page="loan-classification">
   <!-- Toast Container -->
@@ -16,11 +17,11 @@
     <!-- Main Container -->
     <div class="main-container">
       <!-- Left Sidebar -->
-      <div class="sidebar" id="main-sidebar">
+      <div class="sidebar collapsed" id="main-sidebar">
         <!-- SUBMODULES Header -->
         <div class="sidebar-header">
           <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill"></i><span>SUBMODULES</span></span>
-          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="true">
+          <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar" aria-expanded="false">
             <i class="bi bi-list"></i>
           </button>
         </div>
@@ -28,7 +29,7 @@
         <!-- Scrollable Content -->
         <div class="sidebar-content">
           <!-- Data Entry Section -->
-          <div class="nav-section nav-section--card expanded" data-nav-section data-section-name="Data Entry">
+          <div class="nav-section nav-section--card" data-nav-section data-section-name="Data Entry">
             <div class="nav-header nav-header--card" data-tooltip="Data Entry">
               <div class="nav-header__content">
                 <i class="bi bi-folder-fill nav-header__icon"></i>
@@ -36,13 +37,13 @@
               </div>
               <div class="nav-header__badge">
                 <span class="nav-badge">1</span>
-                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="true">
+                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle Data Entry" aria-expanded="false">
                   <i class="bi bi-chevron-down"></i>
                 </button>
               </div>
             </div>
             <div class="nav-items nav-items--card" id="nav-dataentry">
-              <div class="sidebar-item sidebar-item--enhanced active" data-child-form="loan-class-detail" data-tooltip="Loan Class Detail">
+              <div class="sidebar-item sidebar-item--enhanced active" data-section="loan-class-detail" data-tooltip="Loan Class Detail" data-bs-toggle="modal" data-bs-target="#detailModal">
                 <div class="sidebar-item__content">
                   <i class="bi bi-layers-fill sidebar-item__icon"></i>
                   <div class="sidebar-item__text">
@@ -236,8 +237,17 @@
     </div>
   </div>
 
+  <!-- Loan Class Detail Sub-Modal -->
+  <div class="modal fade submodule-modal" id="detailModal" tabindex="-1" data-bs-backdrop="false" aria-labelledby="detailModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <iframe id="detailModalFrame" src="loan-classification-detail-modal.html" style="width: 100%; height: 100%; border: none;"></iframe>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/common/form-init.js"></script>
+  <!-- Note: form-init.js not included - loan-classification.embedded.js handles all toggles -->
   <!-- Core Services -->
   <script src="../../assets/js/environment.js"></script>
   <script src="../../assets/js/services/shared/coreApi.js"></script>
