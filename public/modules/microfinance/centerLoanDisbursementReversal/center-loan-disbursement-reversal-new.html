@@ -7,8 +7,277 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201">
+    <style>
+        /* Center Loan Disbursement Reversal: Modern kairo-control styling (match Center Penalty) */
+        body[data-page="center-loan-disbursement-reversal"] {
+            --cldr-control-height: 30px;
+            --cldr-control-font-size: 13px;
+            --cldr-control-pad-y: 5px;
+            --cldr-control-pad-x: 8px;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control {
+            display: flex;
+            gap: 0;
+            align-items: stretch;
+            background: #ffffff;
+            border: 1px solid #d0d0d0;
+            border-radius: 4px;
+            overflow: hidden;
+            min-height: var(--cldr-control-height);
+            height: var(--cldr-control-height);
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control > input[type="text"] {
+            width: 100%;
+            min-height: var(--cldr-control-height);
+            height: var(--cldr-control-height) !important;
+            min-height: 0;
+            padding: var(--cldr-control-pad-y) var(--cldr-control-pad-x);
+            border: none !important;
+            box-shadow: none !important;
+            outline: none;
+            font-size: var(--cldr-control-font-size);
+            background: #ffffff;
+            margin: 0;
+            display: block;
+            align-self: stretch;
+            line-height: 1.2;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control__id {
+            flex: 0 0 45%;
+            border-right: 1px solid #d0d0d0;
+            background: #ffffff;
+            align-self: stretch;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control__id:focus {
+            outline: none;
+            box-shadow: none;
+            background: #f5f5f5;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control__name {
+            flex: 1;
+            background: #f9f9f9;
+            color: #666;
+            align-self: stretch;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control__name:focus {
+            outline: none;
+            box-shadow: none;
+            background: #f5f5f5;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control .btn-lookup {
+            flex: 0 0 var(--cldr-control-height);
+            width: var(--cldr-control-height);
+            height: var(--cldr-control-height);
+            padding: 0;
+            border: none;
+            border-left: 1px solid #d0d0d0;
+            background: #f5f5f5;
+            color: #0f6ba7;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            line-height: 1;
+            margin: 0;
+            border-radius: 0;
+            align-self: stretch;
+            transition: all 0.2s ease;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control .btn-lookup i {
+            pointer-events: none;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control .btn-lookup:hover {
+            background: #e8e8e8;
+            color: #0f4d7d;
+        }
+
+        body[data-page="center-loan-disbursement-reversal"] .kairo-control .btn-lookup:active {
+            background: #d5d5d5;
+        }
+
+        /* SearchModal styling for Group Search (cldr-group prefix) */
+        .cldr-group-modal {
+            --modal-header-bg: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);
+            --modal-table-header-bg: linear-gradient(to bottom, #4a90e2, #357abd);
+            --zebra-color: #e8f4ff;
+            --zebra-hover: #d0e8ff;
+            --btn-color: #e0e0e0;
+        }
+
+        .cldr-group-modal .modal-header {
+            background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);
+            color: white;
+            padding: 16px 20px;
+            border: none;
+        }
+
+        .cldr-group-modal .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .cldr-group-modal .btn-close-white {
+            filter: brightness(0) invert(1);
+        }
+
+        .cldr-group-modal .modal-body {
+            padding: 0;
+        }
+
+        .cldr-group-modal .search-filters {
+            padding: 16px 20px;
+            background: #f5f5f5;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .cldr-group-modal .search-filters .row {
+            gap: 12px;
+        }
+
+        .cldr-group-modal .search-filters .col {
+            flex: 1;
+        }
+
+        .cldr-group-modal .search-filters label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 4px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .cldr-group-modal .search-filters input,
+        .cldr-group-modal .search-filters select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #d0d0d0;
+            border-radius: 3px;
+            font-size: 13px;
+            background: white;
+        }
+
+        .cldr-group-modal .search-filters input:focus,
+        .cldr-group-modal .search-filters select:focus {
+            outline: none;
+            border-color: #1e7cc4;
+            box-shadow: 0 0 0 3px rgba(30, 124, 196, 0.1);
+        }
+
+        .cldr-group-modal .btn-search {
+            background: #0f6ba7;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 3px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            align-self: flex-end;
+        }
+
+        .cldr-group-modal .btn-search:hover {
+            background: #0a4d75;
+        }
+
+        .cldr-group-modal .btn-cancel {
+            background: #f5f5f5;
+            color: #d32f2f;
+            border: 1px solid #d32f2f;
+            padding: 8px 20px;
+            border-radius: 3px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cldr-group-modal .btn-cancel:hover {
+            background: #ffebee;
+        }
+
+        .cldr-group-modal .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .cldr-group-modal .results-table thead {
+            background: linear-gradient(to bottom, #4a90e2, #357abd);
+            color: white;
+        }
+
+        .cldr-group-modal .results-table thead th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            border: none;
+        }
+
+        .cldr-group-modal .results-table tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .cldr-group-modal .results-table tbody tr:nth-child(even) {
+            background-color: #e8f4ff;
+        }
+
+        .cldr-group-modal .results-table tbody tr:hover {
+            background-color: #d0e8ff !important;
+            cursor: pointer;
+        }
+
+        .cldr-group-modal .results-table tbody tr.selected {
+            background-color: #bfe0ff !important;
+        }
+
+        .cldr-group-modal .results-table tbody td {
+            padding: 10px 16px;
+            color: #333;
+        }
+
+        .cldr-group-modal .modal-footer {
+            background: linear-gradient(90deg, #1e7cc4 0%, #1a6ba3 100%);
+            padding: 12px 20px;
+            border: none;
+            text-align: center;
+        }
+
+        .cldr-group-modal .btn-ok {
+            background: #e0e0e0;
+            color: #333;
+            border: 1px solid #999;
+            padding: 8px 24px;
+            border-radius: 3px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cldr-group-modal .btn-ok:hover {
+            background: #d5d5d5;
+        }
+
+        .cldr-group-modal .btn-ok:active {
+            background: #c5c5c5;
+        }
+    </style>
 </head>
-<body>
+<body data-page="center-loan-disbursement-reversal">
     <!-- Toast Container -->
     <div class="kairo-toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
@@ -146,6 +415,16 @@
                                     <input type="text" id="currencyId" class="bs-input-text" placeholder="Currency ID" readonly aria-label="Currency ID">
                                 </div>
                             </div>
+                            <div class="form-row two-col">
+                                <div class="col">
+                                    <label class="label-blue">Reversal Type</label>
+                                    <input type="text" id="reversalType" class="bs-input-text" placeholder="Reversal Type" readonly aria-label="Reversal Type">
+                                </div>
+                                <div class="col">
+                                    <label class="label-blue">Disbursement Type</label>
+                                    <input type="text" id="disbursementType" class="bs-input-text" placeholder="Disbursement Type" readonly aria-label="Disbursement Type">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -153,16 +432,9 @@
 
             <!-- Right Action Panel -->
             <div class="action-panel">
-                <div class="nav-group">
-                    <button class="btn-nav green" aria-label="Previous"><i class="bi bi-chevron-left"></i></button>
-                    <span>Reversal</span>
-                    <button class="btn-nav green" aria-label="Next"><i class="bi bi-chevron-right"></i></button>
-                </div>
-
                 <div class="action-buttons">
                     <button class="btn-action action-button view underline" data-action="view" title="View"><i class="bi bi-eye me-1"></i>View</button>
                     <button class="btn-action action-button edit" data-action="edit" title="Edit"><i class="bi bi-pencil me-1"></i>Edit</button>
-                    <button class="btn-action action-button delete" data-action="delete" title="Delete"><i class="bi bi-trash me-1"></i>Delete</button>
                     <button class="btn-action action-button save" data-action="save" title="Save"><i class="bi bi-floppy me-1"></i>Save</button>
                     <button class="btn-action action-button cancel" data-action="cancel" title="Cancel"><i class="bi bi-x-circle me-1"></i>Cancel</button>
                 </div>
@@ -170,69 +442,15 @@
         </div>
     </div>
 
-    <!-- Branch Search Modal -->
-    <div class="modal fade" id="branchSearchModal" tabindex="-1" aria-labelledby="branchSearchModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="branchSearchModalLabel">Branch Search</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-0">
-                    <iframe id="branchSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Center Search Modal -->
-    <div class="modal fade" id="centerSearchModal" tabindex="-1" aria-labelledby="centerSearchModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="centerSearchModalLabel">Center Search</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-0">
-                    <iframe id="centerSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Group Search Modal -->
-    <div class="modal fade" id="groupSearchModal" tabindex="-1" aria-labelledby="groupSearchModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="groupSearchModalLabel">Group Search</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-0">
-                    <iframe id="groupSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Scheme Search Modal -->
-    <div class="modal fade" id="schemeSearchModal" tabindex="-1" aria-labelledby="schemeSearchModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title" id="schemeSearchModalLabel">Loan Scheme Search</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body p-0">
-                    <iframe id="schemeSearchFrame" class="w-100" style="height: 400px; border: none;"></iframe>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!-- SearchModal containers (SearchModal mounts into <body>, these are left as semantic anchors) -->
+    <div id="cldr-branch-modal-container"></div>
+    <div id="cldr-center-modal-container"></div>
+    <div id="cldr-group-modal-container"></div>
+    <div id="cldr-scheme-modal-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
-    <script src="center-loan-disbursement-reversal-new.js"></script>
+    <script src="center-loan-disbursement-reversal-new.js?v=20260203"></script>
     <script>
         // Initialize sidebar toggle and section interactions
         document.addEventListener('DOMContentLoaded', function() {
