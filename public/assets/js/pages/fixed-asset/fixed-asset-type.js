@@ -260,8 +260,12 @@ window.addEventListener("load", () => {
   }
 
   const isActionButton = (target) => {
-    const btn = target?.closest('.cm-shell__action');
+    const btn = target?.closest('.btn-action');
     if (!btn) return null;
+    // First check data-action attribute (standardized pattern)
+    const action = btn.getAttribute('data-action');
+    if (action) return { btn, text: action.toLowerCase() };
+    // Fallback to class-based detection
     if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
     if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
     if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };

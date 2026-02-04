@@ -1,4 +1,4 @@
-// Kairo Banking Application - Cess On Tax JavaScript
+// Cess On Tax (standardized UI)
 
 // ========================================
 // STATE MANAGEMENT
@@ -9,18 +9,144 @@ let selectedCessId = null;
 // ========================================
 // INITIALIZATION
 // ========================================
-document.addEventListener('DOMContentLoaded', function() {
-    // Check if loaded in iframe/modal and hide header
-    if (window.self !== window.top || window.opener) {
-        document.body.classList.add('in-modal');
-    }
-    
+document.addEventListener('DOMContentLoaded', function () {
+    initHeaderControls();
+    initSectionToggles();
+    initActions();
     initializeForm();
 });
 
 function initializeForm() {
     disableFormFields();
-    console.log('Cess On Tax form initialized');
+    setEditing(false);
+}
+
+function getMessageBar() {
+    return document.querySelector('.am-message-panel');
+}
+
+function showMessage(text, type, timeoutMs) {
+    const t = type || 'info';
+    const ms = typeof timeoutMs === 'number' ? timeoutMs : 3000;
+    const bar = getMessageBar();
+    if (!bar) return;
+
+    bar.className = `am-message-panel show ${t}`;
+    const span = bar.querySelector('span');
+    if (span) span.textContent = text;
+
+    window.clearTimeout(showMessage._t);
+    showMessage._t = window.setTimeout(function () {
+        bar.classList.remove('show');
+    }, ms);
+}
+
+function closeThisWindow() {
+    // If embedded as a module page (iframe), return to dashboard.
+    if (window.self !== window.top) {
+        window.location.href = '../../dashboard.html';
+        return;
+    }
+
+    if (window.history.length > 1) {
+        window.history.back();
+    } else {
+        window.close();
+    }
+}
+
+function initHeaderControls() {
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+
+        if (action === 'refresh') {
+            window.location.reload();
+            return;
+        }
+
+        if (action === 'maximize') {
+            const win = document.querySelector('.window');
+            if (win) win.classList.toggle('maximized');
+            return;
+        }
+
+        if (action === 'minimize') {
+            // kept for parity with standardized header; no-op
+            return;
+        }
+
+        if (action === 'close') {
+            closeThisWindow();
+        }
+    });
+}
+
+function initSectionToggles() {
+    const toggles = document.querySelectorAll('[data-section-toggle]');
+    toggles.forEach(function (header) {
+        const section = header.closest('.form-section');
+        const content = section ? section.querySelector('[data-section-content]') : null;
+        const btn = section ? section.querySelector('.section-toggle-btn') : null;
+        const icon = btn ? btn.querySelector('i') : null;
+        if (!content || !btn) return;
+
+        const setExpanded = function (expanded) {
+            btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            content.hidden = !expanded;
+            if (icon) {
+                icon.classList.toggle('bi-chevron-up', expanded);
+                icon.classList.toggle('bi-chevron-down', !expanded);
+            }
+        };
+
+        if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+        const toggle = function () {
+            const expanded = btn.getAttribute('aria-expanded') !== 'false';
+            setExpanded(!expanded);
+        };
+
+        header.addEventListener('click', toggle);
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggle();
+        });
+    });
+}
+
+function setEditing(on) {
+    const btnView = document.querySelector('.action-panel [data-action="view"]');
+    const btnAdd = document.querySelector('.action-panel [data-action="add"]');
+    const btnEdit = document.querySelector('.action-panel [data-action="edit"]');
+    const btnDelete = document.querySelector('.action-panel [data-action="delete"]');
+    const btnSave = document.querySelector('.action-panel [data-action="save"]');
+    const btnCancel = document.querySelector('.action-panel [data-action="cancel"]');
+
+    if (btnView) btnView.disabled = false;
+    if (btnAdd) btnAdd.disabled = false;
+    if (btnEdit) btnEdit.disabled = on;
+    if (btnDelete) btnDelete.disabled = on;
+    if (btnSave) btnSave.disabled = !on;
+    if (btnCancel) btnCancel.disabled = !on;
+}
+
+function initActions() {
+    document.addEventListener('click', function (e) {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const action = el.getAttribute('data-action');
+
+        if (action === 'view') handleView();
+        if (action === 'add') handleAdd();
+        if (action === 'edit') handleEdit();
+        if (action === 'delete') handleDelete();
+        if (action === 'save') handleSave();
+        if (action === 'cancel') handleCancel();
+        if (action === 'searchCess') searchCess();
+    });
 }
 
 // ========================================
@@ -75,13 +201,14 @@ function clearForm() {
 // ========================================
 function handleView() {
     if (!selectedCessId) {
-        showStatusMessage('Please select a cess record to view', 'info');
+        showMessage('Please select a cess record to view', 'info');
         return;
     }
     
     currentMode = 'view';
     disableFormFields();
-    showStatusMessage('Viewing cess details', 'info');
+    setEditing(false);
+    showMessage('Viewing cess details', 'info');
 }
 
 function handleAdd() {
@@ -89,34 +216,28 @@ function handleAdd() {
     clearForm();
     enableFormFields();
     document.getElementById('cessId').disabled = true;
-    
-    // Enable Save and Cancel buttons
-    document.querySelector('.btn-save').disabled = false;
-    document.querySelector('.btn-cancel').disabled = false;
-    
-    showStatusMessage('Enter new cess details', 'info');
+
+    setEditing(true);
+    showMessage('Enter new cess details', 'info');
 }
 
 function handleEdit() {
     if (!selectedCessId) {
-        showStatusMessage('Please select a cess record to edit', 'info');
+        showMessage('Please select a cess record to edit', 'info');
         return;
     }
     
     currentMode = 'edit';
     enableFormFields();
     document.getElementById('cessId').disabled = true;
-    
-    // Enable Save and Cancel buttons
-    document.querySelector('.btn-save').disabled = false;
-    document.querySelector('.btn-cancel').disabled = false;
-    
-    showStatusMessage('Edit mode enabled', 'info');
+
+    setEditing(true);
+    showMessage('Edit mode enabled', 'info');
 }
 
 function handleSave() {
     if (!validateForm()) {
-        showStatusMessage('Please fill in all required fields', 'error');
+        showMessage('Please fill in all required fields', 'error');
         return;
     }
     
@@ -136,10 +257,10 @@ function handleSave() {
     
     if (currentMode === 'add') {
         console.log('Adding new cess:', formData);
-        showStatusMessage('Cess record added successfully', 'success');
+        showMessage('Cess record added successfully', 'success');
     } else if (currentMode === 'edit') {
         console.log('Updating cess:', formData);
-        showStatusMessage('Cess record updated successfully', 'success');
+        showMessage('Cess record updated successfully', 'success');
     }
     
     disableEdit();
@@ -148,13 +269,13 @@ function handleSave() {
 
 function handleDelete() {
     if (!selectedCessId) {
-        showStatusMessage('Please select a cess record to delete', 'info');
+        showMessage('Please select a cess record to delete', 'info');
         return;
     }
     
     if (confirm('Are you sure you want to delete this cess record?')) {
         console.log('Deleting cess:', selectedCessId);
-        showStatusMessage('Cess record deleted successfully', 'success');
+        showMessage('Cess record deleted successfully', 'success');
         clearForm();
         selectedCessId = null;
     }
@@ -164,10 +285,10 @@ function handleCancel() {
     disableEdit();
     if (selectedCessId) {
         // Reload the selected record
-        showStatusMessage('Changes cancelled', 'info');
+        showMessage('Changes cancelled', 'info');
     } else {
         clearForm();
-        showStatusMessage('Operation cancelled', 'info');
+        showMessage('Operation cancelled', 'info');
     }
 }
 
@@ -191,8 +312,7 @@ function validateForm() {
 
 function disableEdit() {
     disableFormFields();
-    document.querySelector('.btn-save').disabled = true;
-    document.querySelector('.btn-cancel').disabled = true;
+    setEditing(false);
     currentMode = 'view';
 }
 
@@ -210,16 +330,15 @@ function updateAuditTrail() {
     }
 }
 
-function showStatusMessage(message, type) {
-    const statusDiv = document.getElementById('statusMessage');
-    statusDiv.textContent = message;
-    statusDiv.className = `status-message ${type}`;
-    
-    setTimeout(() => {
-        statusDiv.className = 'status-message';
-    }, 5000);
+function searchCess() {
+    showMessage('Search functionality to be implemented', 'info');
 }
 
-function searchCess() {
-    showStatusMessage('Search functionality to be implemented', 'info');
-}
+// Keep legacy global names available (if anything external calls them)
+window.handleView = handleView;
+window.handleAdd = handleAdd;
+window.handleEdit = handleEdit;
+window.handleSave = handleSave;
+window.handleDelete = handleDelete;
+window.handleCancel = handleCancel;
+window.searchCess = searchCess;
