@@ -959,6 +959,10 @@
         const tr = document.createElement('tr');
         tr.dataset.index = idx;
         tr.onclick = () => this.selectResult(idx);
+        tr.ondblclick = () => {
+          this.selectResult(idx);
+          setTimeout(() => this.confirmSelection(), 50);
+        };
 
         const numTd = document.createElement('td');
         numTd.textContent = idx + 1;
@@ -1061,12 +1065,17 @@
     }
     
     confirmSelection() {
+      console.log('[SearchModal] confirmSelection() called, selectedIndex:', this.selectedIndex);
       if (this.selectedIndex >= 0 && this.filteredResults && this.filteredResults[this.selectedIndex]) {
         const record = this.filteredResults[this.selectedIndex];
+        console.log('[SearchModal] Selected record:', record);
         if (typeof this.currentConfig?.onSelect === 'function') {
+          console.log('[SearchModal] Calling onSelect callback');
           this.currentConfig.onSelect(record);
         }
         this.close();
+      } else {
+        console.warn('[SearchModal] Cannot confirm - no selection or results');
       }
     }
   }
