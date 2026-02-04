@@ -120,6 +120,35 @@ this.nameField = this.form.querySelector("#ClientNameDisplay");
 
 ---
 
+### 8. ✅ **UI Standardization: Notifications** (FIXED)
+**Problem**: The "Client Loaded" and "Loading" notifications were displayed as floating toasts, which contradicted the `account-maintenance` standard (which uses inline banners and full-page loaders).
+**Solution**: 
+- **Loading State**: Switched to using `#pageLoadingOverlay` (standard full-screen loader) instead of an "Info" toast.
+- **Success State**: Implemented an inline `.validation-summary` banner within the Client Search section (with green background and checkmark) instead of a "Success" toast.
+- **Components**: Added `showInlineMessage` and `hideInlineMessage` methods to handle the creation and dismissibility of these banners.
+
+---
+
+### 9. ✅ **Client Relations: Table & Logic** (FIXED)
+**Problem**: 
+- Updates resulted in duplicate entries (double-click or state loss).
+- Table columns (Name, Relation, ID, Share, Mobile) were misaligned because the renderer was outputting 12 columns of raw data.
+**Solution**: 
+- **Logic**: Added `isSavingRelation` guard to `saveRelationFromForm` to prevent double-submission. Verified strict edit-mode checks.
+- **Table**: Updated `renderRelationsTable` to merge fields (Title+Names, ID Type+No) and match the 5-column header structure exactly.
+
+---
+
+### 10. ✅ **Stepper & UI Elements** (FIXED)
+**Problem**: 
+- "Client Relations" appeared before Personal/Address steps.
+- Special Offers checkboxes were invisible.
+**Solution**: 
+- **Stepper**: Updated `data-step-order` for Client Relations to `all:4` (was 2.5), forcing it to appear logically after Address (order 2).
+- **Checkboxes**: Replaced custom `bs-checkbox` structure with standard Bootstrap `form-check` and `form-check-input` classes to ensure visibility.
+
+---
+
 ## Control Buttons Status (Relations, Documents, Photo-Signature)
 
 ### ✅ **Relations Stepper** - Working Correctly
