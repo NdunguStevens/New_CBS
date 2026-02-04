@@ -1599,71 +1599,42 @@
       if (!this.form) return null;
       if (this.pagerEls?.[type]) return this.pagerEls[type];
 
-      const tbody = type === "products" ? this.productsBody : this.servicesBody;
-      const cardBody = tbody?.closest?.(".card-body");
-      if (!cardBody) return null;
+      // Find the static pager element by data attribute
+      const pagerEl = this.form.querySelector(`[data-pager='${type}']`);
+      if (!pagerEl) return null;
 
-      const existing = cardBody.querySelector(`[data-pager='${type}']`);
-      if (existing) {
-        this.pagerEls[type] = existing;
-        return existing;
+      // Check if event listeners are already bound
+      if (!pagerEl.__pagerBound) {
+        pagerEl.__pagerBound = true;
+
+        pagerEl.addEventListener("click", (event) => {
+          const prev = event.target.closest("[data-pager-prev]");
+          const next = event.target.closest("[data-pager-next]");
+          if (!prev && !next) return;
+          event.preventDefault();
+
+          const pager = this.pagination?.[type];
+          if (!pager) return;
+          if (prev) pager.page = Math.max(1, (pager.page || 1) - 1);
+          if (next) pager.page = (pager.page || 1) + 1;
+          if (type === "products") this.renderProducts();
+          else this.renderServices();
+        });
+
+        pagerEl.addEventListener("change", (event) => {
+          const select = event.target.closest("[data-pager-size]");
+          if (!select) return;
+          const pager = this.pagination?.[type];
+          if (!pager) return;
+          pager.pageSize = Number(select.value) || 10;
+          pager.page = 1;
+          if (type === "products") this.renderProducts();
+          else this.renderServices();
+        });
       }
 
-      const host = document.createElement("div");
-      host.dataset.pager = type;
-      host.className = "d-flex flex-wrap gap-2 justify-content-between align-items-center px-3 py-2 border-top";
-      host.innerHTML = `
-        <div class="small text-muted" data-pager-info>—</div>
-        <div class="d-flex align-items-center gap-2">
-          <div class="btn-group btn-group-sm" role="group" aria-label="Pagination">
-            <button type="button" class="btn btn-outline-secondary" data-pager-prev>Prev</button>
-            <button type="button" class="btn btn-outline-secondary" data-pager-next>Next</button>
-          </div>
-          <div class="d-flex align-items-center gap-1">
-            <span class="small text-muted">Page size</span>
-            <select class="form-select form-select-sm" style="width:auto" data-pager-size>
-              <option value="10">10</option>
-              <option value="25">25</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-            </select>
-          </div>
-        </div>
-      `;
-
-      const sizeSelect = host.querySelector("[data-pager-size]");
-      if (sizeSelect && this.pagination?.[type]) {
-        sizeSelect.value = String(this.pagination[type].pageSize || 10);
-      }
-
-      host.addEventListener("click", (event) => {
-        const prev = event.target.closest("[data-pager-prev]");
-        const next = event.target.closest("[data-pager-next]");
-        if (!prev && !next) return;
-        event.preventDefault();
-
-        const pager = this.pagination?.[type];
-        if (!pager) return;
-        if (prev) pager.page = Math.max(1, (pager.page || 1) - 1);
-        if (next) pager.page = (pager.page || 1) + 1;
-        if (type === "products") this.renderProducts();
-        else this.renderServices();
-      });
-
-      host.addEventListener("change", (event) => {
-        const select = event.target.closest("[data-pager-size]");
-        if (!select) return;
-        const pager = this.pagination?.[type];
-        if (!pager) return;
-        pager.pageSize = Number(select.value) || 10;
-        pager.page = 1;
-        if (type === "products") this.renderProducts();
-        else this.renderServices();
-      });
-
-      cardBody.appendChild(host);
-      this.pagerEls[type] = host;
-      return host;
+      this.pagerEls[type] = pagerEl;
+      return pagerEl;
     }
 
     syncPager(type, pageData) {
