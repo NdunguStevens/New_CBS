@@ -1,3 +1,4 @@
+
 (function (global) {
   console.log('[Environment] Script loading...');
 

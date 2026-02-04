@@ -9,14 +9,24 @@
     return;
   }
 
-  // Static Data tends to live under the same gateway as common/system codes in this project.
-  const BASE_URL = (
-    Environment.baseUrlCommon ||
-    Environment.baseUrlSystemCodes ||
-    "http://localhost:5059"
-  ).replace(/\/+$/g, "");
+  // Resolve the OldAPI endpoint - prefer relative path for proxy, or use configured base URL
+  function resolveOldApiEndpoint() {
+    // If using local proxy, use relative path
+    if (Environment.useLocalOldApiProxy === true) {
+      return '/api/OldAPI';
+    }
+    
+    // Try to get base URL from Environment
+    const baseUrl = (
+      Environment.baseUrlCommon ||
+      Environment.baseUrlSystemCodes ||
+      ''
+    ).toString().replace(/\/+$/g, '');
+    
+    // If base URL is configured, use it; otherwise use relative path
+    return baseUrl ? `${baseUrl}/api/OldAPI` : '/api/OldAPI';
+  }
 
-  const OLD_API_ENDPOINT = `${BASE_URL}/api/OldAPI`;
   const APP_NAME = "PROJECT_KAIRO";
 
   // OldAPI samples commonly show: MM/DD/YYYY HH:mm:ss
@@ -46,7 +56,9 @@
     envelope.FormId = formID;
     envelope.RequestTime = formatLegacyRequestTime();
 
-    return CoreApi.post(OLD_API_ENDPOINT, envelope);
+    // Use dynamic endpoint resolution
+    const endpoint = resolveOldApiEndpoint();
+    return CoreApi.post(endpoint, envelope);
   }
 
   const svc = (global.StaticDataService = global.StaticDataService || {});
@@ -304,5 +316,16 @@ svc.addEditCustodian = function addEditCustodian(payload) {
 
   svc.deleteInsurance = function deleteInsurance(payload) {
     return postOldApi("dbo.p_DeleteInsurances", payload || {}, APP_NAME);
+  };
+
+  // ============================
+  // Bank User Code
+  // ============================
+  svc.getBankUserCode = function getBankUserCode(payload) {
+    return postOldApi("dbo.p_GetBankUserCode", payload || {}, APP_NAME);
+  };
+
+  svc.addEditBankUserCodes = function addEditBankUserCodes(payload) {
+    return postOldApi("dbo.p_AddEditBankUserCodes", payload || {}, APP_NAME);
   };
 })(window);

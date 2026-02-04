@@ -296,16 +296,16 @@
 
         async searchClients(searchTerm, prevOrNext = 0) {
             console.log("[BillAccountService] searchClients called with:", searchTerm, "prevOrNext:", prevOrNext);
-            
+
             const operatorId = this.getOperatorId();
             const branchId = this.getBranchId();
 
             let whereStmt = "";
             const term = (searchTerm || "").trim();
-            
+
             // Try different possible column names
             const possibleColumns = ['ClientID', 'ApprovedClientID', 'ClientCode', 'Client_ID', 'ID'];
-            
+
             for (const columnName of possibleColumns) {
                 try {
                     if (term && term !== "%") {
@@ -315,6 +315,7 @@
                     }
 
                     // First attempt: Search with branch filter
+                    // Use branch-scoped module for ApprovedClientID searches (matches legacy behavior)
                     let requestData = {
                         TableID: "ApprovedClientID",
                         AdvFilterString: `OurBranchID='${branchId}'`,
@@ -323,7 +324,7 @@
                         RefID: null,
                         SearchKey: null,
                         OperatorID: operatorId,
-                        ModuleID: 8437,
+                        ModuleID: 9917,
                         OurBranchID: branchId,
                         LanguageID: "en"
                     };
@@ -333,21 +334,22 @@
 
                     let response = await CoreApi.post(OLD_API_ENDPOINT, envelope);
                     console.log(`[BillAccountService] searchClients response (${columnName} with branch):`, JSON.stringify(response, null, 2));
-                    
+
                     // Check if response is successful
                     if (response?.success) {
                         // Check if we got actual results
                         const hasResults = (response.data?.Details01 && response.data.Details01.length > 0) ||
-                                         (response.data?.Details && response.data.Details.length > 0) ||
-                                         (response.Details && response.Details.length > 0);
-                        
+                            (response.data?.Details && response.data.Details.length > 0) ||
+                            (response.Details && response.Details.length > 0);
+
                         if (hasResults) {
                             console.log(`[BillAccountService] searchClients succeeded with column: ${columnName} (with branch filter)`);
                             return response;
                         }
-                        
+
                         // If no results with branch filter, try without branch filter (cross-branch search)
                         console.log(`[BillAccountService] No results with branch filter, trying WITHOUT branch filter for column: ${columnName}`);
+                        // If no results with branch filter, try without branch filter but keep module aligned
                         requestData = {
                             TableID: "ApprovedClientID",
                             AdvFilterString: "", // Remove branch filter
@@ -356,35 +358,35 @@
                             RefID: null,
                             SearchKey: null,
                             OperatorID: operatorId,
-                            ModuleID: 8437,
+                            ModuleID: 9917,
                             OurBranchID: branchId,
                             LanguageID: "en"
                         };
-                        
+
                         console.log(`[BillAccountService] searchClients trying column: ${columnName} WITHOUT branch filter`);
                         envelope = CoreApi.makeRequestEnvelope("p_GetSearchResult", requestData);
                         response = await CoreApi.post(OLD_API_ENDPOINT, envelope);
                         console.log(`[BillAccountService] searchClients response (${columnName} without branch):`, JSON.stringify(response, null, 2));
-                        
+
                         if (response?.success) {
                             console.log(`[BillAccountService] searchClients succeeded with column: ${columnName} (without branch filter)`);
                             return response;
                         }
                     }
-                    
+
                     // If error is not about invalid column, don't retry
                     if (response?.message && !/Invalid column name/i.test(response.message)) {
                         console.log(`[BillAccountService] searchClients failed with non-column error: ${response.message}`);
                         return response;
                     }
-                    
+
                     console.warn(`[BillAccountService] Column '${columnName}' not found, trying next...`);
                 } catch (err) {
                     console.error(`[BillAccountService] searchClients error with column '${columnName}':`, err);
                     // Continue to next column
                 }
             }
-            
+
             // If all columns fail, return error
             console.error("[BillAccountService] searchClients failed with all column attempts");
             return {
@@ -502,22 +504,31 @@
             // Determine TableID based on current form context
             // Default: "ApplicationID" for Bill Account Application
             let tableId = "ApplicationID";
+            let appName = "ApplicationID"; // Dynamic appName to match tableId
+
+            // Check data-page attribute for reliable form detection
+            const dataPage = document.body?.getAttribute('data-page') || '';
+            const currentUrl = (window.parent.location.href || window.location.href || "").toLowerCase();
+
+            console.log("[BillAccountService] Detecting form context - data-page:", dataPage, "URL:", currentUrl);
 
             // For Bill Inward/Outward Documentary Application AND Bill Contract Maintenance, use "BDApplicationID"
-            const currentUrl = (window.parent.location.href || window.location.href || "").toLowerCase();
-            if (currentUrl.includes("bill-inward-outward") ||
+            if (dataPage === 'bill-inward-outward-documentary-application' ||
+                dataPage === 'bill-contract-maintenance' ||
+                currentUrl.includes("bill-inward-outward") ||
                 currentUrl.includes("documentary-application") ||
                 currentUrl.includes("bill-contract-maintenance")) {
                 tableId = "BDApplicationID";
-                console.log("[BillAccountService] Context: Bill Inward/Outward or Bill Contract Maintenance. Using TableID:", tableId);
+                appName = "BDApplicationID"; // Match the tableId
+                console.log("[BillAccountService] Context: Bill Inward/Outward or Bill Contract Maintenance. Using TableID:", tableId, "AppName:", appName);
             } else {
-                console.log("[BillAccountService] Context: Bill Account Application (or default). Using TableID:", tableId);
+                console.log("[BillAccountService] Context: Bill Account Application (or default). Using TableID:", tableId, "AppName:", appName);
             }
 
             // The user specifically asked for this dynamic parameter call
-            const envelope = this.buildSearchEnvelope(tableId, searchTerm, "BDApplicationID", prevOrNext);
+            const envelope = this.buildSearchEnvelope(tableId, searchTerm, appName, prevOrNext);
 
-            console.log("[BillAccountService] searchApplications envelope generated with TableID:", tableId);
+            console.log("[BillAccountService] searchApplications envelope generated with TableID:", tableId, "AppName:", appName);
             try {
                 let response = await CoreApi.post(OLD_API_ENDPOINT, envelope);
                 console.log("[BillAccountService] searchApplications response:", JSON.stringify(response, null, 2));

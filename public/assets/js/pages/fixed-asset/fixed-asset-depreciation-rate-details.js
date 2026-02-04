@@ -30,16 +30,59 @@
     EDIT: "EDIT"
   };
 
-  // Toast helper (inline alert like product-gl-interface)
+  // Toast helper using kairo-toast pattern
   function setToast(message, variant = 'info') {
-    const toast = qs('#faRdToastAlert');
-    if (toast) {
-      toast.classList.remove('d-none', 'alert-success', 'alert-danger', 'alert-warning', 'alert-info');
-      toast.classList.add(`alert-${variant}`);
-      toast.textContent = message;
-      window.setTimeout(() => toast.classList.add('d-none'), 2500);
+    // Always use kairo-toast which has proper CSS styling
+    let container = qs('.kairo-toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'kairo-toast-container';
+      document.body.appendChild(container);
     }
-    console.log(`[RateDetails] ${variant}: ${message}`);
+    
+    // Remove any existing toasts - only show one at a time
+    container.querySelectorAll('.kairo-toast').forEach(existingToast => {
+      existingToast.classList.remove('is-show');
+      setTimeout(() => existingToast.remove(), 200);
+    });
+    
+    const variantClass = variant === 'danger' || variant === 'warning' ? 'kairo-toast--danger' 
+                       : variant === 'success' ? 'kairo-toast--success' 
+                       : '';
+    
+    const titleText = variant === 'danger' ? 'Error' 
+                    : variant === 'warning' ? 'Warning' 
+                    : variant === 'success' ? 'Success' 
+                    : 'Info';
+    
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast ${variantClass}`;
+    toast.innerHTML = `
+      <div class="kairo-toast__title">
+        <span>${titleText}</span>
+        <button class="kairo-toast__close" type="button">&times;</button>
+      </div>
+      <div class="kairo-toast__body">${message}</div>
+    `;
+    
+    container.appendChild(toast);
+    
+    // Show animation - use setTimeout to ensure DOM is ready
+    setTimeout(() => toast.classList.add('is-show'), 10);
+    
+    // Close button
+    toast.querySelector('.kairo-toast__close')?.addEventListener('click', () => {
+      toast.classList.remove('is-show');
+      setTimeout(() => toast.remove(), 200);
+    });
+    
+    // Auto-dismiss after 5 seconds
+    setTimeout(() => {
+      toast.classList.remove('is-show');
+      setTimeout(() => toast.remove(), 200);
+    }, 5000);
+    
+    console.log(`[RateDetails] Toast (${variant}): ${message}`);
   }
 
   // Update record count badge

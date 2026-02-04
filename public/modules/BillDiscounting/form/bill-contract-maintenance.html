@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   <link rel="stylesheet" href="../../../assets/css/styles.css">
   <link rel="stylesheet" href="bill-discounting.css">
-  <link rel="stylesheet" href="trade-finance-modern.css">
+  <link rel="stylesheet" href="trade-finance-modern.css?v=10">
 </head>
 
 <body data-page="bill-contract-maintenance" class="tf-modern">
@@ -48,20 +48,20 @@
         </div>
 
         <nav class="sidebar-nav mt-3">
-          <div class="nav-section expanded">
-            <div class="nav-header active">
-              <i class="bi bi-eye nav-header__icon"></i>
-              <span class="nav-label">View</span>
-              <i class="bi bi-chevron-right ms-auto"></i>
+          <div class="nav-section nav-section--card expanded">
+            <div class="nav-header nav-header--card active">
+              <i class="bi bi-folder nav-header__icon"></i>
+              <span class="nav-label nav-label--card">Data Entry</span>
+              <button class="nav-arrow nav-arrow--card ms-auto"><i class="bi bi-chevron-down"></i></button>
             </div>
-            <div class="nav-items">
-              <button type="button" class="nav-item active" data-open-inline-modal="billChargeWaiverInline">
+            <div class="nav-items nav-items--card">
+              <button type="button" class="nav-item active">
                 <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
-                <span>Charge Waiver</span>
+                <span>Bill Discounting</span>
               </button>
-              <button type="button" class="nav-item" data-open-inline-modal="billSanctionDetailsInline">
-                <i class="bi bi-circle" style="font-size: 6px;"></i>
-                <span>Sanction Details</span>
+              <button type="button" class="nav-item">
+                <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+                <span>Bill Charge Waiver</span>
               </button>
             </div>
           </div>
@@ -91,8 +91,9 @@
       </div>
 
       <!-- Form Content -->
-      <div class="form-content">
-        <div class="form-card">
+      <div class="form-content"
+        style="position: relative !important; height: 100% !important; overflow: hidden !important; padding-right: 90px !important; display: block !important;">
+        <div class="form-card" style="height: 100% !important; overflow-y: auto !important; padding: 8px !important;">
           <form id="bill-contract-form" novalidate>
             <!-- Contract Details Section -->
             <div class="form-section">
@@ -103,7 +104,8 @@
               <div class="section-content">
                 <div class="form-row two-col">
                   <div class="col">
-                    <label class="label-blue">Branch Id <span class="text-danger">*</span></label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Branch ID <span
+                        class="text-danger">*</span></label>
                     <div class="kairo-branch-control">
                       <input type="text" id="BranchID" name="BranchID" class="kairo-branch-control__id bs-input-text"
                         placeholder="e.g. 0101">
@@ -114,7 +116,8 @@
                     </div>
                   </div>
                   <div class="col">
-                    <label class="label-blue">Contract Id <span class="text-danger">*</span></label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Contract ID <span
+                        class="text-danger">*</span></label>
                     <div class="kairo-control">
                       <input type="text" id="ContractID" name="ContractID" class="kairo-control__id bs-input-text"
                         placeholder="Contract ID">
@@ -126,14 +129,14 @@
 
                 <div class="form-row two-col">
                   <div class="col">
-                    <label class="label-blue">CLIENT ID</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Client ID</label>
                     <div class="kairo-client-control">
                       <input type="text" name="ClientID" class="kairo-client-control__id bs-input-text" readonly>
                       <input type="text" name="ClientName" class="kairo-client-control__name bs-input-text" readonly>
                     </div>
                   </div>
                   <div class="col">
-                    <label class="label-blue">PRODUCT ID</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Product ID</label>
                     <div class="kairo-product-control">
                       <input type="text" name="ProductID" class="kairo-product-control__id bs-input-text" readonly>
                       <input type="text" name="ProductName" class="kairo-product-control__name bs-input-text" readonly>
@@ -143,11 +146,11 @@
 
                 <div class="form-row two-col">
                   <div class="col">
-                    <label class="label-blue">CAD/LC REF ID</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">CAD/LC Ref ID</label>
                     <input type="text" name="CADLCRefID" class="bs-input-text" readonly>
                   </div>
                   <div class="col">
-                    <label class="label-blue">AGREEMENT TYPE</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Agreement Type</label>
                     <select name="AgreementType" class="bs-select">
                       <option value="">--Select--</option>
                     </select>
@@ -156,18 +159,18 @@
 
                 <div class="form-row two-col">
                   <div class="col">
-                    <label class="label-blue">LC TYPE</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">LC Type</label>
                     <input type="text" name="LCType" class="bs-input-text" readonly>
                   </div>
                   <div class="col">
-                    <label class="label-blue">INTEREST RATE</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Interest Rate</label>
                     <input type="text" name="InterestRate" class="bs-input-text text-end" data-format-rate>
                   </div>
                 </div>
 
                 <div class="form-row two-col">
                   <div class="col">
-                    <label class="label-blue">CURRENCY</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Currency</label>
                     <div class="kairo-control">
                       <input type="text" name="CurrencyID" class="kairo-control__id bs-input-text">
                       <input type="text" name="CurrencyName" class="kairo-control__name bs-input-text" readonly>
@@ -176,25 +179,25 @@
                     </div>
                   </div>
                   <div class="col">
-                    <label class="label-blue">AMOUNT</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Amount</label>
                     <input type="text" name="Amount" class="bs-input-text text-end" data-format-amount readonly>
                   </div>
                 </div>
 
                 <div class="form-row two-col">
                   <div class="col">
-                    <label class="label-blue">BILL NO</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Bill No</label>
                     <input type="text" name="BillNo" class="bs-input-text" readonly>
                   </div>
                   <div class="col">
-                    <label class="label-blue">BILL DATE</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Bill Date</label>
                     <input type="text" name="BillDate" class="bs-input-text" data-format-date readonly>
                   </div>
                 </div>
 
                 <div class="form-row two-col">
                   <div class="col">
-                    <label class="label-blue">DRAWER</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Drawer</label>
                     <div class="kairo-control">
                       <input type="text" name="DrawerID" class="kairo-control__id bs-input-text">
                       <input type="text" name="DrawerName" class="kairo-control__name bs-input-text" readonly>
@@ -284,8 +287,8 @@
                 </div>
                 <div class="form-row">
                   <div class="col">
-                    <label class="label-blue">REMARKS</label>
-                    <textarea name="Remarks" class="bs-textarea" rows="2"
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">REMARKS</label>
+                    <textarea name="Remarks" class="bs-textarea" rows="1"
                       placeholder="Enter settlement remarks..."></textarea>
                   </div>
                 </div>
@@ -324,8 +327,8 @@
                       <input type="text" name="MarginAccount" class="kairo-account-control__id bs-input-text">
                       <input type="text" name="MarginAccountName" class="kairo-account-control__name bs-input-text"
                         readonly>
-                      <button type="button" class="btn-lookup kairo-control__lookup" data-margin-account-search><i
-                          class="bi bi-search"></i></button>
+                      <button type="button" class="btn-lookup kairo-account-control__lookup"
+                        data-margin-account-search><i class="bi bi-search"></i></button>
                     </div>
                   </div>
                   <div class="col">
@@ -401,23 +404,23 @@
 
                   <!-- Row 4: Rejected/Cancelled By -->
                   <div class="audit-card">
-                    <label class="label-blue">REJECTED BY</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Rejected By</label>
                     <input type="text" name="RejectedBy" class="bs-input-text" readonly>
                   </div>
                   <div class="audit-card">
-                    <label class="label-blue">CANCELLED BY</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Cancelled By</label>
                     <input type="text" name="CancelledBy" class="bs-input-text" readonly>
                   </div>
                   <div class="audit-card"></div> <!-- Spacer -->
 
                   <!-- Row 5: Rejected/Cancelled On -->
                   <div class="audit-card">
-                    <label class="label-blue">REJECTED ON</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Rejected On</label>
                     <input type="text" name="RejectedOn" class="bs-input-text" data-format-date
                       placeholder="DD/MMM/YYYY" readonly>
                   </div>
                   <div class="audit-card">
-                    <label class="label-blue">CANCELLATION DATE</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Cancellation Date</label>
                     <input type="text" name="CancellationDate" class="bs-input-text" data-format-date
                       placeholder="DD/MMM/YYYY" readonly>
                   </div>
@@ -425,11 +428,11 @@
 
                   <!-- Row 6: Reasons -->
                   <div class="audit-card">
-                    <label class="label-blue">REJECT REASON</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Reject Reason</label>
                     <textarea name="RejectReason" class="bs-textarea" rows="2" readonly></textarea>
                   </div>
                   <div class="audit-card">
-                    <label class="label-blue">CANCEL REASON</label>
+                    <label class="label-blue" style="font-weight: 700; color: #1e40af;">Cancel Reason</label>
                     <textarea name="CancelReason" class="bs-textarea" rows="2" readonly></textarea>
                   </div>
                   <div class="audit-card"></div> <!-- Spacer -->
@@ -437,116 +440,116 @@
               </div>
             </div>
           </form>
-          <div id="billContractToast" class="alert alert-success mt-3 d-none" role="alert"></div>
-        </div>
-      </div>
-
-      <!-- Action Panel -->
-      <div class="action-panel">
-        <div class="nav-group">
-          <button class="btn-nav green" type="button" data-stepper-action="prev"><i
-              class="bi bi-chevron-left"></i></button>
-          <span>NAVIGATION</span>
-          <button class="btn-nav green" type="button" data-stepper-action="next"><i
-              class="bi bi-chevron-right"></i></button>
+          <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3"></div>
         </div>
 
-        <div class="action-buttons">
-          <button class="btn-action" type="button" data-shell-mode="View"><i class="bi bi-eye me-1"></i>VIEW</button>
-          <button class="btn-action" type="button" data-shell-mode="Add"><i
-              class="bi bi-plus-circle me-1"></i>ADD</button>
-          <button class="btn-action" type="button" data-submit-action="delete"><i
-              class="bi bi-trash3 me-1"></i>DELETE</button>
-          <button class="btn-action" type="button" data-submit-action="save"><i
-              class="bi bi-check-lg me-1"></i>SAVE</button>
-          <button class="btn-action btn-cancel" type="button" data-submit-action="cancel"><i
-              class="bi bi-x-circle me-1"></i>CANCEL</button>
-        </div>
-      </div>
-    </div>
-  </div>
+        <!-- Action Panel -->
+        <div class="action-panel"
+          style="position: absolute !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: 90px !important; display: flex !important; flex-direction: column !important; background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%) !important; border-left: 1px solid #cbd5e1 !important; z-index: 10 !important;">
+          <div class="nav-group">
+            <button class="btn-nav green" type="button" data-stepper-action="prev"><i
+                class="bi bi-chevron-left"></i></button>
+            <span>NAVIGATION</span>
+            <button class="btn-nav green" type="button" data-stepper-action="next"><i
+                class="bi bi-chevron-right"></i></button>
+          </div>
 
-  <!-- Modals -->
-  <div class="modal fade" id="billChargeWaiverInline" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Bill Charge Waiver</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body p-0">
-          <iframe src="bill-charge-waiver.html" title="Bill Charge Waiver"></iframe>
+          <div class="action-buttons">
+            <button class="btn-action" type="button" data-shell-mode="View"><i class="bi bi-eye me-1"></i>VIEW</button>
+            <button class="btn-action" type="button" data-shell-mode="Add"><i
+                class="bi bi-plus-circle me-1"></i>ADD</button>
+            <button class="btn-action" type="button" data-submit-action="delete"><i
+                class="bi bi-trash3 me-1"></i>DELETE</button>
+            <button class="btn-action" type="button" data-submit-action="save"><i
+                class="bi bi-check-lg me-1"></i>SAVE</button>
+            <button class="btn-action btn-cancel" type="button" data-submit-action="cancel"><i
+                class="bi bi-x-circle me-1"></i>CANCEL</button>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="modal fade" id="billSanctionDetailsInline" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Account Sanction Details</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body p-0">
-          <iframe src="bill-sanction-details.html" title="Account Sanction Details"></iframe>
+    <!-- Modals -->
+    <div class="modal fade" id="billChargeWaiverInline" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Bill Charge Waiver</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <iframe src="bill-charge-waiver.html" title="Bill Charge Waiver"></iframe>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="modal fade" id="advanceLiquidationInline" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Advance Liquidation</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body p-0">
-          <iframe src="advance-liquidation.html" title="Advance Liquidation"></iframe>
+    <div class="modal fade" id="billSanctionDetailsInline" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Account Sanction Details</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <iframe src="bill-sanction-details.html" title="Account Sanction Details"></iframe>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="modal fade" id="discrepanciesMenuInline" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Discrepancies Menu</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body p-0">
-          <iframe src="discrepancies-menu.html" title="Discrepancies Menu"></iframe>
+    <div class="modal fade" id="advanceLiquidationInline" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Advance Liquidation</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <iframe src="advance-liquidation.html" title="Advance Liquidation"></iframe>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div class="modal fade" id="messagesAdvisesInline" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title">Messages And Advises</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body p-0">
-          <iframe src="messages-advises.html" title="Messages And Advises"></iframe>
+    <div class="modal fade" id="discrepanciesMenuInline" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Discrepancies Menu</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <iframe src="discrepancies-menu.html" title="Discrepancies Menu"></iframe>
+          </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="trade-finance-titlebar.js"></script>
-  <script src="trade-finance-collapsible.js"></script>
-  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../js/bill-discounting-auto-load.js"></script>
-  <script src="../js/bill-contract-maintenance.js"></script>
-  <script src="date-formatter.js"></script>
-  <script src="amount-formatter.js"></script>
-  <script src="rate-formatter.js"></script>
+    <div class="modal fade" id="messagesAdvisesInline" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable tf-inline-modal--md">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Messages And Advises</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-0">
+            <iframe src="messages-advises.html" title="Messages And Advises"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="trade-finance-titlebar.js"></script>
+    <script src="trade-finance-collapsible.js?v=3"></script>
+    <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
+    <script src="../js/bill-discounting-auto-load.js"></script>
+    <script src="../js/bill-contract-maintenance.js"></script>
+    <script src="date-formatter.js"></script>
+    <script src="amount-formatter.js"></script>
+    <script src="rate-formatter.js"></script>
 </body>
 
 </html>

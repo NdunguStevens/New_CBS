@@ -648,5 +648,226 @@ document.addEventListener('DOMContentLoaded', function () {
         console.log('[GL Interface] Found request data in parent:', window.parent.childFormRequestData);
         fetchGLInterfaceData(window.parent.childFormRequestData);
       }
+      
+      // ===== Account ID Search Modal =====
+      let selectedAccountRow = null;
+
+      function openAccountSearchModal() {
+        const modalElement = document.getElementById('accountLookupModal');
+        if (!modalElement) {
+          console.warn('[GL Interface] Account lookup modal not found');
+          return;
+        }
+
+        const ModalCtor = window.bootstrap?.Modal;
+        if (!ModalCtor) {
+          console.error('[GL Interface] Bootstrap Modal not available');
+          return;
+        }
+
+        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+        modalInstance.show();
+
+        resetAccountSearchPanel();
+        
+        // Automatically perform search to show all accounts
+        setTimeout(() => {
+          performAccountSearch();
+          const idInput = document.getElementById('accountSearchId');
+          if (idInput) idInput.focus();
+        }, 100);
+      }
+
+      function closeAccountSearchModal() {
+        const modalElement = document.getElementById('accountLookupModal');
+        if (!modalElement) return;
+
+        const ModalCtor = window.bootstrap?.Modal;
+        if (ModalCtor) {
+          const modalInstance = ModalCtor.getInstance(modalElement);
+          if (modalInstance) modalInstance.hide();
+        }
+      }
+
+      function resetAccountSearchPanel() {
+        const form = document.getElementById('accountLookupForm');
+        const results = document.getElementById('accountSearchResults');
+        const loading = document.getElementById('accountSearchLoading');
+        const selectBtn = document.getElementById('accountSelectBtn');
+        
+        if (form) form.reset();
+        if (results) {
+          results.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">No results. Click "Search" to find accounts.</td></tr>`;
+        }
+        if (loading) loading.classList.add('d-none');
+        if (selectBtn) selectBtn.disabled = true;
+        selectedAccountRow = null;
+      }
+
+      async function performAccountSearch(event) {
+        if (event) event.preventDefault();
+
+        const accountIdMode = document.getElementById('accountSearchModeId')?.value || 'Like';
+        const accountId = document.getElementById('accountSearchId')?.value?.trim() || '';
+        const accountNameMode = document.getElementById('accountSearchModeName')?.value || 'Like';
+        const accountName = document.getElementById('accountSearchName')?.value?.trim() || '';
+
+        const results = document.getElementById('accountSearchResults');
+        const loading = document.getElementById('accountSearchLoading');
+        const selectBtn = document.getElementById('accountSelectBtn');
+
+        if (loading) loading.classList.remove('d-none');
+        if (results) results.innerHTML = '';
+        if (selectBtn) selectBtn.disabled = true;
+        selectedAccountRow = null;
+
+        try {
+          const SearchService = window.SearchService;
+          if (!SearchService) {
+            throw new Error('SearchService not loaded');
+          }
+
+          // Build WHERE clause for GL accounts
+          const clauses = [];
+          const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+          };
+          
+          const idClause = buildClause('GLID', accountIdMode, accountId);
+          const nameClause = buildClause('GLTitle', accountNameMode, accountName);
+          [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+          const whereStmt = clauses.join(' AND ') || '1=1';
+
+          const payload = {
+            TableID: 'GLActiveID',
+            WhereStmt: whereStmt,
+            AdvFilterString: '',
+            PrevOrNext: '1',
+            RefID: '',
+            OperatorID: sessionStorage.getItem('OperatorID') || 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: sessionStorage.getItem('OurBranchID') || ''
+          };
+
+          const service = window.ClientService || window.SearchService;
+          if (!service || (typeof service.searchClients !== 'function' && typeof service.search !== 'function')) {
+            throw new Error('Search service not available');
+          }
+          
+          const response = service.searchClients ? await service.searchClients(payload) : await service.search(payload);
+          let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+          if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+
+          if (loading) loading.classList.add('d-none');
+
+          if (!rows.length) {
+            if (results) {
+              results.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4">No accounts found matching your search criteria.</td></tr>';
+            }
+            return;
+          }
+
+          if (results) {
+            results.innerHTML = rows.map((r, idx) => {
+              const glId = r.GLID || r.glId || r.AccountID || r.accountId || '';
+              const glName = r.GLTitle || r.glTitle || r.AccountTitle || r.accountTitle || r.Description || '';
+              return `<tr data-result-index="${idx}" data-account-id="${glId}" data-account-name="${glName}" style="cursor: pointer;">
+                <td class="text-center">${idx + 1}</td>
+                <td>${glId}</td>
+                <td>${glName}</td>
+              </tr>`;
+            }).join('');
+
+            // Add click handlers for rows
+            results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+              tr.addEventListener('click', () => {
+                // Remove previous selection
+                results.querySelectorAll('tr').forEach(row => row.classList.remove('table-active'));
+                
+                // Add selection to clicked row
+                tr.classList.add('table-active');
+                selectedAccountRow = {
+                  accountId: tr.getAttribute('data-account-id'),
+                  accountName: tr.getAttribute('data-account-name')
+                };
+                
+                // Enable OK button
+                if (selectBtn) selectBtn.disabled = false;
+              });
+
+              // Double-click to select and close
+              tr.addEventListener('dblclick', () => {
+                const accId = tr.getAttribute('data-account-id');
+                const accName = tr.getAttribute('data-account-name');
+                
+                const accountField = document.getElementById('accountID');
+                
+                if (accountField) accountField.value = accId;
+                
+                closeAccountSearchModal();
+              });
+            });
+          }
+        } catch (error) {
+          console.error('[GL Interface] Account search error:', error);
+          if (loading) loading.classList.add('d-none');
+          if (results) {
+            results.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-4">Error performing search. Please try again.</td></tr>';
+          }
+        }
+      }
+
+      function wireAccountSearchModal() {
+        const form = document.getElementById('accountLookupForm');
+        const submitBtn = document.getElementById('accountSearchSubmit');
+        const selectBtn = document.getElementById('accountSelectBtn');
+        const accountLookupBtn = document.querySelector('.gl-interface-header .btn-lookup');
+
+        if (form) form.addEventListener('submit', performAccountSearch);
+        if (submitBtn) submitBtn.addEventListener('click', performAccountSearch);
+        
+        if (selectBtn) {
+          selectBtn.addEventListener('click', () => {
+            if (selectedAccountRow) {
+              const accountField = document.getElementById('accountID');
+              
+              if (accountField) accountField.value = selectedAccountRow.accountId;
+              
+              closeAccountSearchModal();
+            }
+          });
+        }
+
+        if (accountLookupBtn) {
+          accountLookupBtn.addEventListener('click', function() {
+            console.log('[GL Interface] Account lookup button clicked');
+            openAccountSearchModal();
+          });
+        }
+
+        document.addEventListener('keydown', (e) => {
+          const modalElement = document.getElementById('accountLookupModal');
+          if (!modalElement) return;
+          const isVisible = modalElement.classList.contains('show');
+          if (e.key === 'Escape' && isVisible) closeAccountSearchModal();
+        });
+        
+        // F2 key on Account ID field
+        const accountIDField = document.getElementById('accountID');
+        if (accountIDField) {
+          accountIDField.addEventListener('keydown', function(e) {
+            if (e.key === 'F2') {
+              e.preventDefault();
+              openAccountSearchModal();
+            }
+          });
+        }
+      }
+
+      // Initialize account search modal
+      wireAccountSearchModal();
     });
 

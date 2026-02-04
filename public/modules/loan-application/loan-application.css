@@ -2503,3 +2503,69 @@ select.form-input option {
     transform: translateY(-1px);
     box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
 }
+
+/* ============================================================================
+   SUBMODULE MODAL STYLING - Covers main form area, leaves sidebar visible
+   ============================================================================ */
+.submodule-modal {
+    position: fixed !important;
+    top: 0 !important;
+    left: 250px !important; /* Width of sidebar when expanded */
+    right: 0 !important;
+    bottom: 0 !important;
+    width: calc(100% - 250px) !important;
+    z-index: 1050;
+    background: transparent;
+    display: none;
+}
+
+.submodule-modal.show {
+    display: block !important;
+}
+
+/* Modal dialog fills the available space */
+.submodule-modal .modal-dialog {
+    position: relative;
+    margin: 0;
+    max-width: none;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: stretch;
+}
+
+/* When sidebar is collapsed, adjust modal position */
+body:has(.sidebar.collapsed) .submodule-modal {
+    left: 56px !important;
+    width: calc(100% - 56px) !important;
+}
+
+.submodule-modal .modal-content {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+    background: #f4f8f9;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15);
+}
+
+.submodule-modal .modal-content iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    flex: 1;
+}
+
+/* Override Bootstrap modal backdrop for submodule modals */
+.submodule-modal ~ .modal-backdrop,
+.submodule-modal + .modal-backdrop {
+    display: none !important;
+}
+
+/* Ensure sidebar remains visible when modal is open */
+body.modal-open .sidebar {
+    z-index: 1060;
+}
+
