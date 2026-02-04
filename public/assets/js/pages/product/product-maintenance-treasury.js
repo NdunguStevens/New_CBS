@@ -23,6 +23,9 @@
 
   const state = {
     mode: MODES.VIEW,
+    updateCount: 0,
+    loadedProductId: "",
+    isNewProduct: false // Track if this is a new product (not found in DB)
   };
 
   const RECENT_KEY = "kairo.product.treasury.recent";
@@ -119,6 +122,128 @@
   }
 
   // =========================================================================
+  // MODAL NOTIFICATION SYSTEM (product-lg-lc style)
+  // =========================================================================
+
+  const toUiText = (value) => {
+    if (value === null || value === undefined) return "";
+    if (typeof value === "string") return value;
+    if (value instanceof Error) return value.message || String(value);
+    if (typeof value === "object") {
+      const preferred = value.message || value.Message || value.error || value.Error || value.details || value.Details;
+      if (typeof preferred === "string") return preferred;
+      try {
+        return JSON.stringify(value, null, 2);
+      } catch {
+        return String(value);
+      }
+    }
+    return String(value);
+  };
+
+  const normalizeUiOptions = (titleOrOptions, defaults) => {
+    if (typeof titleOrOptions === "string") return { ...defaults, title: titleOrOptions };
+    if (titleOrOptions && typeof titleOrOptions === "object") return { ...defaults, ...titleOrOptions };
+    return { ...defaults };
+  };
+
+  const showMessageModal = ({ title, message, confirmMode, okText, cancelText, variant }) => {
+    const pmtMsgModalEl = document.getElementById("pmtMessageModal");
+    const pmtMsgTitleEl = document.getElementById("pmtMessageModalLabel");
+    const pmtMsgBodyEl = document.getElementById("pmtMessageModalBody");
+    const pmtMsgOkBtn = pmtMsgModalEl?.querySelector("[data-pmt-message-ok]");
+    const pmtMsgCancelBtn = pmtMsgModalEl?.querySelector("[data-pmt-message-cancel]");
+
+    const safeTitle = toUiText(title) || (confirmMode ? "Confirm" : "Message");
+    const safeMessage = toUiText(message);
+    const safeOkText = toUiText(okText) || (confirmMode ? "Yes" : "OK");
+    const safeCancelText = toUiText(cancelText) || "Cancel";
+
+    // Fallback if Bootstrap/modal markup isn't available
+    if (!pmtMsgModalEl || !window.bootstrap?.Modal) {
+      if (confirmMode) return Promise.resolve(window.confirm(safeMessage));
+      window.alert(safeMessage);
+      return Promise.resolve(true);
+    }
+
+    if (pmtMsgTitleEl) pmtMsgTitleEl.textContent = safeTitle;
+    if (pmtMsgBodyEl) pmtMsgBodyEl.textContent = safeMessage;
+    if (pmtMsgCancelBtn) {
+      pmtMsgCancelBtn.hidden = !confirmMode;
+      pmtMsgCancelBtn.textContent = safeCancelText;
+    }
+    if (pmtMsgOkBtn) pmtMsgOkBtn.textContent = safeOkText;
+
+    const modal = window.bootstrap.Modal.getOrCreateInstance(pmtMsgModalEl, { backdrop: "static", keyboard: true });
+
+    return new Promise((resolve) => {
+      let resolved = false;
+
+      const cleanup = () => {
+        pmtMsgOkBtn?.removeEventListener("click", onOk);
+        pmtMsgCancelBtn?.removeEventListener("click", onCancel);
+        pmtMsgModalEl.removeEventListener("hidden.bs.modal", onHidden);
+      };
+
+      const finish = (value) => {
+        if (resolved) return;
+        resolved = true;
+        cleanup();
+        resolve(value);
+      };
+
+      const onOk = () => {
+        modal.hide();
+        finish(true);
+      };
+      const onCancel = () => {
+        modal.hide();
+        finish(false);
+      };
+      const onHidden = () => {
+        // If user closes via X/ESC, treat as cancel for confirm, ok for alert
+        finish(confirmMode ? false : true);
+      };
+
+      pmtMsgOkBtn?.addEventListener("click", onOk);
+      pmtMsgCancelBtn?.addEventListener("click", onCancel);
+      pmtMsgModalEl.addEventListener("hidden.bs.modal", onHidden);
+      modal.show();
+    });
+  };
+
+  const uiAlert = (message, titleOrOptions) => {
+    const opts = normalizeUiOptions(titleOrOptions, { title: "Message", okText: "OK", variant: "info" });
+    return showMessageModal({
+      title: opts.title,
+      message,
+      confirmMode: false,
+      okText: opts.okText,
+      variant: opts.variant
+    });
+  };
+
+  const uiConfirm = (message, titleOrOptions) => {
+    const opts = normalizeUiOptions(titleOrOptions, {
+      title: "Confirm",
+      okText: "Yes",
+      cancelText: "No",
+      variant: "warning"
+    });
+    return showMessageModal({
+      title: opts.title,
+      message,
+      confirmMode: true,
+      okText: opts.okText,
+      cancelText: opts.cancelText,
+      variant: opts.variant
+    });
+  };
+
+  // Expose styled dialogs globally
+  window.ProductMaintenanceTreasuryUi = { uiAlert, uiConfirm };
+
+  // =========================================================================
   // LOAD PRODUCT TREASURY COMBO DATA ON PAGE LOAD
   // =========================================================================
   function formatRequestTime(d = new Date()) {
@@ -146,10 +271,9 @@
 
     const formId = "dbo.p_GetProductTreasuryCombo";
     const requestData = {
-      // BankID: Environment.bankId || "BankID",
-      // LanguageID: Environment.languageId || "varchar"
-      BankID: '00',
-      LanguageID: 'en'
+      BankID: Environment.bankId || "BankID",
+      LanguageID: Environment.languageId || "varchar"
+      
     };
 
     const envelope = {
@@ -176,6 +300,246 @@
     } catch (error) {
       console.error("[ProductMaintenanceTreasury] Error loading product treasury combo:", error);
     }
+  }
+
+  // =========================================================================
+  // LOAD PRODUCT TREASURY DATA (View button functionality)
+  // =========================================================================
+  async function loadProductTreasury() {
+    const ProductLgLcService = window.ProductLgLcService;
+    const Environment = window.Environment || {};
+
+    if (!ProductLgLcService) {
+      console.error("[ProductMaintenanceTreasury] ProductLgLcService not available");
+      setToast("Service not available. Please refresh the page.", "danger");
+      return;
+    }
+
+    const productId = (qs("#Product")?.value || "").trim();
+    if (!productId) {
+      setToast("Please enter a Product ID to view.", "warning");
+      return;
+    }
+
+    // Get the product subtype from dropdown to filter by specific treasury type
+    const productSubTypeId = (qs("#TreasuryProductType")?.value || "").trim();
+
+    const requestData = {
+      BankID: Environment.bankId || "00",
+      OurBranchID: Environment.branchId || "",
+      ProductID: productId,
+      ProductSubTypeID: productSubTypeId, // Filter by treasury product type to avoid conflicts
+      OperatorID: Environment.operatorId || "JOY_WANJA",
+      Direction: 0 // 0 = current record
+    };
+
+    try {
+      console.log("[ProductMaintenanceTreasury] Loading product treasury data...", requestData);
+      setToast("Loading product data...", "info");
+
+      const response = await ProductLgLcService.getProductTreasury(requestData);
+      console.log("[ProductMaintenanceTreasury] Product treasury response:", response);
+      console.log("[ProductMaintenanceTreasury] Response data Details01:", response?.data?.Details01);
+
+      if (response?.success && response?.data) {
+        // Check if product data exists in Details01 array (actual product data)
+        const details01 = response.data.Details01;
+        const hasData = Array.isArray(details01) && details01.length > 0;
+        
+        // Additional check: if Details01 array exists but first item has no ProductID, it's not found
+        const productData = hasData ? details01[0] : null;
+        const hasValidProduct = productData && productData.ProductID;
+        
+        console.log("[ProductMaintenanceTreasury] hasData:", hasData, "hasValidProduct:", hasValidProduct, "productData:", productData);
+        
+        if (hasData && hasValidProduct) {
+          populateFormWithProductData(response.data);
+          pushRecentProduct();
+          state.isNewProduct = false;
+          setMode(MODES.VIEW); // Refresh button states after loading product
+          setToast(`Product ${productId} loaded successfully`, "success");
+          console.log("[ProductMaintenanceTreasury] ✅ Product data loaded");
+        } else {
+          // Product not found - enable Add mode
+          state.isNewProduct = true;
+          state.loadedProductId = productId;
+          const message = `Product ${productId} not found.\n\nClick 'Add' button to create a new record.`;
+          await uiAlert(message, { title: "Product Not Found", variant: "info" });
+          console.log("[ProductMaintenanceTreasury] Product not found (hasData:", hasData, "hasValidProduct:", hasValidProduct, ")");
+        }
+      } else {
+        // API error or no response
+        const errorMsg = response?.message || "Product not found.";
+        
+        // Check if this is a specific error (like product exists in another type)
+        // vs a true "not found" scenario
+        const isProductExistsError = errorMsg.toLowerCase().includes("exists") || 
+                                     errorMsg.toLowerCase().includes("another");
+        
+        if (isProductExistsError) {
+          // Product exists but there's an issue - show error without Add prompt
+          await uiAlert(errorMsg, { title: "Error", variant: "warning" });
+          console.warn("[ProductMaintenanceTreasury] Product exists error:", errorMsg);
+        } else {
+          // True not found scenario - enable Add mode
+          state.isNewProduct = true;
+          state.loadedProductId = productId;
+          const message = `${errorMsg}\n\nClick 'Add' button to create a new record.`;
+          await uiAlert(message, { title: "Product Not Found", variant: "info" });
+          console.warn("[ProductMaintenanceTreasury] No data returned:", errorMsg);
+        }
+      }
+    } catch (error) {
+      console.error("[ProductMaintenanceTreasury] Error loading product treasury:", error);
+      await uiAlert(`Error loading product: ${toUiText(error)}`, { title: "Load Error", variant: "danger" });
+    }
+  }
+
+  /**
+   * Populate form fields with product data from API response.
+   * @param {object} data - API response data containing product details
+   * Response structure:
+   * - Details: event/audit info
+   * - Details01: actual product data
+   * - Details02: customer restriction
+   */
+  function populateFormWithProductData(data) {
+    console.log("[ProductMaintenanceTreasury] Populating form with product data:", data);
+
+    // Product data is in Details01 array
+    const product = Array.isArray(data.Details01) && data.Details01.length > 0 
+      ? data.Details01[0] 
+      : {};
+
+    // Customer Restriction is in Details02 array
+    const customerRestriction = Array.isArray(data.Details02) && data.Details02.length > 0
+      ? data.Details02[0]?.CustomerRestrictionID || ""
+      : "";
+
+    console.log("[ProductMaintenanceTreasury] Product from Details01:", product);
+    console.log("[ProductMaintenanceTreasury] Customer Restriction from Details02:", customerRestriction);
+
+    // Product Search Section
+    setFieldValue("#Product", product.ProductID || "");
+    setFieldValue("#Currency", product.CurrencyID || "");
+
+    // Product Details Section
+    setFieldValue("#ProductCategory", product.ProductCategoryID || "");
+    setFieldValue("#TreasuryProductType", product.ProductSubTypeID || "");
+    setFieldValue("#AccountClassId", product.ProductClassID || "");
+    setFieldValue("#CustomerRestriction", customerRestriction);
+    setFieldValue("#ValidFrom", formatDateForDisplay(product.ValidFrom || ""));
+    setFieldValue("#ValidTo", formatDateForDisplay(product.ValidTo || ""));
+    setFieldValue("#Description", product.Description || "");
+    setFieldValue("#ProductCode", product.ProductCode || "");
+    setFieldValue("#AccountingRule", product.AccountingRuleID || "");
+
+    // Credit Interest Procedure Section
+    setCheckboxValue("#CreditInterestApplicable", product.CrIntTypeID != null);
+    setFieldValue("#CreditDayCountBasis", product.CrDayCountBasisID || "");
+    setFieldValue("#CreditInterestRounding", product.CrRoundingID || "");
+    setCheckboxValue("#CreditInterestTaxable", product.IsCrIntTaxable);
+    setFieldValue("#CreditTaxRule", product.CrIntTaxID || "");
+    setCheckboxValue("#CreditAccrueInterest", product.IsCrIntAcrl);
+    setFieldValue("#CreditAccrualFrequency", product.CrIntAcrlFrequencyID || "");
+    setFieldValue("#CreditIntApplFrequency", product.CrIntApplFrequencyID || "");
+
+    // Debit Interest Procedure Section
+    setCheckboxValue("#DebitInterestApplicable", product.DbIntTypeID != null);
+    setFieldValue("#DebitDayCountBasis", product.DbDayCountBasisID || "");
+    setFieldValue("#DebitInterestRounding", product.DbRoundingID || "");
+    setCheckboxValue("#DebitInterestTaxable", product.IsDbIntTaxable);
+    setFieldValue("#DebitTaxRule", product.DbIntTaxID || "");
+    setCheckboxValue("#DebitAccrueInterest", product.IsDbIntAcrl);
+    setFieldValue("#DebitAccrualFrequency", product.DbIntAcrlFrequencyID || "");
+    setFieldValue("#DebitIntApplFrequency", product.DbIntApplFrequencyID || "");
+
+    // Store update count for concurrency
+    state.updateCount = product.UpdateCount || 0;
+    state.loadedProductId = product.ProductID || "";
+
+    console.log("[ProductMaintenanceTreasury] ✅ Form populated successfully");
+  }
+
+  /**
+   * Set field value helper - works for both input and select elements
+   */
+  function setFieldValue(selector, value) {
+    const el = qs(selector);
+    if (!el) return;
+    
+    if (el.tagName === "SELECT") {
+      // For select, try to match value or text
+      const options = el.options;
+      let matched = false;
+      for (let i = 0; i < options.length; i++) {
+        if (options[i].value === String(value) || options[i].text === String(value)) {
+          el.selectedIndex = i;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched && value) {
+        el.value = value;
+      }
+    } else {
+      el.value = value || "";
+    }
+  }
+
+  /**
+   * Set checkbox value helper
+   */
+  function setCheckboxValue(selector, value) {
+    const el = qs(selector);
+    if (!el) return;
+    el.checked = value === true || value === 1 || value === "1" || value === "Y" || value === "Yes";
+  }
+
+  /**
+   * Format date for display (from various formats to DD/MMM/YYYY)
+   */
+  function formatDateForDisplay(dateStr) {
+    if (!dateStr) return "";
+    
+    try {
+      const d = new Date(dateStr);
+      if (isNaN(d.getTime())) return dateStr;
+      
+      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const day = String(d.getDate()).padStart(2, "0");
+      const month = months[d.getMonth()];
+      const year = d.getFullYear();
+      return `${day}/${month}/${year}`;
+    } catch {
+      return dateStr;
+    }
+  }
+
+  /**
+   * Clear all form fields
+   */
+  function clearForm() {
+    const form = qs("#pmt-form");
+    if (!form) return;
+
+    qsa("input[type='text'], input[type='number']", form).forEach(el => {
+      if (!el.hasAttribute("data-always-enabled")) {
+        el.value = "";
+      }
+    });
+
+    qsa("select", form).forEach(el => {
+      el.selectedIndex = 0;
+    });
+
+    qsa("input[type='checkbox']", form).forEach(el => {
+      el.checked = false;
+    });
+
+    state.updateCount = 0;
+    state.loadedProductId = "";
+    state.isNewProduct = false;
   }
 
   function populateDropdowns(data) {
@@ -222,10 +586,16 @@
       console.log("[ProductMaintenanceTreasury] ✅ Debit Tax Rule dropdown populated with", data.Details03.length, "items");
     }
 
-    // Populate Product Category dropdown if available
+    // Populate Product Category dropdown - try from combo data first, fallback to LookupService
     const productCategorySelect = qs("#ProductCategory");
-    if (productCategorySelect && data.ProductCategory) {
-      populateSelect(productCategorySelect, data.ProductCategory, ["CategoryID", "ID", "SubCodeID"], ["CategoryName", "Description", "Name"]);
+    if (productCategorySelect) {
+      if (data.ProductCategory && Array.isArray(data.ProductCategory) && data.ProductCategory.length > 0) {
+        populateSelect(productCategorySelect, data.ProductCategory, ["CategoryID", "ID", "SubCodeID"], ["CategoryName", "Description", "Name"]);
+        console.log("[ProductMaintenanceTreasury] ✅ Product Category dropdown populated from combo data");
+      } else {
+        // Fallback: Load from LookupService like product-lg-lc.js
+        loadProductCategoryFromLookup(productCategorySelect);
+      }
     }
 
     // Populate Customer Restriction dropdown if available
@@ -235,8 +605,108 @@
     }
   }
 
+  /**
+   * Load Product Category dropdown from LookupService (same pattern as product-lg-lc.js)
+   */
+  async function loadProductCategoryFromLookup(selectElement) {
+    if (!selectElement) return;
+
+    const LookupService = window.LookupService;
+    if (!LookupService) {
+      console.warn("[ProductMaintenanceTreasury] LookupService not available for ProductCategory");
+      return;
+    }
+
+    // Try multiple code IDs in order of preference
+    const codeCandidates = ["ProductCategoryID", "ProductCategory"];
+    
+    for (const codeId of codeCandidates) {
+      try {
+        // Use getSystemCodeOptions which returns cached {value, label} array
+        const options = await LookupService.getSystemCodeOptions(codeId);
+        if (options && options.length > 0) {
+          // Map to {value, text} format expected by setSelectOptions
+          const mappedOpts = options.map(opt => ({
+            value: opt.value || "",
+            text: opt.label || opt.value || ""
+          }));
+          setSelectOptions(selectElement, mappedOpts);
+          console.log("[ProductMaintenanceTreasury] ✅ Product Category dropdown populated from LookupService with", mappedOpts.length, "items");
+          return;
+        }
+      } catch (error) {
+        console.warn(`[ProductMaintenanceTreasury] Failed to load ${codeId}:`, error);
+      }
+    }
+
+    console.warn("[ProductMaintenanceTreasury] Could not load Product Category options");
+  }
+
+  /**
+   * Parse system code response into options array (same pattern as product-lg-lc.js)
+   */
+  function parseSystemCodeOptions(data) {
+    if (!data) return [];
+
+    // Handle array directly
+    if (Array.isArray(data)) {
+      return data.map(item => ({
+        value: item.SubCodeID || item.ID || item.Value || "",
+        text: item.Description || item.Name || item.Text || item.SubCodeID || ""
+      })).filter(opt => opt.value !== "");
+    }
+
+    // Handle Details array in response
+    if (data.Details && Array.isArray(data.Details)) {
+      return data.Details.map(item => ({
+        value: item.SubCodeID || item.ID || item.Value || "",
+        text: item.Description || item.Name || item.Text || item.SubCodeID || ""
+      })).filter(opt => opt.value !== "");
+    }
+
+    return [];
+  }
+
+  /**
+   * Set options on a select element (same pattern as product-lg-lc.js)
+   */
+  function setSelectOptions(selectElement, options, config = {}) {
+    if (!selectElement || !Array.isArray(options)) return;
+
+    const keepExisting = config.keepExisting === true;
+
+    if (!keepExisting) {
+      // Keep only the first placeholder option
+      const firstOption = selectElement.querySelector("option");
+      selectElement.innerHTML = "";
+      if (firstOption && (firstOption.value === "" || firstOption.textContent.includes("Select"))) {
+        selectElement.appendChild(firstOption);
+      }
+    }
+
+    // Add new options
+    options.forEach(opt => {
+      // Check if option already exists
+      const exists = Array.from(selectElement.options).some(o => o.value === opt.value);
+      if (exists) return;
+
+      const option = document.createElement("option");
+      option.value = opt.value;
+      option.textContent = opt.text || opt.value;
+      selectElement.appendChild(option);
+    });
+  }
+
   function populateSelect(selectElement, items, valueKeys, textKeys) {
-    if (!selectElement || !Array.isArray(items)) return;
+    if (!selectElement || !Array.isArray(items)) {
+      console.warn("[ProductMaintenanceTreasury] populateSelect: Invalid element or items", selectElement?.id, items);
+      return;
+    }
+
+    console.log("[ProductMaintenanceTreasury] populateSelect for", selectElement.id, "with", items.length, "items");
+    if (items.length > 0) {
+      console.log("[ProductMaintenanceTreasury] First item keys:", Object.keys(items[0]), "Values:", items[0]);
+    }
 
     // Keep the first default option
     const defaultOption = selectElement.querySelector("option");
@@ -245,31 +715,41 @@
       selectElement.appendChild(defaultOption);
     }
 
+    // Helper to get value from item with case-insensitive key matching
+    const getItemValue = (item, keys) => {
+      for (const key of keys) {
+        // Try exact match first
+        if (item[key] !== undefined && item[key] !== null && item[key] !== "") {
+          return item[key];
+        }
+        // Try case-insensitive match
+        const lowerKey = key.toLowerCase();
+        for (const itemKey of Object.keys(item)) {
+          if (itemKey.toLowerCase() === lowerKey && item[itemKey] !== undefined && item[itemKey] !== null && item[itemKey] !== "") {
+            return item[itemKey];
+          }
+        }
+      }
+      return "";
+    };
+
     items.forEach((item) => {
       const option = document.createElement("option");
       
-      // Find the first matching value key
-      let value = "";
-      for (const key of valueKeys) {
-        if (item[key] !== undefined && item[key] !== null) {
-          value = item[key];
-          break;
-        }
-      }
+      // Find value using flexible key matching
+      const value = getItemValue(item, valueKeys);
       
-      // Find the first matching text key
-      let text = "";
-      for (const key of textKeys) {
-        if (item[key] !== undefined && item[key] !== null) {
-          text = item[key];
-          break;
-        }
-      }
+      // Find text using flexible key matching
+      const text = getItemValue(item, textKeys);
       
-      option.value = value;
-      option.textContent = text || value;
-      selectElement.appendChild(option);
+      if (value || text) {
+        option.value = value || text;
+        option.textContent = text || value;
+        selectElement.appendChild(option);
+      }
     });
+
+    console.log("[ProductMaintenanceTreasury] populateSelect complete for", selectElement.id, "- total options:", selectElement.options.length);
   }
 
   function loadRecent() {
@@ -333,6 +813,14 @@
         return;
       }
 
+      // Keep search/filter fields enabled in View mode (Product ID, Currency, Treasury Product Type)
+      const searchFilterIds = ["#Product", "#Currency", "#TreasuryProductType"];
+      const isSearchFilter = searchFilterIds.some(id => el.matches(id));
+      if (isSearchFilter) {
+        el.disabled = false;
+        return;
+      }
+
       // Keep left nav + action buttons enabled
       if (el.closest(".cm-legacy-nav") || el.closest(".cm-legacy-actions") || el.closest(".pmt-nav-actions")) {
         el.disabled = false;
@@ -350,8 +838,15 @@
 
     const saveBtn = qs('[data-pmt-action="save"]');
     const cancelBtn = qs('[data-pmt-action="cancel"]');
+    const deleteBtn = qs('[data-pmt-action="delete"]');
+    
     if (saveBtn) saveBtn.disabled = !isEditable;
     if (cancelBtn) cancelBtn.disabled = !isEditable;
+    
+    // Delete button: enabled in View or Update mode when a product is loaded
+    if (deleteBtn) {
+      deleteBtn.disabled = !state.loadedProductId;
+    }
   }
 
   function bindModeButtons() {
@@ -363,9 +858,30 @@
         if (!mode) return;
         setMode(mode);
 
-        // When View button is clicked, load the product treasury combo data
+        // When View button is clicked, load the product treasury data
         if (mode === MODES.VIEW) {
-          loadProductTreasuryCombo();
+          loadProductTreasury();
+        }
+
+        // When Add button is clicked, clear the form for new entry (but keep Product ID)
+        if (mode === MODES.ADD) {
+          const productId = (qs("#Product")?.value || "").trim();
+          clearForm();
+          // Restore Product ID if user had entered one
+          if (productId) {
+            setFieldValue("#Product", productId);
+          }
+          state.isNewProduct = true;
+          setToast("Ready to add new product. Fill in the details and click Save.", "info");
+        }
+
+        // When Edit button is clicked, ensure we have a loaded product
+        if (mode === MODES.UPDATE) {
+          if (!state.loadedProductId && !state.isNewProduct) {
+            setToast("Please load a product first using View.", "warning");
+            setMode(MODES.VIEW);
+            return;
+          }
         }
       });
     });
@@ -417,23 +933,63 @@
       setMode(MODES.VIEW);
     });
 
-    saveBtn?.addEventListener("click", () => {
+    saveBtn?.addEventListener("click", async () => {
       if (state.mode === MODES.VIEW) {
-        setToast("Switch to Add/Edit before saving.", "warning");
+        await uiAlert('Please switch to Add or Edit mode before saving.', { title: "Cannot Save", variant: "warning" });
         return;
       }
-      setToast("Treasury product saved.", "success");
-      setMode(MODES.VIEW);
+      
+      const productId = (qs("#Product")?.value || "").trim();
+      const actionType = state.isNewProduct || state.mode === MODES.ADD ? 'create' : 'update';
+      
+      const confirmed = await uiConfirm(`Are you sure you want to ${actionType} product ${productId}?`, {
+        title: actionType === 'create' ? 'Confirm Create' : 'Confirm Update',
+        okText: 'Yes',
+        cancelText: 'No'
+      });
+      
+      if (confirmed) {
+        setToast('Saving product...', 'info');
+        await saveProductTreasury();
+      }
     });
 
-    cancelBtn?.addEventListener("click", () => {
-      setToast("Cancelled.", "info");
-      setMode(MODES.VIEW);
+    cancelBtn?.addEventListener("click", async () => {
+      const confirmed = await uiConfirm('Are you sure you want to cancel? All unsaved changes will be lost.', {
+        title: 'Confirm Cancel',
+        okText: 'Yes',
+        cancelText: 'No'
+      });
+      
+      if (confirmed) {
+        setToast("Changes cancelled.", "info");
+        clearForm();
+        state.isNewProduct = false;
+        setMode(MODES.VIEW);
+      }
     });
 
-    deleteBtn?.addEventListener("click", () => {
-      setToast("Deleted (stub).", "danger");
-      setMode(MODES.VIEW);
+    deleteBtn?.addEventListener("click", async () => {
+      const productId = (qs("#Product")?.value || "").trim();
+      if (!productId) {
+        await uiAlert('Please load a product first before attempting to delete.', { title: "No Product", variant: "warning" });
+        return;
+      }
+
+      if (!state.loadedProductId) {
+        await uiAlert('No record loaded to delete.', { title: "Delete", variant: "warning" });
+        return;
+      }
+      
+      const confirmed = await uiConfirm(`Are you sure you want to delete product ${productId}?\n\nWarning: This action cannot be undone!`, {
+        title: 'Confirm Delete',
+        okText: 'Yes, Delete',
+        cancelText: 'Cancel'
+      });
+      
+      if (confirmed) {
+        await deleteProductTreasury();
+      }
     });
 
     qsa('[data-pmt-action="search-product"], [data-pmt-action="search-currency"]').forEach((btn) => {
@@ -460,6 +1016,244 @@
         setToast(action === "back" ? "Back (stub)." : "Forward (stub).", "info");
       });
     });
+  }
+
+  // =========================================================================
+  // SAVE PRODUCT TREASURY (Add/Edit functionality)
+  // =========================================================================
+  async function saveProductTreasury() {
+    const ProductLgLcService = window.ProductLgLcService;
+    const Environment = window.Environment || {};
+
+    if (!ProductLgLcService) {
+      console.error("[ProductMaintenanceTreasury] ProductLgLcService not available");
+      await uiAlert('Product service not available. Please refresh the page.', { title: "Service Error", variant: "danger" });
+      return;
+    }
+
+    const productId = (qs("#Product")?.value || "").trim();
+    if (!productId) {
+      await uiAlert('Please enter a Product ID before saving.', { title: "Product ID Required", variant: "warning" });
+      return;
+    }
+
+    // Collect form data
+    const requestData = collectFormData();
+    
+    // Add metadata
+    const now = formatRequestTime();
+    requestData.BankID = Environment.bankId || "00";
+    requestData.ProductID = productId;
+    
+    if (state.mode === MODES.ADD || state.isNewProduct) {
+      // New product
+      requestData.CreatedBy = Environment.operatorId || "JOY_WANJA";
+      requestData.CreatedOn = now;
+      requestData.ModifiedBy = "";
+      requestData.ModifiedOn = "";
+      requestData.UpdateCount = 1;
+    } else {
+      // Updating existing product
+      requestData.CreatedBy = "";
+      requestData.CreatedOn = "";
+      requestData.ModifiedBy = Environment.operatorId || "JOY_WANJA";
+      requestData.ModifiedOn = now;
+      requestData.UpdateCount = state.updateCount || 1;
+    }
+    
+    requestData.SupervisedBy = "";
+    requestData.SupervisedOn = "";
+
+    try {
+      console.log("[ProductMaintenanceTreasury] Saving product treasury...", requestData);
+      setToast("Saving product...", "info");
+
+      const response = await ProductLgLcService.addEditProductTreasury(requestData);
+      console.log("[ProductMaintenanceTreasury] Save response:", response);
+
+      if (response?.success) {
+        state.isNewProduct = false;
+        state.loadedProductId = productId;
+        
+        // Update the update count from response if available
+        if (response.data?.UpdateCount !== undefined) {
+          state.updateCount = response.data.UpdateCount;
+        } else {
+          state.updateCount = (state.updateCount || 0) + 1;
+        }
+        
+        pushRecentProduct();
+        setMode(MODES.VIEW);
+        console.log("[ProductMaintenanceTreasury] ✅ Product saved successfully");
+        
+        await uiAlert(`Product ${productId} ${state.mode === MODES.ADD ? 'created' : 'updated'} successfully!`, {
+          title: "Success",
+          variant: "success"
+        });
+      } else {
+        const errorMsg = response?.message || "Failed to save product.";
+        console.error("[ProductMaintenanceTreasury] Save failed:", errorMsg);
+        
+        await uiAlert(`Failed to ${state.mode === MODES.ADD ? 'create' : 'update'} product: ${errorMsg}`, {
+          title: "Save Failed",
+          variant: "danger"
+        });
+      }
+    } catch (error) {
+      console.error("[ProductMaintenanceTreasury] Error saving product:", error);
+      
+      await uiAlert(`Error saving product: ${toUiText(error)}`, {
+        title: "Save Error",
+        variant: "danger"
+      });
+    }
+  }
+
+  // =========================================================================
+  // DELETE PRODUCT TREASURY
+  // =========================================================================
+  async function deleteProductTreasury() {
+    const ProductLgLcService = window.ProductLgLcService;
+    const Environment = window.Environment || {};
+
+    if (!ProductLgLcService) {
+      console.error("[ProductMaintenanceTreasury] ProductLgLcService not available");
+      await uiAlert('Product service not available. Please refresh the page.', { title: "Service Error", variant: "danger" });
+      return;
+    }
+
+    const productId = (qs("#Product")?.value || "").trim();
+    if (!productId) {
+      await uiAlert('Product ID is required.', { title: "Product ID Required", variant: "warning" });
+      return;
+    }
+
+    const requestData = {
+      BankID: Environment.bankId || "00",
+      ProductID: productId,
+      UpdateCount: state.updateCount || 0
+    };
+
+    try {
+      console.log("[ProductMaintenanceTreasury] Deleting product treasury...", requestData);
+      setToast("Deleting product...", "info");
+
+      const response = await ProductLgLcService.deleteProductTreasury(requestData);
+      console.log("[ProductMaintenanceTreasury] Delete response:", response);
+
+      if (response?.success) {
+        console.log("[ProductMaintenanceTreasury] ✅ Product deleted successfully");
+        
+        await uiAlert(`Product ${productId} deleted successfully!`, {
+          title: "Deleted",
+          variant: "success"
+        });
+
+        // Clear form and reset state
+        clearForm();
+        state.isNewProduct = false;
+        state.loadedProductId = "";
+        state.updateCount = 0;
+        setMode(MODES.VIEW);
+      } else {
+        const errorMsg = response?.message || "Failed to delete product.";
+        console.error("[ProductMaintenanceTreasury] Delete failed:", errorMsg);
+        
+        await uiAlert(`Failed to delete product: ${errorMsg}`, {
+          title: "Delete Failed",
+          variant: "danger"
+        });
+      }
+    } catch (error) {
+      console.error("[ProductMaintenanceTreasury] Error deleting product:", error);
+      
+      await uiAlert(`Error deleting product: ${toUiText(error)}`, {
+        title: "Delete Error",
+        variant: "danger"
+      });
+    }
+  }
+
+  /**
+   * Collect form data for save operation
+   * @returns {object} Request data object
+   */
+  function collectFormData() {
+    const getVal = (sel) => (qs(sel)?.value || "").trim();
+    const getChecked = (sel) => qs(sel)?.checked ? 1 : 0;
+
+    return {
+      // Product Details
+      Description: getVal("#Description"),
+      ProductTypeID: "", // Treasury product type ID (system-generated, leave empty)
+      ProductSubTypeID: getVal("#TreasuryProductType"),
+      ProductCategoryID: getVal("#ProductCategory"),
+      ProductClassID: getVal("#AccountClassId"),
+      CurrencyID: getVal("#Currency"),
+      ValidFrom: formatDateForApi(getVal("#ValidFrom")),
+      ValidTo: formatDateForApi(getVal("#ValidTo")),
+      ProductCode: getVal("#ProductCode"),
+      AccountingRuleID: getVal("#AccountingRule"),
+      
+      // Credit Interest Procedure
+      CrDayCountBasisID: getVal("#CreditDayCountBasis"),
+      CrRoundingID: getVal("#CreditInterestRounding"),
+      IsCrIntTaxable: getChecked("#CreditInterestTaxable"),
+      CrIntTaxID: getVal("#CreditTaxRule"),
+      IsCrIntAcrl: getChecked("#CreditAccrueInterest"),
+      CrIntAcrlFrequencyID: getVal("#CreditAccrualFrequency"),
+      CrIntApplnFrequencyID: getVal("#CreditIntApplFrequency"),
+      
+      // Debit Interest Procedure
+      DbDayCountBasisID: getVal("#DebitDayCountBasis"),
+      DbRoundingID: getVal("#DebitInterestRounding"),
+      IsDbIntTaxable: getChecked("#DebitInterestTaxable"),
+      DbIntTaxID: getVal("#DebitTaxRule"),
+      IsDbIntAcrl: getChecked("#DebitAccrueInterest"),
+      DbIntAcrlFrequencyID: getVal("#DebitAccrualFrequency"),
+      DbIntApplnFrequencyID: getVal("#DebitIntApplFrequency"),
+      
+      // Customer Restriction (XML format if needed)
+      CustomerRestriction: buildCustomerRestrictionXml()
+    };
+  }
+
+  /**
+   * Format date for API (from DD/MMM/YYYY to MM/DD/YYYY HH:MM:SS)
+   */
+  function formatDateForApi(dateStr) {
+    if (!dateStr) return "";
+    
+    try {
+      // Parse DD/MMM/YYYY format
+      const parts = dateStr.split("/");
+      if (parts.length !== 3) return dateStr;
+      
+      const months = {
+        "Jan": "01", "Feb": "02", "Mar": "03", "Apr": "04",
+        "May": "05", "Jun": "06", "Jul": "07", "Aug": "08",
+        "Sep": "09", "Oct": "10", "Nov": "11", "Dec": "12"
+      };
+      
+      const day = parts[0].padStart(2, "0");
+      const month = months[parts[1]] || parts[1];
+      const year = parts[2];
+      
+      return `${month}/${day}/${year} 00:00:00`;
+    } catch {
+      return dateStr;
+    }
+  }
+
+  /**
+   * Build Customer Restriction XML (placeholder - implement as needed)
+   */
+  function buildCustomerRestrictionXml() {
+    const restrictionVal = (qs("#CustomerRestriction")?.value || "").trim();
+    if (!restrictionVal) return "";
+    
+    // Simple XML wrapper - adjust based on actual requirements
+    return `<CustomerRestrictions><Restriction>${restrictionVal}</Restriction></CustomerRestrictions>`;
   }
 
   // =========================================================================
@@ -680,5 +1474,180 @@
 
     // Load product treasury combo data on page load to activate View functionality
     loadProductTreasuryCombo();
+
+    // Also load dropdowns from LookupService as fallback
+    loadDropdownsFromLookupService();
+
+    // Expose services and state to child forms (for iframe access)
+    window.ServiceLoader = window.ServiceLoader || {};
+    window.ServiceLoader.loadProductLgLcService = () => window.ProductLgLcService;
+    
+    window.ProductMaintenanceTreasuryState = {
+      getState: () => ({ ...state }),
+      getProductId: () => state.loadedProductId,
+      getMode: () => state.mode,
+      isProductLoaded: () => !!state.loadedProductId
+    };
   });
+
+  /**
+   * Load dropdown options from LookupService (same pattern as product-lg-lc.js)
+   * This acts as a fallback if the combo API doesn't return the data
+   */
+  async function loadDropdownsFromLookupService() {
+    const LookupService = window.LookupService;
+    if (!LookupService) {
+      console.warn("[ProductMaintenanceTreasury] LookupService not available - ensure lookupService.js is loaded");
+      return;
+    }
+
+    console.log("[ProductMaintenanceTreasury] Loading dropdowns from LookupService...");
+
+    // Helper to check if select only has placeholder
+    const isPlaceholderOnly = (selectEl) => {
+      if (!selectEl || selectEl.tagName !== "SELECT") return false;
+      const nonBlank = Array.from(selectEl.options).filter((o) => o.value !== "");
+      return nonBlank.length === 0;
+    };
+
+    // Helper to load system codes using getSystemCodeOptions (returns {value, label} array)
+    const loadCodes = async (codeCandidates = []) => {
+      for (const codeId of codeCandidates) {
+        try {
+          // Use getSystemCodeOptions which returns cached {value, label, order} array
+          const options = await LookupService.getSystemCodeOptions(codeId);
+          if (options && options.length > 0) {
+            // Map to {value, text} format expected by setSelectOptions
+            return options.map(opt => ({
+              value: opt.value || "",
+              text: opt.label || opt.value || ""
+            }));
+          }
+        } catch (error) {
+          console.warn(`[ProductMaintenanceTreasury] Failed to load ${codeId}:`, error);
+        }
+      }
+      return [];
+    };
+
+    // Load Product Category if empty
+    const productCategoryEl = qs("#ProductCategory");
+    if (isPlaceholderOnly(productCategoryEl)) {
+      const opts = await loadCodes(["ProductCategoryID", "ProductCategory"]);
+      if (opts.length > 0) {
+        setSelectOptions(productCategoryEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Product Category loaded from LookupService with", opts.length, "items");
+      }
+    }
+
+    // Load Account Class ID if empty
+    const accountClassEl = qs("#AccountClassId");
+    if (isPlaceholderOnly(accountClassEl)) {
+      const opts = await loadCodes(["ProductClassID", "AccountClassID", "AccountClassId", "AccountingClassID"]);
+      if (opts.length > 0) {
+        setSelectOptions(accountClassEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Account Class ID loaded from LookupService with", opts.length, "items");
+      }
+    }
+
+    // Load Accounting Rule if empty
+    const accountingRuleEl = qs("#AccountingRule");
+    if (isPlaceholderOnly(accountingRuleEl)) {
+      const opts = await loadCodes(["AccountingRuleID", "AccountingRule", "AcRuleID"]);
+      if (opts.length > 0) {
+        setSelectOptions(accountingRuleEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Accounting Rule loaded from LookupService with", opts.length, "items");
+      }
+    }
+
+    // Load Customer Restriction if empty
+    const customerRestrictionEl = qs("#CustomerRestriction");
+    if (isPlaceholderOnly(customerRestrictionEl)) {
+      const opts = await loadCodes(["CustomerRestrictionID", "CustomerRestriction", "ClientTypeID"]);
+      if (opts.length > 0) {
+        setSelectOptions(customerRestrictionEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Customer Restriction loaded from LookupService with", opts.length, "items");
+      }
+    }
+
+    // Load Day Count Basis for Credit Interest
+    const creditDayCountEl = qs("#CreditDayCountBasis");
+    if (isPlaceholderOnly(creditDayCountEl)) {
+      const opts = await loadCodes(["DayCountBasisID", "DayCountBasis"]);
+      if (opts.length > 0) {
+        setSelectOptions(creditDayCountEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Credit Day Count Basis loaded from LookupService");
+      }
+    }
+
+    // Load Day Count Basis for Debit Interest
+    const debitDayCountEl = qs("#DebitDayCountBasis");
+    if (isPlaceholderOnly(debitDayCountEl)) {
+      const opts = await loadCodes(["DayCountBasisID", "DayCountBasis"]);
+      if (opts.length > 0) {
+        setSelectOptions(debitDayCountEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Debit Day Count Basis loaded from LookupService");
+      }
+    }
+
+    // Load Interest Rounding for Credit
+    const creditRoundingEl = qs("#CreditInterestRounding");
+    if (isPlaceholderOnly(creditRoundingEl)) {
+      const opts = await loadCodes(["RoundingID", "IntRoundingID", "InterestRounding"]);
+      if (opts.length > 0) {
+        setSelectOptions(creditRoundingEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Credit Interest Rounding loaded from LookupService");
+      }
+    }
+
+    // Load Interest Rounding for Debit
+    const debitRoundingEl = qs("#DebitInterestRounding");
+    if (isPlaceholderOnly(debitRoundingEl)) {
+      const opts = await loadCodes(["RoundingID", "IntRoundingID", "InterestRounding"]);
+      if (opts.length > 0) {
+        setSelectOptions(debitRoundingEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Debit Interest Rounding loaded from LookupService");
+      }
+    }
+
+    // Load Accrual Frequency for Credit
+    const creditAccrualFreqEl = qs("#CreditAccrualFrequency");
+    if (isPlaceholderOnly(creditAccrualFreqEl)) {
+      const opts = await loadCodes(["AccrualFrequencyID", "AccrualFrequency", "FrequencyID"]);
+      if (opts.length > 0) {
+        setSelectOptions(creditAccrualFreqEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Credit Accrual Frequency loaded from LookupService");
+      }
+    }
+
+    // Load Accrual Frequency for Debit
+    const debitAccrualFreqEl = qs("#DebitAccrualFrequency");
+    if (isPlaceholderOnly(debitAccrualFreqEl)) {
+      const opts = await loadCodes(["AccrualFrequencyID", "AccrualFrequency", "FrequencyID"]);
+      if (opts.length > 0) {
+        setSelectOptions(debitAccrualFreqEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Debit Accrual Frequency loaded from LookupService");
+      }
+    }
+
+    // Load Application Frequency for Credit
+    const creditApplFreqEl = qs("#CreditIntApplFrequency");
+    if (isPlaceholderOnly(creditApplFreqEl)) {
+      const opts = await loadCodes(["ApplicationFrequencyID", "IntApplFrequencyID", "FrequencyID"]);
+      if (opts.length > 0) {
+        setSelectOptions(creditApplFreqEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Credit Application Frequency loaded from LookupService");
+      }
+    }
+
+    // Load Application Frequency for Debit
+    const debitApplFreqEl = qs("#DebitIntApplFrequency");
+    if (isPlaceholderOnly(debitApplFreqEl)) {
+      const opts = await loadCodes(["ApplicationFrequencyID", "IntApplFrequencyID", "FrequencyID"]);
+      if (opts.length > 0) {
+        setSelectOptions(debitApplFreqEl, opts);
+        console.log("[ProductMaintenanceTreasury] ✅ Debit Application Frequency loaded from LookupService");
+      }
+    }
+  }
 })();
