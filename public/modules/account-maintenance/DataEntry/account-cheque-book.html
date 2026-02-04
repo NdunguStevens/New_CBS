@@ -1,193 +1,216 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cheque Book</title>
-  <link rel="stylesheet" href="../../../assets/css/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <link rel="stylesheet" href="account-cheque-book.css" />
-  <link rel="stylesheet" href="dataentry-theme.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="dataentry-theme-new.css?v=20260201" />
+  <link rel="stylesheet" href="../../../assets/css/styles.css?v=20260201" />
 </head>
 
 <body>
-  <div class="de-window am-form">
-    <div class="de-title-bar" role="banner">
-      <div class="de-title-bar__left">
-        <i class="bi bi-journal-bookmark de-title-bar__icon"></i>
-        <span class="de-title-bar__text">Cheque Book</span>
+  <div class="window">
+    <div class="am-header" role="banner">
+      <div class="am-header__left">
+        <i class="bi bi-journal-bookmark am-header__icon" aria-hidden="true"></i>
+        <span class="am-header__title">Cheque Book</span>
       </div>
-      <div class="de-title-bar__right" role="toolbar" aria-label="Window controls">
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
-        <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
       </div>
     </div>
 
-    <main class="de-main de-main--with-panel">
-      <div class="de-form-shell" role="region">
-        <section class="de-card am-section">
-          <header class="de-card__header"><span class="de-card__title">Account Identification</span></header>
-          <form class="de-card__body" autocomplete="off">
-            <div class="de-form-grid">
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="branchId">Branch ID</label>
-                <div class="de-input-group">
-                  <input id="branchId" name="branchId" type="text" class="de-input bs-input-text am-input" />
-                  <input id="branchName" name="branchName" type="text" class="de-input bs-input-text am-input" readonly />
-                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="branchId"><i class="bi bi-search"></i></button>
+    <main class="main-container">
+      <div class="form-content" role="region">
+        <div class="form-card" data-main-form>
+          <div class="form-section" data-section="account-identification">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">Account Identification</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Account Identification" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <form autocomplete="off">
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="label-blue" for="branchId">Branch ID</label>
+                    <div class="d-flex gap-2">
+                      <input id="branchId" name="branchId" type="text" class="bs-input-text form-control" />
+                      <input id="branchName" name="branchName" type="text" class="bs-input-text form-control" readonly />
+                      <button class="btn-lookup" type="button" data-lookup="branchId" aria-label="Lookup Branch"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="accountId">Account ID</label>
+                    <div class="d-flex gap-2">
+                      <input id="accountId" name="accountId" type="text" class="bs-input-text form-control" />
+                      <input id="accountName" name="accountName" type="text" class="bs-input-text form-control" readonly />
+                      <button class="btn-lookup" type="button" data-lookup="accountId" aria-label="Lookup Account"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="form-section" data-section="cheque-request">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">Cheque Request</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Cheque Request" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="label-blue" for="issueDate">Issue Date</label>
+                  <input id="issueDate" name="issueDate" type="text" class="bs-input-text form-control" />
+                </div>
+                <div class="col-6">
+                  <label class="label-blue" for="bookType">Book Type</label>
+                  <select id="bookType" name="bookType" class="bs-select form-control"><option>25 Leafs - Cheque Book</option></select>
                 </div>
               </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="accountId">Account ID</label>
-                <div class="de-input-group">
-                  <input id="accountId" name="accountId" type="text" class="de-input bs-input-text am-input" />
-                  <input id="accountName" name="accountName" type="text" class="de-input bs-input-text am-input" readonly />
-                  <button class="de-btn-lookup am-btn am-btn-secondary" type="button" data-lookup="accountId"><i class="bi bi-search"></i></button>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="label-blue" for="noOfLeaves">No Of Leaves</label>
+                  <input id="noOfLeaves" name="noOfLeaves" type="text" class="bs-input-text form-control" />
+                </div>
+                <div class="col-6">
+                  <label for="chequePrefix">Cheque Prefix</label>
+                  <input id="chequePrefix" name="chequePrefix" type="text" class="bs-input-text form-control" />
+                </div>
+              </div>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label class="label-blue" for="chequeStart">Cheque Start</label>
+                  <input id="chequeStart" name="chequeStart" type="text" class="bs-input-text form-control" />
+                </div>
+                <div class="col-6">
+                  <label for="chequeEnd">Cheque End</label>
+                  <input id="chequeEnd" name="chequeEnd" type="text" class="bs-input-text form-control" />
                 </div>
               </div>
             </div>
-          </form>
-        </section>
+          </div>
 
-        <section class="de-card am-section">
-          <header class="de-card__header"><span class="de-card__title">Cheque Request</span></header>
-          <div class="de-card__body">
-            <div class="de-form-grid de-form-grid--3col">
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="issueDate">Issue Date</label>
-                <input id="issueDate" name="issueDate" type="text" class="de-input bs-input-text am-input" />
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="bookType">Book Type</label>
-                <select id="bookType" name="bookType" class="de-select bs-select am-select"><option>25 Leafs - Cheque Book</option></select>
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="noOfLeaves">No Of Leaves</label>
-                <input id="noOfLeaves" name="noOfLeaves" type="text" class="de-input bs-input-text am-input" />
-              </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="chequePrefix">Cheque Prefix</label>
-                <input id="chequePrefix" name="chequePrefix" type="text" class="de-input bs-input-text am-input" />
-              </div>
-              <div class="de-field">
-                <label class="de-label de-label--blue am-label" for="chequeStart">Cheque Start</label>
-                <input id="chequeStart" name="chequeStart" type="text" class="de-input bs-input-text am-input" />
-              </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="chequeEnd">Cheque End</label>
-                <input id="chequeEnd" name="chequeEnd" type="text" class="de-input bs-input-text am-input" />
+          <div class="form-section" data-section="cheque-tabs">
+            <div class="section-header">
+              <div class="de-tabs" role="tablist">
+                <button class="de-tab is-active am-btn am-btn-secondary" type="button" role="tab" data-tab="books">Cheque Books</button>
+                <button class="de-tab am-btn am-btn-secondary" type="button" role="tab" data-tab="requests">Cheque Requests</button>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section class="de-card de-card--tabs am-section">
-          <div class="de-tabs" role="tablist">
-            <button class="de-tab is-active am-btn am-btn-secondary" type="button" role="tab" data-tab="books">Cheque Books</button>
-            <button class="de-tab am-btn am-btn-secondary" type="button" role="tab" data-tab="requests">Cheque Requests</button>
-          </div>
-          <div class="de-tab-panel" data-panel="books">
-            <div class="de-table-wrap">
-              <table class="de-table" id="chequeBookGrid">
-                <thead><tr><th>Start</th><th>End</th><th>Prefix</th><th>Leaves</th><th>Issue Date</th><th>Paid</th><th>Stopped</th></tr></thead>
-                <tbody><tr class="de-table__empty"><td colspan="7">No records to display.</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-          <div class="de-tab-panel" data-panel="requests" hidden>
-            <div class="de-table-wrap">
-              <table class="de-table" id="chequeRequestGrid">
-                <thead><tr><th>Request ID</th><th>Date</th><th>Status</th><th>Leaves</th></tr></thead>
-                <tbody><tr class="de-table__empty"><td colspan="4">No records to display.</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section class="de-card de-card--collapsible am-section">
-          <header class="de-card__header" role="button" data-collapse="accountDetails">
-            <span class="de-card__title">Account Details</span>
-            <i class="bi bi-chevron-down"></i>
-          </header>
-          <div class="de-card__body" id="accountDetails">
-            <div class="de-form-grid de-form-grid--2col">
-              <div class="de-field">
-                <label class="de-label am-label" for="clientId">Client ID</label>
-                <div class="de-input-group">
-                  <input id="clientId" name="clientId" type="text" class="de-input bs-input-text am-input" />
-                  <input id="clientName" name="clientName" type="text" class="de-input bs-input-text am-input" readonly />
+            <div class="section-content">
+              <div class="de-tab-panel" data-panel="books">
+                <div style="overflow-x: auto;">
+                  <table class="table table-sm table-hover" id="chequeBookGrid">
+                    <thead><tr><th>Start</th><th>End</th><th>Prefix</th><th>Leaves</th><th>Issue Date</th><th>Paid</th><th>Stopped</th></tr></thead>
+                    <tbody><tr class="de-table__empty"><td colspan="7">No records to display.</td></tr></tbody>
+                  </table>
                 </div>
               </div>
-              <div class="de-field">
-                <label class="de-label am-label" for="productId">Product ID</label>
-                <div class="de-input-group">
-                  <input id="productId" name="productId" type="text" class="de-input bs-input-text am-input" />
-                  <input id="productName" name="productName" type="text" class="de-input bs-input-text am-input" readonly />
+              <div class="de-tab-panel" data-panel="requests" hidden>
+                <div style="overflow-x: auto;">
+                  <table class="table table-sm table-hover" id="chequeRequestGrid">
+                    <thead><tr><th>Request ID</th><th>Date</th><th>Status</th><th>Leaves</th></tr></thead>
+                    <tbody><tr class="de-table__empty"><td colspan="4">No records to display.</td></tr></tbody>
+                  </table>
                 </div>
               </div>
-              <div class="de-field"><label class="de-label am-label" for="address1">Address 1</label><input id="address1" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="address2">Address 2</label><input id="address2" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="city">City</label><input id="city" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="country">Country</label><input id="country" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="phoneHome">Phone(Home)</label><input id="phoneHome" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="phoneWork">Phone(Work)</label><input id="phoneWork" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="faxNo">Fax No</label><input id="faxNo" type="text" class="de-input bs-input-text am-input" /></div>
-              <div class="de-field"><label class="de-label am-label" for="mobile">Mobile</label><input id="mobile" type="text" class="de-input bs-input-text am-input" /></div>
             </div>
           </div>
-        </section>
 
-        <section class="de-card de-card--bts am-section" id="btsSection">
-          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
-            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle am-btn am-btn-secondary"><i class="bi bi-chevron-up"></i></button>
-          </header>
-          <div class="de-card__body de-card__body--bts" id="btsBody">
-            <div class="de-bts-values">
-              <div class="de-bts-item"><label class="am-label">Currency</label><span class="de-bts-value" id="currencyId">-</span></div>
-              <div class="de-bts-item"><label class="am-label">Approved By</label><span class="de-bts-value" id="approvedBy">-</span></div>
-              <div class="de-bts-item"><label class="am-label">Approved On</label><span class="de-bts-value" id="approvedOn">-</span></div>
-              <div class="de-bts-item"><label class="am-label">Dispatched By</label><span class="de-bts-value" id="dispatchedBy">-</span></div>
-              <div class="de-bts-item"><label class="am-label">Dispatched On</label><span class="de-bts-value" id="dispatchedOn">-</span></div>
+          <div class="form-section" data-section="account-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title">Account Details</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Account Details" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
             </div>
-            <div class="de-audit-grid">
-              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
+            <div class="section-content" data-section-content>
+              <div class="row g-2 mb-2">
+                <div class="col-6">
+                  <label for="clientId">Client ID</label>
+                  <div class="d-flex gap-2">
+                    <input id="clientId" name="clientId" type="text" class="bs-input-text form-control" />
+                    <input id="clientName" name="clientName" type="text" class="bs-input-text form-control" readonly />
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label for="productId">Product ID</label>
+                  <div class="d-flex gap-2">
+                    <input id="productId" name="productId" type="text" class="bs-input-text form-control" />
+                    <input id="productName" name="productName" type="text" class="bs-input-text form-control" readonly />
+                  </div>
+                </div>
+                <div class="col-6"><label for="address1">Address 1</label><input id="address1" type="text" class="bs-input-text form-control" /></div>
+                <div class="col-6"><label for="address2">Address 2</label><input id="address2" type="text" class="bs-input-text form-control" /></div>
+                <div class="col-6"><label for="city">City</label><input id="city" type="text" class="bs-input-text form-control" /></div>
+                <div class="col-6"><label for="country">Country</label><input id="country" type="text" class="bs-input-text form-control" /></div>
+                <div class="col-6"><label for="phoneHome">Phone(Home)</label><input id="phoneHome" type="text" class="bs-input-text form-control" /></div>
+                <div class="col-6"><label for="phoneWork">Phone(Work)</label><input id="phoneWork" type="text" class="bs-input-text form-control" /></div>
+                <div class="col-6"><label for="faxNo">Fax No</label><input id="faxNo" type="text" class="bs-input-text form-control" /></div>
+                <div class="col-6"><label for="mobile">Mobile</label><input id="mobile" type="text" class="bs-input-text form-control" /></div>
+              </div>
             </div>
           </div>
-        </section>
+
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind the Scene</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind the Scene" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <div class="audit-section">
+                <div class="audit-cell"><label>Currency</label><span class="audit-value" id="currencyId">-</span></div>
+                <div class="audit-cell"><label>Approved By</label><span class="audit-value" id="approvedBy">-</span></div>
+                <div class="audit-cell"><label>Approved On</label><span class="audit-value" id="approvedOn">-</span></div>
+                <div class="audit-cell"><label>Dispatched By</label><span class="audit-value" id="dispatchedBy">-</span></div>
+                <div class="audit-cell"><label>Dispatched On</label><span class="audit-value" id="dispatchedOn">-</span></div>
+              </div>
+              <div class="audit-section audit-section--summary">
+                <div class="audit-cell"><span class="audit-label">Created By</span><span class="audit-value" id="MakerID">-</span></div>
+                <div class="audit-cell"><span class="audit-label">Created On</span><span class="audit-value" id="MakerDT">-</span></div>
+                <div class="audit-cell"><span class="audit-label">Checked By</span><span class="audit-value" id="CheckerID">-</span></div>
+                <div class="audit-cell"><span class="audit-label">Checked On</span><span class="audit-value" id="CheckerDT">-</span></div>
+                <div class="audit-cell"><span class="audit-label">Modified By</span><span class="audit-value" id="ModifierID">-</span></div>
+                <div class="audit-cell"><span class="audit-label">Modified On</span><span class="audit-value" id="ModifierDT">-</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Panel -->
+        <div class="action-panel" aria-label="Form actions">
+          <div class="action-buttons">
+            <button class="btn-action" type="button" data-action="approve" disabled title="Approve"><i class="bi bi-check-circle"></i>Approve</button>
+            <button class="btn-action" type="button" data-action="dispatch" disabled title="Dispatch"><i class="bi bi-truck"></i>Dispatch</button>
+          </div>
+          <div class="action-buttons">
+            <button class="btn-action btn-view" type="button" data-action="view"><i class="bi bi-eye"></i>View</button>
+            <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle"></i>Add</button>
+            <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square"></i>Edit</button>
+            <button class="btn-action" type="button" data-action="save"><i class="bi bi-check-lg"></i>Save</button>
+            <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash3"></i>Delete</button>
+            <button class="btn-action btn-cancel" type="button" data-action="cancel"><i class="bi bi-x-lg"></i>Cancel</button>
+            <button class="btn-action" type="button" data-action="close" title="Close">
+              <i class="bi bi-box-arrow-right"></i>Close
+            </button>
+          </div>
+        </div>
       </div>
-
-      <aside class="de-action-panel">
-        <div class="de-action-group">
-          <button class="de-action-btn de-action-btn--tool am-btn am-btn-secondary" type="button" data-action="approve" disabled title="Approve"><i class="bi bi-check-circle"></i><span>Approve</span></button>
-          <button class="de-action-btn de-action-btn--tool am-btn am-btn-secondary" type="button" data-action="dispatch" disabled title="Dispatch"><i class="bi bi-truck"></i><span>Dispatch</span></button>
-        </div>
-        <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn de-action-btn--default am-btn am-btn-secondary" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
-          <button class="de-action-btn am-btn am-btn-primary" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
-          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
-          <button class="de-action-btn de-action-btn--save am-btn am-btn-primary" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
-          <button class="de-action-btn de-action-btn--delete am-btn am-btn-secondary" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
-          <button class="de-action-btn de-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
-          <button class="de-action-btn de-action-btn--close am-btn am-btn-secondary" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i><span>Close</span>
-          </button>
-        </div>
-      </aside>
     </main>
 
-    <div class="de-message-bar am-message-panel" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
-    <footer class="de-status-bar" role="status">Ready</footer>
-    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+    <div class="am-message-panel" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
+    <div class="loading-overlay" id="loadingOverlay" hidden><div class="loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
   </div>
   <script src="../../../assets/js/config.js"></script>
   <script src="../../../assets/js/environment.js"></script>

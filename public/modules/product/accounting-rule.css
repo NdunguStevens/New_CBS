@@ -11,6 +11,36 @@ body[data-page="accounting-rule"] {
   background: #ffffff !important;
 }
 
+/* Remove extra margin - hide empty am-header */
+body[data-page="accounting-rule"] .am-header:empty {
+  display: none;
+}
+
+/* Tighten form-content padding */
+body[data-page="accounting-rule"] .form-content {
+  padding: 4px 6px;
+}
+
+/* Remove gaps between sections */
+body[data-page="accounting-rule"] .form-section {
+  margin-bottom: 0;
+}
+
+/* Reduce section content padding */
+body[data-page="accounting-rule"] .section-content {
+  padding: 6px 10px;
+}
+
+/* Tighten form-row spacing */
+body[data-page="accounting-rule"] .form-row {
+  margin-bottom: 4px;
+}
+
+/* Reduce form-card border-radius for tighter look */
+body[data-page="accounting-rule"] .form-card {
+  border-radius: 6px;
+}
+
 body.copilot-theme[data-page="accounting-rule"] .cm-workspace,
 .cm-workspace {
   display: flex;

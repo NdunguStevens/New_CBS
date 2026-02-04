@@ -16,6 +16,72 @@ let parentContext = {
   centerName: ''
 };
 
+// ---------------------------------------------------------------------------
+// Toast helpers (aligned with Center Maintenance system)
+// ---------------------------------------------------------------------------
+
+function ensureToastContainer() {
+    let el = document.querySelector('[data-kairo-toast-container]');
+    if (el) return el;
+
+    el = document.createElement('div');
+    el.className = 'kairo-toast-container';
+    el.setAttribute('data-kairo-toast-container', '');
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-relevant', 'additions');
+    document.body.appendChild(el);
+    return el;
+}
+
+function showToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+    const container = ensureToastContainer();
+
+    const toast = document.createElement('div');
+    toast.className = `kairo-toast kairo-toast--${variant}`;
+    toast.setAttribute('role', 'alert');
+    toast.setAttribute('aria-atomic', 'true');
+
+    const body = document.createElement('div');
+    body.className = 'kairo-toast__body';
+    body.textContent = String(message || '');
+
+    toast.appendChild(body);
+    container.appendChild(toast);
+
+    const remove = () => {
+        toast.classList.remove('is-show');
+        toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+        setTimeout(() => toast.remove(), 300);
+    };
+
+    setTimeout(() => toast.classList.add('is-show'), 0);
+    if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+}
+
+function showSystemToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+    const container = ensureToastContainer();
+    const existingToasts = container.querySelectorAll('.kairo-toast');
+    existingToasts.forEach(t => t.remove());
+    showToast(message, { title, variant, timeoutMs });
+}
+
+function showSnackbar(message, type = 'info') {
+    console.log('[Group Details] showSnackbar:', type, message);
+    let variant = 'info';
+    if (type === 'success') variant = 'success';
+    else if (type === 'error' || type === 'danger') variant = 'danger';
+    else if (type === 'warning') variant = 'warning';
+    showSystemToast(message, { title: 'Notice', variant });
+}
+
+// Show loading overlay
+function showLoading(show) {
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) {
+        overlay.hidden = !show;
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     initializeEventListeners();
     getParentContext();
@@ -23,24 +89,18 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function initializeEventListeners() {
-    // Close buttons - only Back button closes
-    document.querySelectorAll('[data-cu-back]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            window.parent.postMessage({ type: 'kairo-dataentry-close' }, '*');
-        });
+    // Close button in header
+    document.getElementById('btnClose')?.addEventListener('click', () => {
+        window.parent.postMessage({ type: 'kairo-dataentry-close' }, '*');
     });
     
-    // Cancel button - clears form and returns to view mode
-    document.querySelectorAll('[data-cu-cancel]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            clearForm();
-            currentMode = 'view';
-            updateButtonStates();
-        });
+    // Refresh button
+    document.getElementById('btnRefresh')?.addEventListener('click', () => {
+        window.location.reload();
     });
 
-    // Main action buttons
-    document.querySelectorAll('[data-mcn-de-action]').forEach(btn => {
+    // Main action buttons - use data-action attribute from HTML
+    document.querySelectorAll('[data-action]').forEach(btn => {
         btn.addEventListener('click', handleAction);
     });
 
@@ -54,7 +114,8 @@ function initializeEventListeners() {
 }
 
 function handleAction(event) {
-    const action = event.target.closest('[data-mcn-de-action]')?.dataset?.mcnDeAction;
+    const btn = event.target.closest('[data-action]');
+    const action = btn?.dataset?.action;
     if (!action) return;
     
     console.log('[Group Details] Action:', action);
@@ -74,6 +135,9 @@ function handleAction(event) {
             break;
         case 'save':
             saveGroup();
+            break;
+        case 'cancel':
+            handleCancel();
             break;
     }
 }
@@ -100,7 +164,7 @@ function handleLookup(event) {
 function openSubGroupSearch() {
     // Validate parent context first
     if (!validateParentContext()) {
-        showMessage('Please select Branch and Center first', 'error');
+        showSnackbar('Please select Branch and Center first', 'error');
         return;
     }
     
@@ -115,6 +179,7 @@ function openSubGroupSearch() {
     
     if (!modal || !iframe || !modalTitle) {
         console.error('[Group Details] Modal elements not found');
+        showSnackbar('Could not open search dialog', 'error');
         return;
     }
     
@@ -165,7 +230,8 @@ async function handleMessage(event) {
  */
 async function fetchSubGroupDetails(subGroupId) {
     try {
-        showMessage('Loading subgroup details...', 'info');
+        showLoading(true);
+        showSnackbar('Loading subgroup details...', 'info');
         
         const response = await GroupService.getSubGroup({
             OurBranchID: parentContext.branchId,
@@ -176,6 +242,7 @@ async function fetchSubGroupDetails(subGroupId) {
         });
         
         console.log('[Group Details] Auto-fetched subgroup details:', response);
+        showLoading(false);
         
         if (response.success && response.data && response.data.Details02 && response.data.Details02.length > 0) {
             // Get data from Details02 array (main subgroup data)
@@ -192,14 +259,14 @@ async function fetchSubGroupDetails(subGroupId) {
             // Populate behind the scene fields
             document.getElementById('NoOfMembers').value = details01.NoOfMembers || '0';
             document.getElementById('LoanCycleRequired').value = details01.IsStaggered ? 'Yes' : 'No';
-            document.getElementById('CreatedBy').value = data.CreatedBy || '';
-            document.getElementById('ModifiedBy').value = data.ModifiedBy || '';
-            document.getElementById('SupervisedBy').value = data.SupervisedBy || '';
-            document.getElementById('CreatedOn').value = data.CreatedOn ? formatDateTime(data.CreatedOn) : '';
-            document.getElementById('ModifiedOn').value = data.ModifiedOn ? formatDateTime(data.ModifiedOn) : '';
-            document.getElementById('SupervisedOn').value = data.SupervisedOn ? formatDateTime(data.SupervisedOn) : '';
+            document.getElementById('CreatedBy').textContent = data.CreatedBy || '-';
+            document.getElementById('ModifiedBy').textContent = data.ModifiedBy || '-';
+            document.getElementById('SupervisedBy').textContent = data.SupervisedBy || '-';
+            document.getElementById('CreatedOn').textContent = data.CreatedOn ? formatDateTime(data.CreatedOn) : '-';
+            document.getElementById('ModifiedOn').textContent = data.ModifiedOn ? formatDateTime(data.ModifiedOn) : '-';
+            document.getElementById('SupervisedOn').textContent = data.SupervisedOn ? formatDateTime(data.SupervisedOn) : '-';
             
-            showMessage('Sub Group loaded successfully', 'success');
+            showSnackbar('Sub Group loaded successfully', 'success');
             
             // Stay in view mode with data loaded (View button will be disabled)
             currentMode = 'view';
@@ -211,19 +278,20 @@ async function fetchSubGroupDetails(subGroupId) {
                 SubGroupName: document.getElementById('GroupDescription').value,
                 UpdateCount: 1
             };
-            showMessage('Sub Group selected (details not found)', 'warning');
+            showSnackbar('Sub Group selected (details not found)', 'warning');
             currentMode = 'view';
             updateButtonStates();
         }
     } catch (error) {
         console.error('[Group Details] Error auto-fetching subgroup details:', error);
+        showLoading(false);
         // Use minimal data from search as fallback
         currentGroupData = {
             SubGroupID: subGroupId,
             SubGroupName: document.getElementById('GroupDescription').value,
             UpdateCount: 1
         };
-        showMessage('Sub Group selected (could not load details)', 'warning');
+        showSnackbar('Sub Group selected (could not load details)', 'warning');
         currentMode = 'view';
         updateButtonStates();
     }
@@ -255,15 +323,15 @@ function formatDateTime(dateString) {
 function populateGroupData(data) {
     currentGroupData = data;
     
-    // Populate Behind The Scene fields
+    // Populate Behind The Scene fields (audit fields are spans, use textContent)
     document.getElementById('NoOfMembers').value = data.NoOfMembers || '';
     document.getElementById('LoanCycleRequired').value = data.LoanCycleRequired || '';
-    document.getElementById('CreatedBy').value = data.CreatedBy || '';
-    document.getElementById('ModifiedBy').value = data.ModifiedBy || '';
-    document.getElementById('SupervisedBy').value = data.SupervisedBy || '';
-    document.getElementById('CreatedOn').value = data.CreatedOn || '';
-    document.getElementById('ModifiedOn').value = data.ModifiedOn || '';
-    document.getElementById('SupervisedOn').value = data.SupervisedOn || '';
+    document.getElementById('CreatedBy').textContent = data.CreatedBy || '-';
+    document.getElementById('ModifiedBy').textContent = data.ModifiedBy || '-';
+    document.getElementById('SupervisedBy').textContent = data.SupervisedBy || '-';
+    document.getElementById('CreatedOn').textContent = data.CreatedOn ? formatDateTime(data.CreatedOn) : '-';
+    document.getElementById('ModifiedOn').textContent = data.ModifiedOn ? formatDateTime(data.ModifiedOn) : '-';
+    document.getElementById('SupervisedOn').textContent = data.SupervisedOn ? formatDateTime(data.SupervisedOn) : '-';
 }
 
 /**
@@ -297,39 +365,58 @@ function getParentContext() {
  */
 function validateParentContext() {
     if (!parentContext.branchId) {
-        showMessage('Branch ID is required. Please select a branch in Center Maintenance first.', 'error');
+        showSnackbar('Branch ID is required. Please select a branch in Center Maintenance first.', 'error');
         return false;
     }
     if (!parentContext.centerId) {
-        showMessage('Center ID is required. Please select a center in Center Maintenance first.', 'error');
+        showSnackbar('Center ID is required. Please select a center in Center Maintenance first.', 'error');
         return false;
     }
     return true;
 }
 
 function viewGroup() {
+    if (!validateParentContext()) {
+        return;
+    }
     currentMode = 'view';
     updateButtonStates();
+    showSnackbar('View mode - search for a sub group', 'info');
 }
 
 function addNewGroup() {
+    if (!validateParentContext()) {
+        return;
+    }
     currentMode = 'add';
     clearForm();
     updateButtonStates();
+    showSnackbar('Add mode - enter sub group details', 'info');
+}
+
+function handleCancel() {
+    clearForm();
+    currentMode = 'view';
+    updateButtonStates();
+    showSnackbar('Operation cancelled', 'info');
 }
 
 function editGroup() {
     if (!currentGroupData) {
-        showMessage('Please select a group first', 'warning');
+        showSnackbar('Please select a group first', 'warning');
+        return;
+    }
+    if (!validateParentContext()) {
         return;
     }
     currentMode = 'edit';
     updateButtonStates();
+    showSnackbar('Edit mode - modify sub group details', 'info');
 }
 
 async function deleteGroup() {
     if (!currentGroupData) {
-        showMessage('Please select a group first', 'warning');
+        showSnackbar('Please select a group first', 'warning');
         return;
     }
     
@@ -349,7 +436,8 @@ async function deleteGroup() {
     }
     
     try {
-        showMessage('Deleting group...', 'info');
+        showLoading(true);
+        showSnackbar('Deleting group...', 'info');
         
         // Prepare request data for deleteSubGroup
         const requestData = {
@@ -364,24 +452,26 @@ async function deleteGroup() {
         const response = await GroupService.deleteSubGroup(requestData);
         
         console.log('[Group Details] Delete response:', response);
+        showLoading(false);
         
         if (response.success) {
-            showMessage('Group deleted successfully', 'success');
+            showSnackbar('Group deleted successfully', 'success');
             clearForm();
             currentMode = 'view';
             updateButtonStates();
         } else {
-            showMessage('Failed to delete group: ' + (response.message || 'Unknown error'), 'error');
+            showSnackbar('Failed to delete group: ' + (response.message || 'Unknown error'), 'error');
         }
     } catch (error) {
         console.error('[Group Details] Error deleting group:', error);
-        showMessage('Failed to delete group: ' + (error.message || 'Unknown error'), 'error');
+        showLoading(false);
+        showSnackbar('Failed to delete group: ' + (error.message || 'Unknown error'), 'error');
     }
 }
 
 async function saveGroup() {
     if (currentMode !== 'add' && currentMode !== 'edit') {
-        showMessage('No changes to save', 'warning');
+        showSnackbar('No changes to save', 'warning');
         return;
     }
     
@@ -395,6 +485,9 @@ async function saveGroup() {
     }
     
     try {
+        showLoading(true);
+        showSnackbar('Saving group...', 'info');
+        
         // Prepare request data for addEditSubGroup
         const requestData = {
             OurBranchID: parentContext.branchId,
@@ -414,13 +507,29 @@ async function saveGroup() {
         const response = await GroupService.addEditSubGroup(requestData);
         
         console.log('[Group Details] Save response:', response);
+        showLoading(false);
         
-        showMessage('Group saved successfully', 'success');
-        currentMode = 'view';
-        updateButtonStates();
+        if (response.success) {
+            showSnackbar('Group saved successfully', 'success');
+            
+            // If add mode, populate the SubGroupId from response
+            if (currentMode === 'add' && response.data) {
+                const newSubGroupId = response.data.SubGroupID || response.data.Details?.[0]?.SubGroupID || '';
+                if (newSubGroupId) {
+                    document.getElementById('SubGroupId').value = newSubGroupId;
+                    currentGroupData = { SubGroupID: newSubGroupId, SubGroupName: formData.groupDescription, UpdateCount: 1 };
+                }
+            }
+            
+            currentMode = 'view';
+            updateButtonStates();
+        } else {
+            showSnackbar('Failed to save group: ' + (response.message || 'Unknown error'), 'error');
+        }
     } catch (error) {
         console.error('[Group Details] Error saving:', error);
-        showMessage('Failed to save group: ' + (error.message || 'Unknown error'), 'error');
+        showLoading(false);
+        showSnackbar('Failed to save group: ' + (error.message || 'Unknown error'), 'error');
     }
 }
 
@@ -429,12 +538,12 @@ function clearForm() {
     document.getElementById('GroupDescription').value = '';
     document.getElementById('NoOfMembers').value = '';
     document.getElementById('LoanCycleRequired').value = '';
-    document.getElementById('CreatedBy').value = '';
-    document.getElementById('ModifiedBy').value = '';
-    document.getElementById('SupervisedBy').value = '';
-    document.getElementById('CreatedOn').value = '';
-    document.getElementById('ModifiedOn').value = '';
-    document.getElementById('SupervisedOn').value = '';
+    document.getElementById('CreatedBy').textContent = '-';
+    document.getElementById('ModifiedBy').textContent = '-';
+    document.getElementById('SupervisedBy').textContent = '-';
+    document.getElementById('CreatedOn').textContent = '-';
+    document.getElementById('ModifiedOn').textContent = '-';
+    document.getElementById('SupervisedOn').textContent = '-';
     currentGroupData = null;
 }
 
@@ -451,17 +560,17 @@ function validateFormData(data) {
     if (currentMode === 'add') {
         // In add mode, only description is required (SubGroupId is autogenerated)
         if (!data.groupDescription) {
-            showMessage('Description is required', 'error');
+            showSnackbar('Description is required', 'error');
             return false;
         }
     } else {
         // In edit mode, both are required
         if (!data.subGroupId) {
-            showMessage('Sub Group ID is required', 'error');
+            showSnackbar('Sub Group ID is required', 'error');
             return false;
         }
         if (!data.groupDescription) {
-            showMessage('Description is required', 'error');
+            showSnackbar('Description is required', 'error');
             return false;
         }
     }
@@ -472,32 +581,35 @@ function updateButtonStates() {
     const hasData = !!currentGroupData;
     const isEditing = currentMode === 'add' || currentMode === 'edit';
     
-    // Main buttons
-    const viewBtn = document.querySelector('[data-mcn-de-action="view"]');
-    const addBtn = document.querySelector('[data-mcn-de-action="add"]');
-    const editBtn = document.querySelector('[data-mcn-de-action="edit"]');
-    const deleteBtn = document.querySelector('[data-mcn-de-action="delete"]');
-    const saveBtn = document.querySelector('[data-mcn-de-action="save"]');
+    // Main buttons - use data-action attribute
+    const viewBtn = document.querySelector('[data-action="view"]');
+    const addBtn = document.querySelector('[data-action="add"]');
+    const editBtn = document.querySelector('[data-action="edit"]');
+    const deleteBtn = document.querySelector('[data-action="delete"]');
+    const saveBtn = document.querySelector('[data-action="save"]');
+    const cancelBtn = document.querySelector('[data-action="cancel"]');
     
-    // In view mode with data: only Edit, Delete, Cancel, Back are active
-    // In view mode without data: only View, Add, Cancel, Back are active
-    // In editing mode: only Save, Cancel are active
+    // View mode without data: View, Add enabled
+    // View mode with data: Edit, Delete enabled
+    // Add/Edit mode: Save, Cancel enabled
     if (viewBtn) viewBtn.disabled = hasData || isEditing;
-    if (addBtn) addBtn.disabled = hasData || isEditing;
+    if (addBtn) addBtn.disabled = isEditing;
     if (editBtn) editBtn.disabled = !hasData || isEditing;
     if (deleteBtn) deleteBtn.disabled = !hasData || isEditing;
     if (saveBtn) saveBtn.disabled = !isEditing;
+    if (cancelBtn) cancelBtn.disabled = false; // Always enabled
     
     // Form inputs
     const subGroupIdInput = document.getElementById('SubGroupId');
     const descriptionInput = document.getElementById('GroupDescription');
     
     if (subGroupIdInput) {
-        // SubGroupId is readonly in add mode (autogenerated) and enabled for search in view mode
-        // In edit mode, it can be changed
-        subGroupIdInput.disabled = currentMode === 'view' || currentMode === 'add';
+        // SubGroupId is readonly in add mode (autogenerated) and disabled in view mode
+        // In edit mode, it should be readonly (can't change ID)
+        subGroupIdInput.readOnly = currentMode === 'add' || currentMode === 'edit';
+        subGroupIdInput.disabled = false;
         if (currentMode === 'add') {
-            subGroupIdInput.placeholder = 'Autogenerated';
+            subGroupIdInput.placeholder = 'Auto-generated';
         } else {
             subGroupIdInput.placeholder = '';
         }
@@ -505,38 +617,28 @@ function updateButtonStates() {
     
     if (descriptionInput) {
         // Description is enabled in add and edit modes
-        descriptionInput.disabled = currentMode === 'view';
+        descriptionInput.readOnly = currentMode === 'view';
+        descriptionInput.disabled = false;
     }
     
     // Lookup buttons - enabled in view mode for searching, disabled in add/edit modes
     document.querySelectorAll('[data-mcn-lookup]').forEach(btn => {
         btn.disabled = currentMode !== 'view';
     });
-}
-
-function showMessage(message, type = 'info') {
-    // Try to use parent snackbar if available
-    if (window.parent && window.parent.showSnackbar) {
-        window.parent.showSnackbar(message, type);
-    } else {
-        console.log(`[Group Details] ${type.toUpperCase()}: ${message}`);
+    
+    // Visual feedback - add active class to indicate mode
+    document.querySelectorAll('.btn-action').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    if (currentMode === 'add' && addBtn) {
+        addBtn.classList.add('active');
+    } else if (currentMode === 'edit' && editBtn) {
+        editBtn.classList.add('active');
+    } else if (currentMode === 'view' && !hasData && viewBtn) {
+        viewBtn.classList.add('active');
     }
     
-    // Also update local status bar
-    const statusBar = document.querySelector('.cu-status-bar');
-    if (statusBar) {
-        statusBar.textContent = message;
-        statusBar.className = 'cu-status-bar';
-        if (type === 'error') {
-            statusBar.classList.add('error');
-        } else if (type === 'success') {
-            statusBar.classList.add('success');
-        }
-        
-        // Clear after 3 seconds
-        setTimeout(() => {
-            statusBar.textContent = '';
-            statusBar.className = 'cu-status-bar';
-        }, 3000);
-    }
+    console.log('[Group Details] Button states updated - Mode:', currentMode, 'HasData:', hasData);
 }
+

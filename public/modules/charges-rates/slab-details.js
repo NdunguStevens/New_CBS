@@ -5,23 +5,180 @@ let isEditMode = false;
 let currentRecord = null;
 let slabData = [];
 
+// ========================================
+// STANDARD UI HELPERS
+// ========================================
+function getMessageBar() {
+  return document.querySelector('.am-message-panel');
+}
+
+function showMessage(text, type, timeoutMs) {
+  const t = type || 'info';
+  const ms = typeof timeoutMs === 'number' ? timeoutMs : 3000;
+  const bar = getMessageBar();
+  if (!bar) return;
+
+  bar.className = `am-message-panel show ${t}`;
+  const span = bar.querySelector('span');
+  if (span) span.textContent = text;
+
+  window.clearTimeout(showMessage._t);
+  showMessage._t = window.setTimeout(() => {
+    bar.classList.remove('show');
+  }, ms);
+}
+
+function setAuditValue(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = (value === null || value === undefined || value === '') ? '-' : String(value);
+}
+
+function clearAuditValues() {
+  setAuditValue('createdBy', '-');
+  setAuditValue('modifiedBy', '-');
+  setAuditValue('supervisedBy', '-');
+  setAuditValue('createdOn', '-');
+  setAuditValue('modifiedOn', '-');
+  setAuditValue('supervisedOn', '-');
+}
+
+function closeThisWindowOrModal() {
+  const modalId = document.body?.dataset?.closeModal;
+  if (modalId && window.parent && window.parent !== window) {
+    try {
+      const parentDoc = window.parent.document;
+      const el = parentDoc.getElementById(modalId);
+      const inst = window.parent.bootstrap?.Modal?.getInstance(el) || (el ? new window.parent.bootstrap.Modal(el) : null);
+      if (inst) {
+        inst.hide();
+        return;
+      }
+    } catch (e) {
+      // fall through
+    }
+  }
+
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
+  }
+}
+
 // ========== INITIALIZATION ==========
 document.addEventListener('DOMContentLoaded', function() {
   initializeForm();
   setupEventListeners();
   disableEdit();
+
+  initHeaderControls();
+  initSectionToggles();
+  initActionPanel();
 });
 
 function initializeForm() {
   // Set current date as effective date
   const today = new Date().toISOString().split('T')[0];
   document.getElementById('effectiveDate').value = today;
+
+  clearAuditValues();
 }
 
 function setupEventListeners() {
   // Form submit prevention
   document.getElementById('slabDetailsForm').addEventListener('submit', function(e) {
     e.preventDefault();
+  });
+}
+
+// ========================================
+// STANDARD SHELL WIRING
+// ========================================
+function initHeaderControls() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'refresh') {
+      window.location.reload();
+      return;
+    }
+
+    if (action === 'close') {
+      closeThisWindowOrModal();
+    }
+  });
+}
+
+function initSectionToggles() {
+  const toggles = document.querySelectorAll('[data-section-toggle]');
+  toggles.forEach((header) => {
+    const section = header.closest('.form-section');
+    const content = section ? section.querySelector('[data-section-content]') : null;
+    const btn = section ? section.querySelector('.section-toggle-btn') : null;
+    const icon = btn ? btn.querySelector('i') : null;
+    if (!content || !btn) return;
+
+    const setExpanded = (expanded) => {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      content.hidden = !expanded;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', expanded);
+        icon.classList.toggle('bi-chevron-down', !expanded);
+      }
+    };
+
+    if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+    const toggle = () => {
+      const expanded = btn.getAttribute('aria-expanded') !== 'false';
+      setExpanded(!expanded);
+    };
+
+    header.addEventListener('click', toggle);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    });
+  });
+}
+
+function initActionPanel() {
+  const actionPanel = document.querySelector('.action-panel');
+  if (!actionPanel) return;
+
+  actionPanel.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'view') return handleView();
+    if (action === 'add') return handleAdd();
+    if (action === 'edit') return handleEdit();
+    if (action === 'delete') return handleDelete();
+    if (action === 'save') return handleSave();
+    if (action === 'cancel') return handleCancel();
+    if (action === 'back') return handleBack();
+  });
+
+  const form = document.getElementById('slabDetailsForm');
+  if (!form) return;
+  form.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'searchEffectiveDate') return searchEffectiveDate();
+    if (action === 'spreadDown') return adjustSpread(-1);
+    if (action === 'spreadUp') return adjustSpread(1);
+    if (action === 'gridNew') return handleNew();
+    if (action === 'gridAlter') return handleAlter();
+    if (action === 'gridUpdate') return handleUpdate();
+    if (action === 'gridRemove') return handleRemove();
+    if (action === 'gridClear') return handleClear();
   });
 }
 
@@ -161,11 +318,12 @@ function handleCancel() {
 }
 
 function handleBack() {
+  // Prefer standardized close behavior.
   if (window.parent && window.parent.closeModal) {
     window.parent.closeModal('slabDetailsModal');
-  } else {
-    window.history.back();
+    return;
   }
+  closeThisWindowOrModal();
 }
 
 // ========== FORM VALIDATION ==========
@@ -213,12 +371,12 @@ function getFormData() {
     effectiveDate: document.getElementById('effectiveDate').value,
     spread: document.getElementById('spread').value,
     slabs: slabData,
-    createdBy: document.getElementById('createdBy').value,
-    modifiedBy: document.getElementById('modifiedBy').value,
-    supervisedBy: document.getElementById('supervisedBy').value,
-    createdOn: document.getElementById('createdOn').value,
-    modifiedOn: document.getElementById('modifiedOn').value,
-    supervisedOn: document.getElementById('supervisedOn').value
+    createdBy: document.getElementById('createdBy')?.textContent || '',
+    modifiedBy: document.getElementById('modifiedBy')?.textContent || '',
+    supervisedBy: document.getElementById('supervisedBy')?.textContent || '',
+    createdOn: document.getElementById('createdOn')?.textContent || '',
+    modifiedOn: document.getElementById('modifiedOn')?.textContent || '',
+    supervisedOn: document.getElementById('supervisedOn')?.textContent || ''
   };
 }
 
@@ -240,13 +398,8 @@ function getSlabFormData() {
 function clearForm() {
   document.getElementById('slabDetailsForm').reset();
   
-  // Clear readonly fields
-  document.getElementById('createdBy').value = '';
-  document.getElementById('modifiedBy').value = '';
-  document.getElementById('supervisedBy').value = '';
-  document.getElementById('createdOn').value = '';
-  document.getElementById('modifiedOn').value = '';
-  document.getElementById('supervisedOn').value = '';
+  // Clear audit summary
+  clearAuditValues();
   
   // Clear slab data
   slabData = [];

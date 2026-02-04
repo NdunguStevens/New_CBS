@@ -19,10 +19,13 @@ async function loadBaseRatesService() {
     if (current) {
       try {
         // serviceLoader.js: .../assets/js/services/shared/serviceLoader.js
-        // Need to go up 2 levels: shared -> services, then back to assets/js
-        return new URL('../../', current).href;
-      } catch {
-        // ignore
+        // Need to go up 2 levels: shared -> services -> js (we want /assets/js/)
+        // Using '../../' resolves to the assets/js base directory
+        const base = new URL('../../', current).href;
+        console.log('[ServiceLoader] Calculated base from currentScript:', base);
+        return base;
+      } catch (e) {
+        console.warn('[ServiceLoader] Failed to calc base from currentScript:', e);
       }
     }
 
@@ -33,19 +36,29 @@ async function loadBaseRatesService() {
 
     if (match) {
       try {
-        return new URL('../../', match).href;
-      } catch {
-        // ignore
+        // From .../assets/js/services/shared/serviceLoader.js go up 2 levels
+        const base = new URL('../../', match).href;
+        console.log('[ServiceLoader] Calculated base from script search:', base);
+        return base;
+      } catch (e) {
+        console.warn('[ServiceLoader] Failed to calc base from script search:', e);
       }
     }
 
-    return '/assets/js/';
+    // Fallback: use absolute path
+    const origin = window.location.origin;
+    const fallback = `${origin}/assets/js/`;
+    console.log('[ServiceLoader] Using fallback base:', fallback);
+    return fallback;
   }
 
   const ASSETS_JS_BASE = getAssetsJsBaseUrl();
+  console.log('[ServiceLoader] ASSETS_JS_BASE:', ASSETS_JS_BASE);
 
   function assetUrl(pathWithinAssetsJs) {
-    return new URL(String(pathWithinAssetsJs).replace(/^\/+/, ''), ASSETS_JS_BASE).href;
+    const url = new URL(String(pathWithinAssetsJs).replace(/^\/+/, ''), ASSETS_JS_BASE).href;
+    console.log('[ServiceLoader] assetUrl:', pathWithinAssetsJs, '->', url);
+    return url;
   }
 
   /**

@@ -331,14 +331,56 @@
         return;
       }
       sessionStorage.setItem("kairo_fa_selected_rate_id", rateId);
-      window.location.href = "fixed-asset-depreciation-rate-details.html";
+      openChildOverlay("fixed-asset-depreciation-rate-details.html");
     }
   }
 
-  // --- Button logic refactor to match FundSourceMaintenance ---
+  // --- Child Overlay Management ---
+  function openChildOverlay(url) {
+    const overlay = qs('[data-child-overlay]');
+    const iframe = qs('[data-child-iframe]');
+    if (!overlay || !iframe) {
+      console.warn('[FixedAssetDepRates] Child overlay elements not found');
+      return;
+    }
+    
+    iframe.src = url;
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    
+    // Listen for close message from child
+    window.addEventListener('message', handleChildMessage);
+  }
+
+  function closeChildOverlay() {
+    const overlay = qs('[data-child-overlay]');
+    const iframe = qs('[data-child-iframe]');
+    if (!overlay) return;
+    
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    if (iframe) iframe.src = 'about:blank';
+    
+    window.removeEventListener('message', handleChildMessage);
+  }
+
+  function handleChildMessage(event) {
+    if (event.data === 'closeChildOverlay' || event.data?.action === 'close') {
+      closeChildOverlay();
+    }
+  }
+
+  // Expose for use by child iframe
+  window.closeChildOverlay = closeChildOverlay;
+
+  // --- Button logic refactor to match standardized UI ---
   const isActionButton = (target) => {
-    const btn = target?.closest('.cm-shell__action');
+    const btn = target?.closest('.btn-action');
     if (!btn) return null;
+    // First check data-action attribute (standardized pattern)
+    const action = btn.getAttribute('data-action');
+    if (action) return { btn, text: action.toLowerCase() };
+    // Fallback to class-based detection
     if (btn.classList.contains('btn-view')) return { btn, text: 'view' };
     if (btn.classList.contains('btn-add')) return { btn, text: 'add' };
     if (btn.classList.contains('btn-edit')) return { btn, text: 'edit' };

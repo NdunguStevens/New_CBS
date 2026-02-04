@@ -1,241 +1,247 @@
 (function (global) {
-    const btnSearch = document.getElementById('btnSearch');
-    const tableBody = document.getElementById('resultsBody');
-    const searchFields = document.querySelectorAll('.search-field');
+  // DOM Elements
+  const searchBtn = document.getElementById('group-search-btn');
+  const loadingEl = document.getElementById('group-loading');
+  const resultsEl = document.getElementById('group-results');
+  const emptyEl = document.getElementById('group-empty');
+  const criteriaEl = document.getElementById('group-criteria');
 
-    let selectedRow = null;
-    let selectedData = null;
-    let searchContext = 'group'; // default to group search
+  let selectedRow = null;
+  let selectedData = null;
+  let searchContext = 'group'; // default to group search
 
-    // Get context from URL parameters
-    const urlParams = new URLSearchParams(window.location.search);
-    searchContext = urlParams.get('context') || 'group';
-    let branchId = urlParams.get('branch') || '0603'; // Get branch from URL or default
+  // Get context from URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+  searchContext = urlParams.get('context') || 'group';
+  let branchId = urlParams.get('branch') || '0603';
 
-    // Update UI based on context
-    function updateUIForContext() {
-        const titleElement = document.querySelector('.dataentry-title');
-        if (titleElement) {
-            titleElement.innerHTML = `
-                <i class="bi bi-${searchContext === 'center' ? 'building' : 'people'}"></i>
-                ${searchContext === 'center' ? 'Center' : 'Group'} Search
-            `;
-        }
+  // Load dependencies using ServiceLoader
+  (async () => {
+    const { ServiceLoader } = global;
+    if (!ServiceLoader) return;
+    try {
+      await ServiceLoader.loadCore();
+      await ServiceLoader.loadScript('../../../../assets/js/services/shared/lookupService.js');
+      init();
+    } catch (err) {
+      console.error('Error loading services:', err);
+    }
+  })();
 
-        // Update form labels
-        const groupIdLabel = document.querySelector('label[for="GroupID"] span');
-        const groupNameLabel = document.querySelector('label[for="GroupName"] span');
-        if (groupIdLabel) groupIdLabel.textContent = `${searchContext === 'center' ? 'Center' : 'Group'} ID`;
-        if (groupNameLabel) groupNameLabel.textContent = `${searchContext === 'center' ? 'Center' : 'Group'} Name`;
-
-        // Update placeholders
-        const groupIdInput = document.getElementById('GroupID');
-        const groupNameInput = document.getElementById('GroupName');
-        if (groupIdInput) groupIdInput.placeholder = `Enter ${searchContext} ID`;
-        if (groupNameInput) groupNameInput.placeholder = `Enter ${searchContext} name`;
-
-        // Update table headers
-        const tableHeaders = document.querySelectorAll('thead th');
-        if (tableHeaders.length >= 2) {
-            tableHeaders[0].textContent = `${searchContext === 'center' ? 'Center' : 'Group'} ID`;
-            tableHeaders[1].textContent = `${searchContext === 'center' ? 'Center' : 'Group'} Name`;
-        }
+  function init() {
+    // Search button click
+    if (searchBtn) {
+      searchBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        executeSearch();
+      });
     }
 
-    // Load dependencies using ServiceLoader
-    (async () => {
-        const { ServiceLoader } = global;
-        if (!ServiceLoader) return;
-        try {
-            await ServiceLoader.loadCore();
-            await ServiceLoader.loadScript('../../../../assets/js/services/shared/lookupService.js');
-            init();
-        } catch (err) {
-            console.error('Error loading services:', err);
-        }
-    })();
-
-    function init() {
-        console.log('Group search init called with context:', searchContext);
-        updateUIForContext();
-        console.log('Search button found:', btnSearch);
-
-        if (btnSearch) {
-            btnSearch.addEventListener('click', function(e) {
-                e.preventDefault();
-                console.log('Search button clicked');
-                onSearch();
-            });
-        }
-
-        // Allow Enter key to search
-        searchFields.forEach(field => {
-            field.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    onSearch();
-                }
-            });
+    // Enter key to search
+    if (criteriaEl) {
+      criteriaEl.querySelectorAll('input').forEach(input => {
+        input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            executeSearch();
+          }
         });
-
-        // Handle table row clicks for selection and confirmation
-        if (tableBody) {
-            tableBody.addEventListener('click', (e) => {
-                const tr = e.target.closest('tr');
-                if (!tr || !tr.dataset.row) return;
-
-                // Highlight logic
-                if (selectedRow) selectedRow.classList.remove('selected');
-                selectedRow = tr;
-                selectedRow.classList.add('selected');
-
-                selectedData = JSON.parse(tr.dataset.row);
-
-                // Single click selects and confirms (closes dialog)
-                onConfirmSelection();
-            });
-        }
-
-        // Load all groups on init
-        onSearch();
+      });
     }
 
-    async function onSearch() {
-        // Show searching message immediately
-        if (tableBody) tableBody.innerHTML = '<tr><td colspan="3" class="text-center">Searching...</td></tr>';
+    // Load all groups on init
+    executeSearch();
+  }
 
-        // Get search values
-        const groupIdField = document.getElementById('GroupID');
-        const groupNameField = document.getElementById('GroupName');
-        const searchGroupId = groupIdField ? groupIdField.value.trim() : '';
-        const searchGroupName = groupNameField ? groupNameField.value.trim() : '';
+  async function executeSearch() {
+    // Show loading state
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (resultsEl) resultsEl.style.display = 'none';
+    if (emptyEl) emptyEl.style.display = 'none';
 
-        // Get filter operators
-        const groupIdOp = groupIdField ? groupIdField.closest('.form-control-group').querySelector('.filter-op').value : 'Like';
-        const groupNameOp = groupNameField ? groupNameField.closest('.form-control-group').querySelector('.filter-op').value : 'Like';
+    // Get search values from inputs
+    const groupIdInput = criteriaEl?.querySelector('[data-search-field="groupId"]');
+    const groupNameInput = criteriaEl?.querySelector('[data-search-field="groupName"]');
+    const groupIdMode = criteriaEl?.querySelector('[data-search-mode="groupId"]');
+    const groupNameMode = criteriaEl?.querySelector('[data-search-mode="groupName"]');
 
-        // Build WhereStmt based on search conditions
-        const conditions = [];
-        if (searchGroupId) {
-            if (groupIdOp === 'Exactly') {
-                conditions.push(`GroupID='${searchGroupId}'`);
-            } else {
-                conditions.push(`GroupID LIKE '%${searchGroupId}%'`);
-            }
-        }
-        if (searchGroupName) {
-            if (groupNameOp === 'Exactly') {
-                conditions.push(`GroupName='${searchGroupName}'`);
-            } else {
-                conditions.push(`GroupName LIKE '%${searchGroupName}%'`);
-            }
-        }
-        const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : '';
+    const searchGroupId = groupIdInput?.value.trim() || '';
+    const searchGroupName = groupNameInput?.value.trim() || '';
+    const groupIdOp = groupIdMode?.value || 'Like';
+    const groupNameOp = groupNameMode?.value || 'Like';
 
-        // Get branch ID from URL parameter or parent window (center maintenance form or other parent forms)
-        let currentBranchId = branchId; // Use the branchId from URL params
-        if (!currentBranchId) {
-            try {
-                // Fallback: Try different possible field IDs for branch (different forms use different IDs)
-                const parentDoc = window.parent.document;
-                currentBranchId = parentDoc.getElementById('branchId')?.value 
-                        || parentDoc.getElementById('BranchId')?.value 
-                        || parentDoc.getElementById('OurBranchID')?.value
-                        || '0603';
-                
-                // Also try to get from parent's parentContext if available
-                if (!currentBranchId && window.parent.parentContext) {
-                    currentBranchId = window.parent.parentContext.branchId || '0603';
-                }
-                
-                // Default fallback
-                if (!currentBranchId) currentBranchId = '0603';
-            } catch (e) {
-                currentBranchId = '0603'; // default
-            }
-        }
+    // Build WhereStmt based on search conditions
+    const conditions = [];
+    if (searchGroupId) {
+      if (groupIdOp === 'Exact') {
+        conditions.push(`GroupID='${searchGroupId}'`);
+      } else {
+        conditions.push(`GroupID LIKE '%${searchGroupId}%'`);
+      }
+    }
+    if (searchGroupName) {
+      if (groupNameOp === 'Exact') {
+        conditions.push(`GroupName='${searchGroupName}'`);
+      } else {
+        conditions.push(`GroupName LIKE '%${searchGroupName}%'`);
+      }
+    }
+    const whereStmt = conditions.length > 0 ? conditions.join(' AND ') : '';
 
-        // Build AdvFilterString - use the input field value for GroupID filter when searching groups
-        let advFilterString = `OurBranchID='${currentBranchId}'`;
-        if (searchContext === 'group' && searchGroupId) {
-            advFilterString += ` AND GroupID='${searchGroupId}'`;
-        }
-
-        const payload = {
-            TableID: 'GroupID',
-            OurBranchID: currentBranchId,
-            WhereStmt: whereStmt,
-            RefID: null,
-            PrevOrNext: 0,
-            AdvFilterString: advFilterString,
-            OperatorID: 'CSADM',
-            ModuleID: 5060,
-            SearchKey: null,
-            LanguageID: 'en'
-        };
-
-        console.log('Group Search Payload:', payload);
-
-        try {
-            const result = await global.LookupService.getSearchResult(payload);
-            console.log('Group Search Result:', result);
-
-            if (result.success) {
-                // Extract groups from response
-                const groups = Array.isArray(result.data) ? result.data : (result.Details || []);
-                renderResults(groups);
-            } else {
-                renderError(result.message || "Search failed.");
-            }
-        } catch (err) {
-            console.error('Group Search Error:', err);
-            renderError("Error occurred during search.");
-        }
+    // Get branch ID
+    let currentBranchId = branchId;
+    if (!currentBranchId) {
+      try {
+        const parentDoc = window.parent.document;
+        currentBranchId = parentDoc.getElementById('branchId')?.value 
+                || parentDoc.getElementById('BranchId')?.value 
+                || parentDoc.getElementById('OurBranchID')?.value
+                || '0603';
+        if (!currentBranchId) currentBranchId = '0603';
+      } catch (e) {
+        currentBranchId = '0603';
+      }
     }
 
-    function renderResults(data) {
-        if (!tableBody) return;
+    // Build AdvFilterString
+    let advFilterString = `OurBranchID='${currentBranchId}'`;
+    if (searchContext === 'group' && searchGroupId) {
+      advFilterString += ` AND GroupID='${searchGroupId}'`;
+    }
 
-        const rows = Array.isArray(data) ? data : [];
+    const payload = {
+      TableID: 'GroupID',
+      OurBranchID: currentBranchId,
+      WhereStmt: whereStmt,
+      RefID: null,
+      PrevOrNext: 0,
+      AdvFilterString: advFilterString,
+      OperatorID: 'CSADM',
+      ModuleID: 5060,
+      SearchKey: null,
+      LanguageID: 'en'
+    };
 
-        if (rows.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">No results found.</td></tr>';
-            return;
+    try {
+      const result = await global.LookupService.getSearchResult(payload);
+
+      if (loadingEl) loadingEl.style.display = 'none';
+
+      if (result.success) {
+        const groups = Array.isArray(result.data) ? result.data : (result.Details || []);
+        renderResults(groups);
+      } else {
+        if (emptyEl) {
+          emptyEl.textContent = result.message || 'Search failed';
+          emptyEl.style.display = 'block';
         }
+      }
+    } catch (err) {
+      console.error('Group Search Error:', err);
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (emptyEl) {
+        emptyEl.textContent = 'Error occurred during search';
+        emptyEl.style.display = 'block';
+      }
+    }
+  }
 
-        // Both centers and groups use GroupID/GroupName fields since they're in the same table
-        tableBody.innerHTML = rows.map((row) => {
-            const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
-            return `
-                <tr data-row="${jsonData}">
-                    <td>${row.GroupID || ''}</td>
-                    <td>${row.GroupName || ''}</td>
-                    <td>${row.OurBranchID || ''}</td>
-                </tr>
-            `;
-        }).join('');
+  function renderResults(data) {
+    const rows = Array.isArray(data) ? data : [];
+
+    if (rows.length === 0) {
+      if (emptyEl) emptyEl.style.display = 'block';
+      if (resultsEl) resultsEl.style.display = 'none';
+      return;
     }
 
-    function renderError(msg) {
-        if (tableBody) tableBody.innerHTML = `<tr><td colspan="3" class="text-center" style="color:red">${msg}</td></tr>`;
+    // Build table HTML
+    let html = `
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Group ID</th>
+            <th>Group Name</th>
+            <th>Branch ID</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    rows.forEach((row, idx) => {
+      const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
+      html += `
+        <tr data-row="${jsonData}" data-idx="${idx}">
+          <td>${row.GroupID || ''}</td>
+          <td>${row.GroupName || ''}</td>
+          <td>${row.OurBranchID || ''}</td>
+        </tr>
+      `;
+    });
+
+    html += '</tbody></table>';
+
+    if (resultsEl) {
+      resultsEl.innerHTML = html;
+      resultsEl.style.display = 'block';
+
+      // Attach row click handlers
+      resultsEl.querySelectorAll('tbody tr').forEach(tr => {
+        tr.addEventListener('click', () => selectResult(tr));
+        tr.addEventListener('dblclick', () => {
+          selectResult(tr);
+          setSelected();
+        });
+      });
     }
+  }
 
-    function onConfirmSelection() {
-        if (!selectedData) return;
+  function selectResult(tr) {
+    if (selectedRow) selectedRow.classList.remove('selected');
+    selectedRow = tr;
+    selectedRow.classList.add('selected');
+    selectedData = JSON.parse(tr.dataset.row);
+  }
 
-        // Both centers and groups use GroupID/GroupName fields since they're in the same table
-        // Send message to parent
-        window.parent.postMessage({
-            type: 'GROUP_SELECTED',
-            groupId: selectedData.GroupID || '',
-            groupName: selectedData.GroupName || '',
-            branchId: selectedData.OurBranchID || '',
-            context: searchContext,
-            data: selectedData
-        }, '*');
+  function setSelected() {
+    if (!selectedData) return;
 
-        // Close the dialog
-        window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+    // Send message to parent
+    window.parent.postMessage({
+      type: 'GROUP_SELECTED',
+      groupId: selectedData.GroupID || '',
+      groupName: selectedData.GroupName || '',
+      branchId: selectedData.OurBranchID || '',
+      context: searchContext,
+      data: selectedData
+    }, '*');
+
+    // Close the modal
+    close();
+  }
+
+  function close() {
+    try {
+      // Try to close the Bootstrap modal in the parent
+      const parentModal = window.parent.document.getElementById('searchModal');
+      if (parentModal) {
+        const bsModal = window.parent.bootstrap?.Modal?.getInstance(parentModal);
+        if (bsModal) {
+          bsModal.hide();
+          return;
+        }
+        // Fallback: click close button
+        const closeBtn = parentModal.querySelector('[data-bs-dismiss="modal"]');
+        if (closeBtn) {
+          closeBtn.click();
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('Could not close parent modal:', e);
     }
+    // Fallback to postMessage
+    window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+  }
 
 })(window);

@@ -375,21 +375,34 @@ Account Notes is a lightweight submodule that demonstrates the **gold standard**
 }
 ```
 
-### Form Row & Columns
+### Form Row & Columns (Two-Column Layout)
 ```html
+<!-- Two equal columns side-by-side -->
+<div class="form-row">
+  <div class="col">
+    <label class="label-blue" for="field1">Field Label 1</label>
+    <input id="field1" type="text" class="bs-input-text form-control" />
+  </div>
+  <div class="col">
+    <label class="label-blue" for="field2">Field Label 2</label>
+    <input id="field2" type="text" class="bs-input-text form-control" />
+  </div>
+</div>
+
+<!-- Single column (full-width) -->
 <div class="form-row">
   <div class="col">
     <label class="label-blue" for="notes">Notes</label>
     <textarea id="notes" name="notes" class="bs-textarea" placeholder="Enter account notes..."></textarea>
   </div>
-  <div class="col"></div>  <!-- Empty column for balance -->
+  <div class="col"></div>  <!-- Empty column provides visual balance -->
 </div>
 ```
 
 ```css
 .form-row {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: 12px;
   padding: 14px;
 }
@@ -398,6 +411,7 @@ Account Notes is a lightweight submodule that demonstrates the **gold standard**
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1 1 50%;  /* Two equal columns */
 }
 
 .bs-textarea {
@@ -409,8 +423,10 @@ Account Notes is a lightweight submodule that demonstrates the **gold standard**
 ```
 
 **Layout Pattern**:
-- Two-column layout: `<div class="col">` for content, empty `<div class="col"></div>` for right side
-- Provides visual balance and ready for future expansion
+- **Two-column layout**: Two `<div class="col">` containers side-by-side, each takes 50% width
+- **Single-column layout**: One `<div class="col">` with empty `<div class="col"></div>` for balance (provides visual symmetry)
+- **All fields in 2-column pairs** whenever possible (width permitting)
+- Flexible: One empty col on right for future expansion
 
 ---
 

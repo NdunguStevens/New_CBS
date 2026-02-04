@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 function initializeEventListeners() {
     // Main action buttons
-    document.querySelectorAll('[data-cu-action]').forEach(btn => {
+    document.querySelectorAll('.btn-action[data-action]').forEach(btn => {
         btn.addEventListener('click', handleAction);
     });
 
@@ -65,8 +65,11 @@ function initializeEventListeners() {
 }
 
 function handleAction(event) {
-    const action = event.target.dataset.cuAction;
+    const action = event.currentTarget.dataset.action;
     switch (action) {
+        case 'view':
+            viewAccount();
+            break;
         case 'add':
             addNewAccount();
             break;
@@ -89,7 +92,7 @@ function handleAction(event) {
 }
 
 function handleInlineAction(event) {
-    const action = event.target.dataset.cbdInline;
+    const action = event.currentTarget.dataset.cbdInline;
     switch (action) {
         case 'new':
             currentMode = 'add';
@@ -114,7 +117,7 @@ function handleInlineAction(event) {
 }
 
 function handleLookup(event) {
-    const type = event.target.dataset.cuLookup;
+    const type = event.currentTarget.dataset.cuLookup;
     console.log('[Center Bank Details] Lookup clicked:', type);
     
     switch(type) {
@@ -296,7 +299,7 @@ async function ensureGroupServiceLoaded() {
 }
 
 async function loadBankAccounts() {
-    const tbody = document.querySelector('.cm-lookup__table tbody');
+    const tbody = document.getElementById('bankAccountsTableBody');
     tbody.innerHTML = '<tr><td colspan="7" class="py-3 text-muted">Loading bank accounts...</td></tr>';
 
     // Validate parent context first
@@ -379,7 +382,7 @@ async function loadBankAccounts() {
 }
 
 function refreshGrid() {
-    const tbody = document.querySelector('.cm-lookup__table tbody');
+    const tbody = document.getElementById('bankAccountsTableBody');
     tbody.innerHTML = '';
     
     if (bankAccountsData.length === 0) {
@@ -439,6 +442,15 @@ function clearForm() {
         selectedAccount = null;
     }
     updateButtonStates();
+}
+
+function viewAccount() {
+    // View mode - reload data and set to view mode
+    currentMode = 'view';
+    selectedAccount = null;
+    clearForm();
+    loadBankAccounts();
+    showMessage('View mode activated', 'info');
 }
 
 function addNewAccount() {
@@ -679,11 +691,13 @@ function updateButtonStates() {
     const hasData = bankAccountsData.length > 0;
 
     // Main buttons
-    document.querySelector('[data-cu-action="edit"]').disabled = isEditing || !hasSelection;
-    document.querySelector('[data-cu-action="delete"]').disabled = isEditing || !hasSelection;
+    document.querySelector('[data-action="view"]').disabled = isEditing;
+    document.querySelector('[data-action="add"]').disabled = isEditing || hasData;
+    document.querySelector('[data-action="edit"]').disabled = isEditing || !hasData;
+    document.querySelector('[data-action="delete"]').disabled = isEditing || !hasData;
     // Save is active when in edit mode AND there's data in the grid
-    document.querySelector('[data-cu-action="save"]').disabled = !(currentMode === 'edit' && hasData);
-    document.querySelector('[data-cu-action="cancel"]').disabled = !isEditing;
+    document.querySelector('[data-action="save"]').disabled = !(currentMode === 'edit' && hasData);
+    document.querySelector('[data-action="cancel"]').disabled = !isEditing;
 
     // Inline buttons logic based on mode
     if (currentMode === 'edit') {
@@ -726,12 +740,12 @@ function updateButtonStates() {
  */
 function setButtonStatesForDataExists() {
     // Main buttons
-    document.querySelector('[data-cu-action="add"]').disabled = true;
-    document.querySelector('[data-cu-action="edit"]').disabled = false;
-    document.querySelector('[data-cu-action="delete"]').disabled = false;
-    document.querySelector('[data-cu-action="save"]').disabled = true;
-    document.querySelector('[data-cu-action="cancel"]').disabled = true;
-    document.querySelector('[data-cu-action="back"]').disabled = false;
+    document.querySelector('[data-action="view"]').disabled = false;
+    document.querySelector('[data-action="add"]').disabled = true;
+    document.querySelector('[data-action="edit"]').disabled = false;
+    document.querySelector('[data-action="delete"]').disabled = false;
+    document.querySelector('[data-action="save"]').disabled = true;
+    document.querySelector('[data-action="cancel"]').disabled = true;
 
     // Inline buttons
     document.querySelector('[data-cbd-inline="new"]').disabled = true;
@@ -757,12 +771,12 @@ function setButtonStatesForDataExists() {
  */
 function setButtonStatesForNoData() {
     // Main buttons
-    document.querySelector('[data-cu-action="add"]').disabled = false;
-    document.querySelector('[data-cu-action="edit"]').disabled = true;
-    document.querySelector('[data-cu-action="delete"]').disabled = true;
-    document.querySelector('[data-cu-action="save"]').disabled = true;
-    document.querySelector('[data-cu-action="cancel"]').disabled = true;
-    document.querySelector('[data-cu-action="back"]').disabled = false;
+    document.querySelector('[data-action="view"]').disabled = false;
+    document.querySelector('[data-action="add"]').disabled = false;
+    document.querySelector('[data-action="edit"]').disabled = true;
+    document.querySelector('[data-action="delete"]').disabled = true;
+    document.querySelector('[data-action="save"]').disabled = true;
+    document.querySelector('[data-action="cancel"]').disabled = true;
 
     // Inline buttons
     document.querySelector('[data-cbd-inline="new"]').disabled = false;

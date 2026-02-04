@@ -9,6 +9,7 @@ let activeSection = 'dataentry';
 document.addEventListener('DOMContentLoaded', async function() {
   await initializeServices();
   initializeForm();
+  wireStandardUiShell();
   setupEventListeners();
   setupBranchLookup();
   // Form is editable on entry - no disableEdit() call
@@ -149,41 +150,220 @@ function openMoreDetailsModal(event) {
   if (event) {
     event.preventDefault();
   }
-  
-  const modal = document.getElementById('moreDetailsModal');
-  if (modal) {
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
-  }
+
+  const modalEl = document.getElementById('moreDetailsModal');
+  if (!modalEl || !window.bootstrap?.Modal) return;
+  const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+  modal.show();
 }
 
 function closeModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (modal) {
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
-  }
+  const modalEl = document.getElementById(modalId);
+  if (!modalEl || !window.bootstrap?.Modal) return;
+  const modal = bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl);
+  modal.hide();
 }
-
-// Close modal when clicking outside
-document.addEventListener('click', function(e) {
-  if (e.target.classList.contains('modal-overlay')) {
-    closeModal(e.target.id);
-  }
-});
-
-// Close modal with Escape key
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    const activeModal = document.querySelector('.modal-overlay.active');
-    if (activeModal) {
-      closeModal(activeModal.id);
-    }
-  }
-});
 
 // Make closeModal globally available for iframe communication
 window.closeModal = closeModal;
+
+// ========== STANDARD UI SHELL (header/sidebar/sections) ==========
+function wireStandardUiShell() {
+  wireHeaderWindowControls();
+  wireSidebarToggle();
+  wireNavSectionToggles();
+  wireSubmoduleSearch();
+  wireCollapsibleSections();
+  wireSidebarKeyboardActivation();
+}
+
+function wireSidebarKeyboardActivation() {
+  const sidebar = document.getElementById('main-sidebar');
+  if (!sidebar) return;
+
+  sidebar.addEventListener('keydown', function(e) {
+    const key = e.key;
+    if (key !== 'Enter' && key !== ' ') return;
+    const target = e.target?.closest('[role="button"]');
+    if (!target) return;
+
+    e.preventDefault();
+    target.click();
+  });
+}
+
+function wireHeaderWindowControls() {
+  const header = document.querySelector('.am-header');
+  if (!header) return;
+
+  header.addEventListener('click', function(e) {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+    const windowEl = document.querySelector('.window');
+
+    switch (action) {
+      case 'refresh':
+        window.location.reload();
+        break;
+      case 'maximize':
+        if (windowEl) windowEl.classList.toggle('maximized');
+        break;
+      case 'minimize':
+        // Best-effort: notify parent container (if embedded)
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ action: 'minimizeChild', source: 'collateral-maintenance' }, '*');
+          }
+        } catch (err) {
+          console.warn('Minimize not available:', err);
+        }
+        break;
+      case 'close':
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ action: 'submoduleClosed', source: 'collateral-maintenance' }, '*');
+          } else {
+            window.close();
+          }
+        } catch (err) {
+          console.warn('Close not available:', err);
+        }
+        break;
+    }
+  });
+}
+
+function wireSidebarToggle() {
+  const toggle = document.getElementById('sidebarToggle');
+  const sidebar = document.getElementById('main-sidebar');
+  const mainContainer = document.querySelector('.main-container');
+  if (!toggle || !sidebar) return;
+
+  toggle.addEventListener('click', function() {
+    const isCollapsed = sidebar.classList.toggle('collapsed');
+    if (mainContainer) {
+      mainContainer.classList.toggle('sidebar-collapsed', isCollapsed);
+    }
+    toggle.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+
+    // When collapsed, ensure nav items are visible for icon-only display
+    document.querySelectorAll('.nav-items--card').forEach(items => {
+      if (!items) return;
+      if (isCollapsed) items.hidden = false;
+    });
+  });
+}
+
+function setNavSectionOpen(section, open) {
+  if (!section) return;
+  section.classList.toggle('is-open', !!open);
+  section.classList.toggle('expanded', !!open);
+
+  const items = section.querySelector('.nav-items--card');
+  if (items) items.hidden = !open;
+
+  const arrow = section.querySelector('.nav-arrow');
+  if (arrow) arrow.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+
+function wireNavSectionToggles() {
+  document.querySelectorAll('[data-nav-section]').forEach(section => {
+    const arrow = section.querySelector('.nav-arrow');
+    const header = section.querySelector('.nav-header');
+    const items = section.querySelector('.nav-items--card');
+
+    // Default open if not explicitly hidden
+    const defaultOpen = items ? !items.hidden : true;
+    setNavSectionOpen(section, defaultOpen);
+
+    const toggleFn = () => {
+      const isOpen = section.classList.contains('is-open') || section.classList.contains('expanded');
+      setNavSectionOpen(section, !isOpen);
+    };
+
+    if (arrow) {
+      arrow.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFn();
+      });
+    } else if (header) {
+      header.addEventListener('click', function() {
+        toggleFn();
+      });
+    }
+  });
+}
+
+function wireSubmoduleSearch() {
+  const searchInput = document.getElementById('submoduleSearch');
+  const clearBtn = document.getElementById('submoduleSearchClear');
+  if (!searchInput) return;
+
+  const allItems = Array.from(document.querySelectorAll('.sidebar-item, .sidebar-item--enhanced'));
+  const allSections = Array.from(document.querySelectorAll('[data-nav-section]'));
+
+  const performSearch = () => {
+    const query = (searchInput.value || '').trim().toLowerCase();
+    if (clearBtn) clearBtn.hidden = !query;
+
+    if (!query) {
+      allItems.forEach(item => (item.style.display = ''));
+      // Reset sections to open by default
+      allSections.forEach(section => setNavSectionOpen(section, true));
+      return;
+    }
+
+    allItems.forEach(item => {
+      const text = (item.textContent || '').toLowerCase();
+      item.style.display = text.includes(query) ? '' : 'none';
+    });
+
+    allSections.forEach(section => {
+      const visibleItems = section.querySelectorAll(
+        '.sidebar-item:not([style*="display: none"]), .sidebar-item--enhanced:not([style*="display: none"])'
+      );
+      setNavSectionOpen(section, visibleItems.length > 0);
+    });
+  };
+
+  searchInput.addEventListener('input', performSearch);
+  searchInput.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      searchInput.value = '';
+      performSearch();
+    }
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      performSearch();
+      searchInput.focus();
+    });
+  }
+}
+
+function wireCollapsibleSections() {
+  document.querySelectorAll('.form-section[data-section]').forEach(section => {
+    const header = section.querySelector('[data-section-toggle]');
+    const content = section.querySelector('[data-section-content]');
+    const toggleBtn = section.querySelector('.section-toggle-btn');
+    if (!header || !content) return;
+
+    header.addEventListener('click', function(e) {
+      // Don't toggle if clicking on a button (except the toggle button itself)
+      if (e.target.closest('button') && !e.target.closest('.section-toggle-btn')) return;
+      // Don't toggle if clicking on a checkbox or its label
+      if (e.target.closest('input[type="checkbox"]') || e.target.closest('label[for]')) return;
+
+      const isCollapsed = section.classList.contains('collapsed');
+      section.classList.toggle('collapsed', !isCollapsed);
+      if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'true' : 'false');
+    });
+  });
+}
 
 // ========== EVENT LISTENERS ==========
 function setupEventListeners() {
@@ -936,11 +1116,47 @@ function deleteRecord(record) {
 
 // ========== STATUS MESSAGING ==========
 function showStatusMessage(message, type = 'info') {
+  const t = type || 'info';
+
+  // Preferred: shared message panel
+  const bar = document.querySelector('.am-message-panel');
+  if (bar) {
+    bar.className = `am-message-panel show ${t}`;
+    const span = bar.querySelector('span');
+    if (span) span.textContent = message;
+
+    const iconEl = bar.querySelector('i');
+    if (iconEl) {
+      let iconClass = 'bi-info-circle';
+      switch (t) {
+        case 'success':
+          iconClass = 'bi-check-circle';
+          break;
+        case 'error':
+          iconClass = 'bi-exclamation-triangle';
+          break;
+        case 'warning':
+          iconClass = 'bi-exclamation-circle';
+          break;
+        default:
+          iconClass = 'bi-info-circle';
+          break;
+      }
+      iconEl.className = `bi ${iconClass}`;
+    }
+
+    setTimeout(() => {
+      bar.classList.remove('show');
+    }, 5000);
+    return;
+  }
+
+  // Backwards-compatible fallback
   const statusDiv = document.getElementById('statusMessage');
-  
-  // Set icon based on type
+  if (!statusDiv) return;
+
   let icon = '';
-  switch(type) {
+  switch (t) {
     case 'success':
       icon = '<i class="bi bi-check-circle"></i>';
       break;
@@ -951,17 +1167,14 @@ function showStatusMessage(message, type = 'info') {
       icon = '<i class="bi bi-exclamation-circle"></i>';
       break;
     case 'info':
+    default:
       icon = '<i class="bi bi-info-circle"></i>';
       break;
   }
-  
+
   statusDiv.innerHTML = `${icon} <span>${message}</span>`;
-  statusDiv.className = `status-message ${type} show`;
-  
-  // Auto-hide after 5 seconds
-  setTimeout(() => {
-    statusDiv.classList.remove('show');
-  }, 5000);
+  statusDiv.className = `status-message ${t} show`;
+  setTimeout(() => statusDiv.classList.remove('show'), 5000);
 }
 
 // ========== KEYBOARD NAVIGATION ==========

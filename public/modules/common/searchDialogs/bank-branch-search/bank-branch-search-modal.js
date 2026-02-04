@@ -1,189 +1,255 @@
 (function (global) {
-    const btnSearch = document.getElementById('btnSearch');
-    const tableBody = document.getElementById('resultsBody');
-    const searchFields = document.querySelectorAll('.search-field');
-    const bankIdField = document.getElementById('BankID');
+  // DOM Elements
+  const searchBtn = document.getElementById('bankbranch-search-btn');
+  const loadingEl = document.getElementById('bankbranch-loading');
+  const resultsEl = document.getElementById('bankbranch-results');
+  const emptyEl = document.getElementById('bankbranch-empty');
+  const criteriaEl = document.getElementById('bankbranch-criteria');
 
-    let selectedRow = null;
-    let selectedData = null;
-    let bankId = '';
+  let selectedRow = null;
+  let selectedData = null;
 
-    // Load dependencies using ServiceLoader
-    (async () => {
-        const { ServiceLoader } = global;
-        if (!ServiceLoader) return;
-        try {
-            await ServiceLoader.loadCore();
-            await ServiceLoader.loadScript('../../../../assets/js/services/microfinance/groupService.js');
-            init();
-        } catch (err) {
-            console.error('Error loading services:', err);
-        }
-    })();
+  // Get bank ID from URL parameters or parent window
+  const urlParams = new URLSearchParams(window.location.search);
+  let bankId = urlParams.get('bankId') || '';
 
-    function init() {
-        console.log('Bank Branch search init called');
-        
-        // Get bankId from parent context or URL params
-        getBankIdFromParent();
-        
-        if (btnSearch) {
-            btnSearch.addEventListener('click', function(e) {
-                e.preventDefault();
-                console.log('Search button clicked');
-                onSearch();
-            });
-        }
+  // Load dependencies using ServiceLoader
+  (async () => {
+    const { ServiceLoader } = global;
+    if (!ServiceLoader) return;
+    try {
+      await ServiceLoader.loadCore();
+      await ServiceLoader.loadScript('../../../../assets/js/services/microfinance/groupService.js');
+      init();
+    } catch (err) {
+      console.error('Error loading services:', err);
+    }
+  })();
 
-        // Allow Enter key to search
-        searchFields.forEach(field => {
-            field.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    onSearch();
-                }
-            });
+  function init() {
+    // Get bankId from parent if not in URL
+    getBankIdFromParent();
+
+    // Search button click
+    if (searchBtn) {
+      searchBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        executeSearch();
+      });
+    }
+
+    // Enter key to search
+    if (criteriaEl) {
+      criteriaEl.querySelectorAll('input:not([readonly])').forEach(input => {
+        input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            executeSearch();
+          }
         });
-
-        // Handle table row clicks for selection and confirmation
-        if (tableBody) {
-            tableBody.addEventListener('click', (e) => {
-                const tr = e.target.closest('tr');
-                if (!tr || !tr.dataset.row) return;
-
-                // Highlight logic
-                if (selectedRow) selectedRow.classList.remove('selected');
-                selectedRow = tr;
-                selectedRow.classList.add('selected');
-
-                selectedData = JSON.parse(tr.dataset.row);
-
-                // Single click selects and confirms (closes dialog)
-                onConfirmSelection();
-            });
-        }
-
-        // Load all branches on init if we have a bankId
-        if (bankId) {
-            onSearch();
-        }
+      });
     }
 
-    function getBankIdFromParent() {
-        try {
-            if (window.parent && window.parent !== window) {
-                const parentDoc = window.parent.document;
-                const bankIdInput = parentDoc.getElementById('BankId');
-                if (bankIdInput && bankIdInput.value) {
-                    bankId = bankIdInput.value.trim();
-                    if (bankIdField) {
-                        bankIdField.value = bankId;
-                    }
-                    console.log('[Bank Branch Search] Got Bank ID from parent:', bankId);
-                }
-            }
-        } catch (error) {
-            console.warn('[Bank Branch Search] Could not get bank ID from parent:', error);
+    // Load all branches on init if we have a bankId
+    if (bankId) {
+      executeSearch();
+    }
+  }
+
+  function getBankIdFromParent() {
+    if (bankId) return; // Already have it from URL
+    
+    try {
+      if (window.parent && window.parent !== window) {
+        const parentDoc = window.parent.document;
+        const bankIdInput = parentDoc.getElementById('BankId') || parentDoc.getElementById('bankId');
+        if (bankIdInput && bankIdInput.value) {
+          bankId = bankIdInput.value.trim();
+          // Display in the readonly field
+          const bankIdField = criteriaEl?.querySelector('[data-search-field="bankId"]');
+          if (bankIdField) {
+            bankIdField.value = bankId;
+          }
         }
+      }
+    } catch (error) {
+      console.warn('[Bank Branch Search] Could not get bank ID from parent:', error);
+    }
+  }
+
+  async function executeSearch() {
+    if (!bankId) {
+      if (emptyEl) {
+        emptyEl.textContent = 'Bank ID is required. Please select a bank first.';
+        emptyEl.style.display = 'block';
+      }
+      return;
     }
 
-    async function onSearch() {
-        if (!bankId) {
-            renderError('Bank ID is required. Please select a bank first.');
-            return;
-        }
+    // Show loading state
+    if (loadingEl) loadingEl.style.display = 'block';
+    if (resultsEl) resultsEl.style.display = 'none';
+    if (emptyEl) emptyEl.style.display = 'none';
 
-        // Show searching message immediately
-        if (tableBody) tableBody.innerHTML = '<tr><td colspan="4" class="text-center">Searching...</td></tr>';
+    // Get search values from inputs
+    const branchIdInput = criteriaEl?.querySelector('[data-search-field="branchId"]');
+    const branchNameInput = criteriaEl?.querySelector('[data-search-field="branchName"]');
+    const branchIdMode = criteriaEl?.querySelector('[data-search-mode="branchId"]');
+    const branchNameMode = criteriaEl?.querySelector('[data-search-mode="branchName"]');
 
-        // Get search values
-        const branchIdField = document.getElementById('BranchID');
-        const branchNameField = document.getElementById('BranchName');
-        const searchBranchId = branchIdField ? branchIdField.value.trim() : '';
-        const searchBranchName = branchNameField ? branchNameField.value.trim() : '';
+    const searchBranchId = branchIdInput?.value.trim() || '';
+    const searchBranchName = branchNameInput?.value.trim() || '';
+    const branchIdOp = branchIdMode?.value || 'Like';
+    const branchNameOp = branchNameMode?.value || 'Like';
 
-        const payload = {
-            BankID: bankId
-        };
+    const payload = {
+      BankID: bankId
+    };
 
-        console.log('Bank Branch Search Payload:', payload);
+    try {
+      const result = await global.GroupService.getBankBranches(payload);
 
-        try {
-            const result = await global.GroupService.getBankBranches(payload);
-            console.log('Bank Branch Search Result:', result);
+      if (loadingEl) loadingEl.style.display = 'none';
 
-            if (result.success) {
-                // Extract branches from response
-                let branches = Array.isArray(result.data) ? result.data : (result.Details || []);
-                
-                // Filter results by branch ID if provided
-                if (searchBranchId) {
-                    const lowerSearchId = searchBranchId.toLowerCase();
-                    branches = branches.filter(b => 
-                        (b.BranchID || '').toLowerCase().includes(lowerSearchId)
-                    );
-                }
-                
-                // Filter results by branch name if provided
-                if (searchBranchName) {
-                    const lowerSearchName = searchBranchName.toLowerCase();
-                    branches = branches.filter(b => 
-                        (b.BranchName || '').toLowerCase().includes(lowerSearchName)
-                    );
-                }
-                
-                renderResults(branches);
-            } else {
-                renderError(result.message || "Search failed.");
-            }
-        } catch (err) {
-            console.error('Bank Branch Search Error:', err);
-            renderError("Error occurred during search.");
-        }
-    }
+      if (result.success) {
+        // Extract branches from response
+        let branches = Array.isArray(result.data) ? result.data : (result.Details || []);
 
-    function renderResults(data) {
-        if (!tableBody) return;
-
-        const rows = Array.isArray(data) ? data : [];
-
-        if (rows.length === 0) {
-            tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No results found.</td></tr>';
-            return;
+        // Filter results by branch ID if provided
+        if (searchBranchId) {
+          const lowerSearchId = searchBranchId.toLowerCase();
+          if (branchIdOp === 'Exact') {
+            branches = branches.filter(b => (b.BranchID || '').toLowerCase() === lowerSearchId);
+          } else {
+            branches = branches.filter(b => (b.BranchID || '').toLowerCase().includes(lowerSearchId));
+          }
         }
 
-        tableBody.innerHTML = rows.map((row) => {
-            const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
-            return `
-                <tr data-row="${jsonData}">
-                    <td>${row.BranchID || ''}</td>
-                    <td>${row.BranchName || ''}</td>
-                    <td>${row.SwiftCode || ''}</td>
-                    <td>${row.Address || ''}</td>
-                </tr>
-            `;
-        }).join('');
+        // Filter results by branch name if provided
+        if (searchBranchName) {
+          const lowerSearchName = searchBranchName.toLowerCase();
+          if (branchNameOp === 'Exact') {
+            branches = branches.filter(b => (b.BranchName || '').toLowerCase() === lowerSearchName);
+          } else {
+            branches = branches.filter(b => (b.BranchName || '').toLowerCase().includes(lowerSearchName));
+          }
+        }
+
+        renderResults(branches);
+      } else {
+        if (emptyEl) {
+          emptyEl.textContent = result.message || 'Search failed';
+          emptyEl.style.display = 'block';
+        }
+      }
+    } catch (err) {
+      console.error('Bank Branch Search Error:', err);
+      if (loadingEl) loadingEl.style.display = 'none';
+      if (emptyEl) {
+        emptyEl.textContent = 'Error occurred during search';
+        emptyEl.style.display = 'block';
+      }
+    }
+  }
+
+  function renderResults(data) {
+    const rows = Array.isArray(data) ? data : [];
+
+    if (rows.length === 0) {
+      if (emptyEl) emptyEl.style.display = 'block';
+      if (resultsEl) resultsEl.style.display = 'none';
+      return;
     }
 
-    function renderError(msg) {
-        if (tableBody) tableBody.innerHTML = `<tr><td colspan="4" class="text-center" style="color:red">${msg}</td></tr>`;
+    // Build table HTML
+    let html = `
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Branch ID</th>
+            <th>Branch Name</th>
+            <th>Swift Code</th>
+            <th>Address</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    rows.forEach((row, idx) => {
+      const jsonData = JSON.stringify(row).replace(/"/g, '&quot;');
+      html += `
+        <tr data-row="${jsonData}" data-idx="${idx}">
+          <td>${row.BranchID || ''}</td>
+          <td>${row.BranchName || ''}</td>
+          <td>${row.SwiftCode || ''}</td>
+          <td>${row.Address || ''}</td>
+        </tr>
+      `;
+    });
+
+    html += '</tbody></table>';
+
+    if (resultsEl) {
+      resultsEl.innerHTML = html;
+      resultsEl.style.display = 'block';
+
+      // Attach row click handlers
+      resultsEl.querySelectorAll('tbody tr').forEach(tr => {
+        tr.addEventListener('click', () => selectResult(tr));
+        tr.addEventListener('dblclick', () => {
+          selectResult(tr);
+          setSelected();
+        });
+      });
     }
+  }
 
-    function onConfirmSelection() {
-        if (!selectedData) return;
+  function selectResult(tr) {
+    if (selectedRow) selectedRow.classList.remove('selected');
+    selectedRow = tr;
+    selectedRow.classList.add('selected');
+    selectedData = JSON.parse(tr.dataset.row);
+  }
 
-        // Send message to parent
-        window.parent.postMessage({
-            type: 'BANK_BRANCH_SELECTED',
-            branchId: selectedData.BranchID || '',
-            branchName: selectedData.BranchName || '',
-            swiftCode: selectedData.SwiftCode || '',
-            address: selectedData.Address || '',
-            data: selectedData
-        }, '*');
+  function setSelected() {
+    if (!selectedData) return;
 
-        // Close the dialog
-        window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+    // Send message to parent
+    window.parent.postMessage({
+      type: 'BANK_BRANCH_SELECTED',
+      branchId: selectedData.BranchID || '',
+      branchName: selectedData.BranchName || '',
+      swiftCode: selectedData.SwiftCode || '',
+      address: selectedData.Address || '',
+      data: selectedData
+    }, '*');
+
+    // Close the modal
+    close();
+  }
+
+  function close() {
+    try {
+      // Try to close the Bootstrap modal in the parent
+      const parentModal = window.parent.document.getElementById('searchModal');
+      if (parentModal) {
+        const bsModal = window.parent.bootstrap?.Modal?.getInstance(parentModal);
+        if (bsModal) {
+          bsModal.hide();
+          return;
+        }
+        // Fallback: click close button
+        const closeBtn = parentModal.querySelector('[data-bs-dismiss="modal"]');
+        if (closeBtn) {
+          closeBtn.click();
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('Could not close parent modal:', e);
     }
+    // Fallback to postMessage
+    window.parent?.postMessage?.({ type: 'kairo-dataentry-close' }, '*');
+  }
 
 })(window);
