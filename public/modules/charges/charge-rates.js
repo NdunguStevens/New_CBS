@@ -7,10 +7,125 @@ let activeSection = 'rates';
 
 // ========== INITIALIZATION ==========
 document.addEventListener('DOMContentLoaded', function() {
+  initSectionToggles();
+  initHeaderControls();
+  initActionRouting();
+
   initializeForm();
   setupEventListeners();
   disableEdit();
 });
+
+// ========================================
+// STANDARDIZED SHELL HELPERS
+// ========================================
+function getMessageBar() {
+  return document.querySelector('.am-message-panel') || document.getElementById('statusMessage');
+}
+
+function closeThisWindowOrModal() {
+  const modalId = document.body?.dataset?.closeModal;
+  if (modalId && window.parent && window.parent !== window) {
+    try {
+      const parentDoc = window.parent.document;
+      const el = parentDoc.getElementById(modalId);
+      const inst = window.parent.bootstrap?.Modal?.getInstance(el) || (el ? new window.parent.bootstrap.Modal(el) : null);
+      if (inst) {
+        inst.hide();
+        return;
+      }
+    } catch (e) {
+      // fall through
+    }
+  }
+
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
+  }
+}
+
+function initSectionToggles() {
+  const toggles = document.querySelectorAll('[data-section-toggle]');
+  toggles.forEach((header) => {
+    const section = header.closest('.form-section');
+    const content = section ? section.querySelector('[data-section-content]') : null;
+    const btn = section ? section.querySelector('.section-toggle-btn') : null;
+    const icon = btn ? btn.querySelector('i') : null;
+    if (!content || !btn) return;
+
+    const setExpanded = (expanded) => {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      content.hidden = !expanded;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', expanded);
+        icon.classList.toggle('bi-chevron-down', !expanded);
+      }
+    };
+
+    if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+    const toggle = () => {
+      const expanded = btn.getAttribute('aria-expanded') !== 'false';
+      setExpanded(!expanded);
+    };
+
+    header.addEventListener('click', toggle);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    });
+  });
+}
+
+function initHeaderControls() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'refresh') {
+      window.location.reload();
+      return;
+    }
+  });
+}
+
+function initActionRouting() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    switch (action) {
+      case 'view':
+        handleView();
+        break;
+      case 'add':
+        handleAdd();
+        break;
+      case 'edit':
+        handleEdit();
+        break;
+      case 'delete':
+        handleDelete();
+        break;
+      case 'save':
+        handleSave();
+        break;
+      case 'cancel':
+        handleCancel();
+        break;
+      case 'close':
+        closeThisWindowOrModal();
+        break;
+      default:
+        break;
+    }
+  });
+}
 
 function initializeForm() {
   // Set current date as effective date
@@ -21,15 +136,6 @@ function initializeForm() {
   document.getElementById('ceilingAmountType').value = '';
   document.getElementById('calculationMethod').value = '';
   document.getElementById('rateType').value = '';
-}
-
-// ========== SIDEBAR TOGGLE ==========
-function toggleSubmenu(button) {
-  const icon = button.querySelector('i');
-  const submenu = button.nextElementSibling;
-  
-  button.classList.toggle('collapsed');
-  submenu.classList.toggle('collapsed');
 }
 
 function setupEventListeners() {
@@ -387,29 +493,16 @@ function searchEffectiveDate() {
 // ========== STATUS MESSAGING ==========
 
 function showStatusMessage(message, type = 'info') {
-  const statusDiv = document.getElementById('statusMessage');
-  
-  let icon = '';
-  switch(type) {
-    case 'success':
-      icon = '<i class="bi bi-check-circle"></i>';
-      break;
-    case 'error':
-      icon = '<i class="bi bi-exclamation-triangle"></i>';
-      break;
-    case 'warning':
-      icon = '<i class="bi bi-exclamation-circle"></i>';
-      break;
-    case 'info':
-      icon = '<i class="bi bi-info-circle"></i>';
-      break;
-  }
-  
-  statusDiv.innerHTML = `${icon} <span>${message}</span>`;
-  statusDiv.className = `status-message ${type} show`;
-  
-  setTimeout(() => {
-    statusDiv.classList.remove('show');
+  const bar = getMessageBar();
+  if (!bar) return;
+
+  bar.className = `am-message-panel show ${type}`;
+  const span = bar.querySelector('span');
+  if (span) span.textContent = message;
+
+  window.clearTimeout(showStatusMessage._t);
+  showStatusMessage._t = window.setTimeout(() => {
+    bar.classList.remove('show');
   }, 5000);
 }
 

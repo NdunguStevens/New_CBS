@@ -28,7 +28,8 @@ const START_MENU_REGISTRY = {
       { label: "Client Maintenance", icon: "fas fa-address-card", modalId: "clientModal" },
       { label: "Client Approval", icon: "fas fa-user-check", modalId: "clientApprovalModal" },
       { label: "Customer Query", icon: "fas fa-magnifying-glass", modalId: "customerQueryModal" },
-      { label: "Client Deduplication", icon: "fas fa-clone", modalId: "clientDeduplicationModal" }
+      { label: "Client Deduplication", icon: "fas fa-clone", modalId: "clientDeduplicationModal" },
+      { label: "Client 360 View", icon: "fas fa-eye", modalId: "client360ViewModal" }
     ]
   },
   account: {
@@ -36,6 +37,7 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
       { label: "Edit Card Status", icon: "fas fa-id-card", modalId: "editCardStatusModal" },
+      { label: "Merge Client Accounts", icon: "fas fa-code-merge", modalId: "mergeClientAccountsModal" },
       { type: "divider" },
       { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar", modalId: "directDebitMaintenanceModal" },
       { type: "divider" },
