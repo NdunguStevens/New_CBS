@@ -34,49 +34,55 @@
             </div>
             <div class="section-content" data-section-content>
               <form autocomplete="off">
+                <!-- Row 1: Account Transfer -->
                 <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="label-blue" for="sweepType">Sweep Type</label>
-                    <select id="sweepType" name="sweepType" class="bs-select"><option>--Select--</option></select>
-                  </div>
-                  <div class="col-6">
-                    <label class="label-blue" for="frequency">Frequency</label>
-                    <select id="frequency" name="frequency" class="bs-select"><option>--Select--</option></select>
-                  </div>
-                </div>
-
-                <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="label-blue">Target Account</label>
-                    <div class="d-flex gap-2">
-                      <input id="targetAccountId" name="targetAccountId" type="text" class="bs-input-text form-control" placeholder="Account ID" />
-                      <input id="targetAccountName" type="text" class="bs-input-text form-control" readonly placeholder="Account Name" />
-                      <button class="btn-lookup" type="button" data-lookup="targetAccountId"><i class="bi bi-search"></i></button>
+                  <div class="col-md-6">
+                    <label class="label-blue">Account Transfer</label>
+                    <div class="kairo-account-control" data-kairo-account-control>
+                      <input type="text" id="accountTransferId" name="accountTransferId" class="kairo-account-control__id" placeholder="Account ID" aria-label="Account ID" />
+                      <input type="text" id="accountTransferName" name="accountTransferName" class="kairo-account-control__name" placeholder="Account Name" aria-label="Account Name" readonly />
+                      <button type="button" class="btn-lookup kairo-account-control__lookup" data-target-input="accountTransferId" title="Lookup Account" aria-label="Search Account"><i class="bi bi-search"></i></button>
                     </div>
                   </div>
-                  <div class="col-6">
-                    <label class="label-blue" for="minimumBalance">Minimum Balance</label>
-                    <input id="minimumBalance" name="minimumBalance" type="text" class="bs-input-text" />
+                </div>
+
+                <!-- Row 2: Min Threshold & Max Threshold -->
+                <div class="row g-2 mb-2">
+                  <div class="col-md-6">
+                    <label class="label-blue" for="minThreshold">Min. Threshold</label>
+                    <input type="text" id="minThreshold" name="minThreshold" class="form-control" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="label-blue" for="maxThreshold">Max. Threshold</label>
+                    <input type="text" id="maxThreshold" name="maxThreshold" class="form-control" />
                   </div>
                 </div>
 
+                <!-- Row 3: Sweeping Denomination -->
                 <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="label-blue" for="effectiveDate">Effective Date</label>
-                    <select id="effectiveDate" name="effectiveDate" class="bs-select"><option>--Select--</option></select>
-                  </div>
-                  <div class="col-6">
-                    <label class="label-blue" for="expiryDate">Expiry Date</label>
-                    <select id="expiryDate" name="expiryDate" class="bs-select"><option>--Select--</option></select>
+                  <div class="col-md-6">
+                    <label class="label-blue" for="sweepingDenomination">Sweeping Denomination</label>
+                    <input type="text" id="sweepingDenomination" name="sweepingDenomination" class="form-control" />
                   </div>
                 </div>
 
+                <!-- Row 4: Start Date & End Date -->
                 <div class="row g-2 mb-2">
-                  <div class="col-6">
-                    <label class="form-check-label">
-                      <input id="isActive" name="isActive" type="checkbox" class="form-check-input" />
-                      Is Active
-                    </label>
+                  <div class="col-md-6">
+                    <label class="label-blue" for="startDate">Start Date</label>
+                    <input type="date" id="startDate" name="startDate" class="form-control" />
+                  </div>
+                  <div class="col-md-6">
+                    <label class="label-blue" for="endDate">End Date</label>
+                    <input type="date" id="endDate" name="endDate" class="form-control" />
+                  </div>
+                </div>
+
+                <!-- Row 5: Last Sweeping Date -->
+                <div class="row g-2 mb-2">
+                  <div class="col-md-6">
+                    <label for="lastSweepingDate">Last Sweeping Date</label>
+                    <input type="text" id="lastSweepingDate" name="lastSweepingDate" class="form-control" readonly />
                   </div>
                 </div>
               </form>
@@ -263,71 +269,6 @@
         notifyParentFormOpened();
       }
     })();
-  </script>
-</body>
-</html>
-        <section class="de-card de-card--grid am-section">
-          <header class="de-card__header"><span class="de-card__title">Sweeping Rules</span><span class="de-record-count" id="recordCount">0 records</span></header>
-          <div class="de-card__body de-card__body--grid">
-            <div class="de-table-wrap">
-              <table class="de-table" id="sweepingGrid">
-                <thead><tr><th>Type</th><th>Frequency</th><th>Target</th><th>Min Balance</th><th>Status</th></tr></thead>
-                <tbody><tr class="de-table__empty"><td colspan="5">No records to display.</td></tr></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-        <section class="de-card de-card--bts am-section" id="btsSection">
-          <header class="de-card__header de-card__header--bts" id="btsHeader" role="button">
-            <span class="de-card__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle am-btn am-btn-secondary"><i class="bi bi-chevron-up"></i></button>
-          </header>
-          <div class="de-card__body de-card__body--bts" id="btsBody">
-            <div class="de-audit-grid">
-              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
-            </div>
-          </div>
-        </section>
-      </div>
-      <aside class="de-action-panel">
-        <div class="de-action-group de-action-group--bottom">
-          <button class="de-action-btn de-action-btn--default am-btn am-btn-secondary" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
-          <button class="de-action-btn am-btn am-btn-primary" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
-          <button class="de-action-btn am-btn am-btn-secondary" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
-          <button class="de-action-btn de-action-btn--save am-btn am-btn-primary" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
-          <button class="de-action-btn de-action-btn--delete am-btn am-btn-secondary" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
-          <button class="de-action-btn de-action-btn--cancel am-btn am-btn-secondary" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
-          <button class="de-action-btn de-action-btn--close am-btn am-btn-secondary" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i><span>Close</span>
-          </button>
-        </div>
-      </aside>
-    </main>
-    <div class="de-message-bar am-message-panel" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
-    <footer class="de-status-bar" role="status">Ready</footer>
-    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
-  </div>
-  <script src="../../../assets/js/config.js"></script>
-  <script src="../../../assets/js/environment.js"></script>
-  <script src="../../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../../assets/js/services/shared/lookupService.js"></script>
-  <script src="../../../assets/js/services/shared/searchService.js"></script>
-  <script src="../../../assets/js/shared/search-modal.js"></script>
-  <script src="../../../assets/js/services/Account/AccountService.js"></script>
-  <script src="dataentry-base.js?v=20250128"></script>
-  <script src="dataentry-utils.js"></script>
-  <script src="account-sweeping.js?v=20250128"></script>
-  <script>
-function notifyParentFormOpened(){window.parent.postMessage({type:'submoduleOpened',source:'Account Sweeping'},'*');}
-function closeChildForm(){window.parent.postMessage({type:'submoduleClosed'},'*');window.close();}
-function handleWindowAction(action){if(action==='refresh'){location.reload();}else if(action==='maximize'){window.parent.postMessage({type:'toggleSidebarForMaximize'},'*');}else if(action==='close'){closeChildForm();}}
-function initWindowControls(){document.querySelectorAll('[data-action]').forEach(btn=>{const action=btn.getAttribute('data-action');if(['refresh','maximize','close'].includes(action)){btn.addEventListener('click',()=>handleWindowAction(action));}});}
-window.addEventListener('DOMContentLoaded',()=>{initWindowControls();notifyParentFormOpened();});
   </script>
 </body>
 </html>
