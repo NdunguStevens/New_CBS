@@ -20,13 +20,13 @@ document.addEventListener('DOMContentLoaded', function() {
       
       // Enable/disable all checkboxes
       function disableAllCheckboxes() {
-        document.querySelectorAll('.data-grid-table .bs-checkbox').forEach(checkbox => {
+        document.querySelectorAll('#documentsTable .bs-checkbox').forEach(checkbox => {
           checkbox.disabled = true;
         });
       }
       
       function enableAllCheckboxes() {
-        document.querySelectorAll('.data-grid-table .bs-checkbox').forEach(checkbox => {
+        document.querySelectorAll('#documentsTable .bs-checkbox').forEach(checkbox => {
           checkbox.disabled = false;
         });
       }
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', function() {
           
           try {
             // Collect data from grid rows
-            const gridRows = document.querySelectorAll('.data-grid-table tbody tr');
+            const gridRows = document.querySelectorAll('#documentsTable tbody tr');
             const detailRecords = [];
             
             gridRows.forEach(row => {
@@ -234,7 +234,7 @@ document.addEventListener('DOMContentLoaded', function() {
       
       // Function to populate grid with documents data
       function populateDocumentsGrid(data) {
-        const tableBody = document.querySelector('.data-grid-table tbody');
+        const tableBody = document.querySelector('#documentsTable tbody');
         if (!tableBody) return;
         
         tableBody.innerHTML = '';
@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function() {
             descriptionCell.textContent = doc.Description || doc.description || doc.DocumentDescription || '';
             
             const isApplicableCell = document.createElement('td');
-            isApplicableCell.className = 'checkbox-cell';
+            isApplicableCell.style.textAlign = 'center';
             const applicableCheckbox = document.createElement('input');
             applicableCheckbox.type = 'checkbox';
             applicableCheckbox.className = 'bs-checkbox';
@@ -265,7 +265,7 @@ document.addEventListener('DOMContentLoaded', function() {
             isApplicableCell.appendChild(applicableCheckbox);
             
             const isMandatoryCell = document.createElement('td');
-            isMandatoryCell.className = 'checkbox-cell';
+            isMandatoryCell.style.textAlign = 'center';
             const mandatoryCheckbox = document.createElement('input');
             mandatoryCheckbox.type = 'checkbox';
             mandatoryCheckbox.className = 'bs-checkbox';
