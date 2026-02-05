@@ -48,11 +48,17 @@
                   </div>
                   <div class="col-4">
                     <label class="label-blue" for="fromDate">From Date</label>
-                    <input id="fromDate" name="fromDate" type="text" class="bs-input-text form-control" placeholder="dd-mmm-yyyy" autocomplete="off" />
+                    <div class="input-group">
+                      <input id="fromDate" name="fromDate" type="text" class="bs-input-text form-control" placeholder="dd-mmm-yyyy" autocomplete="off" />
+                      <button id="fromDatePicker" type="button" class="btn btn-outline-secondary" title="Pick Date"><i class="bi bi-calendar"></i></button>
+                    </div>
                   </div>
                   <div class="col-4">
                     <label class="label-blue" for="toDate">To Date</label>
-                    <input id="toDate" name="toDate" type="text" class="bs-input-text form-control" placeholder="dd-mmm-yyyy" autocomplete="off" />
+                    <div class="input-group">
+                      <input id="toDate" name="toDate" type="text" class="bs-input-text form-control" placeholder="dd-mmm-yyyy" autocomplete="off" />
+                      <button id="toDatePicker" type="button" class="btn btn-outline-secondary" title="Pick Date"><i class="bi bi-calendar"></i></button>
+                    </div>
                   </div>
                 </div>
               </form>
