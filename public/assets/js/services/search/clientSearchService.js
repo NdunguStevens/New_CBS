@@ -40,12 +40,10 @@
         Checksum: ''
       };
       
-      // Use environment variable for API base URL
+      // Use environment variable for API base URL - construct dynamically at call time
       const env = window.Environment || {};
-      let apiUrl = '/api/OldAPI';
-      if (env.baseUrlCommon) {
-        apiUrl = `${env.baseUrlCommon.replace(/\/+$/, '')}/api/OldAPI`;
-      }
+      const baseUrl = (env.baseUrlCommon || env.baseUrlSystemCodes || env.baseUrlClient || 'http://172.16.2.31:3306').replace(/\/+$/, '');
+      const apiUrl = `${baseUrl}/api/OldAPI`;
       
       return await window.CoreApi.post(apiUrl, envelope);
     },

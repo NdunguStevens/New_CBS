@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function () {
       }
       
       // Initialize button states on page load
-      const buttons = {
+      let buttons = {
         add: document.getElementById('addBtn'),
         edit: document.getElementById('editBtn'),
         delete: document.getElementById('deleteBtn'),
@@ -59,44 +59,84 @@ document.addEventListener('DOMContentLoaded', function () {
         cancel: document.getElementById('cancelBtn'),
         back: document.getElementById('backBtn'),
         close: document.getElementById('closeBtn'),
-        // Grid toolbar buttons
-        alter: document.querySelector('.btn-alter'),
-        remove: document.querySelector('.btn-remove'),
-        update: document.querySelector('.btn-update'),
-        clear: document.querySelector('.btn-clear')
+        // Grid toolbar buttons - using data-action selector
+        alter: document.querySelector('[data-action="alter"]'),
+        remove: document.querySelector('[data-action="remove"]'),
+        update: document.querySelector('[data-action="update"]'),
+        clear: document.querySelector('[data-action="clear"]')
       };
 
-      // On page load, only Edit, Delete, Cancel and Back should be enabled
+      console.log('[GL Interface] Button References:', {
+        alter: buttons.alter,
+        remove: buttons.remove,
+        update: buttons.update,
+        clear: buttons.clear
+      });
+
+      // On page load, only Edit button should be enabled
       if (buttons.add) buttons.add.disabled = true;
       if (buttons.edit) buttons.edit.disabled = false;
-      if (buttons.delete) buttons.delete.disabled = false;
+      if (buttons.delete) buttons.delete.disabled = true;
       if (buttons.save) buttons.save.disabled = true;
-      if (buttons.cancel) buttons.cancel.disabled = false;
+      if (buttons.cancel) buttons.cancel.disabled = true;
       if (buttons.back) buttons.back.disabled = false;
-      if (buttons.close) buttons.close.disabled = true;
+      if (buttons.close) buttons.close.disabled = false;
       
-      // Disable grid toolbar buttons
-      if (buttons.alter) buttons.alter.disabled = true;
-      if (buttons.remove) buttons.remove.disabled = true;
-      if (buttons.update) buttons.update.disabled = true;
-      if (buttons.clear) buttons.clear.disabled = true;
+      // Disable grid toolbar buttons on page load
+      if (buttons.alter) {
+        buttons.alter.disabled = true;
+        console.log('[GL Interface] Alter button disabled:', buttons.alter.disabled);
+      }
+      if (buttons.remove) {
+        buttons.remove.disabled = true;
+        console.log('[GL Interface] Remove button disabled:', buttons.remove.disabled);
+      }
+      if (buttons.update) {
+        buttons.update.disabled = true;
+        console.log('[GL Interface] Update button disabled:', buttons.update.disabled);
+      }
+      if (buttons.clear) {
+        buttons.clear.disabled = true;
+        console.log('[GL Interface] Clear button disabled:', buttons.clear.disabled);
+      }
 
-      console.log('[GL Interface] Initial button states set - Only Edit, Delete, and Cancel enabled');
+      console.log('[GL Interface] Initial button states set - Alter, Remove, Update, Clear disabled. Only Edit enabled');
+
+      // If buttons not found on first try, retry after a short delay
+      if (!buttons.alter || !buttons.remove || !buttons.update || !buttons.clear) {
+        console.warn('[GL Interface] Grid buttons not found on first attempt, retrying in 300ms...');
+        setTimeout(() => {
+          buttons.alter = buttons.alter || document.querySelector('[data-action="alter"]');
+          buttons.remove = buttons.remove || document.querySelector('[data-action="remove"]');
+          buttons.update = buttons.update || document.querySelector('[data-action="update"]');
+          buttons.clear = buttons.clear || document.querySelector('[data-action="clear"]');
+          
+          if (buttons.alter) buttons.alter.disabled = true;
+          if (buttons.remove) buttons.remove.disabled = true;
+          if (buttons.update) buttons.update.disabled = true;
+          if (buttons.clear) buttons.clear.disabled = true;
+          
+          console.log('[GL Interface] Retry complete - Grid buttons disabled');
+        }, 300);
+      }
 
       // Handle Edit button click
       if (buttons.edit) {
         buttons.edit.addEventListener('click', function() {
           console.log('[GL Interface] Edit button clicked');
           
-          // Enable grid toolbar buttons
+          // Enable Alter and Remove buttons only
           if (buttons.alter) buttons.alter.disabled = false;
           if (buttons.remove) buttons.remove.disabled = false;
           
-          // Enable Save and Cancel, disable Edit and Delete
-          if (buttons.save) buttons.save.disabled = false;
+          // Keep Update and Clear disabled until Alter is clicked
+          if (buttons.update) buttons.update.disabled = true;
+          if (buttons.clear) buttons.clear.disabled = true;
+          
+          // Enable Cancel, disable Edit, keep Save disabled
           if (buttons.cancel) buttons.cancel.disabled = false;
           if (buttons.edit) buttons.edit.disabled = true;
-          if (buttons.delete) buttons.delete.disabled = true;
+          if (buttons.save) buttons.save.disabled = true;
           
           console.log('[GL Interface] Edit mode activated - Alter and Remove buttons enabled');
         });
@@ -119,6 +159,9 @@ document.addEventListener('DOMContentLoaded', function () {
           if (buttons.update) buttons.update.disabled = false;
           if (buttons.clear) buttons.clear.disabled = false;
           
+          // Keep Save disabled until Update is clicked
+          if (buttons.save) buttons.save.disabled = true;
+          
           console.log('[GL Interface] Alter mode activated - Account ID enabled, Update and Clear buttons enabled');
         });
       }
@@ -132,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (buttons.save) buttons.save.disabled = false;
           if (buttons.cancel) buttons.cancel.disabled = false;
           
-          console.log('[GL Interface] Update mode activated - Save and Cancel buttons enabled');
+          console.log('[GL Interface] Update mode activated - Save button enabled');
         });
       }
 
@@ -492,8 +535,12 @@ document.addEventListener('DOMContentLoaded', function () {
       // Function to populate Account Tag dropdown
       function populateAccountTagDropdown(data) {
         const accountTagSelect = document.getElementById('accountTag');
+        console.log('[GL Interface] populateAccountTagDropdown called');
+        console.log('[GL Interface] Account Tag select element:', accountTagSelect);
+        console.log('[GL Interface] Data received:', data);
+        
         if (!accountTagSelect) {
-          console.error('Account Tag dropdown not found');
+          console.error('[GL Interface] Account Tag dropdown not found! Element #accountTag does not exist.');
           return;
         }
 
@@ -501,15 +548,26 @@ document.addEventListener('DOMContentLoaded', function () {
         accountTagSelect.innerHTML = '<option value="">--Select--</option>';
 
         if (data && Array.isArray(data)) {
-          console.log('[GL Interface] Account Tag data sample:', data[0]);
-          data.forEach(item => {
+          console.log(`[GL Interface] Processing ${data.length} account tag items`);
+          console.log('[GL Interface] First item structure:', data[0]);
+          
+          data.forEach((item, index) => {
             const option = document.createElement('option');
             // Map to actual field names from Details01
             option.value = item.SubCodeID || item.AccountTagID || item.ID || item.Value || '';
             option.textContent = item.Description || item.AccountTagName || item.Name || item.Text || item.Value || '';
             accountTagSelect.appendChild(option);
+            
+            if (index < 3) {
+              console.log(`[GL Interface] Added option ${index}:`, {
+                value: option.value,
+                text: option.textContent
+              });
+            }
           });
-          console.log(`[GL Interface] Populated ${data.length} account tags`);
+          console.log(`[GL Interface] Successfully populated ${data.length} account tags`);
+        } else {
+          console.warn('[GL Interface] No data or invalid data format:', data);
         }
       }
 
@@ -648,5 +706,320 @@ document.addEventListener('DOMContentLoaded', function () {
         console.log('[GL Interface] Found request data in parent:', window.parent.childFormRequestData);
         fetchGLInterfaceData(window.parent.childFormRequestData);
       }
+      
+      // Auto-load GL Interface data on page load
+      async function autoLoadGLInterface() {
+        try {
+          console.log('[GL Interface] Auto-load function started');
+          
+          // Check if accountTag element exists
+          const accountTagSelect = document.getElementById('accountTag');
+          console.log('[GL Interface] Account Tag element check:', accountTagSelect);
+          
+          // Get ProductID from parent window's form field - try multiple possible field names
+          let productID = '';
+          try {
+            // Try different possible field IDs/names
+            const possibleFields = ['ProductID', 'Product', 'productId', 'product'];
+            let parentProductInput = null;
+            
+            for (const fieldName of possibleFields) {
+              parentProductInput = window.parent.document.getElementById(fieldName);
+              if (parentProductInput) {
+                console.log(`[GL Interface] Found parent field with id: ${fieldName}`);
+                break;
+              }
+            }
+            
+            // If still not found, try by name attribute
+            if (!parentProductInput) {
+              for (const fieldName of possibleFields) {
+                parentProductInput = window.parent.document.querySelector(`[name="${fieldName}"]`);
+                if (parentProductInput) {
+                  console.log(`[GL Interface] Found parent field with name: ${fieldName}`);
+                  break;
+                }
+              }
+            }
+            
+            console.log('[GL Interface] Parent Product element:', parentProductInput);
+            productID = parentProductInput ? parentProductInput.value.trim() : '';
+            console.log('[GL Interface] ProductID extracted:', productID);
+          } catch (e) {
+            console.error('[GL Interface] Error accessing parent Product field:', e);
+          }
+          
+          if (!productID) {
+            console.warn('[GL Interface] Product ID not found. Skipping auto-load.');
+            return;
+          }
+
+          // Get session values
+          const bankID = sessionStorage.getItem('BankID') || localStorage.getItem('BankID') || '00';
+          const branchID = sessionStorage.getItem('OurBranchID') || sessionStorage.getItem('BranchID') || localStorage.getItem('BranchID') || '0101';
+          const operatorID = sessionStorage.getItem('OperatorID') || localStorage.getItem('OperatorID') || 'CSADM';
+          
+          console.log('[GL Interface] Session values:', { bankID, branchID, operatorID });
+          
+          // Format current date/time
+          const formatLegacyDateTime = (date = new Date()) => {
+            const pad2 = (n) => String(n).padStart(2, '0');
+            const mm = pad2(date.getMonth() + 1);
+            const dd = pad2(date.getDate());
+            const yyyy = date.getFullYear();
+            const hh = pad2(date.getHours());
+            const mi = pad2(date.getMinutes());
+            const ss = pad2(date.getSeconds());
+            return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
+          };
+
+          const currentDateTime = formatLegacyDateTime();
+
+          const requestPayload = {
+            RequestID: 'dbo.p_GetGLInterface',
+            FormId: 'dbo.p_GetGLInterface',
+            RequestData: {
+              OurBranchID: branchID,
+              BankID: bankID,
+              RelevantID: productID,
+              ModuleID: '2507',
+              OperatorID: operatorID
+            },
+            RequestTime: currentDateTime,
+            AppName: 'PROJECT_KAIRO',
+            Checksum: ''
+          };
+
+          console.log('[GL Interface] Auto-loading data with payload:', requestPayload);
+          await fetchGLInterfaceData(requestPayload);
+          
+        } catch (error) {
+          console.error('[GL Interface] Auto-load error:', error);
+        }
+      }
+      
+      // Trigger auto-load after a short delay to ensure parent is ready
+      setTimeout(autoLoadGLInterface, 500);
+      
+      // ===== Account ID Search Modal =====
+      let selectedAccountRow = null;
+
+      function openAccountSearchModal() {
+        const modalElement = document.getElementById('accountLookupModal');
+        if (!modalElement) {
+          console.warn('[GL Interface] Account lookup modal not found');
+          return;
+        }
+
+        const ModalCtor = window.bootstrap?.Modal;
+        if (!ModalCtor) {
+          console.error('[GL Interface] Bootstrap Modal not available');
+          return;
+        }
+
+        const modalInstance = ModalCtor.getOrCreateInstance(modalElement);
+        modalInstance.show();
+
+        resetAccountSearchPanel();
+        
+        // Automatically perform search to show all accounts
+        setTimeout(() => {
+          performAccountSearch();
+          const idInput = document.getElementById('accountSearchId');
+          if (idInput) idInput.focus();
+        }, 100);
+      }
+
+      function closeAccountSearchModal() {
+        const modalElement = document.getElementById('accountLookupModal');
+        if (!modalElement) return;
+
+        const ModalCtor = window.bootstrap?.Modal;
+        if (ModalCtor) {
+          const modalInstance = ModalCtor.getInstance(modalElement);
+          if (modalInstance) modalInstance.hide();
+        }
+      }
+
+      function resetAccountSearchPanel() {
+        const form = document.getElementById('accountLookupForm');
+        const results = document.getElementById('accountSearchResults');
+        const loading = document.getElementById('accountSearchLoading');
+        const selectBtn = document.getElementById('accountSelectBtn');
+        
+        if (form) form.reset();
+        if (results) {
+          results.innerHTML = `<tr><td colspan="3" class="text-center text-muted py-4">No results. Click "Search" to find accounts.</td></tr>`;
+        }
+        if (loading) loading.classList.add('d-none');
+        if (selectBtn) selectBtn.disabled = true;
+        selectedAccountRow = null;
+      }
+
+      async function performAccountSearch(event) {
+        if (event) event.preventDefault();
+
+        const accountIdMode = document.getElementById('accountSearchModeId')?.value || 'Like';
+        const accountId = document.getElementById('accountSearchId')?.value?.trim() || '';
+        const accountNameMode = document.getElementById('accountSearchModeName')?.value || 'Like';
+        const accountName = document.getElementById('accountSearchName')?.value?.trim() || '';
+
+        const results = document.getElementById('accountSearchResults');
+        const loading = document.getElementById('accountSearchLoading');
+        const selectBtn = document.getElementById('accountSelectBtn');
+
+        if (loading) loading.classList.remove('d-none');
+        if (results) results.innerHTML = '';
+        if (selectBtn) selectBtn.disabled = true;
+        selectedAccountRow = null;
+
+        try {
+          const SearchService = window.SearchService;
+          if (!SearchService) {
+            throw new Error('SearchService not loaded');
+          }
+
+          // Build WHERE clause for GL accounts
+          const clauses = [];
+          const buildClause = (col, mode, val) => {
+            if (!val) return null;
+            const safe = val.replace(/'/g, "''");
+            return mode === 'Exact' ? `${col} = '${safe}'` : `${col} like '%${safe}%'`;
+          };
+          
+          const idClause = buildClause('GLID', accountIdMode, accountId);
+          const nameClause = buildClause('GLTitle', accountNameMode, accountName);
+          [idClause, nameClause].forEach(c => c && clauses.push(c));
+
+          const whereStmt = clauses.join(' AND ') || '1=1';
+
+          const payload = {
+            TableID: 'GLActiveID',
+            WhereStmt: whereStmt,
+            AdvFilterString: '',
+            PrevOrNext: '1',
+            RefID: '',
+            OperatorID: sessionStorage.getItem('OperatorID') || 'web_portal',
+            ModuleID: 1000,
+            OurBranchID: sessionStorage.getItem('OurBranchID') || ''
+          };
+
+          const service = window.ClientService || window.SearchService;
+          if (!service || (typeof service.searchClients !== 'function' && typeof service.search !== 'function')) {
+            throw new Error('Search service not available');
+          }
+          
+          const response = service.searchClients ? await service.searchClients(payload) : await service.search(payload);
+          let rows = response?.Details?.SearchResults || response?.Details || response?.SearchResults || [];
+          if (!Array.isArray(rows)) rows = rows ? [rows] : [];
+
+          if (loading) loading.classList.add('d-none');
+
+          if (!rows.length) {
+            if (results) {
+              results.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4">No accounts found matching your search criteria.</td></tr>';
+            }
+            return;
+          }
+
+          if (results) {
+            results.innerHTML = rows.map((r, idx) => {
+              const glId = r.GLID || r.glId || r.AccountID || r.accountId || '';
+              const glName = r.GLTitle || r.glTitle || r.AccountTitle || r.accountTitle || r.Description || '';
+              return `<tr data-result-index="${idx}" data-account-id="${glId}" data-account-name="${glName}" style="cursor: pointer;">
+                <td class="text-center">${idx + 1}</td>
+                <td>${glId}</td>
+                <td>${glName}</td>
+              </tr>`;
+            }).join('');
+
+            // Add click handlers for rows
+            results.querySelectorAll('tr[data-result-index]').forEach(tr => {
+              tr.addEventListener('click', () => {
+                // Remove previous selection
+                results.querySelectorAll('tr').forEach(row => row.classList.remove('table-active'));
+                
+                // Add selection to clicked row
+                tr.classList.add('table-active');
+                selectedAccountRow = {
+                  accountId: tr.getAttribute('data-account-id'),
+                  accountName: tr.getAttribute('data-account-name')
+                };
+                
+                // Enable OK button
+                if (selectBtn) selectBtn.disabled = false;
+              });
+
+              // Double-click to select and close
+              tr.addEventListener('dblclick', () => {
+                const accId = tr.getAttribute('data-account-id');
+                const accName = tr.getAttribute('data-account-name');
+                
+                const accountField = document.getElementById('accountID');
+                
+                if (accountField) accountField.value = accId;
+                
+                closeAccountSearchModal();
+              });
+            });
+          }
+        } catch (error) {
+          console.error('[GL Interface] Account search error:', error);
+          if (loading) loading.classList.add('d-none');
+          if (results) {
+            results.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-4">Error performing search. Please try again.</td></tr>';
+          }
+        }
+      }
+
+      function wireAccountSearchModal() {
+        const form = document.getElementById('accountLookupForm');
+        const submitBtn = document.getElementById('accountSearchSubmit');
+        const selectBtn = document.getElementById('accountSelectBtn');
+        const accountLookupBtn = document.querySelector('.gl-interface-header .btn-lookup');
+
+        if (form) form.addEventListener('submit', performAccountSearch);
+        if (submitBtn) submitBtn.addEventListener('click', performAccountSearch);
+        
+        if (selectBtn) {
+          selectBtn.addEventListener('click', () => {
+            if (selectedAccountRow) {
+              const accountField = document.getElementById('accountID');
+              
+              if (accountField) accountField.value = selectedAccountRow.accountId;
+              
+              closeAccountSearchModal();
+            }
+          });
+        }
+
+        if (accountLookupBtn) {
+          accountLookupBtn.addEventListener('click', function() {
+            console.log('[GL Interface] Account lookup button clicked');
+            openAccountSearchModal();
+          });
+        }
+
+        document.addEventListener('keydown', (e) => {
+          const modalElement = document.getElementById('accountLookupModal');
+          if (!modalElement) return;
+          const isVisible = modalElement.classList.contains('show');
+          if (e.key === 'Escape' && isVisible) closeAccountSearchModal();
+        });
+        
+        // F2 key on Account ID field
+        const accountIDField = document.getElementById('accountID');
+        if (accountIDField) {
+          accountIDField.addEventListener('keydown', function(e) {
+            if (e.key === 'F2') {
+              e.preventDefault();
+              openAccountSearchModal();
+            }
+          });
+        }
+      }
+
+      // Initialize account search modal
+      wireAccountSearchModal();
     });
 

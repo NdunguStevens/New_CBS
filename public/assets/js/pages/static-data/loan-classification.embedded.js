@@ -76,17 +76,130 @@
 
         setupEventListeners();
         setupSectionToggles();
-        collapseAllSubmodules(); // Auto-collapse all submodules on form entry
+        
+        // Auto-collapse sidebar and nav sections on form load (like loan-application)
+        collapseSidebarOnLoad();
+        collapseAllNavSections();
+        
         loadClassifications();
         setMode('view');
     }
 
-    // Collapse all nav-section--card on form entry
-    function collapseAllSubmodules() {
+    // ========================================================================
+    // AUTO-COLLAPSE ON FORM LOAD
+    // ========================================================================
+    
+    /**
+     * Collapse sidebar on form load
+     */
+    function collapseSidebarOnLoad() {
+        const sidebar = document.getElementById('main-sidebar');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        
+        if (sidebar) {
+            sidebar.classList.add('collapsed');
+            
+            if (sidebarToggle) {
+                sidebarToggle.setAttribute('aria-expanded', 'false');
+                const icon = sidebarToggle.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('bi-x-lg');
+                    icon.classList.add('bi-list');
+                }
+            }
+            
+            console.log('[LoanClassification] Sidebar auto-collapsed on load');
+        }
+    }
+
+    /**
+     * Collapse all nav sections on form load
+     */
+    function collapseAllNavSections() {
         const navSections = document.querySelectorAll('.nav-section--card');
+        
         navSections.forEach(section => {
             section.classList.remove('expanded');
+            
+            const navItems = section.querySelector('.nav-items--card');
+            if (navItems) {
+                navItems.classList.remove('is-visible');
+            }
+            
+            const arrow = section.querySelector('.nav-arrow--card');
+            if (arrow) {
+                arrow.setAttribute('aria-expanded', 'false');
+                const icon = arrow.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('bi-chevron-up');
+                    icon.classList.add('bi-chevron-down');
+                }
+            }
         });
+        
+        console.log('[LoanClassification] Nav sections auto-collapsed on load');
+    }
+
+    // ========================================================================
+    // AUDIT FIELD VALIDATION
+    // ========================================================================
+    
+    /**
+     * Validate that audit fields are populated before opening sub-modal
+     * @returns {boolean} True if validation passes
+     */
+    function validateAuditFields() {
+        const createdBy = elements.createdBy ? elements.createdBy.textContent.trim() : '';
+        const createdOn = elements.createdOn ? elements.createdOn.textContent.trim() : '';
+        
+        // Check if at least Created By and Created On are populated (not empty or just '-')
+        const hasCreatedBy = createdBy && createdBy !== '-' && createdBy !== '';
+        const hasCreatedOn = createdOn && createdOn !== '-' && createdOn !== '';
+        
+        console.log('[LoanClassification] Validating audit fields:', {
+            createdBy: createdBy,
+            createdOn: createdOn,
+            hasCreatedBy: hasCreatedBy,
+            hasCreatedOn: hasCreatedOn
+        });
+        
+        return hasCreatedBy && hasCreatedOn;
+    }
+
+    /**
+     * Show toast notification
+     * @param {string} message - Message to display
+     * @param {string} type - Toast type: success, warning, error, info
+     */
+    function showToast(message, type = 'info') {
+        const toastContainer = document.getElementById('toastContainer');
+        if (!toastContainer) {
+            alert(message);
+            return;
+        }
+        
+        const bgClass = {
+            'success': 'bg-success',
+            'warning': 'bg-warning',
+            'error': 'bg-danger',
+            'info': 'bg-info'
+        }[type] || 'bg-info';
+        
+        const toastHTML = `
+            <div class="toast align-items-center text-white ${bgClass} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        `;
+        
+        toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+        const toastEl = toastContainer.lastElementChild;
+        const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
+        toast.show();
+        
+        toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
     }
 
     // ========================================================================
@@ -171,42 +284,165 @@
         const sidebarToggle = document.getElementById('sidebarToggle');
         const sidebar = document.getElementById('main-sidebar');
         if (sidebarToggle && sidebar) {
-            sidebarToggle.addEventListener('click', function () {
+            sidebarToggle.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
                 sidebar.classList.toggle('collapsed');
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                
+                // Update aria-expanded
+                sidebarToggle.setAttribute('aria-expanded', !isCollapsed);
+                
+                // Update toggle icon
+                const icon = sidebarToggle.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('bi-list', 'bi-x-lg');
+                    icon.classList.add(isCollapsed ? 'bi-list' : 'bi-x-lg');
+                }
+                
+                console.log('[LoanClassification] Sidebar toggled:', isCollapsed ? 'collapsed' : 'expanded');
             });
         }
 
-        // Sidebar navigation
+        // Sidebar navigation - validate audit fields before opening sub-modal
         const sidebarItems = document.querySelectorAll('.sidebar-item--enhanced');
         sidebarItems.forEach(item => {
-            item.addEventListener('click', function () {
+            item.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                // Check if this item opens the detail modal
+                const targetModalId = this.getAttribute('data-modal-target');
+                
+                if (targetModalId === 'detailModal') {
+                    // Validate that audit fields are populated
+                    if (!validateAuditFields()) {
+                        showToast('Please ensure a classification record is loaded with audit data (Created By, Modified By, etc.) before accessing Loan Class Detail.', 'warning');
+                        return; // Stop here - don't open modal
+                    }
+                    
+                    // Validation passed - open modal programmatically
+                    const modal = document.getElementById(targetModalId);
+                    if (modal) {
+                        // Pass ClassID to the iframe
+                        const iframe = modal.querySelector('iframe');
+                        if (iframe) {
+                            const classId = elements.classId ? elements.classId.value : '';
+                            // Update iframe src with ClassID parameter or use postMessage
+                            iframe.contentWindow.postMessage({
+                                type: 'setClassId',
+                                classId: classId
+                            }, '*');
+                            console.log('[LoanClassification] Sent ClassID to detail modal:', classId);
+                        }
+                        
+                        const bsModal = new bootstrap.Modal(modal);
+                        bsModal.show();
+                        console.log('[LoanClassification] Detail modal opened after validation');
+                    }
+                }
+                
                 sidebarItems.forEach(i => i.classList.remove('active'));
                 this.classList.add('active');
+                console.log('[LoanClassification] Sidebar item clicked:', this.dataset.section || targetModalId);
             });
         });
 
-        // Nav section toggle
+        // Nav section toggle (Data Entry expand/collapse)
         const navHeaders = document.querySelectorAll('.nav-header--card');
         navHeaders.forEach(header => {
-            header.addEventListener('click', function () {
+            header.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                
                 const section = this.closest('.nav-section--card');
                 if (section) {
                     section.classList.toggle('expanded');
+                    const isExpanded = section.classList.contains('expanded');
+                    
+                    // Toggle nav items visibility
+                    const items = section.querySelector('.nav-items--card');
+                    if (items) {
+                        items.classList.toggle('is-visible', isExpanded);
+                    }
+                    
+                    // Update arrow icon
+                    const arrow = header.querySelector('.nav-arrow--card');
+                    if (arrow) {
+                        arrow.setAttribute('aria-expanded', isExpanded);
+                        const icon = arrow.querySelector('i');
+                        if (icon) {
+                            icon.classList.remove('bi-chevron-down', 'bi-chevron-up');
+                            icon.classList.add(isExpanded ? 'bi-chevron-up' : 'bi-chevron-down');
+                        }
+                    }
+                    
+                    console.log('[LoanClassification] Nav section toggled:', isExpanded ? 'expanded' : 'collapsed');
                 }
             });
+        });
+        
+        // Handle message events from sub-modal iframes
+        window.addEventListener('message', function(event) {
+            if (!event.data || typeof event.data !== 'object') return;
+            
+            const { type, modalId, maximize } = event.data;
+            
+            switch (type) {
+                case 'submoduleClosed':
+                    const modalToClose = document.getElementById(modalId);
+                    if (modalToClose) {
+                        const bsModal = bootstrap.Modal.getInstance(modalToClose);
+                        if (bsModal) {
+                            bsModal.hide();
+                        }
+                    }
+                    break;
+                    
+                case 'toggleSidebarForMaximize':
+                    if (sidebar) {
+                        if (maximize) {
+                            sidebar.classList.add('collapsed');
+                        }
+                    }
+                    break;
+                    
+                case 'submoduleOpened':
+                    console.log('[LoanClassification] Sub-module opened:', modalId);
+                    break;
+            }
         });
     }
 
     // ========================================================================
-    // SECTION TOGGLES
+    // SECTION TOGGLES (Form sections like Classification Details, Behind the Scene)
     // ========================================================================
     function setupSectionToggles() {
-        const sectionHeaders = document.querySelectorAll('.section-header');
+        const sectionHeaders = document.querySelectorAll('[data-section-toggle]');
         sectionHeaders.forEach(header => {
-            header.addEventListener('click', function () {
+            header.addEventListener('click', function (e) {
+                e.preventDefault();
+                
                 const section = this.closest('.form-section');
                 if (section) {
                     section.classList.toggle('collapsed');
+                    const isCollapsed = section.classList.contains('collapsed');
+                    
+                    // Update toggle button icon
+                    const toggleBtn = this.querySelector('.section-toggle-btn');
+                    const icon = this.querySelector('.section-toggle-btn i');
+                    
+                    if (toggleBtn) {
+                        toggleBtn.setAttribute('aria-expanded', !isCollapsed);
+                    }
+                    
+                    if (icon) {
+                        icon.classList.remove('bi-chevron-up', 'bi-chevron-down');
+                        icon.classList.add(isCollapsed ? 'bi-chevron-down' : 'bi-chevron-up');
+                    }
+                    
+                    console.log('[LoanClassification] Form section toggled:', section.dataset.section, isCollapsed ? 'collapsed' : 'expanded');
                 }
             });
         });

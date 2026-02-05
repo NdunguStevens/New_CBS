@@ -28,7 +28,8 @@ const START_MENU_REGISTRY = {
       { label: "Client Maintenance", icon: "fas fa-address-card", modalId: "clientModal" },
       { label: "Client Approval", icon: "fas fa-user-check", modalId: "clientApprovalModal" },
       { label: "Customer Query", icon: "fas fa-magnifying-glass", modalId: "customerQueryModal" },
-      { label: "Client Deduplication", icon: "fas fa-clone", modalId: "clientDeduplicationModal" }
+      { label: "Client Deduplication", icon: "fas fa-clone", modalId: "clientDeduplicationModal" },
+      { label: "Client 360 View", icon: "fas fa-eye", modalId: "client360ViewModal" }
     ]
   },
   account: {

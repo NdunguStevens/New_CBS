@@ -3,7 +3,66 @@
  * Handles center and group search, client selection, and group transfer operations
  */
 
+// ───────────────────────────────────────────────────────────────────────────
+// Toast Helpers (aligned with Center Maintenance system)
+// ───────────────────────────────────────────────────────────────────────────
+
+function ccgEnsureToastContainer() {
+  let el = document.querySelector('[data-kairo-toast-container]');
+  if (!el) {
+    el = document.getElementById('toastContainer');
+  }
+  if (el) return el;
+
+  el = document.createElement('div');
+  el.className = 'kairo-toast-container';
+  el.setAttribute('data-kairo-toast-container', '');
+  el.setAttribute('aria-live', 'polite');
+  el.setAttribute('aria-relevant', 'additions');
+  document.body.appendChild(el);
+  return el;
+}
+
+function ccgShowToast(message, { title = 'Validation', variant = 'danger', timeoutMs = 9000 } = {}) {
+  const container = ccgEnsureToastContainer();
+
+  const toast = document.createElement('div');
+  toast.className = `kairo-toast kairo-toast--${variant}`;
+  toast.setAttribute('role', 'alert');
+  toast.setAttribute('aria-atomic', 'true');
+
+  const body = document.createElement('div');
+  body.className = 'kairo-toast__body';
+  body.textContent = String(message || '');
+
+  toast.appendChild(body);
+  container.appendChild(toast);
+
+  const remove = () => {
+    try {
+      toast.classList.remove('is-show');
+      setTimeout(() => toast.remove(), 160);
+    } catch {
+      // ignore
+    }
+  };
+
+  setTimeout(() => toast.classList.add('is-show'), 0);
+  if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+}
+
+function ccgShowSystemToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+  const container = ccgEnsureToastContainer();
+  const existingToasts = container.querySelectorAll('.kairo-toast');
+  existingToasts.forEach(t => t.remove());
+
+  ccgShowToast(message, { title, variant, timeoutMs });
+}
+
+// ───────────────────────────────────────────────────────────────────────────
 // State management
+// ───────────────────────────────────────────────────────────────────────────
+
 let currentCenter = null;
 let currentGroup = null;
 let selectedClients = [];
@@ -42,9 +101,7 @@ async function initializeServices() {
             await window.ServiceLoader.loadScript('../../../assets/js/services/shared/lookupService.js');
             await window.ServiceLoader.loadScript('../../../assets/js/services/microfinance/groupService.js');
             await window.ServiceLoader.loadScript('../../common/confirmationDialog/confirmation-dialog.js');
-            console.log('[Change Center/Group] Services loaded successfully');
         } catch (error) {
-            console.error('[Change Center/Group] Error loading services:', error);
             showStatus('Failed to load required services', 'error');
         }
     }
@@ -146,14 +203,11 @@ function handleActionClick(event) {
  * Open Center Search Dialog
  */
 function openCenterSearch() {
-    console.log('[Change Center/Group] Opening center search dialog');
-
     const modal = document.getElementById('centerSearchModal');
     const iframe = document.getElementById('centerSearchFrame');
     const modalTitle = document.getElementById('centerSearchModalLabel');
 
     if (!modal || !iframe || !modalTitle) {
-        console.error('[Change Center/Group] Center search modal elements not found');
         return;
     }
 
@@ -162,8 +216,6 @@ function openCenterSearch() {
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
-
-    console.log('[Change Center/Group] Center search dialog opened');
 }
 
 /**
@@ -177,14 +229,11 @@ function openGroupSearch() {
         return;
     }
 
-    console.log('[Change Center/Group] Opening subgroup search dialog');
-
     const modal = document.getElementById('groupSearchModal');
     const iframe = document.getElementById('groupSearchFrame');
     const modalTitle = document.getElementById('groupSearchModalLabel');
 
     if (!modal || !iframe || !modalTitle) {
-        console.error('[Change Center/Group] Group search modal elements not found');
         return;
     }
 
@@ -193,16 +242,12 @@ function openGroupSearch() {
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
-
-    console.log('[Change Center/Group] SubGroup search dialog opened');
 }
 
 /**
  * Open New Center Search Dialog (for transfer destination)
  */
 function openNewCenterSearch() {
-    console.log('[Change Center/Group] Opening new center search dialog');
-
     // Set the flag to indicate we're selecting for the new group section
     isNextStepActive = true;
 
@@ -211,7 +256,6 @@ function openNewCenterSearch() {
     const modalTitle = document.getElementById('centerSearchModalLabel');
 
     if (!modal || !iframe || !modalTitle) {
-        console.error('[Change Center/Group] Center search modal elements not found');
         return;
     }
 
@@ -220,8 +264,6 @@ function openNewCenterSearch() {
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
-
-    console.log('[Change Center/Group] New center search dialog opened');
 }
 
 /**
@@ -235,8 +277,6 @@ function openNewGroupSearch() {
         return;
     }
 
-    console.log('[Change Center/Group] Opening new subgroup search dialog');
-
     // Set the flag to indicate we're selecting for the new group section
     isNextStepActive = true;
 
@@ -245,7 +285,6 @@ function openNewGroupSearch() {
     const modalTitle = document.getElementById('groupSearchModalLabel');
 
     if (!modal || !iframe || !modalTitle) {
-        console.error('[Change Center/Group] Group search modal elements not found');
         return;
     }
 
@@ -254,8 +293,6 @@ function openNewGroupSearch() {
 
     const bsModal = new bootstrap.Modal(modal);
     bsModal.show();
-
-    console.log('[Change Center/Group] New SubGroup search dialog opened');
 }
 
 /**
@@ -267,7 +304,6 @@ function handleSearchMessage(event) {
     switch (type) {
         case 'GROUP_SELECTED':
             // Center/Group selected from group-search dialog
-            console.log('[Change Center/Group] Center selected:', event.data);
             
             // Check if this is for the new group section or original section
             if (isNextStepActive) {
@@ -314,7 +350,6 @@ function handleSearchMessage(event) {
 
         case 'SUBGROUP_SELECTED':
             // SubGroup selected from subgroup-search dialog
-            console.log('[Change Center/Group] SubGroup selected:', event.data);
             
             if (isNextStepActive) {
                 // Populate new group fields
@@ -407,7 +442,6 @@ async function handleView() {
         };
 
         const result = await window.LookupService.getSearchResult(payload);
-        console.log('[Change Center/Group] View Result:', result);
 
         if (result.success && result.data) {
             const groups = Array.isArray(result.data) ? result.data : (result.Details || []);
@@ -433,7 +467,6 @@ async function handleView() {
             showStatus('Center not found', 'error');
         }
     } catch (error) {
-        console.error('[Change Center/Group] Error loading center:', error);
         showStatus('Error loading center details', 'error');
     }
 }
@@ -472,10 +505,7 @@ async function loadGroupMembers() {
             ModuleID: 5067
         };
 
-        console.log('[Change Center/Group] Loading members with:', requestData);
-
         const result = await window.GroupService.getGroupMemberList(requestData);
-        console.log('[Change Center/Group] Members Result:', result);
 
         if (result.success && result.data) {
             // Extract members from response - Details01 contains the member list
@@ -504,7 +534,6 @@ async function loadGroupMembers() {
         updateActionButtons();
 
     } catch (error) {
-        console.error('[Change Center/Group] Error loading group members:', error);
         tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Error loading members</td></tr>';
         showStatus('Error loading group members: ' + (error.message || 'Unknown error'), 'error');
     }
@@ -783,11 +812,8 @@ async function handleChange() {
                 NewRecord: 1  // Indicates a new group assignment
             };
 
-            console.log('[Change Center/Group] Transferring client:', clientId, requestData);
-
             try {
                 const result = await window.GroupService.changeMemberGroupID(requestData);
-                console.log('[Change Center/Group] Transfer result for', clientId, ':', result);
 
                 if (result.success) {
                     successCount++;
@@ -796,7 +822,6 @@ async function handleChange() {
                     errors.push(`${clientId}: ${result.message || 'Failed'}`);
                 }
             } catch (clientError) {
-                console.error('[Change Center/Group] Error transferring client:', clientId, clientError);
                 errorCount++;
                 errors.push(`${clientId}: ${clientError.message || 'Error'}`);
             }
@@ -812,14 +837,11 @@ async function handleChange() {
             }, 2000);
         } else if (successCount > 0) {
             showStatus(`Transferred ${successCount} client(s), ${errorCount} failed`, 'warning');
-            console.warn('[Change Center/Group] Transfer errors:', errors);
         } else {
             showStatus(`Failed to transfer clients: ${errors[0] || 'Unknown error'}`, 'error');
-            console.error('[Change Center/Group] All transfers failed:', errors);
         }
 
     } catch (error) {
-        console.error('[Change Center/Group] Error during change:', error);
         showStatus('Error processing center/group change: ' + (error.message || 'Unknown error'), 'error');
     }
 }
@@ -865,36 +887,13 @@ function handleCancel() {
 }
 
 /**
- * Show status message
+ * Show status message using toast system
  */
 function showStatus(message, type = 'info') {
-    const statusEl = document.getElementById('statusMessage');
-    const textEl = statusEl.querySelector('.status-text');
-    const iconEl = statusEl.querySelector('i');
+    let variant = 'info';
+    if (type === 'success') variant = 'success';
+    else if (type === 'error') variant = 'danger';
+    else if (type === 'warning') variant = 'warning';
 
-    textEl.textContent = message;
-    
-    // Reset classes
-    statusEl.classList.remove('hidden', 'success', 'error', 'warning', 'info');
-    statusEl.classList.add(type);
-
-    // Update icon
-    switch (type) {
-        case 'success':
-            iconEl.className = 'bi bi-check-circle';
-            break;
-        case 'error':
-            iconEl.className = 'bi bi-exclamation-circle';
-            break;
-        case 'warning':
-            iconEl.className = 'bi bi-exclamation-triangle';
-            break;
-        default:
-            iconEl.className = 'bi bi-info-circle';
-    }
-
-    // Auto-hide after 4 seconds
-    setTimeout(() => {
-        statusEl.classList.add('hidden');
-    }, 4000);
+    ccgShowSystemToast(message, { title: 'Notice', variant });
 }
