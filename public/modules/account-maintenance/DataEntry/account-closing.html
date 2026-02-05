@@ -24,178 +24,301 @@
 
     <main class="main-container main-container--with-panel">
       <div class="form-content" role="region">
-        <div class="de-tabs" role="tablist">
-          <button class="de-tab is-active am-btn am-btn-secondary" type="button" role="tab" data-tab="close">Close Details</button>
-          <button class="de-tab am-btn am-btn-secondary" type="button" role="tab" data-tab="txn">Transaction Details</button>
+        <!-- Bootstrap 5 Nav Tabs -->
+        <ul class="nav nav-tabs mb-3" id="closingTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="close-tab" data-bs-toggle="tab" data-bs-target="#close-pane" type="button" role="tab" aria-controls="close-pane" aria-selected="true">
+              Close Details
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="transaction-tab" data-bs-toggle="tab" data-bs-target="#transaction-pane" type="button" role="tab" aria-controls="transaction-pane" aria-selected="false">
+              Transaction Details
+            </button>
+          </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="closingTabsContent">
+          <!-- Close Details Tab -->
+          <div class="tab-pane fade show active" id="close-pane" role="tabpanel" aria-labelledby="close-tab">
+            <div class="form-section">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-file-earmark-text"></i>Cheque Details</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Cheque Details" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+                <div class="row g-3 mb-3">
+                  <div class="col-12">
+                    <label class="label-blue" for="reason">Reason</label>
+                    <select id="reason" name="reason" class="form-select">
+                      <option value="">Select Reason</option>
+                    </select>
+                  </div>
+                  <div class="col-12">
+                    <label class="label-blue" for="remarks">Remarks</label>
+                    <input id="remarks" name="remarks" type="text" class="form-control" />
+                  </div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-md-3">
+                    <label class="label-blue" for="balance">Balance</label>
+                    <input id="balance" name="balance" type="text" class="form-control" readonly />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="penalInterestReceivable">Penal Interest Receivable</label>
+                    <input id="penalInterestReceivable" name="penalInterestReceivable" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="creditInterestPayable">Credit Interest Payable</label>
+                    <input id="creditInterestPayable" name="creditInterestPayable" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="taxAmount">Tax Amount</label>
+                    <input id="taxAmount" name="taxAmount" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="debitInterestReceivable">Debit Interest Receivable</label>
+                    <input id="debitInterestReceivable" name="debitInterestReceivable" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="closingCharges">Closing Charges</label>
+                    <input id="closingCharges" name="closingCharges" type="text" class="form-control" />
+                  </div>
+                  <div class="col-12">
+                    <label class="label-blue" for="netPayable">Net Payable</label>
+                    <input id="netPayable" name="netPayable" type="text" class="form-control" readonly />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Transaction Details Tab -->
+          <div class="tab-pane fade" id="transaction-pane" role="tabpanel" aria-labelledby="transaction-tab">
+            <div class="form-section">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-receipt"></i>Transaction Information</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Transaction Information" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+                <div class="row g-3 mb-3">
+                  <div class="col-md-3">
+                    <label class="label-blue" for="transactionType">Transaction Type</label>
+                    <select id="transactionType" name="transactionType" class="form-select">
+                      <option value="">Select Transaction Type</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="unpostedAmount">Unposted Amount</label>
+                    <input id="unpostedAmount" name="unpostedAmount" type="text" class="form-control" readonly />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="till">Till</label>
+                    <select id="till" name="till" class="form-select">
+                      <option value="">Select Till</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="balanceAmount">Balance Amount</label>
+                    <input id="balanceAmount" name="balanceAmount" type="text" class="form-control" readonly />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="typeOfService">Type Of Service</label>
+                    <select id="typeOfService" name="typeOfService" class="form-select">
+                      <option value="">Select Service Type</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="referenceNo">Reference No</label>
+                    <input id="referenceNo" name="referenceNo" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="accountType">Account Type</label>
+                    <select id="accountType" name="accountType" class="form-select">
+                      <option value="">Select Account Type</option>
+                    </select>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="currencyId">Currency ID</label>
+                    <input id="currencyId" name="currencyId" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="txnAccountId">Account ID</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input id="txnAccountId" name="txnAccountId" type="text" class="kairo-control__id" placeholder="Account ID" />
+                      <input id="txnAccountName" name="txnAccountName" type="text" class="kairo-control__name" placeholder="Account Name" readonly />
+                      <button class="btn-lookup kairo-control__lookup" type="button" data-lookup="txnAccountId" aria-label="Search Account"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="productId">Product ID</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input id="productId" name="productId" type="text" class="kairo-control__id" placeholder="Product ID" />
+                      <input id="productName" name="productName" type="text" class="kairo-control__name" placeholder="Product Name" readonly />
+                      <button class="btn-lookup kairo-control__lookup" type="button" data-lookup="productId" aria-label="Search Product"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="chequeId">Cheque ID</label>
+                    <input id="chequeId" name="chequeId" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="exchangeRate">Exchange Rate</label>
+                    <input id="exchangeRate" name="exchangeRate" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="payableAt">Payable At</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input id="payableAt" name="payableAt" type="text" class="kairo-control__id" placeholder="Payable At" />
+                      <button class="btn-lookup kairo-control__lookup" type="button" data-lookup="payableAt" aria-label="Search Payable At"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="forexGainLoss">Forex Gain/Loss</label>
+                    <input id="forexGainLoss" name="forexGainLoss" type="text" class="form-control" readonly />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="beneficiaryName">Beneficiary Name</label>
+                    <input id="beneficiaryName" name="beneficiaryName" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="transactionId">Transaction ID</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input id="transactionId" name="transactionId" type="text" class="kairo-control__id" placeholder="Transaction ID" />
+                      <button class="btn-lookup kairo-control__lookup" type="button" data-lookup="transactionId" aria-label="Search Transaction"><i class="bi bi-search"></i></button>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="transactionAmount">Transaction Amount</label>
+                    <input id="transactionAmount" name="transactionAmount" type="text" class="form-control" />
+                  </div>
+                  <div class="col-md-3">
+                    <label class="label-blue" for="localAmount">Local Amount</label>
+                    <input id="localAmount" name="localAmount" type="text" class="form-control" readonly />
+                  </div>
+                  <div class="col-12">
+                    <label class="label-blue" for="narration">Narration</label>
+                    <input id="narration" name="narration" type="text" class="form-control" />
+                  </div>
+                </div>
+
+                <!-- Transaction Action Buttons -->
+                <div class="btn-group mb-3" role="group">
+                  <button class="btn btn-outline-primary" type="button" data-action="txnNew"><i class="bi bi-plus-circle"></i> New</button>
+                  <button class="btn btn-outline-secondary" type="button" data-action="txnAlter"><i class="bi bi-pencil"></i> Alter</button>
+                  <button class="btn btn-outline-danger" type="button" data-action="txnRemove"><i class="bi bi-trash"></i> Remove</button>
+                  <button class="btn btn-outline-info" type="button" data-action="txnUpdate"><i class="bi bi-arrow-repeat"></i> Update</button>
+                  <button class="btn btn-outline-secondary" type="button" data-action="txnClear"><i class="bi bi-eraser"></i> Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transaction Details Grid -->
+            <div class="form-section">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-table"></i>Transaction Details</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Transaction Details" aria-expanded="true">
+                  <i class="bi bi-chevron-up"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+                <div class="table-responsive">
+                  <table class="table table-hover table-sm" id="transactionGrid">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Type</th>
+                        <th>Account</th>
+                        <th>Amount</th>
+                        <th>Narration</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="text-center text-muted">
+                        <td colspan="4">No records to display.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="de-tab-panel" data-panel="close">
-          <div class="form-section am-section">
-            <div class="section-header"><span class="section-header__title">Cheque Details</span></div>
-            <div class="section-content">
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <label class="label-blue am-label" for="reason">Reason</label>
-                  <select id="reason" name="reason" class="bs-select form-control am-select"><option></option></select>
-                </div>
-                <div class="col-6">
-                  <label class="label-blue am-label" for="remarks">Remarks</label>
-                  <input id="remarks" name="remarks" type="text" class="bs-input-text form-control am-input" />
-                </div>
-              </div>
-            </div>
+        <!-- Behind The Scene Section -->
+        <div class="form-section mt-4">
+          <div class="section-header" data-section-toggle>
+            <span class="section-header__title"><i class="bi bi-gear"></i>Behind The Scene</span>
+            <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="false">
+              <i class="bi bi-chevron-down"></i>
+            </button>
           </div>
-
-          <div class="form-section am-section">
-            <div class="section-header"><span class="section-header__title">Amount Details</span></div>
-            <div class="section-content">
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <label class="de-label am-label" for="penalInterestReceivable">Penal Interest Receivable</label>
-                  <input id="penalInterestReceivable" type="text" class="bs-input-text form-control am-input" />
-                </div>
-                <div class="col-6">
-                  <label class="de-label am-label" for="creditInterestPayable">Credit Interest Payable</label>
-                  <input id="creditInterestPayable" type="text" class="bs-input-text form-control am-input" />
-                </div>
+          <div class="section-content" data-section-content>
+            <div class="audit-section audit-section--summary">
+              <div class="audit-cell">
+                <span class="audit-label">Created By</span>
+                <span class="audit-value" id="MakerID">-</span>
               </div>
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <label class="de-label am-label" for="taxAmount">Tax Amount</label>
-                  <input id="taxAmount" type="text" class="bs-input-text form-control am-input" />
-                </div>
-                <div class="col-6">
-                  <label class="de-label am-label" for="debitInterestReceivable">Debit Interest Receivable</label>
-                  <input id="debitInterestReceivable" type="text" class="bs-input-text form-control am-input" />
-                </div>
+              <div class="audit-cell">
+                <span class="audit-label">Created On</span>
+                <span class="audit-value" id="MakerDT">-</span>
               </div>
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <label class="de-label am-label" for="closingCharges">Closing Charges</label>
-                  <input id="closingCharges" type="text" class="bs-input-text form-control am-input" />
-                </div>
-                <div class="col-6">
-                  <label class="de-label am-label" for="netPayable">Net Payable</label>
-                  <input id="netPayable" name="netPayable" type="text" class="bs-input-text form-control de-input--highlight am-input" readonly />
-                </div>
+              <div class="audit-cell">
+                <span class="audit-label">Checked By</span>
+                <span class="audit-value" id="CheckerID">-</span>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="de-tab-panel" data-panel="txn" hidden>
-          <div class="form-section am-section">
-            <div class="section-header"><span class="section-header__title">Transaction Information</span></div>
-            <div class="section-content">
-              <div class="row g-2 mb-2">
-                <div class="col-6">
-                  <label class="label-blue am-label" for="transactionType">Transaction Type</label>
-                  <select id="transactionType" name="transactionType" class="bs-select form-control am-select"><option></option></select>
-                </div>
-                <div class="col-6"><label class="de-label am-label" for="unpostedAmount">Unposted Amount</label><input id="unpostedAmount" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6"><label class="de-label am-label" for="till">Till</label><select id="till" name="till" class="bs-select form-control am-select"><option></option></select></div>
-                <div class="col-6"><label class="de-label am-label" for="balanceAmount">Balance Amount</label><input id="balanceAmount" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6"><label class="de-label am-label" for="typeOfService">Type Of Service</label><select id="typeOfService" name="typeOfService" class="bs-select form-control am-select"><option></option></select></div>
-                <div class="col-6"><label class="de-label am-label" for="referenceNo">Reference No</label><input id="referenceNo" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6"><label class="de-label am-label" for="accountType">Account Type</label><select id="accountType" name="accountType" class="bs-select form-control am-select"><option></option></select></div>
-                <div class="col-6"><label class="de-label am-label" for="currencyId">Currency ID</label><input id="currencyId" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6">
-                  <label class="de-label am-label" for="txnAccountId">Account ID</label>
-                  <div class="d-flex gap-1">
-                    <input id="txnAccountId" type="text" class="bs-input-text form-control am-input" />
-                    <input id="txnAccountName" type="text" class="bs-input-text form-control am-input" readonly />
-                    <button class="btn-lookup am-btn am-btn-secondary" type="button" data-lookup="txnAccountId"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-6">
-                  <label class="de-label am-label" for="productId">Product ID</label>
-                  <div class="d-flex gap-1">
-                    <input id="productId" type="text" class="bs-input-text form-control am-input" />
-                    <input id="productName" type="text" class="bs-input-text form-control am-input" readonly />
-                  </div>
-                </div>
-                <div class="col-6"><label class="de-label am-label" for="chequeId">Cheque ID</label><input id="chequeId" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6"><label class="label-blue am-label" for="exchangeRate">Exchange Rate</label><input id="exchangeRate" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6">
-                  <label class="de-label am-label" for="payableAt">Payable At</label>
-                  <div class="d-flex gap-1">
-                    <input id="payableAt" type="text" class="bs-input-text form-control am-input" />
-                    <button class="btn-lookup am-btn am-btn-secondary" type="button" data-lookup="payableAt"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-6"><label class="de-label am-label" for="forexGainLoss">Forex Gain/Loss</label><input id="forexGainLoss" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6"><label class="de-label am-label" for="beneficiaryName">Beneficiary Name</label><input id="beneficiaryName" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6">
-                  <label class="label-blue am-label" for="transactionId">Transaction ID</label>
-                  <div class="d-flex gap-1">
-                    <input id="transactionId" type="text" class="bs-input-text form-control am-input" />
-                    <button class="btn-lookup am-btn am-btn-secondary" type="button" data-lookup="transactionId"><i class="bi bi-search"></i></button>
-                  </div>
-                </div>
-                <div class="col-6"><label class="label-blue am-label" for="narration">Narration</label><input id="narration" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6"><label class="label-blue am-label" for="transactionAmount">Transaction Amount</label><input id="transactionAmount" type="text" class="bs-input-text form-control am-input" /></div>
-                <div class="col-6"><label class="de-label am-label" for="localAmount">Local Amount</label><input id="localAmount" type="text" class="bs-input-text form-control am-input" /></div>
+              <div class="audit-cell">
+                <span class="audit-label">Checked On</span>
+                <span class="audit-value" id="CheckerDT">-</span>
               </div>
-              <div class="de-toolbar">
-                <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="txnNew"><i class="bi bi-plus-circle"></i>New</button>
-                <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="txnAlter"><i class="bi bi-pencil"></i>Alter</button>
-                <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="txnRemove"><i class="bi bi-trash"></i>Remove</button>
-                <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="txnUpdate"><i class="bi bi-arrow-repeat"></i>Update</button>
-                <button class="de-toolbar-btn am-btn am-btn-secondary" type="button" data-action="txnClear"><i class="bi bi-eraser"></i>Clear</button>
+              <div class="audit-cell">
+                <span class="audit-label">Modified By</span>
+                <span class="audit-value" id="ModifierID">-</span>
               </div>
-            </div>
-          </div>
-
-          <div class="form-section form-section form-section--grid am-section">
-            <div class="section-header"><span class="section-header__title">Transaction Details</span></div>
-            <div class="section-content section-content section-content--grid">
-              <div class="table table-sm table-hover-wrap">
-                <table class="table table-sm table-hover" id="transactionGrid">
-                  <thead><tr><th>Type</th><th>Account</th><th>Amount</th><th>Narration</th></tr></thead>
-                  <tbody><tr class="table table-sm table-hover__empty"><td colspan="4">No records to display.</td></tr></tbody>
-                </table>
+              <div class="audit-cell">
+                <span class="audit-label">Modified On</span>
+                <span class="audit-value" id="ModifierDT">-</span>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-section form-section form-section--bts am-section" id="btsSection">
-          <div class="section-header section-header section-header--bts" id="btsHeader" role="button">
-            <span class="section-header__title"><i class="bi bi-gear"></i> BEHIND THE SCENE</span>
-            <button type="button" class="de-bts-toggle am-btn am-btn-secondary"><i class="bi bi-chevron-up"></i></button>
-          </div>
-          <div class="section-content section-content section-content--bts" id="btsBody">
-            <div class="de-audit-grid">
-              <div class="de-audit-cell"><span class="de-audit-label">Created By</span><span class="de-audit-value" id="MakerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Created On</span><span class="de-audit-value" id="MakerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked By</span><span class="de-audit-value" id="CheckerID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Checked On</span><span class="de-audit-value" id="CheckerDT">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified By</span><span class="de-audit-value" id="ModifierID">-</span></div>
-              <div class="de-audit-cell"><span class="de-audit-label">Modified On</span><span class="de-audit-value" id="ModifierDT">-</span></div>
             </div>
           </div>
         </div>
       </div>
 
-      <aside class="action-panel">
-        <div class="d-flex flex-column gap-2 mt-auto">
-          <button class="btn-action am-btn am-btn-secondary" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
-          <button class="btn-action am-btn am-btn-primary" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
-          <button class="btn-action am-btn am-btn-secondary" type="button" data-action="edit"><i class="bi bi-pencil-square"></i><span>Edit</span></button>
-          <button class="btn-action am-btn am-btn-primary" type="button" data-action="save"><i class="bi bi-check-lg"></i><span>Save</span></button>
-          <button class="btn-action am-btn am-btn-secondary" type="button" data-action="delete"><i class="bi bi-trash3"></i><span>Delete</span></button>
-          <button class="btn-action btn-cancel am-btn am-btn-secondary" type="button" data-action="cancel"><i class="bi bi-x-lg"></i><span>Cancel</span></button>
-          <button class="btn-action am-btn am-btn-secondary" type="button" data-action="close" title="Close">
-            <i class="bi bi-box-arrow-right"></i><span>Close</span>
+      <!-- Action Panel -->
+      <aside class="action-panel" aria-label="Form actions">
+        <div class="action-buttons">
+          <button class="btn-action" type="button" data-action="add" title="Add">
+            <i class="bi bi-plus-circle"></i>Add
+          </button>
+          <button class="btn-action" type="button" data-action="save" title="Save">
+            <i class="bi bi-check-lg"></i>Save
+          </button>
+          <button class="btn-action btn-cancel" type="button" data-action="cancel" title="Cancel">
+            <i class="bi bi-x-lg"></i>Cancel
           </button>
         </div>
       </aside>
     </main>
 
-    <div class="de-message-bar am-message-panel" role="alert"><i class="bi bi-info-circle"></i><span></span></div>
-    <footer class="de-status-bar" role="status">Ready</footer>
-    <div class="de-loading-overlay" id="loadingOverlay" hidden><div class="de-loading-spinner"><i class="bi bi-arrow-repeat"></i><span>Loading...</span></div></div>
+    <div class="am-message-panel" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span></span>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay" hidden>
+      <div class="loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading account closing...</span>
+      </div>
+    </div>
   </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="../../../assets/js/config.js"></script>
   <script src="../../../assets/js/environment.js"></script>
   <script src="../../../assets/js/services/shared/coreApi.js"></script>

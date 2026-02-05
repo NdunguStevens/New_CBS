@@ -220,7 +220,13 @@
         console.log("[ProductMaintenanceLoan] Request data:", requestData);
         console.log("[ProductMaintenanceLoan] Calling ProductLoanService.getProductLoan...");
 
-        const result = await ProductLoanService.getProductLoan(requestData);
+        let result;
+        try {
+          result = await ProductLoanService.getProductLoan(requestData);
+        } catch (fetchError) {
+          console.error("[ProductMaintenanceLoan] Network error:", fetchError);
+          throw new Error(`Network error: Unable to connect to the server. Please ensure the API server is running at ${window.Environment?.baseUrlProduct || 'the configured URL'}.`);
+        }
 
         console.log("[ProductMaintenanceLoan] Full API Response:", result);
         console.log("[ProductMaintenanceLoan] Response type:", typeof result);

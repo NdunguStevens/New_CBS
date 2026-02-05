@@ -30,24 +30,31 @@
 
               <div class="section-content" data-section-content>
                 <div class="form-row">
-  <label class="label-blue" for="CodeID">Code ID</label>
+  <label class="label-blue" for="CodeID">ID</label>
   <div class="kairo-user-control" data-kairo-lookup-control>
     <input type="text" class="kairo-user-control__id" id="CodeID" name="CodeID" aria-label="Code ID" data-always-enabled />
-    <input type="text" class="kairo-user-control__name" id="CodeName" name="CodeName" aria-label="Code Name" placeholder="Code Name" readonly style="background-color: #f8f9fa;" />
+    <input type="text" class="kairo-user-control__name" id="CodeName" name="CodeName" aria-label="Code Name" placeholder="Code Name" readonly />
     <button type="button" class="btn-lookup kairo-user-control__lookup" aria-label="Search Code" data-always-enabled>
       <i class="bi bi-search"></i>
     </button>
   </div>
 </div>
-                <div class="form-row two-col">
-                  <div class="col">
-                    <label class="label-blue" for="SubCode">Sub Code</label>
-                    <input type="text" class="bs-input-text" id="SubCode" name="SubCode" />
-                  </div>
-                  <div class="col">
-                    <label class="label-blue" for="Description">Description</label>
-                    <input type="text" class="bs-input-text" id="Description" name="Description" />
-                  </div>
+                <div class="form-row">
+                  <label class="label-blue" for="SubCode">Sub Code</label>
+                  <input type="text" class="bs-input-text" id="SubCode" name="SubCode" />
+                </div>
+                <div class="form-row">
+                  <label class="label-blue" for="Description">Description</label>
+                  <input type="text" class="bs-input-text" id="Description" name="Description" />
+                </div>
+
+                <!-- Inline Action Buttons - styled like officer-maintenance -->
+                <div class="d-flex gap-2 justify-content-center mb-3 mt-3">
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-buc-action="new">New</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-buc-action="alter">Alter</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-buc-action="remove">Remove</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-buc-action="update">Update</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" data-buc-action="clear">Clear</button>
                 </div>
               </div>
             </div>
@@ -55,19 +62,19 @@
             <!-- Sub Code Details Section -->
             <div class="form-section" data-section="sub-code-details">
               <div class="section-header" data-section-toggle>
-                <span class="section-header__title"><i class="bi bi-table"></i> Sub Code Details</span>
+                <span class="section-header__title"><i class="bi bi-table"></i> SUB CODE DETAILS (<span id="subCodeCount">0</span>)</span>
                 <button type="button" class="section-toggle-btn" aria-label="Toggle Sub Code Details" aria-expanded="true">
                   <i class="bi bi-chevron-up"></i>
                 </button>
               </div>
 
               <div class="section-content" data-section-content>
-                <div class="table-responsive">
-                  <table class="table table-sm table-hover align-middle mb-0">
-                    <thead style="background: #f8f9fa;">
+                <div class="table-responsive buc-grid">
+                  <table class="table table-sm table-bordered table-hover align-middle mb-0" id="subCodesTable">
+                    <thead class="table-light">
                       <tr>
-                        <th scope="col">Sub Code ID</th>
-                        <th scope="col">Description</th>
+                        <th class="text-nowrap">Sub Code ID</th>
+                        <th class="text-nowrap">Description</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -83,32 +90,39 @@
             <!-- Behind The Scene Section -->
             <div class="form-section" data-section="behind-scene">
               <div class="section-header" data-section-toggle>
-                <span class="section-header__title"><i class="bi bi-clock-history"></i> Behind The Scene</span>
+                <span class="section-header__title"><i class="bi bi-eye"></i> Behind The Scene</span>
                 <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
                   <i class="bi bi-chevron-up"></i>
                 </button>
               </div>
 
               <div class="section-content" data-section-content>
-                <div class="form-row two-col">
-                  <div class="col">
-                    <label class="label-blue" for="CreatedBy">Created By</label>
-                    <input type="text" class="bs-input-text" id="CreatedBy" name="CreatedBy" readonly />
-                  </div>
-                  <div class="col">
-                    <label class="label-blue" for="CreatedOn">Created On</label>
-                    <input type="text" class="bs-input-text" id="CreatedOn" name="CreatedOn" readonly />
-                  </div>
-                </div>
-
-                <div class="form-row two-col">
-                  <div class="col">
-                    <label class="label-blue" for="SupervisedBy">Supervised By</label>
-                    <input type="text" class="bs-input-text" id="SupervisedBy" name="SupervisedBy" readonly />
-                  </div>
-                  <div class="col">
-                    <label class="label-blue" for="SupervisedOn">Supervised On</label>
-                    <input type="text" class="bs-input-text" id="SupervisedOn" name="SupervisedOn" readonly />
+                <div class="behind-scene">
+                  <div class="behind-scene-grid">
+                    <div class="behind-scene-item">
+                      <label>Created By</label>
+                      <div class="value-row">
+                        <span class="behind-scene-value" id="CreatedBy" data-field="createdBy" readonly disabled></span>
+                      </div>
+                    </div>
+                    <div class="behind-scene-item">
+                      <label>Created On</label>
+                      <div class="value-row">
+                        <span class="behind-scene-value" id="CreatedOn" data-field="createdOn" readonly disabled></span>
+                      </div>
+                    </div>
+                    <div class="behind-scene-item">
+                      <label>Supervised By</label>
+                      <div class="value-row">
+                        <span class="behind-scene-value" id="SupervisedBy" data-field="supervisedBy" readonly disabled></span>
+                      </div>
+                    </div>
+                    <div class="behind-scene-item">
+                      <label>Supervised On</label>
+                      <div class="value-row">
+                        <span class="behind-scene-value" id="SupervisedOn" data-field="supervisedOn" readonly disabled></span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -132,6 +146,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.10.7/dist/sweetalert2.all.min.js"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../assets/js/pages/static-data/bank-user-code.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       // Section toggle functionality for collapsible sections

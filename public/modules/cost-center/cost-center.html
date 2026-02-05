@@ -7,13 +7,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../../assets/css/styles.css">
-    <link rel="stylesheet" href="../account-maintenance/modern-account-maintenance.css">
-    <link rel="stylesheet" href="cost-center.css?v=20260130_4">
 </head>
 <body>
     <!-- Toast Message (match Exit Types) -->
     <div aria-live="polite" aria-atomic="true" class="position-relative">
-        <div id="statusToastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+        <div id="statusToastContainer" class="toast-container position-fixed top-0 end-0 p-3">
             <div id="statusToast" class="toast align-items-center text-bg-info border-0" role="alert" aria-live="assertive" aria-atomic="true">
                 <div class="d-flex">
                     <div class="toast-body">
@@ -26,195 +24,260 @@
     </div>
 
     <div class="window" data-module="cost-center">
+        <div class="am-header" hidden role="banner" aria-label="Window title bar">
+            <div class="am-header__left">
+                <i class="bi bi-diagram-3 am-header__icon" aria-hidden="true"></i>
+                <span class="am-header__title">Cost Center</span>
+            </div>
+            <div class="am-header__right" role="toolbar" aria-label="Window controls">
+                <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+                <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="minimize" title="Minimize" aria-label="Minimize window"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                <button class="de-title-btn am-btn am-btn-secondary" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square" aria-hidden="true"></i></button>
+                <button class="de-title-btn am-btn am-btn-secondary am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+        </div>
+
         <div class="main-container">
             <!-- Left Sidebar -->
-            <div class="sidebar">
-                <div class="nav-section" data-nav-section>
-                    <div class="nav-header">
-                        <div class="nav-label">View</div>
-                        <div class="nav-arrow" style="display: flex; align-items: center; justify-content: center;">▶</div>
-                    </div>
-                    <div class="nav-items" id="nav-view" hidden>
-                        <div class="sidebar-item" data-action="main">Cost Center</div>
-                        <div class="sidebar-item" data-action="statement">Cost Center Statement</div>
+            <div class="sidebar collapsed">
+                <div class="sidebar-header">
+                    <span class="sidebar-header__title"><i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i>SUBMODULES</span>
+                    <button type="button" class="sidebar-toggle" aria-label="Toggle sidebar" aria-expanded="true">
+                        <i class="bi bi-list" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="sidebar-content">
+                    <div class="nav-section nav-section--card" data-nav-section data-section-name="View">
+                        <div class="nav-header nav-header--card" data-tooltip="View">
+                            <div class="nav-header__content">
+                                <i class="bi bi-eye-fill nav-header__icon" aria-hidden="true"></i>
+                                <span class="nav-label nav-label--card">View</span>
+                            </div>
+                            <div class="nav-header__badge">
+                                <span class="nav-badge">2</span>
+                                <button type="button" class="nav-arrow nav-arrow--card" aria-label="Toggle View" aria-expanded="false" aria-controls="nav-view">
+                                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="nav-items nav-items--card" id="nav-view" hidden>
+                            <div class="sidebar-item sidebar-item--enhanced" data-action="main" data-tooltip="Cost Center">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-ui-checks-grid sidebar-item__icon" aria-hidden="true"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Cost Center</div>
+                                        <div class="sidebar-item__description">Maintain cost center</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="sidebar-item sidebar-item--enhanced" data-action="statement" data-tooltip="Cost Center Statement">
+                                <div class="sidebar-item__content">
+                                    <i class="bi bi-file-earmark-bar-graph sidebar-item__icon" aria-hidden="true"></i>
+                                    <div class="sidebar-item__text">
+                                        <div class="sidebar-item__title">Cost Center Statement</div>
+                                        <div class="sidebar-item__description">View statement</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- Form Content -->
             <div class="form-content">
-                <div class="cost-center-surface">
+                <div class="form-card" data-main-form>
+
+                    <div class="alert alert-danger d-flex align-items-center justify-content-between py-2 px-3 mb-3 d-none" role="alert" data-cost-center-alert hidden>
+                        <div class="d-flex align-items-center gap-2 small">
+                            <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                            <span data-cost-center-alert-text></span>
+                        </div>
+                        <button type="button" class="btn-close" aria-label="Close" data-cost-center-alert-close></button>
+                    </div>
+
                     <div id="ccTabDetails">
-                        <!-- Cost Center Details Section -->
-                        <div class="section-header">
-                            <i class="bi bi-ui-checks-grid"></i>
-                            <span>Cost Center Details</span>
-                        </div>
-                        <div class="form-grid two-col">
-                            <div class="cbs-field">
-                                <label class="cbs-label required" for="BranchID">Branch ID</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="BranchID" name="BranchID" title="Branch ID" value="0101">
-                                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup Branch" title="Lookup Branch">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
+                        <div class="form-section" data-section="cost-center-details">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i>Cost Center Details</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Cost Center Details" aria-expanded="true">
+                                    <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                                </button>
                             </div>
-                            <div class="cbs-field">
-                                <label class="cbs-label" for="BranchName">Branch Name</label>
-                                <input type="text" class="form-control" id="BranchName" readonly title="Branch Name" aria-label="Branch Name" value="Head Office">
+                            <div class="section-content" data-section-content>
+                                <form autocomplete="off">
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <div class="d-flex flex-column gap-2">
+                                                <label class="label-blue">Branch ID / Branch Name</label>
+                                                <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100">
+                                                    <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" id="BranchID" name="BranchID" title="Branch ID" value="0101">
+                                                    <input type="text" class="bs-input-text form-control rounded-0 border-start-0 border-end-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" id="BranchName" readonly aria-readonly="true" title="Branch Name" aria-label="Branch Name" value="Head Office">
+                                                    <button class="btn-lookup rounded-start-0" type="button" style="flex: 0 0 28px;" aria-label="Lookup Branch" title="Lookup Branch"><i class="bi bi-search" aria-hidden="true"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col">
+                                            <div class="d-flex flex-column gap-2">
+                                                <label class="label-blue">CostCenter ID / Name</label>
+                                                <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100">
+                                                    <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" id="CostCenterID" name="CostCenterID" title="CostCenter ID" placeholder="Enter CostCenter ID">
+                                                    <input type="text" class="bs-input-text form-control rounded-0 border-start-0 border-end-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" id="Name" name="Name" title="Name" placeholder="Enter Name">
+                                                    <button class="btn-lookup rounded-start-0" type="button" style="flex: 0 0 28px;" aria-label="Lookup CostCenter" title="Lookup CostCenter"><i class="bi bi-search" aria-hidden="true"></i></button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label class="label-blue" for="Status">Status</label>
+                                            <select class="bs-select form-select w-100" style="max-width: 40%;" id="Status" name="Status" title="Status">
+                                                <option value="">~Select Status~</option>
+                                                <option value="Active">Active</option>
+                                                <option value="Inactive">Inactive</option>
+                                            </select>
+                                        </div>
+                                        <div class="col"></div>
+                                    </div>
+                                </form>
                             </div>
-                            <div class="cbs-field">
-                                <label class="cbs-label required" for="CostCenterID">CostCenter ID</label>
-                                <div class="input-group">
-                                    <input type="text" class="form-control" id="CostCenterID" name="CostCenterID" title="CostCenter ID" placeholder="Enter CostCenter ID">
-                                    <button class="btn btn-outline-primary" type="button" aria-label="Lookup CostCenter" title="Lookup CostCenter">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="cbs-field">
-                                <label class="cbs-label required" for="Name">Name</label>
-                                <input type="text" class="form-control" id="Name" name="Name" title="Name" placeholder="Enter Name">
-                            </div>
-                        </div>
-                        <div class="cbs-field">
-                            <label class="cbs-label" for="Status">Status</label>
-                            <select class="form-control" id="Status" name="Status" title="Status">
-                                <option value="">~Select Status~</option>
-                                <option value="Active">Active</option>
-                                <option value="Inactive">Inactive</option>
-                            </select>
                         </div>
 
-                        <!-- Behind The Scene Section -->
-                        <div class="section-header section-header--spaced">
-                            <i class="bi bi-info-circle"></i>
-                            <span>Behind The Scene</span>
-                        </div>
-
-                        <div class="behind-scene-audit">
-                            <div class="behind-audit-row">
-                                <div class="mini-form-row">
-                                    <label class="mini-label" for="CreatedBy">Created By</label>
-                                    <input type="text" class="form-control mini-input" id="CreatedBy" readonly title="Created By">
-                                </div>
-                                <div class="mini-form-row">
-                                    <label class="mini-label" for="ModifiedBy">Modified By</label>
-                                    <input type="text" class="form-control mini-input" id="ModifiedBy" readonly title="Modified By">
-                                </div>
-                                <div class="mini-form-row">
-                                    <label class="mini-label" for="SupervisedBy">Supervised By</label>
-                                    <input type="text" class="form-control mini-input" id="SupervisedBy" readonly title="Supervised By">
-                                </div>
+                        <div class="form-section" data-section="behind-scene">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-info-circle" aria-hidden="true"></i>Behind The Scene</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                                    <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                                </button>
                             </div>
-                            <div class="behind-audit-row">
-                                <div class="mini-form-row">
-                                    <label class="mini-label" for="CreatedOn">Created On</label>
-                                    <input type="text" class="form-control mini-input" id="CreatedOn" readonly title="Created On">
-                                </div>
-                                <div class="mini-form-row">
-                                    <label class="mini-label" for="ModifiedOn">Modified On</label>
-                                    <input type="text" class="form-control mini-input" id="ModifiedOn" readonly title="Modified On">
-                                </div>
-                                <div class="mini-form-row">
-                                    <label class="mini-label" for="SupervisedOn">Supervised On</label>
-                                    <input type="text" class="form-control mini-input" id="SupervisedOn" readonly title="Supervised On">
+                            <div class="section-content" data-section-content>
+                                <div class="behind-scene p-4 p-lg-5">
+                                    <div class="row gx-5 gy-4">
+                                        <div class="col-12 col-md-4 d-flex flex-column gap-4">
+                                            <div>
+                                                <label class="label-blue mb-2" for="CreatedBy">Created By</label>
+                                                <input type="text" class="bs-input-text w-100 d-block" id="CreatedBy" readonly aria-readonly="true" title="Created By">
+                                            </div>
+                                            <div>
+                                                <label class="label-blue mb-2" for="CreatedOn">Created On</label>
+                                                <input type="text" class="bs-input-text w-100 d-block" id="CreatedOn" readonly aria-readonly="true" title="Created On">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-4 d-flex flex-column gap-4">
+                                            <div>
+                                                <label class="label-blue mb-2" for="ModifiedBy">Modified By</label>
+                                                <input type="text" class="bs-input-text w-100 d-block" id="ModifiedBy" readonly aria-readonly="true" title="Modified By">
+                                            </div>
+                                            <div>
+                                                <label class="label-blue mb-2" for="ModifiedOn">Modified On</label>
+                                                <input type="text" class="bs-input-text w-100 d-block" id="ModifiedOn" readonly aria-readonly="true" title="Modified On">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-12 col-md-4 d-flex flex-column gap-4">
+                                            <div>
+                                                <label class="label-blue mb-2" for="SupervisedBy">Supervised By</label>
+                                                <input type="text" class="bs-input-text w-100 d-block" id="SupervisedBy" readonly aria-readonly="true" title="Supervised By">
+                                            </div>
+                                            <div>
+                                                <label class="label-blue mb-2" for="SupervisedOn">Supervised On</label>
+                                                <input type="text" class="bs-input-text w-100 d-block" id="SupervisedOn" readonly aria-readonly="true" title="Supervised On">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div id="ccTabStatement" style="display: none;">
-                        <!-- Cost Center Statement Section -->
-                        <div class="section-header">
-                            <i class="bi bi-file-earmark-bar-graph"></i>
-                            <span>Cost Center Statement For</span>
-                        </div>
-                        <div class="form-grid two-col">
-                            <div class="cbs-field">
-                                <label class="cbs-label" for="StatementFor">Statement For</label>
-                                <select class="form-control" id="StatementFor" name="StatementFor">
-                                    <option value="">~Select~</option>
-                                    <option>Cost Center 1</option>
-                                    <option>Cost Center 2</option>
-                                </select>
+                    <div id="ccTabStatement" hidden>
+                        <div class="form-section" data-section="cost-center-statement">
+                            <div class="section-header" data-section-toggle>
+                                <span class="section-header__title"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>Cost Center Statement</span>
+                                <button type="button" class="section-toggle-btn" aria-label="Toggle Cost Center Statement" aria-expanded="true">
+                                    <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                                </button>
                             </div>
-                            <div class="cbs-field">
-                                <label class="cbs-label" for="ReportCurrency">Report Currency</label>
-                                <select class="form-control" id="ReportCurrency" name="ReportCurrency">
-                                    <option value="">~Select~</option>
-                                    <option>UGX</option>
-                                    <option>USD</option>
-                                </select>
-                            </div>
-                            <div class="cbs-field">
-                                <label class="cbs-label" for="FromDate">From Date</label>
-                                <input type="date" class="form-control" id="FromDate" name="FromDate">
-                            </div>
-                            <div class="cbs-field">
-                                <label class="cbs-label" for="ToDate">To Date</label>
-                                <input type="date" class="form-control" id="ToDate" name="ToDate">
-                            </div>
-                        </div>
+                            <div class="section-content" data-section-content>
+                                <form autocomplete="off">
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label class="label-blue" for="StatementFor">Statement For</label>
+                                            <select class="bs-select form-select" id="StatementFor" name="StatementFor">
+                                                <option value="">~Select~</option>
+                                                <option>Cost Center 1</option>
+                                                <option>Cost Center 2</option>
+                                            </select>
+                                        </div>
+                                        <div class="col">
+                                            <label class="label-blue" for="ReportCurrency">Report Currency</label>
+                                            <select class="bs-select form-select" id="ReportCurrency" name="ReportCurrency">
+                                                <option value="">~Select~</option>
+                                                <option>UGX</option>
+                                                <option>USD</option>
+                                            </select>
+                                        </div>
+                                    </div>
 
-                        <!-- Statement Table -->
-                        <div class="cost-center-table" style="overflow-x: auto; margin-top: 20px;">
-                            <table class="table table-bordered table-sm" style="font-size: 13px; margin-bottom: 0;">
-                                <thead class="table-light">
-                                    <tr>
-                                        <th>Tx Date</th>
-                                        <th>Particulars</th>
-                                        <th>Debit</th>
-                                        <th>Credit</th>
-                                        <th>Balance</th>
-                                        <th>Tr.Ref</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td colspan="6" class="text-center text-muted">No records to display.</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                                    <div class="form-row two-col">
+                                        <div class="col">
+                                            <label class="label-blue" for="FromDate">From Date</label>
+                                            <input type="date" class="bs-input-text form-control" id="FromDate" name="FromDate">
+                                        </div>
+                                        <div class="col">
+                                            <label class="label-blue" for="ToDate">To Date</label>
+                                            <input type="date" class="bs-input-text form-control" id="ToDate" name="ToDate">
+                                        </div>
+                                    </div>
+                                </form>
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-sm mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Tx Date</th>
+                                                <th>Particulars</th>
+                                                <th>Debit</th>
+                                                <th>Credit</th>
+                                                <th>Balance</th>
+                                                <th>Tr.Ref</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">No records to display.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
+
                 </div>
             </div>
 
             <!-- Action Panel -->
             <div class="action-panel">
                 <div class="action-buttons">
-                    <button class="btn-action" type="button" data-action="view">
-                        <i class="bi bi-eye"></i>
-                        View
-                    </button>
-                    <button class="btn-action" type="button" data-action="add">
-                        <i class="bi bi-plus-circle"></i>
-                        Add
-                    </button>
-                    <button class="btn-action" type="button" data-action="edit">
-                        <i class="bi bi-pencil"></i>
-                        Edit
-                    </button>
-                    <button class="btn-action" type="button" data-action="delete">
-                        <i class="bi bi-trash"></i>
-                        Delete
-                    </button>
-                    <button class="btn-action" type="button" data-action="save">
-                        <i class="bi bi-floppy"></i>
-                        Save
-                    </button>
-                    <button class="btn-action" type="button" data-action="cancel">
-                        <i class="bi bi-x-circle"></i>
-                        Cancel
-                    </button>
-                    <button class="btn-action" type="button" data-action="activate">
-                        <i class="bi bi-play-circle"></i>
-                        Activate
-                    </button>
+                    <button class="btn-action btn-view" type="button" data-action="view"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
+                    <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add</button>
+                    <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
+                    <button class="btn-action" type="button" data-action="delete"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete</button>
+                    <button class="btn-action" type="button" data-action="save"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save</button>
+                    <button class="btn-action btn-cancel" type="button" data-action="cancel"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button>
+                    <button class="btn-action" type="button" data-action="activate"><i class="bi bi-play-circle me-1" aria-hidden="true"></i>Activate</button>
                 </div>
             </div>
+        </div>
+
+        <div class="am-message-panel" role="alert" aria-live="polite">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            <span></span>
         </div>
     </div>
 
@@ -226,78 +289,70 @@
     <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header" style="background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark, #357ABD) 100%); color: white;">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
                     <div>
                         <p class="mb-0 small">Branch</p>
                         <h5 class="modal-title" id="branchLookupModalLabel">Find a Branch</h5>
                     </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="branchSearchRefresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
                 </div>
-                <div class="modal-body" style="padding: 1rem;">
+                <div class="modal-body">
                     <form class="row g-3 align-items-end mb-3" id="branchLookupForm">
                         <div class="col-md-3">
-                            <label class="form-label" style="font-size: 11px; color: var(--text-gray); font-weight: 600;">Branch ID</label>
+                            <label class="form-label">Branch ID</label>
                             <div class="input-group input-group-sm">
-                                <select class="form-select" id="branchSearchModeId" style="height: 24px; font-size: 11px; border: 1px solid var(--border);">
+                                <select class="form-select" id="branchSearchModeId">
                                     <option value="Like">Contains</option>
                                     <option value="Exact">Exact</option>
                                 </select>
-                                <input type="text" class="form-control" id="branchSearchId" placeholder="e.g. 001" style="height: 24px; font-size: 11px; border: 1px solid var(--border);" />
+                                <input type="text" class="form-control" id="branchSearchId" placeholder="e.g. 001" />
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label" style="font-size: 11px; color: var(--text-gray); font-weight: 600;">Branch Name</label>
+                            <label class="form-label">Branch Name</label>
                             <div class="input-group input-group-sm">
-                                <select class="form-select" id="branchSearchModeName" style="height: 24px; font-size: 11px; border: 1px solid var(--border);">
+                                <select class="form-select" id="branchSearchModeName">
                                     <option value="Like">Contains</option>
                                     <option value="Exact">Exact</option>
                                 </select>
-                                <input type="text" class="form-control" id="branchSearchName" placeholder="Branch name" style="height: 24px; font-size: 11px; border: 1px solid var(--border);" />
+                                <input type="text" class="form-control" id="branchSearchName" placeholder="Branch name" />
                             </div>
                         </div>
                         <div class="col-md-6 text-md-end">
-                            <button type="button" class="btn btn-sm" id="branchSearchReset" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                            </button>
-                            <button type="submit" class="btn btn-sm" id="branchSearchSubmit" style="background: var(--primary); border: 1px solid var(--primary); color: white; font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-search"></i> Search
-                            </button>
-                            <button type="button" class="btn btn-sm" id="branchSearchRefresh" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                            </button>
-                            <button type="button" class="btn btn-sm" id="branchSearchCancel" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px;">
-                                <i class="bi bi-x-lg me-1"></i>Cancel
-                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="branchSearchReset"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset</button>
+                            <button type="submit" class="btn btn-sm btn-primary" id="branchSearchSubmit"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="branchSearchCancel"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancel</button>
                         </div>
                     </form>
 
-                    <div class="position-relative" style="min-height: 300px;">
+                    <div class="position-relative">
                         <div class="table-responsive">
-                            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 11px;">
-                                <thead style="background: var(--secondary);">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
                                     <tr>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">Branch ID</th>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">Branch Name</th>
-                                        <th scope="col" class="text-end" style="font-weight: 600; color: var(--text-gray); padding: 8px;">Action</th>
+                                        <th scope="col">Branch ID</th>
+                                        <th scope="col">Branch Name</th>
+                                        <th scope="col" class="text-end">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody id="branchSearchResults" style="font-size: 11px;"></tbody>
+                                <tbody id="branchSearchResults"></tbody>
                             </table>
                         </div>
-                        <div id="branchSearchEmpty" class="text-center py-5 text-muted" style="font-size: 12px;">
+                        <div id="branchSearchEmpty" class="text-center py-5 text-muted">
                             Enter at least one filter above and click Search to query branches.
                         </div>
                         <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-                            <div class="spinner-border text-primary" role="status" style="width: 1.5rem; height: 1.5rem;">
+                            <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer" style="padding: 0.75rem 1rem; border-top: 1px solid var(--border);">
-                    <button type="button" class="btn btn-sm" data-bs-dismiss="modal" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 12px;">
-                        <i class="bi bi-x-lg me-1"></i>Close
-                    </button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Close</button>
                 </div>
             </div>
         </div>
@@ -307,101 +362,139 @@
     <div class="modal fade" id="costCenterLookupModal" tabindex="-1" aria-labelledby="costCenterLookupModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
             <div class="modal-content">
-                <div class="modal-header" style="background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark, #357ABD) 100%); color: white;">
+                <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
                     <div>
                         <p class="mb-0 small">Cost Center</p>
                         <h5 class="modal-title" id="costCenterLookupModalLabel">Find a Cost Center</h5>
                     </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <div class="d-flex gap-2 align-items-center">
+                        <button type="button" class="btn btn-sm btn-outline-light" id="costCenterSearchRefresh" aria-label="Refresh"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
                 </div>
-                <div class="modal-body" style="padding: 1rem;">
+                <div class="modal-body">
                     <form class="row g-3 align-items-end mb-3" id="costCenterLookupForm">
                         <div class="col-md-3">
-                            <label class="form-label" style="font-size: 11px; color: var(--text-gray); font-weight: 600;">Cost Center ID</label>
+                            <label class="form-label">Cost Center ID</label>
                             <div class="input-group input-group-sm">
-                                <select class="form-select" id="costCenterSearchModeId" style="height: 24px; font-size: 11px; border: 1px solid var(--border);">
+                                <select class="form-select" id="costCenterSearchModeId">
                                     <option value="Like">Contains</option>
                                     <option value="Exact">Exact</option>
                                 </select>
-                                <input type="text" class="form-control" id="costCenterSearchId" placeholder="e.g. CC001" style="height: 24px; font-size: 11px; border: 1px solid var(--border);" />
+                                <input type="text" class="form-control" id="costCenterSearchId" placeholder="e.g. CC001" />
                             </div>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label" style="font-size: 11px; color: var(--text-gray); font-weight: 600;">Cost Center Name</label>
+                            <label class="form-label">Cost Center Name</label>
                             <div class="input-group input-group-sm">
-                                <select class="form-select" id="costCenterSearchModeName" style="height: 24px; font-size: 11px; border: 1px solid var(--border);">
+                                <select class="form-select" id="costCenterSearchModeName">
                                     <option value="Like">Contains</option>
                                     <option value="Exact">Exact</option>
                                 </select>
-                                <input type="text" class="form-control" id="costCenterSearchName" placeholder="Cost center name" style="height: 24px; font-size: 11px; border: 1px solid var(--border);" />
+                                <input type="text" class="form-control" id="costCenterSearchName" placeholder="Cost center name" />
                             </div>
                         </div>
                         <div class="col-md-6 text-md-end">
-                            <button type="button" class="btn btn-sm" id="costCenterSearchReset" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                            </button>
-                            <button type="submit" class="btn btn-sm" id="costCenterSearchSubmit" style="background: var(--primary); border: 1px solid var(--primary); color: white; font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-search"></i> Search
-                            </button>
-                            <button type="button" class="btn btn-sm" id="costCenterSearchRefresh" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                            </button>
-                            <button type="button" class="btn btn-sm" id="costCenterSearchCancel" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px;">
-                                <i class="bi bi-x-lg me-1"></i>Cancel
-                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="costCenterSearchReset"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset</button>
+                            <button type="submit" class="btn btn-sm btn-primary" id="costCenterSearchSubmit"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="costCenterSearchCancel"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Cancel</button>
                         </div>
                     </form>
 
-                    <div class="position-relative" style="min-height: 300px;">
+                    <div class="position-relative">
                         <div class="table-responsive">
-                            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 11px;">
-                                <thead style="background: var(--secondary);">
+                            <table class="table table-sm table-hover align-middle mb-0">
+                                <thead>
                                     <tr>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">CostCenterID</th>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">CostCenter</th>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">OurBranchID</th>
-                                        <th scope="col" class="text-end" style="font-weight: 600; color: var(--text-gray); padding: 8px;">Action</th>
+                                        <th scope="col">CostCenterID</th>
+                                        <th scope="col">CostCenter</th>
+                                        <th scope="col">OurBranchID</th>
+                                        <th scope="col" class="text-end">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody id="costCenterSearchResults" style="font-size: 11px;"></tbody>
+                                <tbody id="costCenterSearchResults"></tbody>
                             </table>
                         </div>
-                        <div id="costCenterSearchEmpty" class="text-center py-5 text-muted" style="font-size: 12px;">
+                        <div id="costCenterSearchEmpty" class="text-center py-5 text-muted">
                             Enter at least one filter above and click Search to query cost centers.
                         </div>
                         <div id="costCenterSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-                            <div class="spinner-border text-primary" role="status" style="width: 1.5rem; height: 1.5rem;">
+                            <div class="spinner-border text-primary" role="status">
                                 <span class="visually-hidden">Loading...</span>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer" style="padding: 0.75rem 1rem; border-top: 1px solid var(--border);">
-                    <button type="button" class="btn btn-sm" data-bs-dismiss="modal" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 12px;">
-                        <i class="bi bi-x-lg me-1"></i>Close
-                    </button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-lg me-1" aria-hidden="true"></i>Close</button>
                 </div>
             </div>
         </div>
     </div>
     <script>
-    // Initialize sidebar navigation
-    document.querySelectorAll('[data-nav-section]').forEach(section => {
-        const header = section.querySelector('.nav-header');
-        const items = section.querySelector('.nav-items');
-        
-        header.addEventListener('click', () => {
-            const isHidden = items.hidden;
-            // Hide all nav-items first
-            document.querySelectorAll('.nav-items').forEach(navItems => {
-                navItems.hidden = true;
+    // Initialize sidebar navigation (robust delegated handler)
+    (function initSidebarNavigation() {
+        const sections = Array.from(document.querySelectorAll('[data-nav-section]'));
+        if (!sections.length) return;
+
+        const setArrowState = (arrowBtn, expanded) => {
+            if (!arrowBtn) return;
+            arrowBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        };
+
+        const collapseAllExcept = (keepSection) => {
+            sections.forEach(sec => {
+                if (sec === keepSection) return;
+                const secItems = sec.querySelector('.nav-items');
+                const secArrow = sec.querySelector('.nav-arrow[aria-controls]');
+                if (secItems) secItems.hidden = true;
+                setArrowState(secArrow, false);
+                sec.classList.remove('is-open');
             });
-            // Show clicked section if it was hidden
-            if (isHidden) {
-                items.hidden = false;
-            }
+        };
+
+        // Use capture phase so other scripts can't block the click.
+        document.addEventListener('click', (event) => {
+            const header = event.target.closest('.nav-header');
+            const arrow = event.target.closest('.nav-arrow[aria-controls]');
+            const trigger = header || arrow;
+            if (!trigger) return;
+
+            const section = trigger.closest('[data-nav-section]');
+            if (!section) return;
+
+            const items = section.querySelector('.nav-items');
+            const arrowBtn = section.querySelector('.nav-arrow[aria-controls]');
+            if (!items) return;
+
+            const willExpand = items.hidden;
+            collapseAllExcept(section);
+            items.hidden = !willExpand;
+            setArrowState(arrowBtn, willExpand);
+            section.classList.toggle('is-open', willExpand);
+
+            event.preventDefault();
+        }, true);
+    })();
+
+    // Sidebar collapse/expand
+    (function initSidebarToggle() {
+        const sidebar = document.querySelector('.sidebar');
+        const btn = document.querySelector('.sidebar-toggle');
+        if (!sidebar || !btn) return;
+
+        const syncAria = () => {
+            btn.setAttribute('aria-expanded', sidebar.classList.contains('collapsed') ? 'false' : 'true');
+        };
+
+        syncAria();
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            sidebar.classList.toggle('collapsed');
+            syncAria();
         });
-    });
+    })();
 
     // Tab switching logic
     const ccTabDetails = document.getElementById('ccTabDetails');
@@ -419,12 +512,12 @@
             
             // Handle tab switching
             if (action === 'statement') {
-                ccTabDetails.style.display = 'none';
-                ccTabStatement.style.display = '';
+                ccTabDetails.hidden = true;
+                ccTabStatement.hidden = false;
             } else if (action === 'main') {
                 // Cost Center Main Screen - show details tab
-                ccTabDetails.style.display = '';
-                ccTabStatement.style.display = 'none';
+                ccTabDetails.hidden = false;
+                ccTabStatement.hidden = true;
             }
         });
     });

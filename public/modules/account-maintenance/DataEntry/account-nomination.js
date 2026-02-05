@@ -1,11 +1,11 @@
 (() => {
   'use strict';
 
-  const windowEl = document.querySelector('.de-window');
-  const form = document.querySelector('.de-form-shell');
+  const windowEl = document.querySelector('.window');
+  const form = document.querySelector('.form-card');
   if (!form) return;
 
-  const messageHost = document.querySelector('.de-message-bar');
+  const messageHost = document.querySelector('.am-message-panel');
 
   const state = {
     mode: 'VIEW',
@@ -22,45 +22,42 @@
   };
 
   // Title bar
-  document.querySelectorAll('.de-title-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const action = btn.getAttribute('data-action');
-      if (action === 'refresh') window.location.reload();
-      if (action === 'minimize') windowEl?.classList.toggle('anm-window--minimized');
-      if (action === 'close') postClose();
-    });
+  document.querySelectorAll('[data-action]').forEach((btn) => {
+    const action = btn.getAttribute('data-action');
+    if (action === 'refresh') {
+      btn.addEventListener('click', () => window.location.reload());
+    } else if (action === 'maximize') {
+      btn.addEventListener('click', () => windowEl?.classList.toggle('maximized'));
+    } else if (action === 'close') {
+      btn.addEventListener('click', postClose);
+    }
   });
 
   // Message helpers (shared with signatories style)
   const hideValidationSummary = () => {
-    document.querySelectorAll('.anm-validation-summary').forEach((s) => s.remove());
-  };
-
-  const showValidationSummary = (message, type = 'info') => {
-    hideValidationSummary();
-    const formBody = document.querySelector('.de-card__body');
-    if (!formBody) return;
-    const summary = document.createElement('div');
-    summary.className = `anm-validation-summary anm-validation-summary--${type}`;
-    summary.setAttribute('role', type === 'error' ? 'alert' : 'status');
-    summary.innerHTML = `
-      <i class="bi ${type === 'error' ? 'bi-exclamation-circle' : type === 'success' ? 'bi-check-circle' : 'bi-info-circle'}"></i>
-      <span class="anm-validation-text">${message}</span>
-      <button type="button" class="anm-validation-close" aria-label="Close"><i class="bi bi-x"></i></button>
-    `;
-    summary.querySelector('.anm-validation-close')?.addEventListener('click', hideValidationSummary);
-    formBody.prepend(summary);
+    const summaries = document.querySelectorAll('.am-message-panel');
+    summaries.forEach((s) => s.classList.remove('show'));
   };
 
   const showMessage = (msg, type = 'info') => {
-    showValidationSummary(msg, type);
+    hideValidationSummary();
     if (!messageHost) return;
-    messageHost.classList.remove('error', 'success', 'warning');
-    if (type === 'error') messageHost.classList.add('error');
-    else if (type === 'success') messageHost.classList.add('success');
-    else if (type === 'warning') messageHost.classList.add('warning');
+    
+    messageHost.classList.remove('error', 'success', 'warning', 'info');
+    messageHost.classList.add(type);
+    
+    const icon = messageHost.querySelector('i');
+    if (icon) {
+      icon.className = 'bi ' + (
+        type === 'error' ? 'bi-exclamation-circle' :
+        type === 'success' ? 'bi-check-circle' :
+        'bi-info-circle'
+      );
+    }
+    
     const span = messageHost.querySelector('span');
     if (span) span.textContent = msg;
+    
     messageHost.classList.add('show');
     setTimeout(() => messageHost.classList.remove('show'), 4000);
   };
@@ -150,13 +147,19 @@
 
   const openSearch = () => {
     if (!state.searchModal) return;
+    // When on load (VIEW mode): use AccountNomineeID
+    // When user clicks Add (ADD mode): use ClientSignatoryID for searching nominee
     const searchId = state.mode === 'ADD' ? 'ClientSignatoryID' : 'AccountNomineeID';
+    console.log(`[Nomination] Opening search with searchId: ${searchId}, mode: ${state.mode}`);
+    
     state.searchModal.open({
       searchId,
       onSelect: (record) => {
-        // Prefer AccountNomineeID as the table id
+        // Handle both nominee and signatory records
         const nomineeId = record.AccountNomineeID || record.ClientID || record.SignatoryID || record.NomineeID || '';
         const nomineeName = record.ClientName || record.SignatoryName || record.Name || record.AccountNomineeName || '';
+        console.log(`[Nomination] Search selected: nomineeId=${nomineeId}, nomineeName=${nomineeName}`);
+        
         const idInput = document.getElementById('nomineeId');
         const nameInput = document.getElementById('nomineeName');
         if (idInput) idInput.value = nomineeId;
@@ -165,7 +168,8 @@
     });
   };
 
-  document.querySelectorAll('.de-btn-lookup').forEach((btn) => {
+  // Wire lookup button
+  document.querySelectorAll('.btn-lookup').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       openSearch();

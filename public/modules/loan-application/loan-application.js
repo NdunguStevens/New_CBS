@@ -953,6 +953,40 @@ if (sectionDropdown) {
 
 // Listen for messages from iframe modals
 window.addEventListener('message', function(event) {
+    // Handle new submodule message format
+    if (event.data.type === 'submoduleClosed') {
+        // Close any open submodule modal
+        const openModals = document.querySelectorAll('.submodule-modal.show');
+        openModals.forEach(modal => {
+            const bsModal = bootstrap.Modal.getInstance(modal);
+            if (bsModal) {
+                bsModal.hide();
+            }
+        });
+        if (sectionDropdown) sectionDropdown.value = 'dataentry';
+        // Re-activate Main Form in sidebar
+        document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+        const mainFormItem = document.querySelector('.sidebar-item[data-section="dataentry"]');
+        if (mainFormItem) mainFormItem.classList.add('active');
+        return;
+    }
+    
+    if (event.data.type === 'toggleSidebarForMaximize') {
+        // Toggle sidebar collapsed state for maximize
+        const sidebar = document.getElementById('main-sidebar');
+        if (sidebar) {
+            sidebar.classList.toggle('collapsed');
+        }
+        return;
+    }
+    
+    if (event.data.type === 'submoduleOpened') {
+        // Submodule has opened - can be used for logging or state tracking
+        console.log('Submodule opened:', event.data.source);
+        return;
+    }
+    
+    // Legacy message format support
     if (event.data.action === 'closeGuarantorModal') {
         const guarantorModalElement = document.getElementById('guarantorModal');
         const guarantorModal = bootstrap.Modal.getInstance(guarantorModalElement);

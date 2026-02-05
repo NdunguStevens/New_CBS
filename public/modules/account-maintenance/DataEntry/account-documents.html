@@ -39,17 +39,17 @@
                 <div class="row g-2 mb-2">
                   <div class="col-6">
                     <label class="label-blue">Document ID</label>
-                    <div class="input-group">
-                      <input id="documentId" name="documentId" type="text" class="bs-input-text form-control" placeholder="Document ID" style="max-width: 120px;" />
-                      <input id="documentName" name="documentName" type="text" class="bs-input-text form-control" placeholder="Document Name" readonly />
-                      <button class="btn-lookup" type="button" data-lookup="documentId" title="Lookup Document"><i class="bi bi-search"></i></button>
+                    <div class="kairo-document-control" data-kairo-document-control>
+                      <input type="text" id="documentId" name="documentId" class="kairo-document-control__id" placeholder="Document ID" aria-label="Document ID" />
+                      <input type="text" id="documentName" name="documentName" class="kairo-document-control__name" placeholder="Document Name" aria-label="Document Name" readonly />
+                      <button type="button" class="btn-lookup kairo-document-control__lookup" data-target-input="documentId" title="Lookup Document" aria-label="Search Document"><i class="bi bi-search"></i></button>
                     </div>
                   </div>
                   <div class="col-6">
                     <label class="label-blue" for="documentImage">Document Image</label>
-                    <div class="input-group">
-                      <input id="documentImage" name="documentImage" type="text" class="bs-input-text form-control" />
-                      <button class="btn-lookup" type="button" data-action="browse" title="Browse"><i class="bi bi-folder2-open"></i></button>
+                    <div class="kairo-file-control" data-kairo-file-control>
+                      <input type="text" id="documentImage" name="documentImage" class="kairo-file-control__path" aria-label="Document Image" />
+                      <button type="button" class="btn-lookup kairo-file-control__browse" data-action="browse" title="Browse" aria-label="Browse File"><i class="bi bi-folder2-open"></i></button>
                     </div>
                   </div>
                 </div>
@@ -291,12 +291,15 @@
        * Initialize window control buttons
        */
       function initWindowControls() {
-        document.querySelectorAll('.de-title-btn[data-action]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const action = btn.getAttribute('data-action');
-            handleWindowAction(action, btn);
-          });
+        document.querySelectorAll('[data-action]').forEach((btn) => {
+          const action = btn.getAttribute('data-action');
+          // Only wire up window control actions
+          if (['refresh', 'maximize', 'close'].includes(action)) {
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              handleWindowAction(action, btn);
+            });
+          }
         });
       }
 
