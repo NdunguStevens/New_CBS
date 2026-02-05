@@ -7646,6 +7646,33 @@
     });
   }
 
+  function wireCollapsibleSections() {
+    document.querySelectorAll('.form-section[data-section]').forEach(section => {
+      const header = section.querySelector('[data-section-toggle]');
+      const content = section.querySelector('[data-section-content]');
+      const toggleBtn = section.querySelector('.section-toggle-btn');
+
+      if (!header || !content) return;
+
+      header.addEventListener('click', function (e) {
+        // Don't toggle if clicking on a button (except the toggle button itself)
+        if (e.target.closest('button') && !e.target.closest('.section-toggle-btn')) return;
+
+        const isCollapsed = section.classList.contains('collapsed');
+
+        if (isCollapsed) {
+          // Expand
+          section.classList.remove('collapsed');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          // Collapse
+          section.classList.add('collapsed');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  }
+
   function wireSubmoduleSearch() {
     const input = document.getElementById('submoduleSearch');
     const clearBtn = document.getElementById('submoduleSearchClear');
@@ -7677,6 +7704,7 @@
       wireNavSections();
       wireSidebarToggle();
       wireOverlayControls();
+      wireCollapsibleSections();
       wireSubmoduleSearch();
     });
   } else {
@@ -7684,6 +7712,7 @@
     wireNavSections();
     wireSidebarToggle();
     wireOverlayControls();
+    wireCollapsibleSections();
     wireSubmoduleSearch();
   }
 })();
