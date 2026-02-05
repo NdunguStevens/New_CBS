@@ -87,25 +87,23 @@
         .de-action-btn i {
             margin-bottom: 2px;
         }
+
+        .de-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
     </style>
 </head>
 
 <body>
     <div class="de-window">
-        <!-- Title Bar removed to match modern embedded look and save space, header info passed to host -->
-        <!-- <div class="de-title-bar" ...> ... </div> -->
-
         <main class="de-main de-main--with-panel">
             <div class="de-form-shell" role="region" aria-label="Address form">
                 <!-- Main Form Card -->
                 <section class="de-card de-card--grid">
                     <header class="de-card__header">
                         <span class="de-card__title">Address Information</span>
-                        <div class="de-card__actions">
-                            <button class="de-btn-icon" type="button" onclick="location.reload()" title="Reset Form">
-                                <i class="bi bi-eraser"></i>
-                            </button>
-                        </div>
                     </header>
 
                     <div class="de-card__body section-body-bordered">
@@ -334,7 +332,7 @@
     <script src="../../shared/toast-notification.js"></script>
 
     <!-- Framework Utilities -->
-     <script src="../../account-maintenance/DataEntry/dataentry-base.js?v=20250128"></script>
+    <script src="../../account-maintenance/DataEntry/dataentry-base.js?v=20250128"></script>
     <script src="../../account-maintenance/DataEntry/dataentry-utils.js"></script>
 
     <!-- Page Logic -->

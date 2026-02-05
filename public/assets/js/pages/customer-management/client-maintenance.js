@@ -2193,28 +2193,28 @@
     toggleReadOnlyMode() {
       const lockModes = ["View", "Supervise"];
       const shouldLock = lockModes.includes(this.state.pageFunction);
-      
+
       // In Add mode, also lock fields if client type hasn't been selected yet
       const isAddModeWithoutType = this.state.pageFunction === "Add" && !this.state.clientTypeSelected;
-      
+
       // ClientTypeID should always be editable to allow switching client types
       // ClientGroupID should also remain editable in Add mode
       const exemptFields = new Set(["ClientID", "ClientTypeID", "ClientGroupID"]);
-      
+
       // Only toggle input, select, textarea - NOT buttons (so search buttons remain active)
       this.form.querySelectorAll("input:not([type='button']), select, textarea").forEach((field) => {
         if (exemptFields.has(field.name)) return;
-        
+
         // Skip collection form fields (Address, Relations, Documents have their own enable/disable logic)
-        if (field.hasAttribute('data-address-field') || 
-            field.hasAttribute('data-relation-field') || 
-            field.hasAttribute('data-document-field')) {
+        if (field.hasAttribute('data-address-field') ||
+          field.hasAttribute('data-relation-field') ||
+          field.hasAttribute('data-document-field')) {
           return;
         }
-        
+
         const key = "prevDisabledMode";
         const shouldDisable = shouldLock || isAddModeWithoutType;
-        
+
         if (shouldDisable) {
           if (!field.disabled) {
             field.dataset[key] = "true";
@@ -3106,7 +3106,7 @@
 
       const rows = this.collections.addresses || [];
       console.log("[renderAddressTable] Rendering", rows.length, "addresses");
-      
+
       rows.forEach((entry, index) => {
         if (entry.__deleted) return; // Skip deleted rows in display
         const tr = document.createElement("tr");
@@ -7263,7 +7263,7 @@
       // Reset client data loaded state
       this.state.clientDataLoaded = false;
       this.state.loadedClientId = "";
-      
+
       // Reset client type selection state (user must select type again in Add mode)
       this.state.clientTypeSelected = false;
 
