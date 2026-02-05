@@ -284,6 +284,38 @@
       const formId = "dbo.p_GetAccountActivation";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Save theme settings/configuration
+     * @param {Object} requestData - { ScopeType, ScopeRefID, ThemeName, SettingsJson (pre-stringified), OperatorID }
+     * @returns {Promise} API response with save status
+     */
+    saveThemeSettings(requestData) {
+      const formId = "dbo.p_SaveThemeSettings";
+      console.log("=== saveThemeSettings INPUT ===");
+      console.log("requestData:", requestData);
+      console.log("SettingsJson type:", typeof requestData.SettingsJson);
+      console.log("SettingsJson value:", requestData.SettingsJson);
+      
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      
+      console.log("=== ENVELOPE CREATED ===");
+      console.log("Full envelope:", JSON.stringify(envelope, null, 2));
+      console.log("===============================");
+      
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
+    },
+
+    /**
+     * Get effective theme settings for user/branch/bank
+     * @param {Object} requestData - { UserID, BranchID, BankID }
+     * @returns {Promise} API response with effective theme configuration
+     */
+    getEffectiveTheme(requestData) {
+      const formId = "dbo.p_GetEffectiveTheme";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
+      return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }
   };
 
