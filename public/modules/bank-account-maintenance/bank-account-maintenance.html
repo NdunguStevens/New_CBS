@@ -9,471 +9,377 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
   <link rel="stylesheet" href="../../assets/css/styles.css">
-
-    <style>
-        /* Scoped to this module only; does not modify global styles.css */
-        [data-module="bank-account-maintenance"] .main-container {
-            min-height: 100vh;
-        }
-
-        /* Match Account Maintenance canvas */
-        [data-module="bank-account-maintenance"] .form-content {
-            background: #eef2f7;
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-            padding: 18px 22px;
-        }
-
-        /* Centered white card like Account Maintenance */
-        [data-module="bank-account-maintenance"] .bam-form-card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            box-shadow: 0 6px 18px rgba(44, 62, 80, 0.08);
-            padding: 18px 18px 14px;
-            width: 100%;
-            max-width: none;
-            margin: 0;
-        }
-
-        /* Section title bar (teal) like the screenshot */
-        [data-module="bank-account-maintenance"] .bam-bar-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 14px;
-            margin: 0 0 14px;
-            background: #3f6f85;
-            color: #ffffff;
-            border-radius: 8px;
-            font-weight: 800;
-            font-size: 13px;
-            letter-spacing: 0.6px;
-            text-transform: uppercase;
-        }
-        [data-module="bank-account-maintenance"] .bam-bar-header i {
-            font-size: 14px;
-            color: #ffffff;
-            opacity: 0.95;
-        }
-
-        /* Form layout: labels on top (like screenshot) */
-        [data-module="bank-account-maintenance"] .form-row.two-col {
-            gap: 18px;
-        }
-        [data-module="bank-account-maintenance"] .form-row.two-col .col {
-            flex-direction: column;
-            align-items: stretch;
-            gap: 6px;
-        }
-        [data-module="bank-account-maintenance"] .form-row.two-col .col label,
-        [data-module="bank-account-maintenance"] .form-row > label {
-            min-width: auto;
-            text-align: left;
-            padding-right: 0;
-            font-weight: 700;
-            font-size: 12px;
-            color: #475569;
-        }
-
-        /* Key fields keep the teal accent like Account Maintenance */
-        [data-module="bank-account-maintenance"] .bam-label--key {
-            color: #3f6f85;
-            font-weight: 800;
-        }
-
-        /* Non-editable / behind-the-scene labels stay muted */
-        [data-module="bank-account-maintenance"] .bam-label--muted {
-            color: #64748b;
-            font-weight: 600;
-        }
-
-        /* Input typography close to Account Maintenance */
-        [data-module="bank-account-maintenance"] .bam-form-card .form-control,
-        [data-module="bank-account-maintenance"] .bam-form-card .form-select {
-            font-size: 12px;
-            font-weight: 600;
-            color: #0f172a;
-        }
-
-        /* Shorter field lengths for specific inputs */
-        [data-module="bank-account-maintenance"] #startDate,
-        [data-module="bank-account-maintenance"] #bankOpeningBalanceDate {
-            flex: 0 1 160px;
-            width: 160px;
-            max-width: 100%;
-        }
-        [data-module="bank-account-maintenance"] #bankOpeningBalance {
-            width: min(100%, 220px);
-        }
-
-        /* ReconciliationKeys row: keep label on top + align items */
-        [data-module="bank-account-maintenance"] .bam-checklist {
-            margin-top: 2px;
-        }
-        [data-module="bank-account-maintenance"] .bam-checklist span {
-            font-size: 12px;
-            color: #0f172a;
-            font-weight: 500;
-        }
-
-        /* Lookup/date buttons: match dark-teal search button feel */
-        [data-module="bank-account-maintenance"] .btn-lookup {
-            border-color: #3f6f85;
-            background: #3f6f85;
-            color: #ffffff;
-        }
-        [data-module="bank-account-maintenance"] .btn-lookup:hover {
-            background: #355f73;
-            border-color: #355f73;
-            color: #ffffff;
-        }
-
-        /* Right action panel like screenshot */
-        [data-module="bank-account-maintenance"] .action-panel {
-            width: 150px;
-            background: #eef2f7;
-            backdrop-filter: none;
-            -webkit-backdrop-filter: none;
-            border-left: 1px solid #e2e8f0;
-            box-shadow: none;
-        }
-        [data-module="bank-account-maintenance"] .action-buttons {
-            gap: 10px;
-            margin-top: auto;
-        }
-        [data-module="bank-account-maintenance"] .action-buttons .btn-action {
-            height: 76px;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #475569;
-            font-size: 13px;
-            font-weight: 600;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        [data-module="bank-account-maintenance"] .action-buttons .btn-action i {
-            font-size: 18px;
-            margin: 0 !important;
-            opacity: 0.9;
-        }
-        [data-module="bank-account-maintenance"] #viewBtn {
-            background: #3f6f85;
-            border-color: #3f6f85;
-            color: #ffffff;
-        }
-        [data-module="bank-account-maintenance"] #viewBtn:hover:not(:disabled) {
-            background: #355f73;
-            border-color: #355f73;
-            color: #ffffff;
-        }
-
-        /* Remove section-header accent bar for this module (we use bam-bar-header) */
-        [data-module="bank-account-maintenance"] .bam-section-header--no-accent::before {
-            display: none;
-        }
-    </style>
+  <style>
+    /* Compact Flatpickr calendar */
+    .flatpickr-calendar {
+      font-size: 12px;
+      width: 260px !important;
+    }
+    .flatpickr-calendar .flatpickr-month {
+      height: 28px;
+    }
+    .flatpickr-calendar .flatpickr-current-month {
+      font-size: 13px;
+      padding-top: 4px;
+    }
+    .flatpickr-calendar .flatpickr-weekdays {
+      height: 24px;
+    }
+    .flatpickr-calendar .flatpickr-weekday {
+      font-size: 11px;
+    }
+    .flatpickr-calendar .flatpickr-days {
+      width: 260px !important;
+    }
+    .flatpickr-calendar .dayContainer {
+      width: 260px !important;
+      min-width: 260px !important;
+      max-width: 260px !important;
+    }
+    .flatpickr-calendar .flatpickr-day {
+      width: 34px;
+      height: 30px;
+      line-height: 30px;
+      font-size: 12px;
+    }
+    /* Reconciliation Keys validation styling */
+    #reconciliationKeysContainer.is-invalid {
+      border: 2px solid #dc3545;
+      border-radius: 6px;
+      padding: 8px;
+      background-color: rgba(220, 53, 69, 0.05);
+    }
+    #reconciliationKeysContainer.is-invalid .form-check-input {
+      border-color: #dc3545;
+    }
+  </style>
 </head>
 
-<body>
-    <div class="window" data-module="bank-account-maintenance">
-        <!-- Main Container -->
-        <div class="main-container" style="position: relative; z-index: 1;">
-            <!-- Form Content -->
-            <div class="form-content">
-                <div class="bam-form-card">
-                    <!-- Application Details Section -->
-                    <div class="bam-bar-header" aria-label="Application Details">
-                        <i class="bi bi-ui-checks-grid" aria-hidden="true"></i>
-                        <span>Application Details</span>
-                    </div>
+<body class="bank-account-maintenance" data-page="bank-account-maintenance">
+  <div class="kairo-toast-container" data-kairo-toast-container aria-live="polite" aria-relevant="additions"></div>
 
+  <div class="window" data-module="bank-account-maintenance">
+    <div class="main-container">
+      <div class="form-content">
+        <div class="form-card" data-main-form>
+          <form id="bank-account-maintenance-form" autocomplete="off" novalidate>
+
+            <!-- Application Details Section -->
+            <div class="form-section" data-section="application-details">
+              <div class="alert alert-danger d-flex align-items-center justify-content-between py-2 px-3 mb-3 d-none" role="alert" data-bam-alert>
+                <div class="d-flex align-items-center gap-2 small">
+                  <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                  <span data-bam-alert-text></span>
+                </div>
+                <button type="button" class="btn-close" aria-label="Close" data-bam-alert-close></button>
+              </div>
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i>Application Details</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Application Details" aria-expanded="true">
+                  <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+
+                <!-- Row 1: GL Account ID + Base Branch -->
                 <div class="form-row two-col">
-                    <div class="col">
-                        <label class="bam-label--key" for="glAccountId">GlAccountId</label>
-                        <div class="d-flex align-items-center gap-2 flex-grow-1">
-                            <input id="glAccountId" type="text" class="form-control" placeholder="Type GL Account ID">
-                            <input id="glAccountDescription" type="text" class="form-control" readonly aria-readonly="true">
-                            <button class="btn btn-lookup" type="button" aria-label="Lookup GL Account" title="Lookup GL Account">
-                                <i class="bi bi-search" aria-hidden="true"></i>
-                            </button>
-                        </div>
+                  <div class="col">
+                    <label class="label-blue bs-label-mand" for="glAccountId">GL Account ID</label>
+                    <div class="d-flex gap-0 w-100">
+                      <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 0 30%; width: auto;" id="glAccountId" name="glAccountId" placeholder="Type GL Account ID" data-always-enabled />
+                      <input type="text" class="bs-input-text form-control rounded-0" style="flex: 0 0 50%; width: auto;" id="glAccountDescription" name="glAccountDescription" aria-label="GL Account Description" readonly />
+                      <button type="button" class="btn-lookup rounded-start-0" aria-label="Lookup GL Account" title="Lookup GL Account">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                      </button>
                     </div>
-
-                    <div class="col">
-                        <label class="bam-label--key" for="baseBranch">BaseBranch</label>
-                        <div class="d-flex align-items-center gap-2 flex-grow-1">
-                            <input id="baseBranch" type="text" class="form-control" placeholder="Type Base Branch">
-                            <input id="baseBranchDescription" type="text" class="form-control" readonly aria-readonly="true">
-                            <button class="btn btn-lookup" type="button" aria-label="Lookup Base Branch" title="Lookup Base Branch">
-                                <i class="bi bi-search" aria-hidden="true"></i>
-                            </button>
-                        </div>
+                  </div>
+                  <div class="col">
+                    <label class="label-blue bs-label-mand" for="baseBranch">Base Branch</label>
+                    <div class="d-flex gap-0 w-100">
+                      <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 0 30%; width: auto;" id="baseBranch" name="baseBranch" placeholder="Type Base Branch" data-always-enabled />
+                      <input type="text" class="bs-input-text form-control rounded-0" style="flex: 0 0 50%; width: auto;" id="baseBranchDescription" name="baseBranchDescription" aria-label="Base Branch Description" readonly />
+                      <button type="button" class="btn-lookup rounded-start-0" aria-label="Lookup Base Branch" title="Lookup Base Branch">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                      </button>
                     </div>
+                  </div>
                 </div>
 
+                <!-- Row 2: Bank Account No + Bank Account Name -->
                 <div class="form-row two-col">
-                    <div class="col">
-                        <label class="bam-label--key" for="bankAccountNo">BankAccountNo</label>
-                        <input id="bankAccountNo" type="text" class="form-control">
-                    </div>
-                    <div class="col">
-                        <label class="bam-label--key" for="bankAccountName">BankAccountName</label>
-                        <input id="bankAccountName" type="text" class="form-control">
-                    </div>
+                  <div class="col" style="flex: 0 0 50%; max-width: 50%;">
+                    <label class="label-blue bs-label-mand" for="bankAccountNo">Bank Account No</label>
+                    <input type="text" class="bs-input-text form-control w-100" id="bankAccountNo" name="bankAccountNo" />
+                  </div>
+                  <div class="col" style="flex: 0 0 60%; max-width: 60%;">
+                    <label class="label-blue" for="bankAccountName">Bank Account Name</label>
+                    <input type="text" class="bs-input-text form-control w-100" id="bankAccountName" name="bankAccountName" />
+                  </div>
                 </div>
 
-                    <div class="form-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
-                        <label>ReconciliationKeys</label>
-                        <div class="d-flex flex-column gap-2 bam-checklist">
-                            <div class="d-flex align-items-center gap-2">
-                                <input type="checkbox" class="checkbox" id="checkIdAmount" aria-label="Cheque ID + Amount">
-                                <span>Cheque ID + Amount</span>
-                            </div>
-                            <div class="d-flex align-items-center gap-2">
-                                <input type="checkbox" class="checkbox" id="referenceNoAmount" aria-label="Reference No + Amount">
-                                <span>Reference No + Amount</span>
-                            </div>
-                        </div>
-                    </div>
-
+                <!-- Row 3: Reconciliation Keys -->
                 <div class="form-row two-col">
-                    <div class="col">
-                        <label class="bam-label--key" for="startDate">StartDate</label>
-                        <div class="d-flex align-items-center gap-2 flex-grow-1">
-                            <input id="startDate" type="text" class="form-control" placeholder="DD/Mon/YYYY" readonly aria-readonly="true">
-                            <button class="btn btn-lookup" type="button" id="startDatePickBtn" aria-label="Pick Start Date" title="Pick Start Date">
-                                <i class="bi bi-calendar3" aria-hidden="true"></i>
-                            </button>
-                        </div>
+                  <div class="col">
+                    <label class="label-blue">Reconciliation Keys</label>
+                    <div class="d-flex flex-column gap-3 mt-2" id="reconciliationKeysContainer">
+                      <label class="d-flex align-items-center gap-2 mb-0" for="checkIdAmount" style="cursor: pointer;">
+                        <input class="form-check-input" type="checkbox" id="checkIdAmount" name="checkIdAmount" style="width: 18px; height: 18px; margin: 0; flex-shrink: 0;" />
+                        <span>Cheque ID + Amount</span>
+                      </label>
+                      <label class="d-flex align-items-center gap-2 mb-0" for="referenceNoAmount" style="cursor: pointer;">
+                        <input class="form-check-input" type="checkbox" id="referenceNoAmount" name="referenceNoAmount" style="width: 18px; height: 18px; margin: 0; flex-shrink: 0;" />
+                        <span>Reference No + Amount</span>
+                      </label>
                     </div>
-                    <div class="col">
-                        <label class="bam-label--key" for="bankOpeningBalanceDate">BankOpeningBalanceDate</label>
-                        <div class="d-flex align-items-center gap-2 flex-grow-1">
-                            <input id="bankOpeningBalanceDate" type="text" class="form-control" placeholder="DD/Mon/YYYY" readonly aria-readonly="true">
-                            <button class="btn btn-lookup" type="button" id="bankOpeningBalanceDatePickBtn" aria-label="Pick Bank Opening Balance Date" title="Pick Bank Opening Balance Date">
-                                <i class="bi bi-calendar3" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </div>
+                  </div>
+                  <div class="col"></div>
                 </div>
 
-                <div class="form-row">
-                    <label class="bam-label--key" for="bankOpeningBalance">BankOpeningBalance</label>
-                    <input id="bankOpeningBalance" type="text" class="form-control">
+                <!-- Row 4: Start Date + Bank Opening Balance Date + Bank Opening Balance -->
+                <div class="form-row" style="display: flex; gap: 1rem;">
+                  <div class="col" style="flex: 0 0 30%; max-width: 30%;">
+                    <label class="label-blue" for="startDate">Start Date</label>
+                    <div class="d-flex gap-0 w-100">
+                      <input type="text" class="bs-input-text form-control flex-grow-1 rounded-end-0" id="startDate" name="startDate" placeholder="DD/Mon/YYYY" readonly />
+                      <button type="button" class="btn-lookup rounded-start-0" id="startDatePickBtn" aria-label="Pick Start Date" title="Pick Start Date">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col" style="flex: 0 0 30%; max-width: 30%;">
+                    <label class="label-blue" for="bankOpeningBalanceDate">Bank Opening Balance Date</label>
+                    <div class="d-flex gap-0 w-100">
+                      <input type="text" class="bs-input-text form-control flex-grow-1 rounded-end-0 text-start" style="text-align: left !important;" id="bankOpeningBalanceDate" name="bankOpeningBalanceDate" placeholder="DD/Mon/YYYY" readonly />
+                      <button type="button" class="btn-lookup rounded-start-0" id="bankOpeningBalanceDatePickBtn" aria-label="Pick Bank Opening Balance Date" title="Pick Bank Opening Balance Date">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col" style="flex: 0 0 20%; max-width: 20%;">
+                    <label class="label-blue" for="bankOpeningBalance">Bank Opening Balance</label>
+                    <input type="text" class="bs-input-text form-control w-100" id="bankOpeningBalance" name="bankOpeningBalance" />
+                  </div>
                 </div>
 
-                    <!-- Behind The Scene Section -->
-                    <div class="bam-bar-header" aria-label="Behind The Scene" style="margin-top: 16px;">
-                        <i class="bi bi-info-circle" aria-hidden="true"></i>
-                        <span>Behind The Scene</span>
-                    </div>
-
-                <div class="form-row two-col">
-                    <div class="col">
-                        <label class="bam-label--muted" for="glSyncDate">GlSyncDate</label>
-                        <input id="glSyncDate" type="text" class="form-control" readonly aria-readonly="true">
-                    </div>
-                    <div class="col">
-                        <label class="bam-label--muted" for="reconciliationDate">ReconciliationDate</label>
-                        <input id="reconciliationDate" type="text" class="form-control" readonly aria-readonly="true">
-                    </div>
-                </div>
-
-                    <!-- Web banking fields would go here -->
-                </div>
+              </div>
             </div>
 
-            <!-- Right Action Panel -->
-            <div class="action-panel">
-                <div class="action-buttons">
-                    <button class="btn-action btn-view" type="button" id="viewBtn"><i class="bi bi-eye me-1" aria-hidden="true"></i>View</button>
-                    <button class="btn-action" type="button" id="addBtn"><i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Add</button>
-                    <button class="btn-action" type="button" id="synchronizeBtn"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Synchronize</button>
-                    <button class="btn-action" type="button" id="editBtn"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Edit</button>
-                    <button class="btn-action" type="button" id="deleteBtn"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Delete</button>
-                    <button class="btn-action" type="button" id="saveBtn"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Save</button>
-                    <button class="btn-action btn-cancel" type="button" id="cancelBtn"><i class="bi bi-x-circle me-1" aria-hidden="true"></i>Cancel</button>
+            <!-- Behind The Scene Section -->
+            <div class="form-section" data-section="behind-scene">
+              <div class="section-header" data-section-toggle>
+                <span class="section-header__title"><i class="bi bi-eye" aria-hidden="true"></i>BEHIND THE SCENE</span>
+                <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
+                  <i class="bi bi-chevron-up" aria-hidden="true"></i>
+                </button>
+              </div>
+              <div class="section-content" data-section-content>
+                <div class="behind-scene p-4 p-lg-5">
+                  <div class="row gx-5 gy-4">
+                    <div class="col-12 col-md-6 d-flex flex-column gap-4">
+                      <div>
+                        <label class="label-blue mb-2" for="glSyncDate">GL Sync Date</label>
+                        <input type="text" class="bs-input-text form-control w-100 d-block" id="glSyncDate" name="glSyncDate" readonly disabled />
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-6 d-flex flex-column gap-4">
+                      <div>
+                        <label class="label-blue mb-2" for="reconciliationDate">Reconciliation Date</label>
+                        <input type="text" class="bs-input-text form-control w-100 d-block" id="reconciliationDate" name="reconciliationDate" readonly disabled />
+                      </div>
+                    </div>
+                  </div>
                 </div>
+              </div>
             </div>
+
+          </form>
         </div>
-    </div>
+      </div>
 
-    <!-- GL Account Lookup Modal -->
-    <div class="modal fade" id="glAccountLookupModal" tabindex="-1" aria-labelledby="glAccountLookupModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header" style="background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark, #357ABD) 100%); color: white;">
-                    <div>
-                        <p class="mb-0 small">GL Account</p>
-                        <h5 class="modal-title" id="glAccountLookupModalLabel">Find a GL Account</h5>
-                    </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body" style="padding: 1rem;">
-                    <form class="row g-3 align-items-end mb-3" id="glAccountLookupForm">
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size: 11px; color: var(--text-gray); font-weight: 600;">GlAccountId</label>
-                            <div class="input-group input-group-sm">
-                                <select class="form-select" id="glAccountSearchModeId" style="height: 24px; font-size: 11px; border: 1px solid var(--border);">
-                                    <option value="Like">Contains</option>
-                                    <option value="Exact">Exact</option>
-                                </select>
-                                <input type="text" class="form-control" id="glAccountSearchId" placeholder="e.g. 1001" style="height: 24px; font-size: 11px; border: 1px solid var(--border);" />
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size: 11px; color: var(--text-gray); font-weight: 600;">Description</label>
-                            <div class="input-group input-group-sm">
-                                <select class="form-select" id="glAccountSearchModeDesc" style="height: 24px; font-size: 11px; border: 1px solid var(--border);">
-                                    <option value="Like">Contains</option>
-                                    <option value="Exact">Exact</option>
-                                </select>
-                                <input type="text" class="form-control" id="glAccountSearchDesc" placeholder="Account description" style="height: 24px; font-size: 11px; border: 1px solid var(--border);" />
-                            </div>
-                        </div>
-                        <div class="col-md-6 text-md-end">
-                            <button type="button" class="btn btn-sm" id="glAccountSearchReset" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                            </button>
-                            <button type="submit" class="btn btn-sm" id="glAccountSearchSubmit" style="background: var(--primary); border: 1px solid var(--primary); color: white; font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-search"></i> Search
-                            </button>
-                            <button type="button" class="btn btn-sm" id="glAccountSearchRefresh" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                            </button>
-                            <button type="button" class="btn btn-sm" id="glAccountSearchCancel" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px;">
-                                <i class="bi bi-x-lg me-1"></i>Cancel
-                            </button>
-                        </div>
-                    </form>
-
-                    <div class="position-relative" style="min-height: 300px;">
-                        <div class="table-responsive">
-                            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 11px;">
-                                <thead style="background: var(--secondary);">
-                                    <tr>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">GlAccountId</th>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">Description</th>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">GlAccountTypeId</th>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">CurrencyId</th>
-                                        <th scope="col" class="text-end" style="font-weight: 600; color: var(--text-gray); padding: 8px;">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="glAccountSearchResults" style="font-size: 11px;"></tbody>
-                            </table>
-                        </div>
-                        <div id="glAccountSearchEmpty" class="text-center py-5 text-muted" style="font-size: 12px;">
-                            Enter at least one filter above and click Search to query GL accounts.
-                        </div>
-                        <div id="glAccountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-                            <div class="spinner-border text-primary" role="status" style="width: 1.5rem; height: 1.5rem;">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer" style="padding: 0.75rem 1rem; border-top: 1px solid var(--border);">
-                    <button type="button" class="btn btn-sm" data-bs-dismiss="modal" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 12px;">
-                        <i class="bi bi-x-lg me-1"></i>Close
-                    </button>
-                </div>
-            </div>
+      <!-- Right Action Panel -->
+      <aside class="action-panel" aria-label="Actions">
+        <div class="action-buttons">
+          <button type="button" class="btn-action btn-view" id="viewBtn" data-shell-mode="View"><i class="bi bi-eye"></i> View</button>
+          <button type="button" class="btn-action" id="addBtn" data-shell-mode="Add"><i class="bi bi-plus-circle"></i> Add</button>
+          <button type="button" class="btn-action" id="synchronizeBtn"><i class="bi bi-arrow-repeat"></i> Synchronize</button>
+          <button type="button" class="btn-action" id="editBtn" data-shell-mode="Update"><i class="bi bi-pencil-square"></i> Edit</button>
+          <button type="button" class="btn-action" id="deleteBtn"><i class="bi bi-trash"></i> Delete</button>
+          <button type="button" class="btn-action" id="saveBtn"><i class="bi bi-check"></i> Save</button>
+          <button type="button" class="btn-action btn-cancel" id="cancelBtn"><i class="bi bi-x"></i> Cancel</button>
         </div>
+      </aside>
     </div>
+  </div>
 
-    <!-- Branch Lookup Modal -->
-    <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header" style="background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark, #357ABD) 100%); color: white;">
-                    <div>
-                        <p class="mb-0 small">Branch</p>
-                        <h5 class="modal-title" id="branchLookupModalLabel">Find a Branch</h5>
-                    </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body" style="padding: 1rem;">
-                    <form class="row g-3 align-items-end mb-3" id="branchLookupForm">
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size: 11px; color: var(--text-gray); font-weight: 600;">BranchId</label>
-                            <div class="input-group input-group-sm">
-                                <select class="form-select" id="branchSearchModeId" style="height: 24px; font-size: 11px; border: 1px solid var(--border);">
-                                    <option value="Like">Contains</option>
-                                    <option value="Exact">Exact</option>
-                                </select>
-                                <input type="text" class="form-control" id="branchSearchId" placeholder="e.g. 001" style="height: 24px; font-size: 11px; border: 1px solid var(--border);" />
-                            </div>
-                        </div>
-                        <div class="col-md-3">
-                            <label class="form-label" style="font-size: 11px; color: var(--text-gray); font-weight: 600;">BranchName</label>
-                            <div class="input-group input-group-sm">
-                                <select class="form-select" id="branchSearchModeName" style="height: 24px; font-size: 11px; border: 1px solid var(--border);">
-                                    <option value="Like">Contains</option>
-                                    <option value="Exact">Exact</option>
-                                </select>
-                                <input type="text" class="form-control" id="branchSearchName" placeholder="Branch name" style="height: 24px; font-size: 11px; border: 1px solid var(--border);" />
-                            </div>
-                        </div>
-                        <div class="col-md-6 text-md-end">
-                            <button type="button" class="btn btn-sm" id="branchSearchReset" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
-                            </button>
-                            <button type="submit" class="btn btn-sm" id="branchSearchSubmit" style="background: var(--primary); border: 1px solid var(--primary); color: white; font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-search"></i> Search
-                            </button>
-                            <button type="button" class="btn btn-sm" id="branchSearchRefresh" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px; margin-right: 4px;">
-                                <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                            </button>
-                            <button type="button" class="btn btn-sm" id="branchSearchCancel" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 8px;">
-                                <i class="bi bi-x-lg me-1"></i>Cancel
-                            </button>
-                        </div>
-                    </form>
-
-                    <div class="position-relative" style="min-height: 300px;">
-                        <div class="table-responsive">
-                            <table class="table table-sm table-hover align-middle mb-0" style="font-size: 11px;">
-                                <thead style="background: var(--secondary);">
-                                    <tr>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">BranchId</th>
-                                        <th scope="col" style="font-weight: 600; color: var(--text-gray); padding: 8px;">BranchName</th>
-                                        <th scope="col" class="text-end" style="font-weight: 600; color: var(--text-gray); padding: 8px;">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="branchSearchResults" style="font-size: 11px;"></tbody>
-                            </table>
-                        </div>
-                        <div id="branchSearchEmpty" class="text-center py-5 text-muted" style="font-size: 12px;">
-                            Enter at least one filter above and click Search to query branches.
-                        </div>
-                        <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
-                            <div class="spinner-border text-primary" role="status" style="width: 1.5rem; height: 1.5rem;">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer" style="padding: 0.75rem 1rem; border-top: 1px solid var(--border);">
-                    <button type="button" class="btn btn-sm" data-bs-dismiss="modal" style="background: var(--secondary); border: 1px solid var(--border); color: var(--text-gray); font-size: 11px; height: 24px; padding: 0 12px;">
-                        <i class="bi bi-x-lg me-1"></i>Close
-                    </button>
-                </div>
-            </div>
+  <!-- GL Account Lookup Modal -->
+  <div class="modal fade" id="glAccountLookupModal" tabindex="-1" aria-labelledby="glAccountLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <div>
+            <p class="mb-0 small">GL Account</p>
+            <h5 class="modal-title" id="glAccountLookupModalLabel">Find a GL Account</h5>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" id="glAccountSearchRefresh" aria-label="Refresh" title="Refresh">
+              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
         </div>
+
+        <div class="modal-body">
+          <form id="glAccountLookupForm" class="row g-3 align-items-end mb-3">
+            <div class="col-md-4">
+              <label class="form-label" for="glAccountSearchId">GL Account ID</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="glAccountSearchModeId" aria-label="GL Account ID match mode">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="glAccountSearchId" placeholder="e.g. 1001" />
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label" for="glAccountSearchDesc">Description</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="glAccountSearchModeDesc" aria-label="Description match mode">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="glAccountSearchDesc" placeholder="Account description" />
+              </div>
+            </div>
+
+            <div class="col-md-4 text-center">
+              <button type="submit" class="btn btn-primary btn-sm" id="glAccountSearchSubmit">
+                <i class="bi bi-search" aria-hidden="true"></i> Search
+              </button>
+            </div>
+          </form>
+
+          <div class="position-relative" style="min-height: 300px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">GL Account ID</th>
+                    <th scope="col">Description</th>
+                    <th scope="col">GL Account Type</th>
+                    <th scope="col">Currency</th>
+                    <th scope="col" class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="glAccountSearchResults"></tbody>
+              </table>
+            </div>
+
+            <div id="glAccountSearchEmpty" class="text-center py-5 text-muted">No GL accounts found.</div>
+
+            <div id="glAccountSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-primary justify-content-center">
+          <button type="button" class="btn btn-light border px-5" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- Toast Container -->
-    <div class="kairo-toast-container" data-kairo-toast-container aria-live="polite" aria-relevant="additions"></div>
+  <!-- Branch Lookup Modal -->
+  <div class="modal fade" id="branchLookupModal" tabindex="-1" aria-labelledby="branchLookupModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <div>
+            <p class="mb-0 small">Branch</p>
+            <h5 class="modal-title" id="branchLookupModalLabel">Find a Branch</h5>
+          </div>
+          <div class="d-flex gap-2 align-items-center">
+            <button type="button" class="btn btn-sm btn-outline-light" id="branchSearchRefresh" aria-label="Refresh" title="Refresh">
+              <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+        </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-    <script src="bank-account-maintenance.js?v=20260130_20"></script>
+        <div class="modal-body">
+          <form id="branchLookupForm" class="row g-3 align-items-end mb-3">
+            <div class="col-md-4">
+              <label class="form-label" for="branchSearchId">Branch ID</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="branchSearchModeId" aria-label="Branch ID match mode">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="branchSearchId" placeholder="e.g. 001" />
+              </div>
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label" for="branchSearchName">Branch Name</label>
+              <div class="input-group input-group-sm">
+                <select class="form-select" id="branchSearchModeName" aria-label="Branch Name match mode">
+                  <option value="Like">Contains</option>
+                  <option value="Exact">Exact</option>
+                </select>
+                <input type="text" class="form-control" id="branchSearchName" placeholder="Branch name" />
+              </div>
+            </div>
+
+            <div class="col-md-4 text-center">
+              <button type="submit" class="btn btn-primary btn-sm" id="branchSearchSubmit">
+                <i class="bi bi-search" aria-hidden="true"></i> Search
+              </button>
+            </div>
+          </form>
+
+          <div class="position-relative" style="min-height: 300px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th scope="col">Branch ID</th>
+                    <th scope="col">Branch Name</th>
+                    <th scope="col" class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="branchSearchResults"></tbody>
+              </table>
+            </div>
+
+            <div id="branchSearchEmpty" class="text-center py-5 text-muted">No branches found.</div>
+
+            <div id="branchSearchLoading" class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer bg-primary justify-content-center">
+          <button type="button" class="btn btn-light border px-5" data-bs-dismiss="modal">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="../../assets/js/environment.js"></script>
+  <script src="../../assets/js/config.js"></script>
+  <script src="../../assets/js/auth/auth.config.js"></script>
+  <script src="../../assets/js/auth/auth.service.js"></script>
+  <script src="../../assets/js/app.js"></script>
+  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="bank-account-maintenance.js"></script>
 </body>
 
 </html>

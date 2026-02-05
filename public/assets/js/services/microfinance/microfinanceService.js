@@ -5,10 +5,6 @@
  * - Other microfinance operations
  */
 (function (global) {
-  console.log('[MicrofinanceService] Loading...');
-  console.log('[MicrofinanceService] Environment available:', !!global.Environment);
-  console.log('[MicrofinanceService] CoreApi available:', !!global.CoreApi);
-  
   // Check for dependencies
   if (!global.Environment) {
     console.error('❌ MicrofinanceService: Environment not loaded');
@@ -38,7 +34,6 @@
     return `${mm}/${dd}/${yyyy} ${hh}:${mi}:${ss}`;
   }
   
-  console.log('[MicrofinanceService] BASE_URL:', BASE_URL);
 
   const MicrofinanceService = {
     /**

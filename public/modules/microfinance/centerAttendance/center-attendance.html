@@ -17,7 +17,7 @@
         <div class="main-container no-sidebar">
 
             <!-- Form Content -->
-            <div class="form-content">
+            <div class="form-content form-content-without-leftbar">
                 <div class="form-card" data-main-form>
                     <!-- Attendance Details Section - Collapsible -->
                     <div class="form-section" data-section="attendance-details">
@@ -30,44 +30,46 @@
                         <div class="section-content" data-section-content>
                             <form id="center-attendance-form" autocomplete="off" novalidate>
                                 <!-- Row 1: CenterID, Meeting Date -->
-                                <div class="form-row two-col">
-                                    <div class="col">
-                                        <label class="label-blue">Center ID</label>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="label-blue" for="CenterId">Center ID</label>
                                         <div class="kairo-control" data-kairo-control>
                                             <input type="text" id="CenterId" class="kairo-control__id" aria-label="Center ID">
                                             <input type="text" id="CenterName" class="kairo-control__name" aria-label="Center Name" readonly>
                                             <button type="button" class="btn-lookup kairo-control__lookup" data-ca-lookup="center" aria-label="Lookup center"><i class="bi bi-search"></i></button>
                                         </div>
                                     </div>
-                                    <div class="col">
-                                        <label class="label-blue">Meeting Date</label>
-                                        <div class="kairo-control" data-kairo-control>
-                                            <input type="text" id="MeetingDate" class="kairo-control__id" style="flex: 1;" aria-label="Meeting Date">
-                                            <button type="button" class="btn-lookup kairo-control__lookup" data-ca-lookup="meeting-date" aria-label="Lookup meeting date"><i class="bi bi-search"></i></button>
+                                    <div class="col-md-6">
+                                        <label class="label-blue" for="MeetingDate">Meeting Date</label>
+                                        <div class="d-flex gap-2">
+                                            <input type="text" id="MeetingDate" class="bs-input-text flex-grow-1" aria-label="Meeting Date">
+                                            <button type="button" class="btn-lookup" data-ca-lookup="meeting-date" aria-label="Lookup meeting date"><i class="bi bi-search"></i></button>
                                         </div>
                                     </div>
                                 </div>
 
                                 <!-- Row 2: Officer ID, Meeting Place -->
-                                <div class="form-row two-col">
-                                    <div class="col">
-                                        <label class="label-blue">Officer ID</label>
-                                        <div class="kairo-user-control" data-kairo-user-control>
-                                            <input type="text" id="OfficerId" class="kairo-user-control__id" aria-label="Officer ID">
-                                            <input type="text" id="OfficerName" class="kairo-user-control__name" aria-label="Officer Name" readonly>
-                                            <button type="button" class="btn-lookup kairo-user-control__lookup" data-ca-lookup="officer" aria-label="Lookup officer"><i class="bi bi-search"></i></button>
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="label-blue" for="OfficerId">Officer ID</label>
+                                        <div class="kairo-control" data-kairo-control>
+                                            <input type="text" id="OfficerId" class="kairo-control__id" aria-label="Officer ID">
+                                            <input type="text" id="OfficerName" class="kairo-control__name" aria-label="Officer Name" readonly>
+                                            <button type="button" class="btn-lookup kairo-control__lookup" data-ca-lookup="officer" aria-label="Lookup officer"><i class="bi bi-search"></i></button>
                                         </div>
                                     </div>
-                                    <div class="col">
-                                        <label>Meeting Place</label>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="MeetingPlace">Meeting Place</label>
                                         <input type="text" id="MeetingPlace" class="bs-input-text" aria-label="Meeting Place">
                                     </div>
                                 </div>
 
                                 <!-- Row 3: Remarks -->
-                                <div class="form-row">
-                                    <label>Remarks</label>
-                                    <textarea id="Remarks" class="bs-textarea" aria-label="Remarks" rows="3"></textarea>
+                                <div class="row g-2">
+                                    <div class="col-12">
+                                        <label class="form-label mb-1" for="Remarks">Remarks</label>
+                                        <textarea id="Remarks" class="bs-textarea" aria-label="Remarks" style="height: 40px; min-height: 40px; resize: none;"></textarea>
+                                    </div>
                                 </div>
                             </form>
                         </div>
@@ -123,6 +125,21 @@
         </div>
     </div>
 
+    <!-- Search Modal (for Center, Officer, Meeting Date lookups) -->
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="searchModalTitle">Search</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <iframe id="searchModalFrame" title="Search" src="about:blank" style="width: 100%; height: 500px; border: none;"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../../../assets/js/environment.js"></script>
     <script src="../../../assets/js/auth/auth.config.js"></script>
@@ -131,6 +148,8 @@
     <script src="../../../assets/js/services/shared/lookupService.js"></script>
     <script src="../../../assets/js/services/microfinance/microfinanceService.js"></script>
     <script src="../../../assets/js/app.js"></script>
+    <script src="../../common/toast-messages/toast-messages.js"></script>
+    <script src="../../common/confirmationDialog/confirmation-dialog.js"></script>
     <script src="center-attendance-new.js"></script>
     <script>
         // Initialize sidebar toggle and section interactions

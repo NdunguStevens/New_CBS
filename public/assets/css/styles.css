@@ -1037,6 +1037,9 @@ textarea.form-control {
   width: 100%;
   flex: 1;
 }
+.form-content-without-leftbar {
+  margin-left:10px;
+}
 
 .window.maximized .form-content {
   width: 100%;
@@ -1113,6 +1116,8 @@ textarea.form-control {
   display: flex;
   background: transparent;
   position: relative;
+  isolation: isolate;
+  z-index: 1;
   --sidebar-width: clamp(200px, 20vw, 280px);
   --sidebar-collapsed-width: clamp(52px, 8vw, 68px);
   --action-panel-width: clamp(110px, 10vw, 150px);

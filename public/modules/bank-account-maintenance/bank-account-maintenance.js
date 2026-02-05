@@ -276,6 +276,8 @@
         onChange: function (selectedDates) {
           const d = selectedDates && selectedDates[0];
           textEl.dataset.iso = d ? instance.formatDate(d, 'Y-m-d') : '';
+          // Clear validation error when date changes
+          textEl.classList.remove('is-invalid');
         },
         onReady: function (selectedDates) {
           const d = selectedDates && selectedDates[0];
@@ -304,6 +306,59 @@
       bankOpeningBalanceDate: !!getEl('bankOpeningBalanceDate'),
       bankOpeningBalanceDatePickBtn: !!getEl('bankOpeningBalanceDatePickBtn')
     });
+
+    // Section toggle (collapsible sections)
+    function initSectionToggles() {
+      const headers = moduleRoot.querySelectorAll('[data-section-toggle]');
+
+      function setCollapsed(section, collapsed) {
+        if (!section) return;
+        const content = section.querySelector('[data-section-content]');
+        if (!content) return;
+
+        if (collapsed) content.setAttribute('hidden', '');
+        else content.removeAttribute('hidden');
+
+        const header = section.querySelector('[data-section-toggle]');
+        const toggleBtn = header ? header.querySelector('.section-toggle-btn') : null;
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(!collapsed));
+
+        const icon = toggleBtn ? toggleBtn.querySelector('i.bi') : null;
+        if (icon) {
+          icon.classList.toggle('bi-chevron-up', !collapsed);
+          icon.classList.toggle('bi-chevron-down', collapsed);
+        }
+      }
+
+      headers.forEach((header) => {
+        if (header.dataset.kairoSectionToggleBound === '1') return;
+        header.dataset.kairoSectionToggleBound = '1';
+
+        const section = header.closest('.form-section');
+        if (!section) return;
+
+        const content = section.querySelector('[data-section-content]');
+        setCollapsed(section, !!content?.hasAttribute('hidden'));
+
+        const toggle = (e) => {
+          e?.preventDefault?.();
+          const isCollapsed = !!section.querySelector('[data-section-content]')?.hasAttribute('hidden');
+          setCollapsed(section, !isCollapsed);
+        };
+
+        header.addEventListener('click', toggle);
+
+        const toggleBtn = header.querySelector('.section-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggle(e);
+          });
+        }
+      });
+    }
+
+    initSectionToggles();
 
   const buttons = {
     synchronize: getEl('synchronizeBtn'),
@@ -576,6 +631,8 @@
     bamDirectLookupState.lastResolvedGlId = '';
     const descEl = getEl('glAccountDescription');
     if (descEl) descEl.value = '';
+    // Clear validation error on input
+    getEl('glAccountId')?.classList.remove('is-invalid');
   });
 
   getEl('baseBranch')?.addEventListener('blur', () => bamResolveBranchFromInput({ showWarning: false }));
@@ -589,6 +646,26 @@
     bamDirectLookupState.lastResolvedBranchId = '';
     const descEl = getEl('baseBranchDescription');
     if (descEl) descEl.value = '';
+    // Clear validation error on input
+    getEl('baseBranch')?.classList.remove('is-invalid');
+  });
+
+  // Clear validation error when typing in Bank Account No
+  getEl('bankAccountNo')?.addEventListener('input', () => {
+    getEl('bankAccountNo')?.classList.remove('is-invalid');
+  });
+
+  // Clear validation error when typing in Bank Opening Balance
+  getEl('bankOpeningBalance')?.addEventListener('input', () => {
+    getEl('bankOpeningBalance')?.classList.remove('is-invalid');
+  });
+
+  // Clear validation error when toggling Reconciliation Key checkboxes
+  getEl('checkIdAmount')?.addEventListener('change', () => {
+    getEl('reconciliationKeysContainer')?.classList.remove('is-invalid');
+  });
+  getEl('referenceNoAmount')?.addEventListener('change', () => {
+    getEl('reconciliationKeysContainer')?.classList.remove('is-invalid');
   });
 
   /**
@@ -956,14 +1033,78 @@
     console.log('Form cleared successfully');
   }
 
+  // Inline alert auto-hide timer
+  let bamInlineAlertAutoHideTimer = null;
+
   /**
-   * Show status message as toast notification (Bootstrap 5)
+   * Show status message as inline alert + toast notification (Bootstrap 5)
    */
   function showMessage(message, type = 'info') {
     const safeType = (type || 'info').toString().toLowerCase();
     const text = message === undefined || message === null ? '' : String(message);
     console.log(`[${safeType.toUpperCase()}] ${text}`);
 
+    // Handle inline alert first
+    const inlineAlert = moduleRoot.querySelector('[data-bam-alert]');
+    const inlineText = moduleRoot.querySelector('[data-bam-alert-text]');
+    const inlineClose = moduleRoot.querySelector('[data-bam-alert-close]');
+
+    const alertClass =
+      safeType === 'success'
+        ? 'alert-success'
+        : safeType === 'warning'
+          ? 'alert-warning'
+          : safeType === 'info'
+            ? 'alert-info'
+            : 'alert-danger';
+
+    if (inlineAlert && inlineText) {
+      if (!text) {
+        // Hide alert if no message
+        if (bamInlineAlertAutoHideTimer) {
+          clearTimeout(bamInlineAlertAutoHideTimer);
+          bamInlineAlertAutoHideTimer = null;
+        }
+        inlineAlert.classList.add('d-none');
+        inlineAlert.setAttribute('hidden', '');
+      } else {
+        // Show alert with message
+        inlineAlert.classList.remove('alert-success', 'alert-danger', 'alert-warning', 'alert-info');
+        inlineAlert.classList.add(alertClass);
+        inlineText.textContent = text;
+        inlineAlert.classList.remove('d-none');
+        inlineAlert.removeAttribute('hidden');
+
+        // Auto-hide after 6 seconds
+        if (bamInlineAlertAutoHideTimer) {
+          clearTimeout(bamInlineAlertAutoHideTimer);
+          bamInlineAlertAutoHideTimer = null;
+        }
+        bamInlineAlertAutoHideTimer = setTimeout(() => {
+          inlineAlert.classList.add('d-none');
+          inlineAlert.setAttribute('hidden', '');
+          bamInlineAlertAutoHideTimer = null;
+        }, 6000);
+
+        // Wire up close button (once)
+        if (inlineClose && inlineClose.dataset.bound !== '1') {
+          inlineClose.dataset.bound = '1';
+          inlineClose.addEventListener('click', () => {
+            if (bamInlineAlertAutoHideTimer) {
+              clearTimeout(bamInlineAlertAutoHideTimer);
+              bamInlineAlertAutoHideTimer = null;
+            }
+            inlineAlert.classList.add('d-none');
+            inlineAlert.setAttribute('hidden', '');
+          });
+        }
+
+        // Inline alert shown successfully, no need for toast
+        return;
+      }
+    }
+
+    // Fallback: show toast notification only if inline alert is not available
     const bs = window.bootstrap;
     const canToast = !!(bs && typeof bs.Toast === 'function');
 
@@ -1263,17 +1404,197 @@
       const operatorId = 'CSADM';
       const bankId = '00';
 
+      // ========================================================================
+      // FORM VALIDATION
+      // ========================================================================
+
+      /**
+       * Clear all validation error states from form fields
+       */
+      function clearValidationErrors() {
+        const invalidFields = moduleRoot.querySelectorAll('.is-invalid');
+        invalidFields.forEach((field) => field.classList.remove('is-invalid'));
+      }
+
+      /**
+       * Mark a field as invalid and optionally focus it
+       * @param {string} fieldId - The field element ID
+       * @param {boolean} shouldFocus - Whether to focus the field
+       * @returns {HTMLElement|null} - The field element
+       */
+      function markFieldInvalid(fieldId, shouldFocus = false) {
+        const field = getEl(fieldId);
+        if (field) {
+          field.classList.add('is-invalid');
+          if (shouldFocus) {
+            field.focus();
+          }
+        }
+        return field;
+      }
+
+      // Clear previous validation errors before validating
+      clearValidationErrors();
+
+      // Collect field values
+      const glAccountIdField = getEl('glAccountId');
+      const glAccountDescField = getEl('glAccountDescription');
+      const baseBranchField = getEl('baseBranch');
+      const baseBranchDescField = getEl('baseBranchDescription');
+      const bankAccountNoField = getEl('bankAccountNo');
+
+      const glAccountId = (glAccountIdField?.value || '').trim();
+      const glAccountDesc = (glAccountDescField?.value || '').trim();
+      const baseBranch = (baseBranchField?.value || '').trim();
+      const baseBranchDesc = (baseBranchDescField?.value || '').trim();
+      const bankAccountNo = (bankAccountNoField?.value || '').trim();
+
       // Validate mandatory fields
-      const glAccountId = getEl('glAccountId')?.value;
-      const baseBranch = getEl('baseBranch')?.value;
+      const validationErrors = [];
+
+      if (!glAccountId) {
+        validationErrors.push({ field: 'glAccountId', message: 'GL Account ID is required' });
+      } else if (!glAccountDesc) {
+        // GL Account ID provided but lookup failed (no description)
+        validationErrors.push({ 
+          field: 'glAccountId', 
+          message: 'GL Account ID is invalid or not found. Please use the lookup to select a valid account.' 
+        });
+      }
+
+      if (!baseBranch) {
+        validationErrors.push({ field: 'baseBranch', message: 'Base Branch is required' });
+      } else if (!baseBranchDesc) {
+        // Base Branch provided but lookup failed (no description)
+        validationErrors.push({ 
+          field: 'baseBranch', 
+          message: 'Base Branch is invalid or not found. Please use the lookup to select a valid branch.' 
+        });
+      }
+
+      if (!bankAccountNo) {
+        validationErrors.push({ field: 'bankAccountNo', message: 'Bank Account No is required' });
+      } else {
+        // Validate Bank Account No format and length
+        const bankAcctNoMinLen = 5;
+        const bankAcctNoMaxLen = 50;
+        // Allow alphanumeric characters, dashes, and spaces (common in bank account numbers)
+        const bankAcctNoPattern = /^[A-Za-z0-9\-\s]+$/;
+
+        if (bankAccountNo.length < bankAcctNoMinLen) {
+          validationErrors.push({ 
+            field: 'bankAccountNo', 
+            message: `Bank Account No must be at least ${bankAcctNoMinLen} characters` 
+          });
+        } else if (bankAccountNo.length > bankAcctNoMaxLen) {
+          validationErrors.push({ 
+            field: 'bankAccountNo', 
+            message: `Bank Account No must not exceed ${bankAcctNoMaxLen} characters` 
+          });
+        } else if (!bankAcctNoPattern.test(bankAccountNo)) {
+          validationErrors.push({ 
+            field: 'bankAccountNo', 
+            message: 'Bank Account No must contain only letters, numbers, dashes, or spaces' 
+          });
+        }
+      }
+
+      // Validate Bank Opening Balance (optional but must be numeric if provided)
+      const bankOpeningBalanceField = getEl('bankOpeningBalance');
+      const bankOpeningBalanceRaw = (bankOpeningBalanceField?.value || '').trim();
       
-      if (!glAccountId || !baseBranch) {
-        showMessage('Please fill in GL Account ID and Base Branch', 'warning');
+      if (bankOpeningBalanceRaw) {
+        // Remove commas and spaces for numeric parsing (e.g., "1,234,567.89" -> "1234567.89")
+        const cleanedBalance = bankOpeningBalanceRaw.replace(/[,\s]/g, '');
+        // Allow negative numbers and decimals (e.g., -1234.56, 1234.56, .56)
+        const numericPattern = /^-?\d*\.?\d+$/;
+        
+        if (!numericPattern.test(cleanedBalance)) {
+          validationErrors.push({ 
+            field: 'bankOpeningBalance', 
+            message: 'Bank Opening Balance must be a valid number' 
+          });
+        } else {
+          const balanceValue = parseFloat(cleanedBalance);
+          if (!Number.isFinite(balanceValue)) {
+            validationErrors.push({ 
+              field: 'bankOpeningBalance', 
+              message: 'Bank Opening Balance must be a valid number' 
+            });
+          }
+        }
+      }
+
+      // Validate Date Logic: Bank Opening Balance Date should not be before Start Date
+      const startDateIso = getDateIso('startDate');
+      const openingBalDateIso = getDateIso('bankOpeningBalanceDate');
+      
+      if (startDateIso && openingBalDateIso) {
+        // Parse dates for comparison (YYYY-MM-DD format)
+        const startDateObj = new Date(startDateIso + 'T00:00:00');
+        const openingBalDateObj = new Date(openingBalDateIso + 'T00:00:00');
+        
+        if (!Number.isNaN(startDateObj.getTime()) && !Number.isNaN(openingBalDateObj.getTime())) {
+          if (openingBalDateObj < startDateObj) {
+            validationErrors.push({ 
+              field: 'bankOpeningBalanceDate', 
+              message: 'Bank Opening Balance Date cannot be before Start Date' 
+            });
+          }
+        }
+      }
+
+      // Validate Reconciliation Keys: At least one must be selected
+      const chequeIdAmountEl = getEl('checkIdAmount');
+      const refNoAmountEl = getEl('referenceNoAmount');
+      const chequeIdAmountChecked = chequeIdAmountEl?.checked === true;
+      const refNoAmountChecked = refNoAmountEl?.checked === true;
+      
+      console.log('[BankAccountMaintenance] Reconciliation Keys validation:', {
+        chequeIdAmountEl: !!chequeIdAmountEl,
+        refNoAmountEl: !!refNoAmountEl,
+        chequeIdAmountChecked,
+        refNoAmountChecked
+      });
+      
+      if (!chequeIdAmountChecked && !refNoAmountChecked) {
+        validationErrors.push({ 
+          field: 'reconciliationKeysContainer', // Highlight the container
+          message: 'Reconciliation Key is required' 
+        });
+      }
+
+      // Debug: Log all validation errors before checking
+      console.log('[BankAccountMaintenance] Validation errors collected:', validationErrors);
+
+      // If validation errors exist, highlight fields and show message
+      if (validationErrors.length > 0) {
+        console.log('[BankAccountMaintenance] Validation FAILED - stopping save');
+        // Mark all invalid fields
+        validationErrors.forEach((err, index) => {
+          markFieldInvalid(err.field, index === 0); // Focus only the first invalid field
+        });
+
+        // Build user-friendly message
+        // Separate "required" errors from "format" errors for cleaner messaging
+        const requiredErrors = validationErrors.filter((err) => err.message.includes('is required'));
+        const formatErrors = validationErrors.filter((err) => !err.message.includes('is required'));
+
+        let errorMessage = '';
+        if (requiredErrors.length > 0) {
+          const fieldNames = requiredErrors.map((err) => err.message.replace(' is required', '')).join(', ');
+          const plural = requiredErrors.length > 1;
+          errorMessage = `Please fill in the required field${plural ? 's' : ''}: ${fieldNames}`;
+        }
+        if (formatErrors.length > 0) {
+          // Show the first format error (most relevant)
+          const formatMsg = formatErrors[0].message;
+          errorMessage = errorMessage ? `${errorMessage}. ${formatMsg}` : formatMsg;
+        }
+
+        showMessage(errorMessage, 'warning');
         return;
       }
-      
-      const bankAccountNoField = getEl('bankAccountNo');
-      const bankAccountNo = bankAccountNoField?.value || '';
       
       // Determine if this is edit or add.
       // IMPORTANT: Legacy records can have blank BankAccountID; edit must still be treated as an update.
@@ -1865,7 +2186,7 @@
       TableID: 'BranchID',
       WhereStmt: finalWhereStmt,
       AdvFilterString: '',
-      PrevOrNext: '1',
+      PrevOrNext: '0',
       RefID: '',
       OperatorID: operatorId,
       ModuleID: 1000,
@@ -1936,12 +2257,23 @@
         }
         return;
       }
-      // Sort rows by branch id ascending (0101, 0102, ...)
+      
+      // Sort rows by branch id ascending (0101, 0102, 0103... 6708, 6709...)
+      console.log('[BankAccountMaintenance] Before sort:', rows.map(r => r.OurBranchID));
+      
       rows.sort((a, b) => {
-        const aId = (a.OurBranchID || a.OurBranchId || a.BranchID || a.BranchId || a.BranchCode || a.Branch || '').toString();
-        const bId = (b.OurBranchID || b.OurBranchId || b.BranchID || b.BranchId || b.BranchCode || b.Branch || '').toString();
-        return aId.localeCompare(bId, undefined, { numeric: true, sensitivity: 'base' });
+        const aId = String(a.OurBranchID || a.OurBranchId || a.BranchID || a.BranchId || a.BranchCode || a.Branch || '0').trim();
+        const bId = String(b.OurBranchID || b.OurBranchId || b.BranchID || b.BranchId || b.BranchCode || b.Branch || '0').trim();
+        
+        // Convert to numbers for proper numeric sorting
+        const aNum = parseInt(aId, 10) || 0;
+        const bNum = parseInt(bId, 10) || 0;
+        
+        return aNum - bNum;
       });
+      
+      console.log('[BankAccountMaintenance] After sort:', rows.map(r => r.OurBranchID));
+      
       if (results) {
         results.innerHTML = rows.map((r, idx) => {
           const branchId = r.OurBranchID || r.OurBranchId || r.BranchID || r.BranchId || r.BranchCode || r.Branch || '';
