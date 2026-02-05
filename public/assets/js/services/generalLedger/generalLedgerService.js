@@ -494,6 +494,26 @@
     },
 
     /**
+     * Get GL Branch Details using dbo.p_getGLBranches
+     * @param {Object} requestData - { OurBranchID, AccountID, OperatorID, Direction }
+     * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
+     */
+    getGLBranches(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_getGLBranches", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
+     * Add GL Branch
+     * @param {Object} requestData - { OurBranchID, AccountID, BankID, CreatedBy, CreatedOn, SupervisedBy }
+     * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}
+     */
+    addGLBranches(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_AddGLBranches", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+
+    /**
      * Get Currencies (for Currency Search Modal)
      * @param {Object} requestData - Search/filter parameters (optional)
      * @returns {Promise<{success: boolean, code: string, message: string, data: any}>}

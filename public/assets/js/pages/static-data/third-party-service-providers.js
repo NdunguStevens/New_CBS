@@ -16,6 +16,8 @@
     lastLoadedRow: null,
   };
 
+  let inlineAlertAutoHideTimer = null;
+
   function getOperatorId() {
     try {
       const session = window.AuthService?.getSession?.();
@@ -133,6 +135,10 @@
     // Prefer the inline banner inside the section (matches Insurance Policy behavior)
     if (inline && inlineText) {
       if (!msg) {
+        if (inlineAlertAutoHideTimer) {
+          clearTimeout(inlineAlertAutoHideTimer);
+          inlineAlertAutoHideTimer = null;
+        }
         inline.classList.add('d-none');
         return;
       }
@@ -142,9 +148,25 @@
       inlineText.textContent = msg;
       inline.classList.remove('d-none');
 
+      if (inlineAlertAutoHideTimer) {
+        clearTimeout(inlineAlertAutoHideTimer);
+        inlineAlertAutoHideTimer = null;
+      }
+      inlineAlertAutoHideTimer = setTimeout(() => {
+        try {
+          inline.classList.add('d-none');
+        } finally {
+          inlineAlertAutoHideTimer = null;
+        }
+      }, 6000);
+
       if (inlineClose && inlineClose.dataset.bound !== '1') {
         inlineClose.dataset.bound = '1';
         inlineClose.addEventListener('click', () => {
+          if (inlineAlertAutoHideTimer) {
+            clearTimeout(inlineAlertAutoHideTimer);
+            inlineAlertAutoHideTimer = null;
+          }
           inline.classList.add('d-none');
         });
       }

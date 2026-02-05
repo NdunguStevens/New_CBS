@@ -219,7 +219,7 @@
       }
 
       function initWindowControls() {
-        document.querySelectorAll('.de-title-btn[data-action]').forEach((btn) => {
+        document.querySelectorAll('[data-action="refresh"], [data-action="maximize"], [data-action="close"]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.preventDefault();
             handleWindowAction(btn.getAttribute('data-action'), btn);

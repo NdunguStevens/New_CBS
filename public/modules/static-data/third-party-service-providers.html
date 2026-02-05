@@ -17,6 +17,13 @@
         <div class="form-card" data-main-form>
           <form id="third-party-service-providers-form" autocomplete="off" novalidate>
             <div class="form-section" data-section="tpsp-details">
+              <div class="alert alert-danger d-flex align-items-center justify-content-between py-2 px-3 mb-3 d-none" role="alert" data-tpsp-alert>
+                <div class="d-flex align-items-center gap-2 small">
+                  <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                  <span data-tpsp-alert-text></span>
+                </div>
+                <button type="button" class="btn-close" aria-label="Close" data-tpsp-alert-close></button>
+              </div>
               <div class="section-header" data-section-toggle>
                 <span class="section-header__title"><i class="bi bi-boxes"></i>Third Party Service Providers</span>
                 <button type="button" class="section-toggle-btn" aria-label="Toggle Third Party Service Providers" aria-expanded="true">
@@ -24,37 +31,32 @@
                 </button>
               </div>
               <div class="section-content" data-section-content>
-                <div class="alert alert-danger d-flex align-items-center justify-content-between py-2 px-3 mb-3 d-none" role="alert" data-tpsp-alert>
-                  <div class="d-flex align-items-center gap-2 small">
-                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-                    <span data-tpsp-alert-text></span>
-                  </div>
-                  <button type="button" class="btn-close" aria-label="Close" data-tpsp-alert-close></button>
-                </div>
 
-                <div class="form-row two-col">
-                  <div class="col">
+                <div class="form-row two-col" style="max-width: 760px;">
+                  <div class="col flex-grow-1" style="flex-basis: 0;">
                     <label class="label-blue bs-label-mand" for="ServiceProvider">Service Provider</label>
                     <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100">
-                      <input type="text" class="bs-input-text flex-grow-1 rounded-end-0" id="ServiceProvider" name="ServiceProvider" data-always-enabled />
+                      <input type="text" class="bs-input-text flex-grow-1 rounded-end-0" style="flex-basis: 0;" id="ServiceProvider" name="ServiceProvider" data-always-enabled />
                       <button class="btn-lookup rounded-start-0" type="button" aria-label="Search service provider" data-always-enabled data-tpsp-action="search">
                         <i class="bi bi-search" aria-hidden="true"></i>
                       </button>
                     </div>
                   </div>
 
-                  <div class="col">
+                  <div class="col flex-grow-1" style="flex-basis: 0;">
                     <label class="label-blue" for="Description">Description</label>
-                    <input type="text" class="bs-input-text" id="Description" name="Description" />
+                    <input type="text" class="bs-input-text w-100 d-block" id="Description" name="Description" />
                   </div>
                 </div>
 
                 <div class="form-row">
-                  <label class="label-blue bs-label-mand" for="AccountId">Account ID</label>
-                  <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100">
-                    <input type="text" id="AccountId" name="AccountId" class="bs-input-text flex-fill rounded-end-0" aria-label="Account ID" data-always-enabled>
-                    <input type="text" id="AccountName" name="AccountName" class="bs-input-text flex-fill rounded-0" aria-label="Account Name" placeholder="Account Name" readonly>
-                    <button type="button" class="btn-lookup rounded-start-0" aria-label="Search account" data-always-enabled><i class="bi bi-search" aria-hidden="true"></i></button>
+                  <div class="col">
+                    <label class="label-blue" for="AccountId">Account ID</label>
+                    <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100" style="max-width: 620px;">
+                      <input type="text" id="AccountId" name="AccountId" class="bs-input-text rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" aria-label="Account ID" data-always-enabled>
+                      <input type="text" id="AccountName" name="AccountName" class="bs-input-text rounded-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" aria-label="Account Name" placeholder="Account Name" readonly>
+                      <button type="button" class="btn-lookup rounded-start-0" aria-label="Search account" data-always-enabled><i class="bi bi-search" aria-hidden="true"></i></button>
+                    </div>
                   </div>
                 </div>
 
@@ -66,16 +68,16 @@
                   <div class="col"></div>
                 </div>
 
-                <div class="form-row two-col">
-                  <div class="col">
+                <div class="form-row two-col" style="max-width: 620px; gap: 8px;">
+                  <div class="col" style="flex: 0 0 210px;">
                     <label class="label-blue" for="IsLiveValidation">Is Live Validation</label>
                     <div class="d-flex align-items-center">
                       <input class="bs-checkbox" type="checkbox" id="IsLiveValidation" name="IsLiveValidation" />
                     </div>
                   </div>
-                  <div class="col">
+                  <div class="col" style="flex: 1 1 auto; min-width: 0;">
                     <label class="label-blue" for="ValidationMethod">Validation Method</label>
-                    <input type="text" class="bs-input-text" id="ValidationMethod" name="ValidationMethod" />
+                    <input type="text" class="bs-input-text w-100 d-block" id="ValidationMethod" name="ValidationMethod" />
                   </div>
                 </div>
 
@@ -87,17 +89,17 @@
                   <div class="col"></div>
                 </div>
 
-                <div class="form-row two-col">
-                  <div class="col">
+                <div class="form-row two-col" style="max-width: 620px; gap: 8px;">
+                  <div class="col" style="flex: 0 0 210px;">
                     <label class="label-blue" for="IsExport">Is Export</label>
                     <div class="d-flex align-items-center">
                       <input class="bs-checkbox" type="checkbox" id="IsExport" name="IsExport" />
                     </div>
                   </div>
-                  <div class="col">
+                  <div class="col" style="flex: 1 1 auto; min-width: 0;">
                     <label class="label-blue" for="ExportFormat">Export Format</label>
                     <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100">
-                      <input type="text" class="bs-input-text flex-grow-1 rounded-end-0" id="ExportFormat" name="ExportFormat" />
+                      <input type="text" class="bs-input-text flex-grow-1 rounded-end-0" style="flex-basis: 0;" id="ExportFormat" name="ExportFormat" />
                       <button class="btn-lookup rounded-start-0" type="button" aria-label="Search export format" data-always-enabled>
                         <i class="bi bi-search" aria-hidden="true"></i>
                       </button>
@@ -106,11 +108,13 @@
                 </div>
 
                 <div class="form-row">
-                  <label class="label-blue" for="CurrencyId">Currency ID</label>
-                  <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100">
-                    <input type="text" id="CurrencyId" name="CurrencyId" class="bs-input-text flex-fill rounded-end-0" aria-label="Currency ID" data-always-enabled>
-                    <input type="text" id="CurrencyName" name="CurrencyName" class="bs-input-text flex-fill rounded-0" aria-label="Currency Name" placeholder="Currency Name" readonly>
-                    <button type="button" class="btn-lookup rounded-start-0" aria-label="Search currency" data-always-enabled><i class="bi bi-search" aria-hidden="true"></i></button>
+                  <div class="col">
+                    <label class="label-blue" for="CurrencyId">Currency ID</label>
+                    <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100" style="max-width: 620px;">
+                      <input type="text" id="CurrencyId" name="CurrencyId" class="bs-input-text rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" aria-label="Currency ID" data-always-enabled>
+                      <input type="text" id="CurrencyName" name="CurrencyName" class="bs-input-text rounded-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" aria-label="Currency Name" placeholder="Currency Name" readonly>
+                      <button type="button" class="btn-lookup rounded-start-0" aria-label="Search currency" data-always-enabled><i class="bi bi-search" aria-hidden="true"></i></button>
+                    </div>
                   </div>
                 </div>
               </div>
