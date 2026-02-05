@@ -162,10 +162,9 @@
   const loadSweepingData = async () => {
     const { OurBranchID, AccountID, OperatorID } = state.context;
     
-    if (!OurBranchID || !AccountID) {
-      console.warn('[AccountSweeping] Missing required context for loading data');
-      showMessage('Missing Branch ID or Account ID. Please select an account first.', 'warning');
-      renderEmptyGrid();
+    if (!OurBranchID || !AccountID || !OperatorID) {
+      console.warn('[AccountSweeping] Missing required context for loading data', state.context);
+      showMessage('Missing Branch ID, Account ID, or Operator ID. Please select an account first.', 'warning');
       return;
     }
     
@@ -178,6 +177,7 @@
         throw new Error('accountservice.getAccountSweeping is not available');
       }
       
+      // Build payload from context without hardcoding
       const payload = {
         OurBranchID,
         AccountID,
@@ -189,40 +189,13 @@
       const result = await accountservice.getAccountSweeping(payload);
       console.log('[AccountSweeping] API result:', result);
       
-      // Extract data from response
-      let records = [];
-      if (result) {
-        if (Array.isArray(result.Details) && result.Details.length > 0) {
-          records = result.Details;
-        } else if (Array.isArray(result.ResponseData) && result.ResponseData.length > 0) {
-          records = result.ResponseData;
-        } else if (Array.isArray(result.data) && result.data.length > 0) {
-          records = result.data;
-        } else if (Array.isArray(result) && result.length > 0) {
-          records = result;
-        }
-      }
-      
-      state.sweepingRecords = records;
-      state.selectedRecord = null; // Clear selection after reload
-      state.selectedRow = null;
-      console.log('[AccountSweeping] Loaded records:', records.length);
-      
-      renderGrid(records);
-      updateRecordCount(records.length);
-      state.mode = 'VIEW';
-      updateButtonStates();
-      
-      if (records.length === 0) {
-        showMessage('No sweeping configuration found for this account.', 'info');
+      if (result && (result.success || result.code === '00' || result.Success === true)) {
+        showMessage('Sweeping data loaded successfully.', 'success');
       }
       
     } catch (error) {
       console.error('[AccountSweeping] Error loading data:', error);
       showMessage('Failed to load sweeping data: ' + error.message, 'error');
-      renderEmptyGrid();
-      state.mode = 'VIEW';
-      updateButtonStates();
     } finally {
       showLoader(false);
     }
@@ -406,33 +379,24 @@
 
   /**
    * Update button states based on current state
-   * Following BUTTON GUIDE.MD rules:
-   * 
-   * | State              | View | Add | Edit | Delete | Save | Cancel |
-   * |--------------------|------|-----|------|--------|------|--------|
-   * | Default (No Data)  | ✅   | ✅  | ❌   | ❌     | ❌   | ✅     |
-   * | Record Selected    | ✅   | ✅  | ✅   | ✅     | ❌   | ✅     |
-   * | Add Mode           | ❌   | ❌  | ❌   | ❌     | ✅   | ✅     |
-   * | Edit Mode          | ❌   | ❌  | ❌   | ❌     | ✅   | ✅     |
+   * On load: Only Add button active
+   * On Add: Enable Save, Cancel, and controls
+   * On Edit: Enable Save, Cancel, and controls
    */
   const updateButtonStates = () => {
     const isEditing = state.mode === 'ADD' || state.mode === 'EDIT';
-    const hasRecords = state.sweepingRecords.length > 0;
-
-    // Required rules
     const initMode = state.mode === 'INIT';
-    if (buttons.view) buttons.view.disabled = isEditing || initMode ? true : false;
+
+    // On load: Only Add should be active
+    if (buttons.view) buttons.view.disabled = true; // Always disabled
     if (buttons.add) buttons.add.disabled = isEditing ? true : false;
-    // Edit/Delete not part of the current flow
-    if (buttons.edit) buttons.edit.disabled = true;
-    if (buttons.delete) buttons.delete.disabled = true;
+    if (buttons.edit) buttons.edit.disabled = true; // Always disabled
+    if (buttons.delete) buttons.delete.disabled = true; // Always disabled
     if (buttons.save) buttons.save.disabled = !isEditing;
     if (buttons.cancel) buttons.cancel.disabled = !isEditing;
 
     if (isEditing) {
       updateStatus(`${state.mode} mode`);
-    } else if (hasRecords) {
-      updateStatus(`${state.sweepingRecords.length} record(s) loaded`);
     } else {
       updateStatus('Ready');
     }
@@ -449,25 +413,17 @@
   // SAVE FUNCTIONALITY
   // ============================================================================
   const validateForm = () => {
-    const required = [
-      { id: 'sweepType', label: 'Sweep Type' },
-      { id: 'frequency', label: 'Frequency' },
-      { id: 'targetAccountId', label: 'Target Account' },
-      { id: 'minimumBalance', label: 'Minimum Balance' }
-    ];
-
-    for (const field of required) {
-      const val = document.getElementById(field.id)?.value?.trim();
-      if (!val) return { ok: false, message: `${field.label} is required.` };
-    }
-
-    const minBalanceVal = document.getElementById('minimumBalance')?.value || '';
-    const minBalanceNum = Number(minBalanceVal);
-    if (Number.isNaN(minBalanceNum) || minBalanceNum < 0) {
-      return { ok: false, message: 'Minimum Balance must be a valid number.' };
+    const accountTransferId = document.getElementById('accountTransferId')?.value?.trim();
+    if (!accountTransferId) {
+      return { ok: false, message: 'Account Transfer is required.' };
     }
 
     return { ok: true };
+  };
+
+  const getCurrentDateTime = () => {
+    const now = new Date();
+    return now.toISOString();
   };
 
   const saveRecord = async () => {
@@ -487,32 +443,29 @@
     const getValue = (id) => {
       const el = document.getElementById(id);
       if (!el) return '';
-      return el.type === 'checkbox' ? (el.checked ? 'Y' : 'N') : el.value?.trim();
+      return el.value?.trim();
     };
+
+    const currentDateTime = getCurrentDateTime();
+    const newRecord = state.mode === 'ADD' ? 1 : 0;
 
     const payload = {
       OurBranchID,
       AccountID,
-      OperatorID,
-      SweepTypeID: getValue('sweepType'),
-      FrequencyID: getValue('frequency'),
-      TargetAccountID: getValue('targetAccountId'),
-      MinimumBalance: getValue('minimumBalance'),
-      EffectiveDate: getValue('effectiveDate'),
-      ExpiryDate: getValue('expiryDate'),
-      IsActive: getValue('isActive')
+      AccountLimit: getValue('maxThreshold') || '0',
+      AccountThreshold: getValue('minThreshold') || '0',
+      AmtDenomination: getValue('sweepingDenomination') || '0',
+      TransferAccount: getValue('accountTransferId'),
+      StartDate: getValue('startDate') || currentDateTime,
+      EndDate: getValue('endDate') || currentDateTime,
+      LastSwpDate: getValue('lastSweepingDate') || currentDateTime,
+      CreatedBy: OperatorID,
+      CreatedOn: currentDateTime,
+      ModifiedBy: OperatorID,
+      ModifiedOn: currentDateTime,
+      SupervisedBy: OperatorID,
+      NewRecord: newRecord
     };
-
-    if (state.mode === 'EDIT' && state.selectedRecord) {
-      const findValue = (record, ...keys) => {
-        for (const key of keys) {
-          const found = Object.keys(record).find(k => k.toLowerCase() === key.toLowerCase());
-          if (found) return record[found];
-        }
-        return '';
-      };
-      payload.SweepID = findValue(state.selectedRecord, 'SweepID', 'ID', 'RecordID');
-    }
 
     showLoader(true);
 
@@ -528,13 +481,14 @@
       const result = await accountservice.addEditAccountSweeping(payload);
       console.log('[AccountSweeping] Save result:', result);
 
-      if (result && (result.success || result.code === '00')) {
+      if (result && (result.success || result.code === '00' || result.Success === true)) {
         showMessage('Sweeping configuration saved successfully.', 'success');
         snapshotValues();
         setEditMode(false);
-        await loadSweepingData();
+        clearForm();
       } else {
-        throw new Error(result?.message || 'Save failed');
+        const errorMsg = result?.message || result?.Message || 'Save failed';
+        throw new Error(errorMsg);
       }
 
     } catch (error) {
@@ -549,37 +503,39 @@
   // EVENT HANDLERS
   // ============================================================================
   const initEventHandlers = () => {
-    // Title bar buttons (refresh, maximize, close)
-    document.querySelectorAll('.de-title-btn[data-action]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.getAttribute('data-action');
-        switch (action) {
-          case 'refresh':
-            loadSweepingData();
-            break;
-          case 'maximize':
-            const isMaximized = windowEl?.classList.toggle('de-window--maximized');
-            // Toggle icon between square and restore
-            const maxIcon = btn.querySelector('i');
-            if (maxIcon) {
-              maxIcon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
-            }
-            btn.title = isMaximized ? 'Restore' : 'Maximize';
-            btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
-            break;
-          case 'close':
-            postClose();
-            break;
-        }
-      });
+    // Title bar buttons (refresh, maximize, close) - use am-btn selector
+    document.querySelectorAll('[data-action]').forEach((btn) => {
+      const action = btn.getAttribute('data-action');
+      // Only wire up window control actions here
+      if (['refresh', 'maximize', 'close'].includes(action)) {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          switch (action) {
+            case 'refresh':
+              window.location.reload();
+              break;
+            case 'maximize':
+              const isMaximized = windowEl?.classList.toggle('de-window--maximized');
+              const maxIcon = btn.querySelector('i');
+              if (maxIcon) {
+                maxIcon.className = isMaximized ? 'bi bi-fullscreen-exit' : 'bi bi-square';
+              }
+              btn.title = isMaximized ? 'Restore' : 'Maximize';
+              btn.setAttribute('aria-label', isMaximized ? 'Restore window' : 'Maximize window');
+              break;
+            case 'close':
+              postClose();
+              break;
+          }
+        });
+      }
     });
 
-    // Lookup buttons
-    document.querySelectorAll('.de-btn-lookup').forEach((btn) => {
-      btn.addEventListener('click', () => {
+    // Lookup buttons - wire kairo-account-control lookup
+    document.querySelectorAll('.kairo-account-control__lookup, [data-kairo-account-control] .btn-lookup').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
         if (state.mode !== 'ADD' && state.mode !== 'EDIT') return;
-        const targetId = btn.getAttribute('data-lookup') || '';
-        document.getElementById(targetId)?.focus();
         openSearchModal();
       });
     });
@@ -594,7 +550,7 @@
       clearForm();
       state.selectedRecord = null;
       setEditMode(true, 'ADD');
-      document.getElementById('sweepType')?.focus();
+      document.getElementById('accountTransferId')?.focus();
     });
 
     buttons.cancel?.addEventListener('click', () => {
@@ -639,8 +595,8 @@
       onSelect: (record) => {
         const acctId = record.AccountID || record.AccountNo || record.AccountNumber || record.ClientAccountID || '';
         const acctName = record.AccountName || record.AccountTitle || record.AccountDescription || '';
-        const idEl = document.getElementById('targetAccountId');
-        const nameEl = document.getElementById('targetAccountName');
+        const idEl = document.getElementById('accountTransferId');
+        const nameEl = document.getElementById('accountTransferName');
         if (idEl) idEl.value = acctId;
         if (nameEl) nameEl.value = acctName;
       }
@@ -659,7 +615,7 @@
     // Initialize event handlers
     initEventHandlers();
     
-    // Set initial state - VIEW mode with form disabled
+    // Set initial state
     state.mode = 'INIT';
     state.selectedRecord = null;
     snapshotValues();
@@ -669,6 +625,7 @@
 
     updateButtonStates();
 
+    // Load sweeping data on page load with parent context
     loadSweepingData();
     
     console.log('[AccountSweeping] Initialization complete');
