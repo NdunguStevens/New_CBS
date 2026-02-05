@@ -343,6 +343,15 @@
         }
     }
 
+    /**
+     * Format a number as amount with commas and 2 decimal places (e.g., 1,234.00)
+     */
+    function formatAmount(value) {
+        const num = parseFloat(value);
+        if (isNaN(num)) return '0.00';
+        return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
     function setChecked(id, value) {
         const el = document.getElementById(id);
         if (!el) return;
@@ -351,7 +360,7 @@
 
     function parseTimeZoneDiff(value) {
         const raw = String(value ?? '').trim();
-        if (!raw) return null;
+        if (!raw) return 0; // Default to 0 if empty - API requires this parameter
 
         // numeric string (e.g. 3, -3.5)
         const asNum = Number(raw);
@@ -359,12 +368,12 @@
 
         // hh:mm or +/-hh:mm
         const match = raw.match(/^([+-])?(\d{1,2})\s*:\s*(\d{2})$/);
-        if (!match) return null;
+        if (!match) return 0; // Default to 0 if invalid format
 
         const sign = match[1] === '-' ? -1 : 1;
         const hh = Number(match[2]);
         const mm = Number(match[3]);
-        if (!Number.isFinite(hh) || !Number.isFinite(mm)) return null;
+        if (!Number.isFinite(hh) || !Number.isFinite(mm)) return 0;
         return sign * (hh + (mm / 60));
     }
 
@@ -386,6 +395,23 @@
         if (!s) return null;
         const n = Number(s.replace(/,/g, ''));
         return Number.isFinite(n) ? n : null;
+    }
+
+    /**
+     * Convert formatted amount to integer for API (removes commas and decimals)
+     * Ensures value fits in Int32 range (-2147483648 to 2147483647)
+     */
+    function toIntOrNull(v) {
+        const s = String(v ?? '').trim();
+        if (!s) return null;
+        const n = Math.round(Number(s.replace(/,/g, '')));
+        if (!Number.isFinite(n)) return null;
+        // Clamp to Int32 range
+        const INT32_MAX = 2147483647;
+        const INT32_MIN = -2147483648;
+        if (n > INT32_MAX) return INT32_MAX;
+        if (n < INT32_MIN) return INT32_MIN;
+        return n;
     }
 
     /**
@@ -549,7 +575,7 @@
         const sections = document.querySelectorAll('.content-section');
         sections.forEach(section => {
             section.classList.remove('active');
-            section.style.display = 'none';
+            section.classList.add('d-none');
         });
 
         // Show the selected section
@@ -562,7 +588,7 @@
 
         if (targetSection) {
             targetSection.classList.add('active');
-            targetSection.style.display = 'flex';
+            targetSection.classList.remove('d-none');
         }
 
         // Handle action button panels
@@ -571,11 +597,11 @@
 
         if (branchSettingsActions && branchParametersActions) {
             if (sectionName === 'branch-settings') {
-                branchSettingsActions.style.display = 'flex';
-                branchParametersActions.style.display = 'none';
+                branchSettingsActions.classList.remove('d-none');
+                branchParametersActions.classList.add('d-none');
             } else if (sectionName === 'branch-parameters') {
-                branchSettingsActions.style.display = 'none';
-                branchParametersActions.style.display = 'flex';
+                branchSettingsActions.classList.add('d-none');
+                branchParametersActions.classList.remove('d-none');
             }
         }
 
@@ -788,11 +814,17 @@
         setChecked('isHeadOffice', firstTruthy(row.IsHeadOffice, row.isHeadOffice));
         setChecked('isClearingCentre', firstTruthy(row.IsClearingCenter, row.IsClearingCentre, row.isClearingCentre));
 
-        setValue('branchCashLimit', firstTruthy(row.CashLimit, row.BranchCashLimit, row.branchCashLimit));
+        setValue('branchCashLimit', formatAmount(firstTruthy(row.CashLimit, row.BranchCashLimit, row.branchCashLimit)));
         setValue('lastAuditedOn', firstTruthy(row.AuditedDate, row.LastAuditedOn, row.lastAuditedOn));
-        setValue('largestAllowableTrxAmount', firstTruthy(row.AllowableLargestAmount, row.LargestAllowableTrxAmount, row.largestAllowableTrxAmount));
+        setValue('largestAllowableTrxAmount', formatAmount(firstTruthy(row.AllowableLargestAmount, row.LargestAllowableTrxAmount, row.largestAllowableTrxAmount)));
 
         setValue('timeZoneDiff', formatTimeZoneDiff(firstTruthy(row.TimeZoneDiff, row.timeZoneDiff)));
+
+        // Behind The Scene fields
+        setValue('btsModifiedBy', firstTruthy(row.ModifiedBy, row.modifiedBy));
+        setValue('btsModifiedOn', firstTruthy(row.ModifiedOn, row.modifiedOn));
+        setValue('btsSupervisedBy', firstTruthy(row.SupervisedBy, row.supervisedBy));
+        setValue('btsSupervisedOn', firstTruthy(row.SupervisedOn, row.supervisedOn));
     }
 
     /**
@@ -1005,6 +1037,7 @@
 
         const ctx = getContext();
         const row = lastLoadedRecord || {};
+        console.log('Last loaded record (row):', row);
 
         const requestData = {
             OurBranchID: ctx.branchId,
@@ -1023,23 +1056,25 @@
             Mobile: String(formData.mobile || '').trim(),
             Fax: String(formData.faxNo || '').trim(),
             EMailID: String(formData.emailId || '').trim(),
-            CashLimit: toNumberOrNull(formData.branchCashLimit),
-            AllowableLargestAmount: toNumberOrNull(formData.largestAllowableTrxAmount),
+            CashLimit: toIntOrNull(formData.branchCashLimit) ?? 0,
+            AllowableLargestAmount: toIntOrNull(formData.largestAllowableTrxAmount) ?? 0,
             IsHeadOffice: formData.isHeadOffice ? 1 : 0,
             IsClearingCenter: formData.isClearingCentre ? 1 : 0,
-            ClearingDays: toNumberOrNull(formData.clearingDays),
+            ClearingDays: toNumberOrNull(formData.clearingDays) ?? 0,
             TimeZoneDiff: parseTimeZoneDiff(formData.timeZoneDiff),
             AuditedDate: String(formData.lastAuditedOn || '').trim(),
-            HolidayHandlingTypeID: toNumberOrNull(firstTruthy(row.HolidayHandlingTypeID, '')),
+            HolidayHandlingTypeID: String(firstTruthy(row.HolidayHandlingTypeID, '') || '').trim(),
             ApportioningPercent: toNumberOrNull(formData.apportionIntTax),
             ApportionInterest: toNumberOrNull(firstTruthy(row.ApportionInterest, 0)) ?? 0,
-            TaxApportionAccountID: String(formData.taxApportionAC || '').trim(),
-            InterestApportionAccountID: String(formData.intApportionAC || '').trim(),
+            TaxApportionAccountID: String(formData.taxApportionAC || '').trim() || null,
+            InterestApportionAccountID: String(formData.intApportionAC || '').trim() || null,
             ModifiedBy: ctx.operatorId,
-            ModifiedOn: formatLegacyRequestTime(),
-            SupervisedBy: String(firstTruthy(row.SupervisedBy, '') || '').trim(),
-            NewRecord: 0
+            ModifiedOn: null,
+            SupervisedBy: String(firstTruthy(row.SupervisedBy, '') || '').trim() || null,
+            NewRecord: toNumberOrNull(firstTruthy(row.UpdateCount, row.updateCount)) ?? 0
         };
+
+        console.log('Request data being sent:', requestData);
 
         (async () => {
             try {

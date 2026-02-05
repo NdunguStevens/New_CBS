@@ -1,3 +1,718 @@
+/* Application Client Limit - Standardized UI implementation */
+
+'use strict';
+
+const ACL_STATE = {
+  mode: 'view',
+  limitsService: null,
+  lookupService: null,
+  branchCache: new Map(),
+  messageTimer: null,
+  mockLimits: [
+    { limitId: 'LMT001', clientId: 'CLI001', clientName: 'ABC Trading Ltd', type: 'OVERDRAFT', amount: 500000 },
+    { limitId: 'LMT002', clientId: 'CLI002', clientName: 'Nimble Manufacturing', type: 'LOAN', amount: 1200000 },
+    { limitId: 'LMT003', clientId: 'CLI003', clientName: 'Kairo Exports', type: 'GUARANTEE', amount: 250000 }
+  ],
+  mockClients: [
+    { clientId: 'CLI001', clientName: 'ABC Trading Ltd', type: 'Corporate', status: 'Active' },
+    { clientId: 'CLI002', clientName: 'Nimble Manufacturing', type: 'Corporate', status: 'Active' },
+    { clientId: 'CLI003', clientName: 'Kairo Exports', type: 'Corporate', status: 'Active' }
+  ]
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  wireStandardUiShell();
+  wireCollapsibleSections();
+  wireFormGuards();
+  wireLookupButtons();
+  wireBranchAutoPopulate();
+  initializeFormDefaults();
+  setMode('view');
+
+  void loadServicesBestEffort();
+});
+
+function wireStandardUiShell() {
+  wireHeaderWindowControls();
+  wireSidebarToggle();
+  wireSubmoduleSearch();
+  wireNavSectionToggles();
+  wireSidebarKeyboardActivation();
+}
+
+function wireHeaderWindowControls() {
+  const header = document.querySelector('.am-header');
+  if (!header) return;
+
+  header.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+
+    const action = btn.getAttribute('data-action');
+    if (action === 'refresh') {
+      window.location.reload();
+      return;
+    }
+    if (action === 'close') {
+      window.close();
+      return;
+    }
+
+    showStatus('Action not supported in web view.', 'info');
+  });
+}
+
+function wireSidebarToggle() {
+  const sidebar = document.getElementById('main-sidebar');
+  const toggleBtn = document.getElementById('sidebarToggle');
+  if (!sidebar || !toggleBtn) return;
+
+  toggleBtn.addEventListener('click', () => {
+    const isCollapsed = sidebar.classList.toggle('collapsed');
+    toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+  });
+}
+
+function wireSubmoduleSearch() {
+  const input = document.getElementById('submoduleSearch');
+  const clearBtn = document.getElementById('submoduleSearchClear');
+  if (!input) return;
+
+  const applyFilter = () => {
+    const q = (input.value || '').trim().toLowerCase();
+    document.querySelectorAll('.sidebar-item--enhanced').forEach((item) => {
+      const text = (item.textContent || '').toLowerCase();
+      item.classList.toggle('d-none', Boolean(q) && !text.includes(q));
+    });
+  };
+
+  input.addEventListener('input', applyFilter);
+  clearBtn?.addEventListener('click', () => {
+    input.value = '';
+    applyFilter();
+    input.focus();
+  });
+}
+
+function wireNavSectionToggles() {
+  document.querySelectorAll('[data-nav-section]').forEach((section) => {
+    const arrowBtn = section.querySelector('.nav-arrow');
+    const items = section.querySelector('.nav-items');
+    if (!arrowBtn || !items) return;
+
+    arrowBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const isOpen = section.classList.toggle('is-open');
+      arrowBtn.setAttribute('aria-expanded', String(isOpen));
+      items.classList.toggle('d-none', !isOpen);
+    });
+  });
+}
+
+function wireSidebarKeyboardActivation() {
+  document.querySelectorAll('.sidebar-item[role="button"]').forEach((item) => {
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        item.click();
+      }
+    });
+  });
+}
+
+function wireCollapsibleSections() {
+  document.querySelectorAll('[data-section-toggle]').forEach((toggleRow) => {
+    const section = toggleRow.closest('.form-section');
+    const content = section?.querySelector('[data-section-content]');
+    const btn = toggleRow.querySelector('.section-toggle-btn');
+    const icon = btn?.querySelector('i');
+    if (!section || !content || !btn || !icon) return;
+
+    btn.addEventListener('click', () => {
+      const isCollapsed = section.classList.toggle('collapsed');
+      btn.setAttribute('aria-expanded', String(!isCollapsed));
+      content.hidden = isCollapsed;
+      icon.className = isCollapsed ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+    });
+  });
+}
+
+function wireFormGuards() {
+  const form = document.getElementById('clientLimitForm');
+  if (!form) return;
+  form.addEventListener('submit', (e) => e.preventDefault());
+}
+
+function wireLookupButtons() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-lookup]');
+    if (!btn) return;
+    handleLookup(btn.getAttribute('data-lookup'));
+  });
+}
+
+function wireBranchAutoPopulate() {
+  const branchId = document.getElementById('branchId');
+  if (!branchId) return;
+
+  branchId.addEventListener('blur', () => {
+    void fetchBranchName();
+  });
+}
+
+function initializeFormDefaults() {
+  const { branchId, branchName } = getDefaultBranchContext();
+  if (branchId) setValue('branchId', branchId);
+  if (branchName) setValue('branchName', branchName);
+}
+
+async function loadServicesBestEffort() {
+  try {
+    await window.ServiceLoader?.loadLimitsCollateralService?.();
+    ACL_STATE.limitsService = window.LimitsCollateralService || null;
+  } catch {
+    ACL_STATE.limitsService = null;
+  }
+
+  ACL_STATE.lookupService = window.LookupService || null;
+}
+
+function setMode(mode) {
+  ACL_STATE.mode = mode;
+  enableClientLimitFields(mode === 'add' || mode === 'edit');
+  updateActionButtons(mode);
+}
+
+function updateActionButtons(mode) {
+  const buttons = {
+    view: document.querySelector('[data-form-action="view"]'),
+    add: document.querySelector('[data-form-action="add"]'),
+    edit: document.querySelector('[data-form-action="edit"]'),
+    save: document.querySelector('[data-form-action="save"]'),
+    cancel: document.querySelector('[data-form-action="cancel"]')
+  };
+
+  const isEntry = mode === 'add' || mode === 'edit';
+  if (buttons.view) buttons.view.disabled = isEntry;
+  if (buttons.add) buttons.add.disabled = isEntry;
+  if (buttons.edit) buttons.edit.disabled = isEntry;
+  if (buttons.save) buttons.save.disabled = !isEntry;
+  if (buttons.cancel) buttons.cancel.disabled = !isEntry;
+}
+
+function enableClientLimitFields(enabled) {
+  const ids = [
+    'branchId',
+    'effectiveDate',
+    'referenceNo',
+    'expiryDate',
+    'limitId',
+    'dpDefinition',
+    'clientId',
+    'appliedLimit',
+    'currencyId',
+    'remarks',
+    'limitType'
+  ];
+
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.disabled = !enabled;
+  });
+
+  const branchName = document.getElementById('branchName');
+  if (branchName) branchName.readOnly = true;
+}
+
+function showStatus(message, kind = 'info') {
+  const panel = document.querySelector('.am-message-panel');
+  const span = panel?.querySelector('span');
+  if (!panel || !span) return;
+
+  span.textContent = message || '';
+  panel.classList.remove('success', 'error', 'warning', 'info');
+  panel.classList.add(kind);
+
+  if (ACL_STATE.messageTimer) {
+    clearTimeout(ACL_STATE.messageTimer);
+    ACL_STATE.messageTimer = null;
+  }
+
+  ACL_STATE.messageTimer = setTimeout(() => {
+    span.textContent = '';
+  }, 3500);
+}
+
+function safeJsonParse(value) {
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+}
+
+function getValue(id) {
+  return (document.getElementById(id)?.value ?? '').toString().trim();
+}
+
+function setValue(id, value) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.value = value ?? '';
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizeRows(res) {
+  if (!res) return [];
+  let rows = res.data || res.Details || res.Details01 || res.Details1 || [];
+  if (rows && rows.Details) rows = rows.Details;
+  if (rows && rows.Details01) rows = rows.Details01;
+  if (!Array.isArray(rows)) rows = [rows];
+  return rows.filter(Boolean);
+}
+
+function getModal(id) {
+  const el = document.getElementById(id);
+  if (!el || !window.bootstrap?.Modal) return null;
+  return window.bootstrap.Modal.getOrCreateInstance(el);
+}
+
+// ===== Actions (wired from HTML) =====
+function handleView() {
+  setMode('view');
+  showStatus('View mode.', 'info');
+}
+
+function handleAdd() {
+  clearForm();
+  setMode('add');
+  showStatus('Add mode. Enter details and Save.', 'info');
+}
+
+function handleEdit() {
+  setMode('edit');
+  showStatus('Edit mode. Update details and Save.', 'info');
+}
+
+async function handleSave() {
+  const payload = collectPayload();
+  const errors = validatePayload(payload);
+  if (errors.length) {
+    showStatus(errors[0], 'error');
+    return;
+  }
+
+  try {
+    if (ACL_STATE.limitsService?.addClientLimit) {
+      const req = {
+        OurBranchID: payload.branchId,
+        LimitID: payload.limitId,
+        RefNo: payload.referenceNo,
+        ClientID: payload.clientId,
+        EffectiveDate: payload.effectiveDate,
+        ExpiryDate: payload.expiryDate,
+        DpDefinition: payload.dpDefinition,
+        AppliedLimit: payload.appliedLimit,
+        CurrencyID: payload.currencyId,
+        Remarks: payload.remarks,
+        LimitType: payload.limitType,
+        OperatorID: payload.operatorId || ''
+      };
+
+      const res = await ACL_STATE.limitsService.addClientLimit(req);
+      if (res?.success === false) {
+        showStatus(res?.message || 'Save failed.', 'error');
+        return;
+      }
+
+      showStatus('Saved successfully.', 'success');
+      setMode('view');
+      return;
+    }
+
+    showStatus('Saved (mock). LimitsCollateralService not available.', 'warning');
+    setMode('view');
+  } catch {
+    showStatus('Save failed. Check API connectivity.', 'error');
+  }
+}
+
+function handleCancel() {
+  setMode('view');
+  showStatus('Cancelled.', 'info');
+}
+
+function navigatePrevious() {
+  showStatus('Previous record navigation not wired.', 'info');
+}
+
+function navigateNext() {
+  showStatus('Next record navigation not wired.', 'info');
+}
+
+// ===== Lookups =====
+function handleLookup(type) {
+  if (type === 'branch') {
+    getModal('branchLookupModal')?.show();
+    return;
+  }
+  if (type === 'limit') {
+    getModal('limitLookupModal')?.show();
+    return;
+  }
+  if (type === 'client') {
+    getModal('clientLookupModal')?.show();
+    return;
+  }
+  if (type === 'currency') {
+    showStatus('Currency lookup not implemented.', 'info');
+  }
+}
+
+async function fetchBranchName() {
+  const branchId = getValue('branchId');
+  if (!branchId) {
+    setValue('branchName', '');
+    return;
+  }
+
+  const cached = ACL_STATE.branchCache.get(branchId);
+  if (cached) {
+    setValue('branchName', cached);
+    return;
+  }
+
+  if (!ACL_STATE.lookupService?.getBranches) return;
+
+  try {
+    const res = await ACL_STATE.lookupService.getBranches({ BankID: getBankId() });
+    const rows = normalizeRows(res);
+    const match = rows.find((b) => String(b.BranchID || b.OurBranchID || b.branchId || '').trim() === branchId);
+    const branchName = (match?.BranchName || match?.Name || match?.branchName || '').toString();
+    if (branchName) {
+      ACL_STATE.branchCache.set(branchId, branchName);
+      setValue('branchName', branchName);
+    }
+  } catch {
+    // Best-effort only
+  }
+}
+
+function clearBranchSearch() {
+  setValue('searchBranchId', '');
+  setValue('searchBranchName', '');
+  renderBranchResults([]);
+}
+
+async function searchBranches() {
+  const loading = document.getElementById('branchLoading');
+  const empty = document.getElementById('branchEmpty');
+  loading?.classList.remove('d-none');
+  if (empty) empty.textContent = 'Searching...';
+
+  const termId = getValue('searchBranchId').toLowerCase();
+  const termName = getValue('searchBranchName').toLowerCase();
+
+  try {
+    if (!ACL_STATE.lookupService?.getBranches) {
+      renderBranchResults([]);
+      if (empty) empty.textContent = 'Branch lookup service not available.';
+      return;
+    }
+
+    const res = await ACL_STATE.lookupService.getBranches({ BankID: getBankId() });
+    const rows = normalizeRows(res);
+
+    const filtered = rows.filter((b) => {
+      const id = (b.BranchID || b.OurBranchID || b.branchId || '').toString().toLowerCase();
+      const name = (b.BranchName || b.Name || b.branchName || '').toString().toLowerCase();
+      return (!termId || id.includes(termId)) && (!termName || name.includes(termName));
+    });
+
+    renderBranchResults(filtered);
+    if (empty) empty.textContent = filtered.length ? '' : 'No results.';
+  } catch {
+    renderBranchResults([]);
+    if (empty) empty.textContent = 'Search failed.';
+  } finally {
+    loading?.classList.add('d-none');
+  }
+}
+
+function renderBranchResults(branches) {
+  const body = document.getElementById('branchResultsBody');
+  if (!body) return;
+  body.innerHTML = '';
+
+  (branches || []).slice(0, 100).forEach((b) => {
+    const branchId = (b.BranchID || b.OurBranchID || b.branchId || '').toString();
+    const branchName = (b.BranchName || b.Name || b.branchName || '').toString();
+    const regionId = (b.RegionID || b.RegionId || b.regionId || '').toString();
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${escapeHtml(branchId)}</td>
+      <td>${escapeHtml(branchName)}</td>
+      <td>${escapeHtml(regionId)}</td>
+      <td class="text-end"><button type="button" class="btn btn-sm btn-primary">Select</button></td>
+    `;
+
+    tr.querySelector('button')?.addEventListener('click', () => {
+      setValue('branchId', branchId);
+      setValue('branchName', branchName);
+      ACL_STATE.branchCache.set(branchId, branchName);
+      getModal('branchLookupModal')?.hide();
+    });
+
+    body.appendChild(tr);
+  });
+}
+
+function searchLimit() {
+  getModal('limitLookupModal')?.show();
+}
+
+function clearLimitSearch() {
+  setValue('searchLimitId', '');
+  setValue('searchLimitClientId', '');
+  setValue('searchLimitName', '');
+  renderLimitResults([]);
+}
+
+function searchLimits() {
+  const loading = document.getElementById('limitLoading');
+  const empty = document.getElementById('limitEmpty');
+  loading?.classList.remove('d-none');
+
+  const termLimitId = getValue('searchLimitId').toLowerCase();
+  const termClientId = getValue('searchLimitClientId').toLowerCase();
+  const termName = getValue('searchLimitName').toLowerCase();
+
+  const results = ACL_STATE.mockLimits.filter((r) => {
+    return (!termLimitId || r.limitId.toLowerCase().includes(termLimitId))
+      && (!termClientId || r.clientId.toLowerCase().includes(termClientId))
+      && (!termName || r.clientName.toLowerCase().includes(termName));
+  });
+
+  renderLimitResults(results);
+  if (empty) empty.textContent = results.length ? '' : 'No results.';
+  const count = document.getElementById('limitResultsCount');
+  if (count) count.textContent = results.length ? `${results.length} result(s)` : '';
+
+  loading?.classList.add('d-none');
+}
+
+function renderLimitResults(rows) {
+  const body = document.getElementById('limitResultsBody');
+  if (!body) return;
+  body.innerHTML = '';
+
+  (rows || []).forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td>${escapeHtml(r.limitId)}</td>
+      <td>${escapeHtml(r.clientId)}</td>
+      <td>${escapeHtml(r.clientName)}</td>
+      <td>${escapeHtml(r.type)}</td>
+      <td class="text-end">${escapeHtml(String(r.amount))}</td>
+      <td class="text-end"><button type="button" class="btn btn-sm btn-primary">Select</button></td>
+    `;
+
+    tr.querySelector('button')?.addEventListener('click', () => {
+      setValue('limitId', r.limitId);
+      getModal('limitLookupModal')?.hide();
+    });
+
+    body.appendChild(tr);
+  });
+}
+
+function searchClient() {
+  getModal('clientLookupModal')?.show();
+}
+
+function clearClientSearch() {
+  setValue('searchClientId', '');
+  setValue('searchClientName', '');
+  renderClientResults([]);
+}
+
+function searchClients() {
+  const loading = document.getElementById('clientLoading');
+  const empty = document.getElementById('clientEmpty');
+  loading?.classList.remove('d-none');
+
+  const termId = getValue('searchClientId').toLowerCase();
+  const termName = getValue('searchClientName').toLowerCase();
+
+  const results = ACL_STATE.mockClients.filter((r) => {
+    return (!termId || r.clientId.toLowerCase().includes(termId))
+      && (!termName || r.clientName.toLowerCase().includes(termName));
+  });
+
+  renderClientResults(results);
+  if (empty) empty.textContent = results.length ? '' : 'No results.';
+  const count = document.getElementById('clientResultsCount');
+  if (count) count.textContent = results.length ? `${results.length} result(s)` : '';
+
+  loading?.classList.add('d-none');
+}
+
+function renderClientResults(rows) {
+  const body = document.getElementById('clientResultsBody');
+  if (!body) return;
+  body.innerHTML = '';
+
+  (rows || []).forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td>${escapeHtml(r.clientId)}</td>
+      <td>${escapeHtml(r.clientName)}</td>
+      <td>${escapeHtml(r.type)}</td>
+      <td>${escapeHtml(r.status)}</td>
+      <td class="text-end"><button type="button" class="btn btn-sm btn-primary">Select</button></td>
+    `;
+
+    tr.querySelector('button')?.addEventListener('click', () => {
+      setValue('clientId', r.clientId);
+      getModal('clientLookupModal')?.hide();
+    });
+
+    body.appendChild(tr);
+  });
+}
+
+function searchCurrency() {
+  showStatus('Currency lookup not implemented.', 'info');
+}
+
+function openLimitClientDetailsModal() {
+  const modal = getModal('limitClientDetailsModal');
+  const frame = document.getElementById('limitClientDetailsFrame');
+  if (!modal || !frame) {
+    showStatus('Details modal not available.', 'error');
+    return;
+  }
+
+  frame.src = '/modules/limits-collateral/client-limit-verification/client-limit-verification.html';
+  modal.show();
+}
+
+function clearForm() {
+  ['effectiveDate', 'referenceNo', 'expiryDate', 'limitId', 'dpDefinition', 'clientId', 'appliedLimit', 'currencyId', 'remarks', 'limitType']
+    .forEach((id) => setValue(id, ''));
+}
+
+function collectPayload() {
+  return {
+    branchId: getValue('branchId'),
+    referenceNo: getValue('referenceNo'),
+    effectiveDate: getValue('effectiveDate'),
+    expiryDate: getValue('expiryDate'),
+    limitId: getValue('limitId'),
+    dpDefinition: getValue('dpDefinition'),
+    clientId: getValue('clientId'),
+    appliedLimit: getValue('appliedLimit'),
+    currencyId: getValue('currencyId'),
+    remarks: getValue('remarks'),
+    limitType: getValue('limitType'),
+    operatorId: getOperatorId()
+  };
+}
+
+function getBankId() {
+  return (
+    window.Environment?.BankID ||
+    window.Environment?.bankID ||
+    window.sessionStorage?.getItem('BankID') ||
+    window.sessionStorage?.getItem('bankId') ||
+    '00'
+  );
+}
+
+function getOperatorId() {
+  return (
+    window.sessionStorage?.getItem('OperatorID') ||
+    window.sessionStorage?.getItem('operatorId') ||
+    window.sessionStorage?.getItem('username') ||
+    ''
+  );
+}
+
+function getDefaultBranchContext() {
+  const envBranchId = window.Environment?.OurBranchID || window.Environment?.BranchID || window.Environment?.branchID || '';
+  const envBranchName = window.Environment?.OurBranchName || window.Environment?.BranchName || '';
+
+  const fromStorage = () => {
+    const rawAuth = window.localStorage?.getItem('nimble_auth_session');
+    const auth = rawAuth ? safeJsonParse(rawAuth) : null;
+    if (auth) {
+      return {
+        branchId: auth.branchID || auth.branchId || auth.OurBranchID || '',
+        branchName: auth.branchName || auth.OurBranchName || ''
+      };
+    }
+
+    const rawSession = window.sessionStorage?.getItem('session');
+    const session = rawSession ? safeJsonParse(rawSession) : null;
+    if (session) {
+      return {
+        branchId: session.branchID || session.BranchID || '',
+        branchName: session.branchName || session.BranchName || ''
+      };
+    }
+
+    return { branchId: '', branchName: '' };
+  };
+
+  const stored = fromStorage();
+  return {
+    branchId: String(stored.branchId || envBranchId || '').trim(),
+    branchName: String(stored.branchName || envBranchName || '').trim()
+  };
+}
+
+function validatePayload(p) {
+  const errors = [];
+  if (!p.branchId) errors.push('Branch ID is required.');
+  if (!p.limitId) errors.push('Limit ID is required.');
+  if (!p.clientId) errors.push('Client ID is required.');
+  if (!p.currencyId) errors.push('Currency ID is required.');
+  if (!p.dpDefinition) errors.push('DP Definition is required.');
+  if (!p.limitType) errors.push('Limit Type is required.');
+  return errors;
+}
+
+// Expose handlers for inline onclick attributes in the HTML
+window.handleView = handleView;
+window.handleAdd = handleAdd;
+window.handleEdit = handleEdit;
+window.handleSave = handleSave;
+window.handleCancel = handleCancel;
+window.navigatePrevious = navigatePrevious;
+window.navigateNext = navigateNext;
+window.searchLimit = searchLimit;
+window.searchLimits = searchLimits;
+window.clearLimitSearch = clearLimitSearch;
+window.searchClient = searchClient;
+window.searchClients = searchClients;
+window.clearClientSearch = clearClientSearch;
+window.searchCurrency = searchCurrency;
+window.openLimitClientDetailsModal = openLimitClientDetailsModal;
+window.searchBranches = searchBranches;
+window.clearBranchSearch = clearBranchSearch;
+if (false) {
 // Application Client Limit - Kairo Banking Application
 
 // ========== STATE MANAGEMENT ==========
@@ -3226,3 +3941,5 @@ document.addEventListener('DOMContentLoaded', function() {
     marginField.addEventListener('input', calculateNetCollateralValue);
   }
 });
+
+}
