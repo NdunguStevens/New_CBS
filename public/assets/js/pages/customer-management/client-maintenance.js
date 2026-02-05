@@ -3957,6 +3957,11 @@
       const createdBy = window.Environment?.UserID || window.Environment?.UserId || "";
       const requestId = this.getOrCreateStepperRequestId();
 
+      // For existing clients: pass ClientID, no TempClientID
+      // For pipeline clients (no ClientID): pass TempClientID = RequestID
+      const isExistingClient = !!clientId;
+      const tempClientId = isExistingClient ? "" : requestId;
+
       try {
         this.showToast("Uploading image...", "info");
 
@@ -3966,7 +3971,7 @@
           File: file,
           Description: file.name,
           ClientID: clientId,
-          TempClientID: clientId || "",
+          TempClientID: tempClientId,
           OurBranchID: window.Environment?.OurBranchID || "",
           CreatedBy: createdBy
         });

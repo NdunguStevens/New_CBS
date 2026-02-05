@@ -59,11 +59,20 @@
   function normalizeResponse(response) {
     const code = response.responseCode || response.ResponseCode || "99";
     const success = code === "00";
+    const baseMessage = response.responseMessage || response.ResponseMessage || (success ? "Success" : "Operation failed");
+    const detailsValue = response.details || response.Details || null;
+    
+    // Include details in message for errors (similar to coreApi.js pattern)
+    let message = baseMessage;
+    if (!success && detailsValue && typeof detailsValue === "string") {
+      message = detailsValue;
+    }
+    
     return {
       success,
       code,
-      message: response.responseMessage || response.ResponseMessage || (success ? "Success" : "Operation failed"),
-      data: response.details || response.Details || response.data || response
+      message,
+      data: detailsValue || response.data || response
     };
   }
 
@@ -124,7 +133,26 @@
         body: formData
       });
 
+      // Always try to parse JSON body, even on error status codes
+      // Backend may return error details in the response body
+      let json = null;
+      try {
+        json = await response.json();
+      } catch (parseError) {
+        // Could not parse JSON, will use HTTP status message
+      }
+
       if (!response.ok) {
+        // Use the parsed error message from backend if available
+        if (json) {
+          const normalized = normalizeResponse(json);
+          return {
+            success: false,
+            code: normalized.code || response.status.toString(),
+            message: normalized.message || `HTTP error: ${response.status} ${response.statusText}`,
+            data: normalized.data
+          };
+        }
         return {
           success: false,
           code: response.status.toString(),
@@ -133,7 +161,6 @@
         };
       }
 
-      const json = await response.json();
       return normalizeResponse(json);
     } catch (error) {
       console.error("[TempImageService] uploadTempImage error:", error);
