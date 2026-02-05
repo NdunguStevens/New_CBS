@@ -9,43 +9,6 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
   <link rel="stylesheet" href="../../assets/css/styles.css?v=20260204">
-  <script>
-    // Global date 'T' key handler - works with date text inputs
-    (function () {
-      function getTodayFormatted() {
-        if (window.GlobalUtils?.formatDate) {
-          return window.GlobalUtils.formatDate(new Date());
-        }
-        const today = new Date();
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        const day = today.getDate();
-        const month = months[today.getMonth()];
-        const year = today.getFullYear();
-        return day + ' ' + month + ' ' + year;
-      }
-
-      document.addEventListener('keydown', function (e) {
-        if (e.key !== 't' && e.key !== 'T') return;
-        const target = e.target;
-        if (!target || target.tagName !== 'INPUT') return;
-        const isDateInput = target.classList.contains('bs-input-date') ||
-          target.classList.contains('flatpickr-input') ||
-          target.hasAttribute('data-date-format') ||
-          target.hasAttribute('data-date-picker') ||
-          target._flatpickr;
-        if (!isDateInput) return;
-        e.preventDefault();
-        const todayStr = getTodayFormatted();
-        if (target._flatpickr) {
-          target._flatpickr.setDate(new Date(), true);
-        } else {
-          target.value = todayStr;
-          target.dispatchEvent(new Event('input', { bubbles: true }));
-          target.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      });
-    })();
-  </script>
 </head>
 
 <body data-page="client-maintenance">
@@ -84,7 +47,7 @@
 
         <div class="sidebar-content">
           <!-- Data Entry Section -->
-          <div class="nav-section nav-section--card" data-nav-section data-section-name="Data Entry">
+          <div class="nav-section nav-section--card is-open expanded" data-nav-section data-section-name="Data Entry">
             <div class="nav-header nav-header--card" data-tooltip="Data Entry">
               <div class="nav-header__content">
                 <i class="bi bi-folder-fill nav-header__icon"></i>
@@ -99,7 +62,7 @@
               </div>
             </div>
             <div class="nav-items nav-items--card" id="nav-dataentry">
-              <div class="sidebar-item sidebar-item--enhanced" data-dataentry-link="address">
+              <div class="sidebar-item sidebar-item--enhanced" data-child-form="address">
                 <div class="sidebar-item__content">
                   <i class="bi bi-geo-alt sidebar-item__icon"></i>
                   <div class="sidebar-item__text">
@@ -266,8 +229,8 @@
           <iframe class="child-iframe-inline" data-child-iframe title="DataEntry Submodule"></iframe>
         </div>
 
-        <form id="client-form" autocomplete="off" novalidate>
-          <div class="form-card">
+        <form id="client-form" class="w-100" autocomplete="off" novalidate>
+          <div class="form-card w-100">
             <!-- CLIENT SEARCH Section - Collapsible -->
             <div class="form-section" data-section="client-search">
               <div class="section-header" data-section-toggle>
@@ -1841,197 +1804,9 @@
   </div> <!-- End window -->
 
 
-  <!-- Client Lookup Modal -->
-  <div class="modal fade" id="clientLookupModal" tabindex="-1" aria-labelledby="clientLookupModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
-          <h6 class="modal-title mb-0" id="clientLookupModalLabel">Find an Existing Client</h6>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" data-lookup-refresh aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-        </div>
-        <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" data-lookup-form>
-            <div class="col-md-4">
-              <label class="form-label">Client ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" data-lookup-mode="clientId">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" data-lookup-field="clientId" placeholder="e.g. CSK00092" />
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" data-lookup-mode="Name">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" data-lookup-field="Name" placeholder="Client name" />
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">National ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" data-lookup-mode="IDNumber">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" data-lookup-field="IDNumber" placeholder="e.g. 32456789" />
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Mobile</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" data-lookup-mode="MobileNo">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" data-lookup-field="MobileNo" placeholder="e.g. 0712..." />
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Legacy Account</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" data-lookup-mode="LegacyAccountID">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" data-lookup-field="LegacyAccountID" placeholder="e.g. AC123" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" data-lookup-reset><i
-                  class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
-              <button type="submit" class="btn btn-primary btn-sm" data-lookup-submit>
-                <i class="bi bi-search"></i> Search
-              </button>
-            </div>
-          </form>
-
-          <div class="position-relative">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Client ID</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">National ID</th>
-                    <th scope="col">Mobile</th>
-                    <th scope="col">Legacy Account</th>
-                    <th scope="col" class="text-end">Action</th>
-                  </tr>
-                </thead>
-                <tbody data-lookup-results></tbody>
-              </table>
-            </div>
-            <div data-lookup-empty class="text-center py-5 text-muted">
-              Enter at least one filter above and click Search to query Core Banking clients.
-            </div>
-            <div data-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer py-2">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i
-              class="bi bi-x-lg me-1"></i>Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Application Lookup Modal (WFClientID - Pipeline Applications) -->
-  <div class="modal fade" id="applicationLookupModal" tabindex="-1" aria-labelledby="applicationLookupModalLabel"
-    aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
-          <h6 class="modal-title mb-0" id="applicationLookupModalLabel">Find a Pipeline Application</h6>
-          <div class="d-flex gap-2 align-items-center">
-            <button type="button" class="btn btn-sm btn-outline-light" data-app-lookup-refresh aria-label="Refresh">
-              <i class="bi bi-arrow-clockwise"></i>
-            </button>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-        </div>
-        <div class="modal-body">
-          <form class="row g-3 align-items-end mb-3" data-app-lookup-form>
-            <div class="col-md-4">
-              <label class="form-label">Request ID</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" data-app-lookup-mode="ClientID">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" data-app-lookup-field="ClientID"
-                  placeholder="e.g. xrugeq487..." />
-              </div>
-            </div>
-            <div class="col-md-4">
-              <label class="form-label">Name</label>
-              <div class="input-group input-group-sm">
-                <select class="form-select" data-app-lookup-mode="Name">
-                  <option value="Like">Contains</option>
-                  <option value="Exact">Exact</option>
-                </select>
-                <input type="text" class="form-control" data-app-lookup-field="Name" placeholder="Application name" />
-              </div>
-            </div>
-            <div class="col-md-4 text-md-end">
-              <button type="button" class="btn btn-outline-secondary btn-sm" data-app-lookup-reset><i
-                  class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
-              <button type="submit" class="btn btn-primary btn-sm" data-app-lookup-submit>
-                <i class="bi bi-search"></i> Search
-              </button>
-            </div>
-          </form>
-
-          <div class="position-relative">
-            <div class="table-responsive">
-              <table class="table table-sm table-hover align-middle mb-0">
-                <thead>
-                  <tr>
-                    <th scope="col">Request ID</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Created By</th>
-                    <th scope="col">Created On</th>
-                  </tr>
-                </thead>
-                <tbody data-app-lookup-results></tbody>
-              </table>
-            </div>
-            <div data-app-lookup-empty class="text-center py-5 text-muted">
-              Click Search to query pipeline applications.
-            </div>
-            <div data-app-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
-              <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Loading...</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer py-2">
-          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i
-              class="bi bi-x-lg me-1"></i>Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- GL Account Lookup Modal -->
-  <div class="modal fade" id="glAccountLookupModal" tabindex="-1" aria-labelledby="glAccountLookupModalLabel"
-    aria-hidden="true">
+  <div class="modal fade submodule-modal" id="glAccountLookupModal" tabindex="-1"
+    aria-labelledby="glAccountLookupModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
       <div class="modal-content">
         <div class="modal-header bg-primary text-white py-2 d-flex justify-content-between align-items-center">
@@ -2107,11 +1882,144 @@
     </div>
   </div>
 
+  <!-- Client Lookup Modal (Reusable) -->
+  <div class="modal fade submodule-modal" id="clientLookupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2">
+          <h6 class="modal-title mb-0">Client Search</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="p-3 bg-light border-bottom">
+            <form data-lookup-form>
+              <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                  <label class="form-label small mb-1">Client ID</label>
+                  <input type="text" class="form-control form-control-sm" data-lookup-field="clientId"
+                    placeholder="Contains">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small mb-1">Name</label>
+                  <input type="text" class="form-control form-control-sm" data-lookup-field="Name"
+                    placeholder="Contains">
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label small mb-1">National ID</label>
+                  <input type="text" class="form-control form-control-sm" data-lookup-field="IDNumber"
+                    placeholder="Contains">
+                </div>
+                <div class="col-md-3 text-end">
+                  <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-lookup-reset>Reset</button>
+                  <button type="submit" class="btn btn-sm btn-primary" data-lookup-submit>Search</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="position-relative" style="min-height: 200px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="bg-light">
+                  <tr>
+                    <th>Client ID</th>
+                    <th>Name</th>
+                    <th>ID Number</th>
+                    <th>Mobile</th>
+                    <th>Legacy</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody data-lookup-results></tbody>
+              </table>
+            </div>
+            <div data-lookup-empty class="text-center py-5 text-muted">
+              Enter filters and click Search.
+            </div>
+            <div data-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-1 bg-light">
+          <small class="text-muted me-auto">Double-click a row to select.</small>
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Lookup Modal (WFClientID) -->
+  <div class="modal fade submodule-modal" id="applicationLookupModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-primary text-white py-2">
+          <h6 class="modal-title mb-0">Find a Pipeline Application</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-0">
+          <div class="p-3 bg-light border-bottom">
+            <form data-app-lookup-form>
+              <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                  <label class="form-label small mb-1">Request ID</label>
+                  <input type="text" class="form-control form-control-sm" data-app-lookup-field="ClientID"
+                    placeholder="Contains">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small mb-1">Name</label>
+                  <input type="text" class="form-control form-control-sm" data-app-lookup-field="Name"
+                    placeholder="Contains">
+                </div>
+                <div class="col-md-4 text-end">
+                  <button type="button" class="btn btn-sm btn-outline-secondary me-1"
+                    data-app-lookup-reset>Reset</button>
+                  <button type="submit" class="btn btn-sm btn-primary" data-app-lookup-submit>Search</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="position-relative" style="min-height: 200px;">
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="bg-light">
+                  <tr>
+                    <th>Request ID</th>
+                    <th>Name</th>
+                    <th>Type</th>
+                    <th>Created By</th>
+                    <th>Created On</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody data-app-lookup-results></tbody>
+              </table>
+            </div>
+            <div data-app-lookup-empty class="text-center py-5 text-muted">
+              Enter filters and click Search.
+            </div>
+            <div data-app-lookup-loading class="d-none position-absolute top-50 start-50 translate-middle">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer py-1 bg-light">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../../assets/js/utils/global-utils.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260202r"></script>
+  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260205"></script>
 
   <script>
     // Date field tooltips (T key handler is defined in <head>)
@@ -2143,189 +2051,6 @@
       observer.observe(document.body, { childList: true, subtree: true });
     });
   </script>
-
-  <!-- Sidebar Toggle, Search, and Collapsible Sections -->
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      // ============================================================================
-      // SIDEBAR TOGGLE
-      // ============================================================================
-      const sidebar = document.getElementById('main-sidebar');
-      const sidebarToggle = document.getElementById('sidebarToggle');
-      const mainContainer = document.querySelector('.main-container');
-
-      if (sidebarToggle && sidebar) {
-        sidebarToggle.addEventListener('click', function () {
-          sidebar.classList.toggle('collapsed');
-          const isCollapsed = sidebar.classList.contains('collapsed');
-          sidebarToggle.setAttribute('aria-expanded', !isCollapsed);
-          if (mainContainer) {
-            mainContainer.classList.toggle('sidebar-collapsed', isCollapsed);
-          }
-        });
-      }
-
-      // ============================================================================
-      // ACTION PANEL TOGGLE
-      // ============================================================================
-      const actionPanel = document.getElementById('action-panel');
-      const actionToggle = document.getElementById('actionToggle');
-
-      if (actionToggle && actionPanel) {
-        actionToggle.addEventListener('click', function () {
-          actionPanel.classList.toggle('collapsed');
-          const isCollapsed = actionPanel.classList.contains('collapsed');
-          const icon = actionToggle.querySelector('i');
-          if (icon) {
-            icon.className = isCollapsed ? 'bi bi-chevron-left' : 'bi bi-chevron-right';
-          }
-          actionToggle.setAttribute('aria-expanded', !isCollapsed);
-        });
-      }
-
-      // ============================================================================
-      // SIDEBAR SECTION TOGGLES (Data Entry, View, Recent Activities)
-      // ============================================================================
-      const navSections = document.querySelectorAll('.nav-section--card');
-
-      navSections.forEach(section => {
-        const header = section.querySelector('.nav-header--card');
-        const arrow = section.querySelector('.nav-arrow--card');
-        const items = section.querySelector('.nav-items--card');
-
-        if (header && items) {
-          header.style.cursor = 'pointer'; // Ensure visual cue
-          header.addEventListener('click', function (e) {
-            // Toggle current section
-            const isHidden = items.classList.contains('d-none') || items.hasAttribute('hidden');
-
-            // Close others (accordion behavior)
-            navSections.forEach(s => {
-              const otherItems = s.querySelector('.nav-items--card');
-              const otherArrow = s.querySelector('.nav-arrow--card');
-              if (otherItems && otherItems !== items) {
-                otherItems.classList.add('d-none');
-                otherItems.removeAttribute('hidden'); // cleanup legacy
-              }
-              if (otherArrow && otherArrow !== arrow) {
-                otherArrow.setAttribute('aria-expanded', 'false');
-                otherArrow.querySelector('i').className = 'bi bi-chevron-down';
-              }
-              if (s !== section) s.classList.remove('is-open');
-            });
-
-            if (isHidden) {
-              items.classList.remove('d-none');
-              items.removeAttribute('hidden');
-              if (arrow) {
-                arrow.setAttribute('aria-expanded', 'true');
-                arrow.querySelector('i').className = 'bi bi-chevron-up';
-              }
-              section.classList.add('is-open');
-            } else {
-              items.classList.add('d-none');
-              if (arrow) {
-                arrow.setAttribute('aria-expanded', 'false');
-                arrow.querySelector('i').className = 'bi bi-chevron-down';
-              }
-              section.classList.remove('is-open');
-            }
-          });
-        }
-      });
-
-      // ============================================================================
-      // SIDEBAR SEARCH
-      // ============================================================================
-      const searchInput = document.getElementById('submoduleSearch');
-
-      if (searchInput) {
-        searchInput.addEventListener('input', function () {
-          const searchTerm = this.value.toLowerCase().trim();
-          const sections = document.querySelectorAll('.nav-section--card');
-
-          if (!searchTerm) {
-            sections.forEach(section => {
-              section.classList.remove('d-none');
-              const items = section.querySelector('.nav-items--card');
-              const itemElements = section.querySelectorAll('.sidebar-item');
-              itemElements.forEach(item => item.classList.remove('d-none'));
-              // Restore accordion state? For simplicity just show all matches
-            });
-            return;
-          }
-
-          sections.forEach(section => {
-            let hasMatch = false;
-            const items = section.querySelectorAll('.sidebar-item');
-
-            items.forEach(item => {
-              const title = item.querySelector('.sidebar-item__title')?.textContent.toLowerCase() || '';
-              const desc = item.querySelector('.sidebar-item__description')?.textContent.toLowerCase() || '';
-              const matches = title.includes(searchTerm) || desc.includes(searchTerm);
-
-              item.classList.toggle('d-none', !matches);
-              if (matches) hasMatch = true;
-            });
-
-            section.classList.toggle('d-none', !hasMatch);
-            if (hasMatch) {
-              const itemsList = section.querySelector('.nav-items--card');
-              if (itemsList) {
-                itemsList.classList.remove('d-none');
-                itemsList.removeAttribute('hidden');
-              }
-              const arrow = section.querySelector('.nav-arrow--card');
-              if (arrow) {
-                arrow.setAttribute('aria-expanded', 'true');
-                arrow.querySelector('i').className = 'bi bi-chevron-up';
-              }
-              section.classList.add('is-open');
-            }
-          });
-        });
-      }
-
-      // ============================================================================
-      // COLLAPSIBLE FORM SECTIONS
-      // ============================================================================
-      const sectionToggles = document.querySelectorAll('[data-section-toggle]');
-
-      sectionToggles.forEach(toggle => {
-        toggle.addEventListener('click', function () {
-          const formSection = this.closest('.form-section');
-          if (formSection) {
-            formSection.classList.toggle('collapsed');
-            const toggleBtn = this.querySelector('.section-toggle-btn');
-            if (toggleBtn) {
-              const isCollapsed = formSection.classList.contains('collapsed');
-              toggleBtn.setAttribute('aria-expanded', !isCollapsed);
-              toggleBtn.querySelector('i').className = isCollapsed ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
-            }
-          }
-        });
-      });
-    });
-  </script>
-  <!-- Data Entry Modal (Standardized) -->
-  <div class="modal fade" id="dataEntryModal" tabindex="-1" aria-labelledby="dataEntryModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-      <div class="modal-content">
-        <div class="modal-header bg-primary text-white py-2">
-          <h6 class="modal-title mb-0" id="dataEntryModalLabel">Data Entry</h6>
-          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body modal-body--iframe">
-          <iframe id="dataEntryFrame" name="dataEntryFrame" class="child-iframe"></iframe>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script src="../../assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
-  <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/services/workflow/notificationService.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js"></script>
 </body>
 
 </html>
