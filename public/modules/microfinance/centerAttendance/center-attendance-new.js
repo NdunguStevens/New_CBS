@@ -1,26 +1,78 @@
-const attendanceData = [{centerId: 'C001', centerName: 'Downtown Center', meetingDate: '12-Jan-2026', officerId: 'CO001', officerName: 'John Smith', meetingPlace: 'Community Hall', remarks: 'Meeting held successfully', attendance: [{clientId: 'CLI001', clientName: 'Ahmed Mohamed', status: 'Present', paymentType: 'Cash'}, {clientId: 'CLI002', clientName: 'Fatima Hassan', status: 'Absent', paymentType: 'Check'}]}];
 let currentAttendance = null, isEditMode = false;
 
 // ───────────────────────────────────────────────────────────────────────────
-// Officer Lookup (LG-style modal + SearchService)
-// Matches the pattern used in center-member-maintenance.js
+// Toast Helpers (aligned with Center Maintenance system)
 // ───────────────────────────────────────────────────────────────────────────
-const CA_OFFICER_LOOKUP_MODAL_ID = 'caOfficerLookupModal';
-const CA_OFFICER_LOOKUP_MODAL_LABEL_ID = 'caOfficerLookupModalLabel';
-const CA_OFFICER_LOOKUP_FORM_ID = 'caOfficerLookupForm';
-const CA_OFFICER_LOOKUP_RESULTS_HEADER_ID = 'caOfficerLookupResultsHeader';
-const CA_OFFICER_LOOKUP_RESULTS_BODY_ID = 'caOfficerLookupResultsBody';
-const CA_OFFICER_LOOKUP_RESULTS_META_ID = 'caOfficerLookupResultsMeta';
 
-let caOfficerLookupModalInstance = null;
-let caOfficerServicesReady = false;
-let caOfficerServicesPromise = null;
+function caEnsureToastContainer() {
+  // Prefer a shared Kairo toast container if it already exists
+  let el = document.querySelector('[data-kairo-toast-container]');
+  if (!el) {
+    el = document.getElementById('toastContainer');
+  }
+  if (el) return el;
 
-let caSearchServicesReady = false;
-let caSearchServicesPromise = null;
+  // Otherwise create one (same pattern as modern-account-maintenance.js)
+  el = document.createElement('div');
+  el.className = 'kairo-toast-container';
+  el.setAttribute('data-kairo-toast-container', '');
+  el.setAttribute('aria-live', 'polite');
+  el.setAttribute('aria-relevant', 'additions');
+  document.body.appendChild(el);
+  return el;
+}
 
-let caLookupServicesReady = false;
-let caLookupServicesPromise = null;
+function caShowToast(message, { title = 'Validation', variant = 'danger', timeoutMs = 9000 } = {}) {
+  const container = caEnsureToastContainer();
+
+  const toast = document.createElement('div');
+  toast.className = `kairo-toast kairo-toast--${variant}`;
+  toast.setAttribute('role', 'alert');
+  toast.setAttribute('aria-atomic', 'true');
+
+  const body = document.createElement('div');
+  body.className = 'kairo-toast__body';
+  body.textContent = String(message || '');
+
+  toast.appendChild(body);
+  container.appendChild(toast);
+
+  const remove = () => {
+    try {
+      toast.classList.remove('is-show');
+      setTimeout(() => toast.remove(), 160);
+    } catch {
+      // ignore
+    }
+  };
+
+  setTimeout(() => toast.classList.add('is-show'), 0);
+  if (timeoutMs && timeoutMs > 0) setTimeout(remove, timeoutMs);
+}
+
+function caShowSystemToast(message, { title = 'Notice', variant = 'info', timeoutMs = 5000 } = {}) {
+  // Limit to one toast at a time for system-level messages
+  const container = caEnsureToastContainer();
+  const existingToasts = container.querySelectorAll('.kairo-toast');
+  existingToasts.forEach(t => t.remove());
+
+  caShowToast(message, { title, variant, timeoutMs });
+}
+
+// Backwards-compatible helper used throughout this module
+function caShowSnackbar(message, type = 'info') {
+
+  let variant = 'info';
+  if (type === 'success') variant = 'success';
+  else if (type === 'error') variant = 'danger';
+  else if (type === 'warning') variant = 'warning';
+
+  caShowSystemToast(message, { title: 'Notice', variant });
+}
+
+// ───────────────────────────────────────────────────────────────────────────
+// State Variables
+// ───────────────────────────────────────────────────────────────────────────
 
 let caPaymentTypeOptions = null;
 let caPaymentTypeOptionsHtml = '';
@@ -34,6 +86,33 @@ let caCurrentUpdateCount = 0;
 let caHasLoadedAttendance = false;
 let caIsGridEditable = false;
 
+// Service loading state flags
+let caSearchServicesReady = false;
+let caSearchServicesPromise = null;
+let caLookupServicesReady = false;
+let caLookupServicesPromise = null;
+let caOfficerServicesReady = false;
+let caOfficerServicesPromise = null;
+
+// Modal instance references (for legacy inline modals)
+let caMeetingDateLookupModalInstance = null;
+let caOfficerLookupModalInstance = null;
+
+// Modal element IDs (for legacy inline modals)
+const CA_MEETINGDATE_LOOKUP_MODAL_ID = 'ca-meetingdate-lookup-modal';
+const CA_MEETINGDATE_LOOKUP_MODAL_LABEL_ID = 'ca-meetingdate-lookup-modal-label';
+const CA_MEETINGDATE_LOOKUP_FORM_ID = 'ca-meetingdate-lookup-form';
+const CA_MEETINGDATE_LOOKUP_RESULTS_HEADER_ID = 'ca-meetingdate-lookup-results-header';
+const CA_MEETINGDATE_LOOKUP_RESULTS_BODY_ID = 'ca-meetingdate-lookup-results-body';
+const CA_MEETINGDATE_LOOKUP_RESULTS_META_ID = 'ca-meetingdate-lookup-results-meta';
+
+const CA_OFFICER_LOOKUP_MODAL_ID = 'ca-officer-lookup-modal';
+const CA_OFFICER_LOOKUP_MODAL_LABEL_ID = 'ca-officer-lookup-modal-label';
+const CA_OFFICER_LOOKUP_FORM_ID = 'ca-officer-lookup-form';
+const CA_OFFICER_LOOKUP_RESULTS_HEADER_ID = 'ca-officer-lookup-results-header';
+const CA_OFFICER_LOOKUP_RESULTS_BODY_ID = 'ca-officer-lookup-results-body';
+const CA_OFFICER_LOOKUP_RESULTS_META_ID = 'ca-officer-lookup-results-meta';
+
 function caGetActionButton(action) {
   return document.querySelector(`[data-ca-action="${action}"]`);
 }
@@ -41,7 +120,6 @@ function caGetActionButton(action) {
 function caSetActionButtonsState(state) {
   const map = {
     view: caGetActionButton('view'),
-    add: caGetActionButton('add'),
     edit: caGetActionButton('edit'),
     delete: caGetActionButton('delete'),
     save: caGetActionButton('save'),
@@ -78,7 +156,7 @@ function caDisableAllControlsExceptCancel() {
   });
 
   // Disable action buttons except Cancel
-  caSetActionButtonsState({ view: false, add: false, edit: false, delete: false, save: false, cancel: true });
+  caSetActionButtonsState({ view: false,  edit: false, delete: false, save: false, cancel: true });
 
   // Keep internal state consistent
   caSetMeetingFieldsEditable(false);
@@ -592,7 +670,6 @@ async function caLoadOfficerFromCenterDetails({ branchId, groupId, operatorId })
     if (!officerId && !officerName) return null;
     return { officerId: String(officerId || '').trim(), officerName: String(officerName || '').trim() };
   } catch (e) {
-    console.warn('[CenterAttendance] Failed to load officer from center details:', e);
     return null;
   }
 }
@@ -610,307 +687,8 @@ async function caEnsureOfficerServicesLoaded() {
 }
 
 // ───────────────────────────────────────────────────────────────────────────
-// Center Lookup (GroupID)
-// TableID: GroupID
+// Date Utility Functions
 // ───────────────────────────────────────────────────────────────────────────
-const CA_CENTER_LOOKUP_MODAL_ID = 'caCenterLookupModal';
-const CA_CENTER_LOOKUP_MODAL_LABEL_ID = 'caCenterLookupModalLabel';
-const CA_CENTER_LOOKUP_FORM_ID = 'caCenterLookupForm';
-const CA_CENTER_LOOKUP_RESULTS_HEADER_ID = 'caCenterLookupResultsHeader';
-const CA_CENTER_LOOKUP_RESULTS_BODY_ID = 'caCenterLookupResultsBody';
-const CA_CENTER_LOOKUP_RESULTS_META_ID = 'caCenterLookupResultsMeta';
-
-let caCenterLookupModalInstance = null;
-
-function caEnsureCenterLookupModal() {
-  let modalEl = document.getElementById(CA_CENTER_LOOKUP_MODAL_ID);
-  if (!modalEl) {
-    modalEl = document.createElement('div');
-    modalEl.className = 'modal fade';
-    modalEl.id = CA_CENTER_LOOKUP_MODAL_ID;
-    modalEl.tabIndex = -1;
-    modalEl.setAttribute('aria-labelledby', CA_CENTER_LOOKUP_MODAL_LABEL_ID);
-    modalEl.setAttribute('aria-hidden', 'true');
-
-    modalEl.innerHTML = `
-      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content cm-lookup">
-          <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <div>
-              <h5 class="modal-title mb-0" id="${CA_CENTER_LOOKUP_MODAL_LABEL_ID}">Find Center</h5>
-            </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-
-          <div class="modal-body cm-lookup__body">
-            <form class="cm-lookup__filters" id="${CA_CENTER_LOOKUP_FORM_ID}">
-              <div class="row g-3 align-items-end">
-                <div class="col-12 col-md-6">
-                  <label class="form-label">Center ID</label>
-                  <div class="input-group input-group-sm">
-                    <select class="form-select" data-ca-center-mode="GroupID">
-                      <option value="Like" selected>Like</option>
-                      <option value="Exact">Exact</option>
-                    </select>
-                    <input type="text" class="form-control" data-ca-center-field="GroupID" placeholder="Enter Center ID" />
-                  </div>
-                </div>
-                <div class="col-12 col-md-6">
-                  <label class="form-label">Center Name</label>
-                  <div class="input-group input-group-sm">
-                    <select class="form-select" data-ca-center-mode="GroupName">
-                      <option value="Like" selected>Like</option>
-                      <option value="Exact">Exact</option>
-                    </select>
-                    <input type="text" class="form-control" data-ca-center-field="GroupName" placeholder="Enter Center Name" />
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cm-lookup__actions justify-content-center">
-                    <button type="submit" class="btn btn-primary" data-ca-center-action="search">
-                      <i class="bi bi-search"></i> Search
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </form>
-
-            <div class="cm-lookup__results table-responsive">
-              <table class="cm-lookup__table table table-sm table-hover table-striped table-bordered align-middle mb-0">
-                <thead>
-                  <tr id="${CA_CENTER_LOOKUP_RESULTS_HEADER_ID}" class="bg-primary text-white"></tr>
-                </thead>
-                <tbody id="${CA_CENTER_LOOKUP_RESULTS_BODY_ID}"></tbody>
-              </table>
-            </div>
-            <div class="text-muted small mt-2" id="${CA_CENTER_LOOKUP_RESULTS_META_ID}"></div>
-          </div>
-
-          <div class="modal-footer bg-primary justify-content-center">
-            <button type="button" class="btn btn-light" data-bs-dismiss="modal">OK</button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(modalEl);
-  }
-
-  if (!caCenterLookupModalInstance && window.bootstrap?.Modal) {
-    caCenterLookupModalInstance = window.bootstrap.Modal.getOrCreateInstance(modalEl, { backdrop: 'static' });
-  }
-
-  return modalEl;
-}
-
-function caCenterSetMeta(text) {
-  const metaEl = document.getElementById(CA_CENTER_LOOKUP_RESULTS_META_ID);
-  if (metaEl) metaEl.textContent = text || '';
-}
-
-function caCenterClearResults() {
-  const headerEl = document.getElementById(CA_CENTER_LOOKUP_RESULTS_HEADER_ID);
-  const bodyEl = document.getElementById(CA_CENTER_LOOKUP_RESULTS_BODY_ID);
-  if (headerEl) headerEl.innerHTML = '';
-  if (bodyEl) bodyEl.innerHTML = '';
-  caCenterSetMeta('');
-}
-
-function caCenterRenderResults(rows, columns, onSelectRow) {
-  const headerEl = document.getElementById(CA_CENTER_LOOKUP_RESULTS_HEADER_ID);
-  const bodyEl = document.getElementById(CA_CENTER_LOOKUP_RESULTS_BODY_ID);
-  if (!headerEl || !bodyEl) return;
-
-  headerEl.innerHTML = '';
-  bodyEl.innerHTML = '';
-
-  const headerCells = ['#', ...columns];
-  headerCells.forEach((col) => {
-    const th = document.createElement('th');
-    th.scope = 'col';
-    th.textContent = col;
-    headerEl.appendChild(th);
-  });
-
-  rows.forEach((row, idx) => {
-    const tr = document.createElement('tr');
-
-    const confirm = () => {
-      try {
-        onSelectRow?.(row);
-      } finally {
-        caCenterLookupModalInstance?.hide?.();
-      }
-    };
-
-    tr.addEventListener('click', () => {
-      bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
-      tr.classList.add('table-active');
-      confirm();
-    });
-    tr.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
-        tr.classList.add('table-active');
-        confirm();
-      }
-    });
-    tr.tabIndex = 0;
-
-    const numTd = document.createElement('td');
-    numTd.textContent = String(idx + 1);
-    tr.appendChild(numTd);
-
-    columns.forEach((col) => {
-      const td = document.createElement('td');
-      const val = row?.[col];
-      td.textContent = val === null || val === undefined ? '' : String(val);
-      tr.appendChild(td);
-    });
-
-    bodyEl.appendChild(tr);
-  });
-}
-
-async function caCenterDoSearch() {
-  caEnsureCenterLookupModal();
-  await caEnsureSearchServicesLoaded();
-
-  const form = document.getElementById(CA_CENTER_LOOKUP_FORM_ID);
-  const getField = (name) => form?.querySelector?.(`[data-ca-center-field="${name}"]`);
-  const getMode = (name) => form?.querySelector?.(`[data-ca-center-mode="${name}"]`);
-
-  const groupIdRaw = String(getField('GroupID')?.value || '').trim();
-  const groupNameRaw = String(getField('GroupName')?.value || '').trim();
-  const groupIdMode = String(getMode('GroupID')?.value || 'Like');
-  const groupNameMode = String(getMode('GroupName')?.value || 'Like');
-
-  const clauses = [];
-  if (groupIdRaw) {
-    const sanitized = caEscapeSqlLikeTerm(groupIdRaw);
-    clauses.push(groupIdMode === 'Exact' ? `GroupID='${sanitized}'` : `GroupID LIKE '%${sanitized}%'`);
-  }
-  if (groupNameRaw) {
-    const sanitized = caEscapeSqlLikeTerm(groupNameRaw);
-    clauses.push(groupNameMode === 'Exact' ? `GroupName='${sanitized}'` : `GroupName LIKE '%${sanitized}%'`);
-  }
-
-  const whereStmt = clauses.join(' AND ');
-  const branchId = caGetBranchId();
-  const operatorId = caGetOperatorId();
-
-  const payload = {
-    TableID: 'GroupID',
-    AdvFilterString: `OurBranchID='${branchId}'`,
-    WhereStmt: whereStmt,
-    PrevOrNext: '0',
-    RefID: '',
-    OperatorID: operatorId,
-    ModuleID: '5080',
-    OurBranchID: branchId,
-    SearchKey: '',
-    LanguageID: 'en'
-  };
-
-  caCenterClearResults();
-  caCenterSetMeta('Searching...');
-
-  try {
-    const result = await window.SearchService.search(payload);
-    const rows = caExtractSearchRows(result);
-
-    if (!rows.length) {
-      caCenterSetMeta('No results');
-      return;
-    }
-
-    const limited = rows.slice(0, 500);
-    const columns = ['GroupID', 'GroupName'];
-
-    caCenterRenderResults(limited, columns, (selected) => {
-      const centerIdEl = document.getElementById('CenterId');
-      const centerNameEl = document.getElementById('CenterName');
-      if (centerIdEl) centerIdEl.value = selected?.GroupID || '';
-      if (centerNameEl) centerNameEl.value = selected?.GroupName || '';
-      centerIdEl?.dispatchEvent?.(new Event('change', { bubbles: true }));
-    });
-
-    caCenterSetMeta(`${limited.length} result(s)`);
-  } catch (err) {
-    console.error('[CenterAttendance] Center search failed:', err);
-    caCenterSetMeta('Search failed');
-    showStatus('Center search failed: ' + (err?.message || 'Unknown error'), 'error');
-  }
-}
-
-function caOpenCenterLookup() {
-  const modalEl = caEnsureCenterLookupModal();
-  caCenterClearResults();
-  caCenterSetMeta('');
-
-  // Prefill GroupID from the form if present
-  const form = document.getElementById(CA_CENTER_LOOKUP_FORM_ID);
-  const groupIdField = form?.querySelector?.('[data-ca-center-field="GroupID"]');
-  if (groupIdField) groupIdField.value = String(document.getElementById('CenterId')?.value || '').trim();
-
-  caCenterLookupModalInstance = window.bootstrap?.Modal?.getOrCreateInstance?.(modalEl, { backdrop: 'static' }) || caCenterLookupModalInstance;
-  caCenterLookupModalInstance?.show?.();
-
-  caCenterDoSearch();
-}
-
-function caWireCenterLookupModalEventsOnce() {
-  const modalEl = caEnsureCenterLookupModal();
-  if (modalEl.dataset.caCenterLookupWired === 'true') return;
-  modalEl.dataset.caCenterLookupWired = 'true';
-
-  const form = document.getElementById(CA_CENTER_LOOKUP_FORM_ID);
-  const clearBtn = form?.querySelector?.('[data-ca-center-action="clear"]');
-
-  form?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    caCenterDoSearch();
-  });
-
-  form?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      e.stopPropagation();
-      caCenterDoSearch();
-    }
-  });
-
-  clearBtn?.addEventListener('click', () => {
-    form?.querySelectorAll?.('[data-ca-center-field]')?.forEach?.((field) => {
-      field.value = '';
-    });
-    caCenterClearResults();
-    caCenterSetMeta('');
-  });
-
-  modalEl.addEventListener('shown.bs.modal', () => {
-    setTimeout(() => {
-      form?.querySelector?.('[data-ca-center-field="GroupID"]')?.focus?.();
-    }, 0);
-  });
-}
-
-// ───────────────────────────────────────────────────────────────────────────
-// Meeting Date Lookup (GroupNextMeeting)
-// TableID: GroupNextMeeting
-// AdvFilterString: OurBranchID='LoggedInBranchID' AND GroupStatusID= 'A'
-// ───────────────────────────────────────────────────────────────────────────
-const CA_MEETINGDATE_LOOKUP_MODAL_ID = 'caMeetingDateLookupModal';
-const CA_MEETINGDATE_LOOKUP_MODAL_LABEL_ID = 'caMeetingDateLookupModalLabel';
-const CA_MEETINGDATE_LOOKUP_FORM_ID = 'caMeetingDateLookupForm';
-const CA_MEETINGDATE_LOOKUP_RESULTS_HEADER_ID = 'caMeetingDateLookupResultsHeader';
-const CA_MEETINGDATE_LOOKUP_RESULTS_BODY_ID = 'caMeetingDateLookupResultsBody';
-const CA_MEETINGDATE_LOOKUP_RESULTS_META_ID = 'caMeetingDateLookupResultsMeta';
-
-let caMeetingDateLookupModalInstance = null;
 
 function caNormalizeToYyyyMmDd(value) {
   const s = String(value || '').trim();
@@ -1016,45 +794,33 @@ function caEnsureMeetingDateLookupModal() {
     modalEl.setAttribute('aria-hidden', 'true');
 
     modalEl.innerHTML = `
-      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content cm-lookup">
-          <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <div>
-              <h5 class="modal-title mb-0" id="${CA_MEETINGDATE_LOOKUP_MODAL_LABEL_ID}">Find Meeting Date</h5>
-            </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="${CA_MEETINGDATE_LOOKUP_MODAL_LABEL_ID}">Meeting Date Lookup</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-
-          <div class="modal-body cm-lookup__body">
-            <form class="cm-lookup__filters" id="${CA_MEETINGDATE_LOOKUP_FORM_ID}">
-              <div class="row g-3 align-items-end">
-                <div class="col-12 col-md-6">
-                  <label class="form-label">Next Meeting Date</label>
-                  <input type="date" class="form-control form-control-sm" data-ca-meetingdate-field="NextMeetingDate" />
-                </div>
-                <div class="col-12">
-                  <div class="cm-lookup__actions justify-content-center">
-                    <button type="submit" class="btn btn-primary" data-ca-meetingdate-action="search">
-                      <i class="bi bi-search"></i> Search
-                    </button>
-                  </div>
-                </div>
+          <div class="modal-body">
+            <form id="${CA_MEETINGDATE_LOOKUP_FORM_ID}" class="row g-2 align-items-end">
+              <div class="col-12 col-lg-6">
+                <label class="form-label mb-1">Next Meeting Date</label>
+                <input type="date" class="form-control" data-ca-meetingdate-field="NextMeetingDate" />
+              </div>
+              <div class="col-12 col-lg-6 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill" data-ca-meetingdate-action="search">Search</button>
+                <button type="button" class="btn btn-outline-secondary" data-ca-meetingdate-action="clear">Clear</button>
               </div>
             </form>
 
-            <div class="cm-lookup__results table-responsive">
-              <table class="cm-lookup__table table table-sm table-hover table-striped table-bordered align-middle mb-0">
-                <thead>
-                  <tr id="${CA_MEETINGDATE_LOOKUP_RESULTS_HEADER_ID}" class="bg-primary text-white"></tr>
-                </thead>
+            <hr class="my-3" />
+
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle">
+                <thead><tr id="${CA_MEETINGDATE_LOOKUP_RESULTS_HEADER_ID}"></tr></thead>
                 <tbody id="${CA_MEETINGDATE_LOOKUP_RESULTS_BODY_ID}"></tbody>
               </table>
             </div>
-            <div class="text-muted small mt-2" id="${CA_MEETINGDATE_LOOKUP_RESULTS_META_ID}"></div>
-          </div>
-
-          <div class="modal-footer bg-primary justify-content-center">
-            <button type="button" class="btn btn-light" data-bs-dismiss="modal">OK</button>
+            <div class="text-muted small" id="${CA_MEETINGDATE_LOOKUP_RESULTS_META_ID}"></div>
           </div>
         </div>
       </div>
@@ -1091,7 +857,7 @@ function caMeetingDateRenderResults(rows, columns, onSelectRow) {
   headerEl.innerHTML = '';
   bodyEl.innerHTML = '';
 
-  const headerCells = ['#', ...columns];
+  const headerCells = ['Select', ...columns];
   headerCells.forEach((col) => {
     const th = document.createElement('th');
     th.scope = 'col';
@@ -1099,35 +865,23 @@ function caMeetingDateRenderResults(rows, columns, onSelectRow) {
     headerEl.appendChild(th);
   });
 
-  rows.forEach((row, idx) => {
+  rows.forEach((row) => {
     const tr = document.createElement('tr');
 
-    const confirm = () => {
+    const selectTd = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-success';
+    btn.textContent = 'Select';
+    btn.addEventListener('click', () => {
       try {
         onSelectRow?.(row);
       } finally {
         caMeetingDateLookupModalInstance?.hide?.();
       }
-    };
-
-    tr.addEventListener('click', () => {
-      bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
-      tr.classList.add('table-active');
-      confirm();
     });
-    tr.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
-        tr.classList.add('table-active');
-        confirm();
-      }
-    });
-    tr.tabIndex = 0;
-
-    const numTd = document.createElement('td');
-    numTd.textContent = String(idx + 1);
-    tr.appendChild(numTd);
+    selectTd.appendChild(btn);
+    tr.appendChild(selectTd);
 
     columns.forEach((col) => {
       const td = document.createElement('td');
@@ -1197,7 +951,6 @@ async function caMeetingDateDoSearch() {
 
     caMeetingDateSetMeta(`${limited.length} result(s)`);
   } catch (err) {
-    console.error('[CenterAttendance] Meeting date search failed:', err);
     caMeetingDateSetMeta('Search failed');
     showStatus('Meeting date search failed: ' + (err?.message || 'Unknown error'), 'error');
   }
@@ -1270,62 +1023,45 @@ function caEnsureOfficerLookupModal() {
     modalEl.setAttribute('aria-hidden', 'true');
 
     modalEl.innerHTML = `
-      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content cm-lookup">
-          <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
-            <div>
-              <h5 class="modal-title mb-0" id="${CA_OFFICER_LOOKUP_MODAL_LABEL_ID}">Find Officer</h5>
-            </div>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="${CA_OFFICER_LOOKUP_MODAL_LABEL_ID}">Officer Lookup</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-
-          <div class="modal-body cm-lookup__body">
-            <form class="cm-lookup__filters" id="${CA_OFFICER_LOOKUP_FORM_ID}">
-              <div class="row g-3 align-items-end">
-                <div class="col-12 col-md-6">
-                  <label class="form-label">Officer ID</label>
-                  <div class="input-group input-group-sm">
-                    <select class="form-select" data-ca-officer-mode="OfficerID">
-                      <option value="Like" selected>Like</option>
-                      <option value="Exact">Exact</option>
-                    </select>
-                    <input type="text" class="form-control" data-ca-officer-field="OfficerID" placeholder="Enter Officer ID" />
-                  </div>
-                </div>
-                <div class="col-12 col-md-6">
-                  <label class="form-label">Officer Name</label>
-                  <div class="input-group input-group-sm">
-                    <select class="form-select" data-ca-officer-mode="OfficerName">
-                      <option value="Like" selected>Like</option>
-                      <option value="Exact">Exact</option>
-                    </select>
-                    <input type="text" class="form-control" data-ca-officer-field="OfficerName" placeholder="Enter Officer Name" />
-                  </div>
-                </div>
-
-                <div class="col-12">
-                  <div class="cm-lookup__actions justify-content-center">
-                    <button type="submit" class="btn btn-primary" data-ca-officer-action="search">
-                      <i class="bi bi-search"></i> Search
-                    </button>
-                  </div>
-                </div>
+          <div class="modal-body">
+            <form id="${CA_OFFICER_LOOKUP_FORM_ID}" class="row g-2 align-items-end">
+              <div class="col-12 col-lg-4">
+                <label class="form-label mb-1">Officer ID</label>
+                <input class="form-control" data-ca-officer-field="OfficerID" placeholder="Officer ID" />
+                <select class="form-select form-select-sm mt-1" data-ca-officer-mode="OfficerID">
+                  <option value="Like" selected>Like</option>
+                  <option value="Exact">Exact</option>
+                </select>
+              </div>
+              <div class="col-12 col-lg-5">
+                <label class="form-label mb-1">Officer Name</label>
+                <input class="form-control" data-ca-officer-field="OfficerName" placeholder="Officer Name" />
+                <select class="form-select form-select-sm mt-1" data-ca-officer-mode="OfficerName">
+                  <option value="Like" selected>Like</option>
+                  <option value="Exact">Exact</option>
+                </select>
+              </div>
+              <div class="col-12 col-lg-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-fill" data-ca-officer-action="search">Search</button>
+                <button type="button" class="btn btn-outline-secondary" data-ca-officer-action="clear">Clear</button>
               </div>
             </form>
 
-            <div class="cm-lookup__results table-responsive">
-              <table class="cm-lookup__table table table-sm table-hover table-striped table-bordered align-middle mb-0">
-                <thead>
-                  <tr id="${CA_OFFICER_LOOKUP_RESULTS_HEADER_ID}" class="bg-primary text-white"></tr>
-                </thead>
+            <hr class="my-3" />
+
+            <div class="table-responsive">
+              <table class="table table-sm table-hover align-middle">
+                <thead><tr id="${CA_OFFICER_LOOKUP_RESULTS_HEADER_ID}"></tr></thead>
                 <tbody id="${CA_OFFICER_LOOKUP_RESULTS_BODY_ID}"></tbody>
               </table>
             </div>
-            <div class="text-muted small mt-2" id="${CA_OFFICER_LOOKUP_RESULTS_META_ID}"></div>
-          </div>
-
-          <div class="modal-footer bg-primary justify-content-center">
-            <button type="button" class="btn btn-light" data-bs-dismiss="modal">OK</button>
+            <div class="text-muted small" id="${CA_OFFICER_LOOKUP_RESULTS_META_ID}"></div>
           </div>
         </div>
       </div>
@@ -1362,7 +1098,7 @@ function caOfficerRenderResults(rows, columns, onSelectRow) {
   headerEl.innerHTML = '';
   bodyEl.innerHTML = '';
 
-  const headerCells = ['#', ...columns];
+  const headerCells = ['Select', ...columns];
   headerCells.forEach((col) => {
     const th = document.createElement('th');
     th.scope = 'col';
@@ -1370,35 +1106,23 @@ function caOfficerRenderResults(rows, columns, onSelectRow) {
     headerEl.appendChild(th);
   });
 
-  rows.forEach((row, idx) => {
+  rows.forEach((row) => {
     const tr = document.createElement('tr');
 
-    const confirm = () => {
+    const selectTd = document.createElement('td');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-success';
+    btn.textContent = 'Select';
+    btn.addEventListener('click', () => {
       try {
         onSelectRow?.(row);
       } finally {
         caOfficerLookupModalInstance?.hide?.();
       }
-    };
-
-    tr.addEventListener('click', () => {
-      bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
-      tr.classList.add('table-active');
-      confirm();
     });
-    tr.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        bodyEl.querySelectorAll('tr.table-active').forEach((r) => r.classList.remove('table-active'));
-        tr.classList.add('table-active');
-        confirm();
-      }
-    });
-    tr.tabIndex = 0;
-
-    const numTd = document.createElement('td');
-    numTd.textContent = String(idx + 1);
-    tr.appendChild(numTd);
+    selectTd.appendChild(btn);
+    tr.appendChild(selectTd);
 
     columns.forEach((col) => {
       const td = document.createElement('td');
@@ -1479,7 +1203,6 @@ async function caOfficerDoSearch() {
 
     caOfficerSetMeta(`${limited.length} result(s)`);
   } catch (err) {
-    console.error('[CenterAttendance] Officer search failed:', err);
     caOfficerSetMeta('Search failed');
     showStatus('Officer search failed: ' + (err?.message || 'Unknown error'), 'error');
   }
@@ -1539,7 +1262,6 @@ function caWireOfficerLookupModalEventsOnce() {
   });
 }
 function initializeAttendance() {
-  console.log('[CenterAttendance] Initializing...');
 
   // On form load: disable controls in the red box
   const officerIdInput = document.getElementById('OfficerId');
@@ -1563,7 +1285,6 @@ function initializeAttendance() {
       if (e.key === 'Enter') handleCenterSearch();
     });
   } else {
-    console.warn('[CenterAttendance] CenterId input not found');
   }
 
   // Wire delegated click for lookup buttons (capture phase to avoid legacy/stub handlers)
@@ -1583,20 +1304,17 @@ function initializeAttendance() {
       e.stopImmediatePropagation();
 
       if (lookupType === 'officer') {
-        caWireOfficerLookupModalEventsOnce();
-        caOpenOfficerLookup();
+        caOpenOfficerSearch();
         return false;
       }
 
       if (lookupType === 'center') {
-        caWireCenterLookupModalEventsOnce();
-        caOpenCenterLookup();
+        caOpenCenterSearch();
         return false;
       }
 
       if (lookupType === 'meeting-date') {
-        caWireMeetingDateLookupModalEventsOnce();
-        caOpenMeetingDateLookup();
+        caOpenMeetingDateSearch();
         return false;
       }
     },
@@ -1671,11 +1389,6 @@ async function caValidateCenterIdOnChange(e) {
   try {
     const validationResp = await window.MicrofinanceService.validateCenter(validationRequest);
 
-    console.groupCollapsed('[CenterAttendance] CenterID validation');
-    console.log('Request:', validationRequest);
-    console.log('Response:', validationResp);
-    console.groupEnd();
-
     if (!validationResp?.success) {
       const msg = validationResp?.message || validationResp?.data?.Message || 'Invalid Center ID';
       showStatus(msg, 'error');
@@ -1713,7 +1426,6 @@ async function caValidateCenterIdOnChange(e) {
     document.getElementById('CenterName').value = centerName;
 
   } catch (err) {
-    console.error('[CenterAttendance] CenterID validation error:', err);
     document.getElementById('CenterId').value = '';
     document.getElementById('CenterName').value = '';
     showStatus(`Center validation failed: ${err.message || 'Unknown error'}`, 'error');
@@ -1746,11 +1458,6 @@ async function caValidateOfficerIdOnChange(e) {
 
   try {
     const validationResp = await window.MicrofinanceService.validateOfficerID(validationRequest);
-
-    console.groupCollapsed('[CenterAttendance] OfficerID validation');
-    console.log('Request:', validationRequest);
-    console.log('Response:', validationResp);
-    console.groupEnd();
 
     if (!validationResp?.success) {
       const msg = validationResp?.message || validationResp?.data?.Message || 'Invalid Officer ID';
@@ -1790,7 +1497,6 @@ async function caValidateOfficerIdOnChange(e) {
     document.getElementById('OfficerName').value = officerName;
 
   } catch (err) {
-    console.error('[CenterAttendance] OfficerID validation error:', err);
     document.getElementById('OfficerId').value = '';
     document.getElementById('OfficerName').value = '';
     showStatus(`Officer validation failed: ${err.message || 'Unknown error'}`, 'error');
@@ -1798,34 +1504,108 @@ async function caValidateOfficerIdOnChange(e) {
 }
 
 function handleCenterSearch() {
-  const centerId = document.getElementById('CenterId')?.value?.trim();
-  if (!centerId) {
-    showStatus('Please enter a Center ID', 'error');
-    return;
-  }
-  const att = attendanceData.find(a => a.centerId === centerId);
-  if (!att) {
-    showStatus(`Center '${centerId}' not found`, 'error');
-    return;
-  }
-  currentAttendance = JSON.parse(JSON.stringify(att));
-  populateForm(att);
-  loadAttendanceTable(att.attendance);
-  setEditMode(false);
-  showStatus('Center attendance loaded', 'success');
+  caOpenCenterSearch();
 }
-function handleMeetingDateSearch() { showStatus('Lookup (Meeting Date) is a UI stub', 'info'); }
-function handleOfficerSearch() { showStatus('Lookup (Officer) is a UI stub', 'info'); }
+function handleMeetingDateSearch() { caOpenMeetingDateSearch(); }
+function handleOfficerSearch() { caOpenOfficerSearch(); }
+
+// ───────────────────────────────────────────────────────────────────────────
+// Common Search Dialogs Integration
+// ───────────────────────────────────────────────────────────────────────────
+
+function caOpenSearchDialog(url, title) {
+  const modal = document.getElementById('searchModal');
+  const iframe = document.getElementById('searchModalFrame');
+  const modalTitle = document.getElementById('searchModalTitle');
+
+  if (!modal || !iframe || !modalTitle) {
+    return;
+  }
+
+  modalTitle.textContent = title;
+  iframe.src = url;
+
+  // Use Bootstrap modal
+  const bsModal = new bootstrap.Modal(modal);
+  bsModal.show();
+}
+
+function caOpenCenterSearch() {
+  const branchId = caGetBranchId();
+  let url = '../../common/searchDialogs/group-search/group-search.html';
+  if (branchId) {
+    url += `?branch=${encodeURIComponent(branchId)}&context=group`;
+  }
+  caOpenSearchDialog(url, 'Center Search');
+}
+
+function caOpenMeetingDateSearch() {
+  const branchId = caGetBranchId();
+  let url = '../../common/searchDialogs/meeting-date-search/meeting-date-search.html';
+  if (branchId) {
+    url += `?branch=${encodeURIComponent(branchId)}`;
+  }
+  caOpenSearchDialog(url, 'Meeting Date Search');
+}
+
+function caOpenOfficerSearch() {
+  const branchId = caGetBranchId();
+  let url = '../../common/searchDialogs/active-officer-search/active-officer-search.html';
+  if (branchId) {
+    url += `?branch=${encodeURIComponent(branchId)}`;
+  }
+  caOpenSearchDialog(url, 'Officer Search');
+}
+
+// Wire message event listener for search dialog selections
+window.addEventListener('message', (event) => {
+  if (!event?.data?.type) return;
+
+  const { type } = event.data;
+
+  if (type === 'kairo-dataentry-close') {
+    // Close the search modal
+    const modal = document.getElementById('searchModal');
+    if (modal) {
+      const bsModal = bootstrap.Modal.getInstance(modal);
+      if (bsModal) bsModal.hide();
+    }
+  } else if (type === 'GROUP_SELECTED') {
+    // Handle Center (Group) selection from search dialog
+    const { groupId, groupName } = event.data;
+    document.getElementById('CenterId').value = groupId || '';
+    document.getElementById('CenterName').value = groupName || '';
+    showStatus(`Center selected: ${groupId} - ${groupName}`, 'success');
+  } else if (type === 'MEETING_DATE_SELECTED') {
+    // Handle Meeting Date selection from search dialog - only set meeting date
+    const { meetingDate } = event.data;
+    document.getElementById('MeetingDate').value = meetingDate || '';
+    showStatus(`Meeting Date selected: ${meetingDate}`, 'success');
+  } else if (type === 'ACTIVE_OFFICER_SELECTED') {
+    // Handle Officer selection from search dialog
+    const { officerId, officerName } = event.data;
+    document.getElementById('OfficerId').value = officerId || '';
+    document.getElementById('OfficerName').value = officerName || '';
+    showStatus(`Officer selected: ${officerId} - ${officerName}`, 'success');
+  }
+});
+
 function populateForm(att) {
+  // Support both camelCase (legacy) and PascalCase (API) field names
   const fields = {
-    CenterId: att.centerId,
-    CenterName: att.centerName,
-    MeetingDate: att.meetingDate,
-    OfficerId: att.officerId,
-    OfficerName: att.officerName,
-    MeetingPlace: att.meetingPlace,
-    Remarks: att.remarks
+    CenterId: att.GroupID || att.centerId || '',
+    CenterName: att.GroupName || att.centerName || '',
+    MeetingDate: att.MeetingDate || att.NextMeetingDate || att.meetingDate || '',
+    OfficerId: att.OfficerID || att.officerId || '',
+    OfficerName: att.OfficerName || att.officerName || '',
+    MeetingPlace: att.MeetingPlace || att.meetingPlace || '',
+    Remarks: att.Remarks || att.remarks || ''
   };
+  
+  // Format meeting date to DD-MMM-YYYY
+  if (fields.MeetingDate) {
+    fields.MeetingDate = caFormatToDdMmmYyyy(fields.MeetingDate) || fields.MeetingDate;
+  }
   
   Object.keys(fields).forEach(id => {
     const element = document.getElementById(id);
@@ -1835,13 +1615,12 @@ function populateForm(att) {
   });
 }
 function loadAttendanceTable(attendance) {
-  const tbody = document.querySelector('.data-table tbody');
+  const tbody = document.getElementById('attendanceTableBody');
   if (!tbody) {
-    console.error('[CenterAttendance] Table body not found!');
     return;
   }
   if (!attendance || !Array.isArray(attendance) || attendance.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-gray);">No records to display</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No records to display</td></tr>';
     return;
   }
 
@@ -1885,7 +1664,6 @@ function loadAttendanceTable(attendance) {
   caEnsurePaymentTypeOptionsLoaded()
     .then(() => caApplyPaymentTypeDropdownsToGrid())
     .catch((e) => {
-      console.error('[CenterAttendance] Failed to load PaymentTypeID options:', e);
       // Keep the table usable even if dropdown options fail.
     });
 }
@@ -1897,9 +1675,9 @@ function clearForm() {
   });
 
   // Clear grid UI
-  const tbody = document.querySelector('.data-table tbody');
+  const tbody = document.getElementById('attendanceTableBody');
   if (tbody) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-gray);">No records to display</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No records to display</td></tr>';
   }
 
   currentAttendance = null;
@@ -1918,17 +1696,14 @@ function clearForm() {
   setEditMode(false);
 }
 async function handleView() {
-  console.log('[CenterAttendance] View button clicked');
   
   // Check if MicrofinanceService is available
   if (!window.MicrofinanceService) {
-    console.error('[CenterAttendance] MicrofinanceService not loaded');
-    showStatus('MicrofinanceService not available. Please check console.', 'error');
+    showStatus('MicrofinanceService not available. Please refresh the page.', 'error');
     return;
   }
   
   if (!window.MicrofinanceService.getGroupAttendance) {
-    console.error('[CenterAttendance] getGroupAttendance method not available');
     showStatus('getGroupAttendance method not available in MicrofinanceService', 'error');
     return;
   }
@@ -1960,13 +1735,12 @@ async function handleView() {
     // const branchId = window.AuthService?.getBranchId?.() || '0603';
     const branchId =  '0603';
     
-    console.log('[CenterAttendance] Fetching attendance data...', {
-      centerId,
-      meetingDate,
-      operatorId,
-      branchId
+    console.log('Fetching attendance for CenterID:', {
+      OurBranchID: branchId,
+      GroupID: centerId,
+      MeetingDate: meetingDate,
+      OperatorID: operatorId
     });
-    
     // Call the API
     const result = await window.MicrofinanceService.getGroupAttendance({
       OurBranchID: branchId,
@@ -1974,53 +1748,33 @@ async function handleView() {
       MeetingDate: meetingDate,
       OperatorID: operatorId
     });
-    
-    console.log('[CenterAttendance] API Response:', result);
-    console.log('[CenterAttendance] API Response Type:', typeof result);
-    console.log('[CenterAttendance] API Response Data:', result?.data);
-    console.log('[CenterAttendance] API Response Data Stringified:', JSON.stringify(result?.data, null, 2));
+    console.log('getGroupAttendance result:', result);
     
     if (result.success && result.data) {
       // Handle both single object and array responses
       let attendanceList = [];
       let recordData = result.data;
       
-      console.log('[CenterAttendance] Checking data properties...');
-      console.log('[CenterAttendance] All available keys:', Object.keys(result.data));
-      console.log('[CenterAttendance] Full data structure:', JSON.stringify(result.data, null, 2));
-      console.log('[CenterAttendance] Details:', result.data.Details);
-      console.log('[CenterAttendance] Details01:', result.data.Details01);
-      console.log('[CenterAttendance] Details02:', result.data.Details02);
       
       // p_GetTrxGroupMinDetail returns members in Details or Details01, no NewData parsing needed
       // First, get header data from Details01[0] if available (contains meeting info)
       if (result.data && result.data.Details01 && Array.isArray(result.data.Details01) && result.data.Details01.length > 0) {
         recordData = result.data.Details01[0];
-        console.log('[CenterAttendance] ✓ Using Details01[0] for header data:', recordData);
       } else if (result.data && result.data.Details && Array.isArray(result.data.Details) && result.data.Details.length > 0) {
         recordData = result.data.Details[0];
-        console.log('[CenterAttendance] ✓ Using Details[0] for header data:', recordData);
       }
 
       // Pick the dataset that most likely contains member rows with saved status/payment values.
       attendanceList = caPickAttendanceListFromResponse(result.data);
       if (attendanceList.length > 0) {
-        console.log('[CenterAttendance] ✓ Picked attendance list dataset with', attendanceList.length, 'records');
-        console.log('[CenterAttendance] First attendance record:', attendanceList[0]);
       } else if (Array.isArray(result.data) && result.data.length > 0) {
         attendanceList = result.data;
-        console.log('[CenterAttendance] ✓ Data is array with', attendanceList.length, 'records');
-        console.log('[CenterAttendance] First record sample:', attendanceList[0]);
-      } else {
-        console.log('[CenterAttendance] ⚠ No attendance list found in response');
-      }
+      } 
 
       // Normalize row fields so UI binds correctly (Absent/Not Paid, etc.).
       for (const row of attendanceList || []) {
         caNormalizeAttendanceRow(row);
       }
-      
-      console.log('[CenterAttendance] Record Data:', recordData);
       
       // Populate form fields from Details01 (header data)
       if (recordData.GroupID) {
@@ -2054,7 +1808,6 @@ async function handleView() {
           }
         }
       } catch (e) {
-        console.warn('[CenterAttendance] Officer populate failed:', e);
       }
       if (recordData.MeetingPlace) {
         document.getElementById('MeetingPlace').value = recordData.MeetingPlace;
@@ -2062,22 +1815,15 @@ async function handleView() {
       if (recordData.Remarks) {
         document.getElementById('Remarks').value = recordData.Remarks;
       }
-      
-      console.log('[CenterAttendance] Attendance List:', attendanceList);
-      console.log('[CenterAttendance] Attendance List Length:', attendanceList.length);
 
       // Capture UpdateCount for later Save.
       caCurrentUpdateCount = caPickUpdateCount(recordData, attendanceList);
-      console.log('[CenterAttendance] UpdateCount:', caCurrentUpdateCount);
       
       // Always use loadAttendanceTable to render
       loadAttendanceTable(attendanceList);
       if (attendanceList.length > 0) {
-        console.log('[CenterAttendance] Table populated successfully');
         showStatus('Attendance data loaded successfully - ' + attendanceList.length + ' records', 'success');
       } else {
-        console.warn('[CenterAttendance] No attendance records in response');
-        console.warn('[CenterAttendance] Available keys in data:', Object.keys(result.data));
         showStatus('No attendance records found. Check console for data structure.', 'warning');
       }
       
@@ -2098,11 +1844,9 @@ async function handleView() {
       showStatus(result.message || 'No data found', 'error');
     }
   } catch (error) {
-    console.error('[CenterAttendance] Error fetching data:', error);
     showStatus('Error loading attendance data: ' + error.message, 'error');
   }
 }
-function handleAdd() { clearForm(); setEditMode(true); showStatus('Adding new attendance record', 'info'); }
 
 function handleEdit() {
   if (!currentAttendance) {
@@ -2209,18 +1953,10 @@ async function handleDeleteAsync() {
     UpdateCount: String(caCurrentUpdateCount || 0)
   };
 
-  console.groupCollapsed('[CenterAttendance] Delete request');
-  console.log(deleteRequest);
-  console.groupEnd();
-
   showStatus('Deleting attendance record...', 'info');
 
   try {
     const deleteResp = await window.MicrofinanceService.removeCenterMeeting(deleteRequest);
-
-    console.groupCollapsed('[CenterAttendance] Delete response');
-    console.log(deleteResp);
-    console.groupEnd();
 
     // Check for failure (Status: 091)
     if (deleteResp?.data?.Status === '091' || deleteResp?.data?.status === '091') {
@@ -2269,7 +2005,6 @@ async function handleDeleteAsync() {
     showStatus('Unexpected response from delete operation', 'warning');
     
   } catch (err) {
-    console.error('[CenterAttendance] Delete error:', err);
     showStatus(`Delete failed: ${err.message || 'Unknown error'}`, 'error');
   }
 }
@@ -2368,15 +2103,7 @@ async function handleSaveAsync() {
     LanguageID: 'en'
   };
 
-  console.groupCollapsed('[CenterAttendance] Officer validation');
-  console.log('Request:', officerValidationRequest);
-  console.groupEnd();
-
   const officerValidationResp = await window.MicrofinanceService.validateOfficerID(officerValidationRequest);
-
-  console.groupCollapsed('[CenterAttendance] Officer validation response');
-  console.log(officerValidationResp);
-  console.groupEnd();
 
   if (!officerValidationResp?.success) {
     const msg = officerValidationResp?.message || officerValidationResp?.data?.Message || 'Invalid Officer ID';
@@ -2399,10 +2126,6 @@ async function handleSaveAsync() {
     firstOfficer?.UserName ??
     ''
   ).trim();
-
-  console.groupCollapsed('[CenterAttendance] Officer details (first row)');
-  console.log(firstOfficer);
-  console.groupEnd();
 
   // Critical requirement: do NOT save if backend doesn't return a valid name.
   if (!validatedOfficerName) {
@@ -2435,18 +2158,7 @@ async function handleSaveAsync() {
 
   };
 
-  console.groupCollapsed('[CenterAttendance] SaveGroupMemberAttendance payload');
-  console.log('BankID (from Environment.defaultBankId):', bankId);
-  console.log('Request:', saveRequest);
-  console.log('AttendanceDetails (first 500 chars):', String(attendanceDetailsXml).slice(0, 500));
-  console.log('AttendanceDetails (full):', attendanceDetailsXml);
-  console.groupEnd();
-
   const saveResp = await window.MicrofinanceService.saveGroupMemberAttendance(saveRequest);
-
-  console.groupCollapsed('[CenterAttendance] SaveGroupMemberAttendance response');
-  console.log(saveResp);
-  console.groupEnd();
 
   const statusObj = saveResp?.data;
   const explicitFail = statusObj?.Status !== undefined && !(statusObj.Status === '00' || statusObj.Status === '0' || statusObj.Status === 0);
@@ -2456,16 +2168,23 @@ async function handleSaveAsync() {
     return;
   }
 
+  // Update the UpdateCount after successful save
+  // Check if save response contains a new UpdateCount, otherwise increment the current one
+  const newUpdateCount = saveResp?.data?.Details01?.[0]?.UpdateCount ??
+                         saveResp?.data?.UpdateCount ??
+                         (caCurrentUpdateCount + 1);
+  caCurrentUpdateCount = newUpdateCount;
+
   currentAttendance.MeetingPlace = meetingPlace;
   currentAttendance.Remarks = remarks;
   currentAttendance.OfficerID = officerId;
   currentAttendance.OfficerName = validatedOfficerName;
-  currentAttendance.UpdateCount = caCurrentUpdateCount || 0;
+  currentAttendance.UpdateCount = caCurrentUpdateCount;
 
   // Requirement: after successful Save, disable all controls except Cancel.
   caDisableAllControlsExceptCancel();
   setEditMode(false);
-  showStatus('Attendance saved', 'success');
+  showStatus('Attendance saved successfully', 'success');
 }
 
 function handleCancel() {
@@ -2538,58 +2257,27 @@ function caShowConfirmationModal(title, message) {
 }
 
 function showStatus(msg, type = 'info') {
-  console.log(`[CenterAttendance] Status (${type}):`, msg);
   
-  const statusEl = document.getElementById('statusMessage');
-  if (!statusEl) {
-    console.error('[CenterAttendance] Status element not found');
-    return;
-  }
-  
-  const statusText = statusEl.querySelector('.status-text');
-  if (statusText) {
-    statusText.textContent = msg;
-  }
-
-  // Use Bootstrap alert classes (global styling; no per-page CSS)
-  statusEl.classList.remove('d-none', 'alert-info', 'alert-success', 'alert-warning', 'alert-danger');
-  if (type === 'success') {
-    statusEl.classList.add('alert-success');
-  } else if (type === 'error') {
-    statusEl.classList.add('alert-danger');
-  } else if (type === 'warning') {
-    statusEl.classList.add('alert-warning');
-  } else {
-    statusEl.classList.add('alert-info');
-  }
-  
-  // Auto-hide after 5 seconds
-  setTimeout(() => {
-    statusEl.classList.add('d-none');
-  }, 5000);
+  // Use toast system for displaying messages (same as Center Maintenance)
+  caShowSnackbar(msg, type);
 }
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('[CenterAttendance] DOM loaded');
-  console.log('[CenterAttendance] Environment available:', !!window.Environment);
-  console.log('[CenterAttendance] CoreApi available:', !!window.CoreApi);
-  console.log('[CenterAttendance] MicrofinanceService available:', !!window.MicrofinanceService);
   
   if (!window.Environment) {
-    console.error('[CenterAttendance] ❌ Environment not loaded - check script order');
   }
   
   if (!window.CoreApi) {
-    console.error('[CenterAttendance] ❌ CoreApi not loaded - check script order');
   }
   
   if (window.MicrofinanceService) {
-    console.log('[CenterAttendance] MicrofinanceService methods:', Object.keys(window.MicrofinanceService));
   } else {
-    console.error('[CenterAttendance] ❌ MicrofinanceService not loaded - check dependencies');
   }
   
   initializeAttendance();
 });
+const style = document.createElement('style');
+style.textContent = `.input-group-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin-left: -35px; color: var(--text-gray); cursor: pointer; }`;
+document.head.appendChild(style);
 
 // Menu toggle functionality
 document.addEventListener('DOMContentLoaded', function() {
@@ -2616,7 +2304,6 @@ document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.menu-item').forEach((item) => {
         item.addEventListener('click', (e) => {
             // Handle menu item clicks here
-            console.log('Menu item clicked:', e.target.textContent.trim());
         });
     });
 
@@ -2626,7 +2313,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const action = e.target.closest('[data-ca-action]').getAttribute('data-ca-action');
             switch(action) {
                 case 'view': handleView(); break;
-                case 'add': handleAdd(); break;
                 case 'edit': handleEdit(); break;
                 case 'delete': handleDelete(); break;
                 case 'save': handleSave(); break;
