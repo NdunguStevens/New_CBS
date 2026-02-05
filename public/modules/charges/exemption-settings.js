@@ -1,198 +1,246 @@
-// Exemption Settings JavaScript
+// Exemption Settings (standardized UI)
 
-// ========== SIDEBAR TOGGLE ==========
-function toggleSubmenu(button) {
-  const icon = button.querySelector('i');
-  const submenu = button.nextElementSibling;
-  
-  button.classList.toggle('collapsed');
-  submenu.classList.toggle('collapsed');
+let isEditMode = false;
+let currentRecord = null;
+
+function safeGet(id) {
+  return document.getElementById(id);
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('Exemption Settings form loaded');
-  
-  // Initialize form state
-  initializeForm();
-  
-  // Add event listeners
-  setupEventListeners();
-});
-
-function initializeForm() {
-  // Set default values
-  console.log('Initializing Exemption Settings form...');
-  
-  // Set default values
-  const balanceType = document.getElementById('BalanceType');
-  if (balanceType) {
-    balanceType.value = 'Average Bal';
-  }
-  
-  const balancePeriod = document.getElementById('BalancePeriod');
-  if (balancePeriod) {
-    balancePeriod.value = 'Monthly';
-  }
-  
-  const transactionPeriod = document.getElementById('TransactionPeriod');
-  if (transactionPeriod) {
-    transactionPeriod.value = 'Monthly';
-  }
-  
-  // Disable fields initially based on checkbox state
-  updateFieldStates();
+function getMessageBar() {
+  return document.querySelector('.am-message-panel') || document.getElementById('statusMessage');
 }
 
-function setupEventListeners() {
-  // Exempted checkbox
-  const exemptedCheckbox = document.getElementById('Exempted');
-  if (exemptedCheckbox) {
-    exemptedCheckbox.addEventListener('change', updateFieldStates);
-  }
-  
-  // Free Transaction checkbox
-  const freeTransactionCheckbox = document.getElementById('FreeTransaction');
-  if (freeTransactionCheckbox) {
-    freeTransactionCheckbox.addEventListener('change', updateFieldStates);
-  }
-  
-  // Action buttons
-  setupActionButtons();
+function showStatusMessage(message, type = 'info', timeoutMs = 4000) {
+  const bar = getMessageBar();
+  if (!bar) return;
+
+  bar.className = `am-message-panel show ${type}`;
+  const span = bar.querySelector('span');
+  if (span) span.textContent = message;
+
+  window.clearTimeout(showStatusMessage._t);
+  showStatusMessage._t = window.setTimeout(() => {
+    bar.classList.remove('show');
+  }, timeoutMs);
 }
 
-function setupActionButtons() {
-  // View button
-  const viewBtn = document.querySelector('.action-btn-view');
-  if (viewBtn) {
-    viewBtn.addEventListener('click', handleView);
+function closeThisWindowOrModal() {
+  const modalId = document.body?.dataset?.closeModal;
+  if (modalId && window.parent && window.parent !== window) {
+    try {
+      const parentDoc = window.parent.document;
+      const el = parentDoc.getElementById(modalId);
+      const inst = window.parent.bootstrap?.Modal?.getInstance(el) || (el ? new window.parent.bootstrap.Modal(el) : null);
+      if (inst) {
+        inst.hide();
+        return;
+      }
+    } catch (e) {
+      // fall through
+    }
   }
-  
-  // Add button
-  const addBtn = document.querySelector('.action-btn-add');
-  if (addBtn) {
-    addBtn.addEventListener('click', handleAdd);
+
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
   }
-  
-  // Edit button
-  const editBtn = document.querySelector('.action-btn-edit');
-  if (editBtn) {
-    editBtn.addEventListener('click', handleEdit);
-  }
-  
-  // Delete button
-  const deleteBtn = document.querySelector('.action-btn-delete');
-  if (deleteBtn) {
-    deleteBtn.addEventListener('click', handleDelete);
-  }
-  
-  // Save button
-  const saveBtn = document.querySelector('.action-btn-save');
-  if (saveBtn) {
-    saveBtn.addEventListener('click', handleSave);
-  }
-  
-  // Cancel button
-  const cancelBtn = document.querySelector('.action-btn-cancel');
-  if (cancelBtn) {
-    cancelBtn.addEventListener('click', handleCancel);
-  }
+}
+
+function initSectionToggles() {
+  document.querySelectorAll('[data-section-toggle]').forEach((header) => {
+    const section = header.closest('.form-section');
+    const content = section ? section.querySelector('[data-section-content]') : null;
+    const btn = section ? section.querySelector('.section-toggle-btn') : null;
+    const icon = btn ? btn.querySelector('i') : null;
+    if (!content || !btn) return;
+
+    const setExpanded = (expanded) => {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      content.hidden = !expanded;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', expanded);
+        icon.classList.toggle('bi-chevron-down', !expanded);
+      }
+    };
+
+    if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+    const toggle = () => {
+      const expanded = btn.getAttribute('aria-expanded') !== 'false';
+      setExpanded(!expanded);
+    };
+
+    header.addEventListener('click', toggle);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    });
+  });
 }
 
 function updateFieldStates() {
-  // Update Exempted fields
-  const exempted = document.getElementById('Exempted').checked;
-  document.getElementById('BalanceType').disabled = !exempted;
-  document.getElementById('BalancePeriod').disabled = !exempted;
-  document.getElementById('FixedAmount').disabled = !exempted;
-  
-  // Update Free Transaction fields
-  const freeTransaction = document.getElementById('FreeTransaction').checked;
-  document.getElementById('TransactionType').disabled = !freeTransaction;
-  document.getElementById('TransactionPeriod').disabled = !freeTransaction;
-  document.getElementById('TransactionValue').disabled = !freeTransaction;
+  const exempted = !!safeGet('exempted')?.checked;
+  const freeTransaction = !!safeGet('freeTransaction')?.checked;
+
+  const balanceType = safeGet('balanceType');
+  const balancePeriod = safeGet('balancePeriod');
+  const fixedAmount = safeGet('fixedAmount');
+  if (balanceType) balanceType.disabled = !exempted;
+  if (balancePeriod) balancePeriod.disabled = !exempted;
+  if (fixedAmount) fixedAmount.disabled = !exempted;
+
+  const transactionType = safeGet('transactionType');
+  const transactionPeriod = safeGet('transactionPeriod');
+  const transactionValue = safeGet('transactionValue');
+  if (transactionType) transactionType.disabled = !freeTransaction;
+  if (transactionPeriod) transactionPeriod.disabled = !freeTransaction;
+  if (transactionValue) transactionValue.disabled = !freeTransaction;
+}
+
+function setFormEnabled(enabled) {
+  const form = safeGet('exemptionForm');
+  if (!form) return;
+  form.querySelectorAll('input, select, textarea').forEach((el) => {
+    if (el.id.startsWith('created') || el.id.startsWith('modified') || el.id.startsWith('supervised')) return;
+    el.disabled = !enabled;
+  });
+  updateFieldStates();
+}
+
+function initializeForm() {
+  // no-op defaults: keep HTML defaults
+  updateFieldStates();
+}
+
+function clearForm() {
+  const form = safeGet('exemptionForm');
+  if (!form) return;
+  form.reset();
+  currentRecord = null;
+  initializeForm();
+}
+
+function validateForm() {
+  const effectiveDate = safeGet('effectiveDate')?.value;
+  if (!effectiveDate) {
+    showStatusMessage('Effective Date is required', 'error');
+    safeGet('effectiveDate')?.focus();
+    return false;
+  }
+
+  const exempted = !!safeGet('exempted')?.checked;
+  const freeTransaction = !!safeGet('freeTransaction')?.checked;
+
+  if (!exempted && !freeTransaction) {
+    showStatusMessage('Select Exempted and/or Free Transaction', 'warning');
+    return false;
+  }
+
+  return true;
 }
 
 function handleView() {
-  console.log('View clicked');
-  // Set form to read-only mode
-  setFormReadOnly(true);
+  setFormEnabled(false);
+  isEditMode = false;
+  showStatusMessage('Viewing (read-only)', 'info');
 }
 
 function handleAdd() {
-  console.log('Add clicked');
-  clearFormFields();
-  setFormReadOnly(false);
+  isEditMode = true;
+  currentRecord = null;
+  clearForm();
+  setFormEnabled(true);
+  safeGet('effectiveDate')?.focus();
+  showStatusMessage('Add mode enabled', 'info');
 }
 
 function handleEdit() {
-  console.log('Edit clicked');
-  setFormReadOnly(false);
+  isEditMode = true;
+  setFormEnabled(true);
+  showStatusMessage('Edit mode enabled', 'info');
 }
 
 function handleDelete() {
-  console.log('Delete clicked');
-  if (confirm('Are you sure you want to delete this exemption setting?')) {
-    clearFormFields();
+  if (!currentRecord) {
+    showStatusMessage('Select a record to delete', 'warning');
+    return;
+  }
+  if (confirm('Delete this exemption setting?')) {
+    clearForm();
+    setFormEnabled(false);
+    showStatusMessage('Deleted', 'success');
   }
 }
 
 function handleSave() {
-  console.log('Save clicked');
-  
-  // Validate form
-  if (!validateForm()) {
-    return;
-  }
-  
-  // Save logic here
-  alert('Exemption settings saved successfully!');
+  if (!validateForm()) return;
+  // Backend integration pending
+  showStatusMessage('Saved (stub)', 'success');
+  setFormEnabled(false);
+  isEditMode = false;
 }
 
 function handleCancel() {
-  console.log('Cancel clicked');
-  if (confirm('Are you sure you want to cancel? Any unsaved changes will be lost.')) {
-    clearFormFields();
+  if (!isEditMode) {
+    clearForm();
+    showStatusMessage('Cleared', 'info');
+    return;
+  }
+  if (confirm('Discard changes?')) {
+    isEditMode = false;
+    clearForm();
+    setFormEnabled(false);
+    showStatusMessage('Cancelled', 'info');
   }
 }
 
-function validateForm() {
-  const effectiveDate = document.getElementById('EffectiveDate').value;
-  
-  if (!effectiveDate) {
-    alert('Please select an Effective Date');
-    return false;
-  }
-  
-  const exempted = document.getElementById('Exempted').checked;
-  const freeTransaction = document.getElementById('FreeTransaction').checked;
-  
-  if (!exempted && !freeTransaction) {
-    alert('Please select at least one exemption type (Exempted or Free Transaction)');
-    return false;
-  }
-  
-  return true;
-}
+function initActionRouting() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
 
-function setFormReadOnly(readOnly) {
-  const form = document.getElementById('exemption-settings-form');
-  const inputs = form.querySelectorAll('input:not([readonly]), select');
-  
-  inputs.forEach(input => {
-    input.disabled = readOnly;
+    switch (action) {
+      case 'refresh':
+        window.location.reload();
+        break;
+      case 'close':
+        closeThisWindowOrModal();
+        break;
+      case 'view':
+        handleView();
+        break;
+      case 'add':
+        handleAdd();
+        break;
+      case 'edit':
+        handleEdit();
+        break;
+      case 'delete':
+        handleDelete();
+        break;
+      case 'save':
+        handleSave();
+        break;
+      case 'cancel':
+        handleCancel();
+        break;
+      default:
+        break;
+    }
   });
 }
 
-function clearFormFields() {
-  const form = document.getElementById('exemption-settings-form');
-  if (form) {
-    form.reset();
-    
-    // Reset to default values
-    document.getElementById('BalanceType').value = 'Average Bal';
-    document.getElementById('BalancePeriod').value = 'Monthly';
-    document.getElementById('TransactionPeriod').value = 'Monthly';
-    
-    updateFieldStates();
-  }
-}
+document.addEventListener('DOMContentLoaded', () => {
+  initSectionToggles();
+  initActionRouting();
+  initializeForm();
+  setFormEnabled(false);
+
+  safeGet('exemptionForm')?.addEventListener('submit', (e) => e.preventDefault());
+  safeGet('exempted')?.addEventListener('change', updateFieldStates);
+  safeGet('freeTransaction')?.addEventListener('change', updateFieldStates);
+});
