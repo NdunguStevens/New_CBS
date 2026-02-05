@@ -1,10 +1,10 @@
 (() => {
   'use strict';
 
-  const windowEl = document.querySelector('.de-window');
+  const windowEl = document.querySelector('.window');
   if (!windowEl) return;
 
-  const messageBar = document.querySelector('.de-message-bar');
+  const messageBar = document.querySelector('.am-message-panel');
   const loadingOverlay = document.getElementById('loadingOverlay');
 
   const state = {
@@ -21,25 +21,28 @@
   };
 
   const showMessage = (msg, type = 'info') => {
-    // Use shared message bar (Signatory style)
-    if (window.DataEntryBase && typeof window.DataEntryBase.showMessage === 'function') {
-      window.DataEntryBase.showMessage(msg, type, 5000);
-      return;
-    }
     if (!messageBar) return;
-    messageBar.classList.remove('error', 'success', 'warning');
-    if (type === 'error') messageBar.classList.add('error');
-    else if (type === 'success') messageBar.classList.add('success');
-    else if (type === 'warning') messageBar.classList.add('warning');
+    
+    messageBar.classList.remove('error', 'success', 'warning', 'info');
+    messageBar.classList.add(type);
+    
+    const icon = messageBar.querySelector('i');
+    if (icon) {
+      icon.className = 'bi ' + (
+        type === 'error' ? 'bi-exclamation-circle' :
+        type === 'success' ? 'bi-check-circle' :
+        'bi-info-circle'
+      );
+    }
+    
     const span = messageBar.querySelector('span');
     if (span) span.textContent = msg;
+    
     messageBar.classList.add('show');
     setTimeout(() => messageBar.classList.remove('show'), 5000);
   };
 
   const showLoader = (show) => {
-    if (window.DataEntryBase && show) return window.DataEntryBase.showLoader('Loading...');
-    if (window.DataEntryBase && !show) return window.DataEntryBase.hideLoader();
     if (loadingOverlay) loadingOverlay.hidden = !show;
   };
 
@@ -59,35 +62,21 @@
     }
   };
 
-  // Title bar actions
-  document.querySelectorAll('.de-title-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const action = btn.getAttribute('data-action');
-      if (action === 'refresh') window.location.reload();
-      if (action === 'maximize') windowEl.classList.toggle('de-window--maximized');
-      if (action === 'close') postClose();
+  // Section toggle functionality
+  document.querySelectorAll('[data-section-toggle]').forEach(header => {
+    header.addEventListener('click', () => {
+      const section = header.closest('.form-section');
+      const content = section.querySelector('[data-section-content]');
+      const toggleBtn = header.querySelector('.section-toggle-btn i');
+      
+      if (content) {
+        const isHidden = content.style.display === 'none';
+        content.style.display = isHidden ? 'block' : 'none';
+        if (toggleBtn) {
+          toggleBtn.className = isHidden ? 'bi bi-chevron-up' : 'bi bi-chevron-down';
+        }
+      }
     });
-  });
-
-  // Tabs
-  const tabs = Array.from(document.querySelectorAll('.de-tab'));
-  const panels = Array.from(document.querySelectorAll('.de-tab-panel'));
-
-  const activateTab = (key) => {
-    tabs.forEach((t) => {
-      const isActive = t.getAttribute('data-tab') === key;
-      t.classList.toggle('is-active', isActive);
-      t.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    });
-
-    panels.forEach((p) => {
-      const isActive = p.getAttribute('data-panel') === key;
-      p.hidden = !isActive;
-    });
-  };
-
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => activateTab(tab.getAttribute('data-tab') || 'close'));
   });
 
   const getInsertFlag = () => (state.mode === 'ADD' ? 'Y' : 'N');
@@ -146,8 +135,8 @@
     await loadClosingDetails();
   };
 
-  // Lookup buttons inside transaction tab
-  document.querySelectorAll('.de-btn-lookup').forEach((btn) => {
+  // Lookup buttons
+  document.querySelectorAll('[data-lookup]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-lookup') || '';
       document.getElementById(targetId)?.focus();
@@ -158,9 +147,23 @@
   ['txnNew', 'txnAlter', 'txnRemove', 'txnUpdate', 'txnClear']
     .map((k) => document.querySelector(`[data-action="${k}"]`))
     .filter(Boolean)
-    .forEach((btn) => btn.addEventListener('click', () => {}));
+    .forEach((btn) => btn.addEventListener('click', () => {
+      console.log(`[AccountClosing] ${btn.getAttribute('data-action')} clicked`);
+    }));
 
+  // Action buttons
   document.querySelector('[data-action="close"]')?.addEventListener('click', postClose);
+  document.querySelector('[data-action="add"]')?.addEventListener('click', () => {
+    state.mode = 'ADD';
+    showMessage('Add mode activated', 'info');
+  });
+  document.querySelector('[data-action="save"]')?.addEventListener('click', () => {
+    showMessage('Save functionality not yet implemented', 'warning');
+  });
+  document.querySelector('[data-action="cancel"]')?.addEventListener('click', () => {
+    state.mode = 'VIEW';
+    showMessage('Changes cancelled', 'info');
+  });
 
   confirmAndLoad();
 })();
