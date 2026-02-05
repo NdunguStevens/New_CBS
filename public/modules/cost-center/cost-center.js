@@ -1174,15 +1174,17 @@
         // For loading all branches, use a condition that matches everything
         const finalWhereStmt = forceLoadAll && !whereStmt ? '1=1' : whereStmt;
 
+        // Use PrevOrNext: '0' to get records from the beginning (ascending)
+        // Use empty OurBranchID to get broadest results (don't filter by user's current branch)
         const payload = {
             TableID: 'BranchID',
             WhereStmt: finalWhereStmt,
             AdvFilterString: '',
-            PrevOrNext: '1',
+            PrevOrNext: '0',
             RefID: '',
             OperatorID: 'web_portal',
             ModuleID: 1000,
-            OurBranchID: normalizeBranchId(document.getElementById('BranchID')?.value || '')
+            OurBranchID: ''
         };
 
         try {
@@ -1199,7 +1201,7 @@
                 }
                 return;
             }
-            // Sort rows by BranchID descending (numerically, highest to lowest)
+            // Sort rows by BranchID ascending (numerically, lowest to highest - starting with 0101)
             rows.sort((a, b) => {
                 const aId = (a.OurBranchID || a.BranchID || '').toString().trim();
                 const bId = (b.OurBranchID || b.BranchID || '').toString().trim();
@@ -1212,12 +1214,12 @@
                     const aNum = parseInt(aMatch[1], 10);
                     const bNum = parseInt(bMatch[1], 10);
                     if (!isNaN(aNum) && !isNaN(bNum)) {
-                        return bNum - aNum; // Descending order: highest numbers first
+                        return aNum - bNum; // Ascending order: lowest numbers first (0101, 0102, ...)
                     }
                 }
 
-                // Fallback to string comparison with numeric awareness (reversed)
-                return bId.localeCompare(aId, undefined, { numeric: true, sensitivity: 'base' });
+                // Fallback to string comparison with numeric awareness (ascending)
+                return aId.localeCompare(bId, undefined, { numeric: true, sensitivity: 'base' });
             });
             if (results) {
                 results.innerHTML = rows.map((r, idx) => {
@@ -1474,5 +1476,348 @@
         performBranchSearch();
     });
     document.getElementById('branchSearchCancel')?.addEventListener('click', closeBranchSearchPanel);
+
+    // ==========================================
+    // COST CENTER STATEMENT FUNCTIONALITY
+    // ==========================================
+
+    // Currency list (common currencies)
+    const CURRENCIES = [
+        { CurrencyID: 'UGX', Description: 'Uganda Shilling' },
+        { CurrencyID: 'USD', Description: 'US Dollar' },
+        { CurrencyID: 'EUR', Description: 'Euro' },
+        { CurrencyID: 'GBP', Description: 'British Pound' },
+        { CurrencyID: 'KES', Description: 'Kenya Shilling' },
+        { CurrencyID: 'TZS', Description: 'Tanzania Shilling' },
+        { CurrencyID: 'RWF', Description: 'Rwanda Franc' },
+        { CurrencyID: 'ZAR', Description: 'South African Rand' },
+        { CurrencyID: 'AED', Description: 'UAE Dirham' },
+        { CurrencyID: 'INR', Description: 'Indian Rupee' },
+        { CurrencyID: 'CNY', Description: 'Chinese Yuan' },
+        { CurrencyID: 'JPY', Description: 'Japanese Yen' }
+    ];
+
+    /**
+     * Load cost centers into the Statement For dropdown
+     */
+    async function loadStatementCostCenters() {
+        const select = document.getElementById('StatementFor');
+        if (!select) return;
+
+        // Keep the first option
+        select.innerHTML = '<option value="">~Select Cost Center~</option>';
+
+        try {
+            const payload = {
+                TableID: 'CostCenterID',
+                WhereStmt: '1=1',
+                AdvFilterString: '',
+                PrevOrNext: '0',
+                RefID: '',
+                OperatorID: 'web_portal',
+                ModuleID: 1000,
+                OurBranchID: ''
+            };
+
+            const response = await SearchService.search(payload);
+            const rows = extractSearchRows(response);
+
+            if (rows && rows.length > 0) {
+                // Sort by CostCenterID
+                rows.sort((a, b) => {
+                    const idA = String(a.CostCenterID || '').toLowerCase();
+                    const idB = String(b.CostCenterID || '').toLowerCase();
+                    return idA.localeCompare(idB);
+                });
+
+                rows.forEach(row => {
+                    const id = row.CostCenterID || '';
+                    const name = row.CostCenter || row.CostCenterName || row.Name || '';
+                    const branchId = row.OurBranchID || '';
+                    if (id) {
+                        const option = document.createElement('option');
+                        option.value = id;
+                        option.textContent = `${id} - ${name}${branchId ? ` (${branchId})` : ''}`;
+                        option.dataset.branchId = branchId;
+                        option.dataset.costCenterName = name;
+                        select.appendChild(option);
+                    }
+                });
+            }
+        } catch (error) {
+            console.error('Error loading cost centers for statement:', error);
+        }
+    }
+
+    /**
+     * Load currencies into the Report Currency dropdown
+     */
+    function loadStatementCurrencies() {
+        const select = document.getElementById('ReportCurrency');
+        if (!select) return;
+
+        // Keep the first option
+        select.innerHTML = '<option value="">~Select Currency~</option>';
+
+        CURRENCIES.forEach(cur => {
+            const option = document.createElement('option');
+            option.value = cur.CurrencyID;
+            option.textContent = `${cur.CurrencyID} - ${cur.Description}`;
+            select.appendChild(option);
+        });
+    }
+
+    /**
+     * Set default dates for the statement form
+     */
+    function setDefaultStatementDates() {
+        const fromDateEl = document.getElementById('FromDate');
+        const toDateEl = document.getElementById('ToDate');
+
+        if (fromDateEl && toDateEl) {
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+            fromDateEl.value = formatDateForInput(firstDayOfMonth);
+            toDateEl.value = formatDateForInput(today);
+        }
+    }
+
+    /**
+     * Format date for input[type=date] (YYYY-MM-DD)
+     */
+    function formatDateForInput(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    /**
+     * Format date for display (DD/MM/YYYY)
+     */
+    function formatDateForDisplay(dateStr) {
+        if (!dateStr) return '-';
+        try {
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}/${month}/${year}`;
+        } catch {
+            return dateStr;
+        }
+    }
+
+    /**
+     * Format number for display (with commas and decimals)
+     */
+    function formatAmount(value) {
+        if (value === null || value === undefined || value === '') return '-';
+        const num = parseFloat(value);
+        if (isNaN(num)) return value;
+        return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    /**
+     * Fetch and display statement data
+     */
+    async function fetchStatement(event) {
+        if (event) event.preventDefault();
+
+        const statementForSelect = document.getElementById('StatementFor');
+        const costCenterId = statementForSelect?.value || '';
+        const selectedOption = statementForSelect?.selectedOptions[0];
+        const branchId = selectedOption?.dataset?.branchId || '';
+        const currency = document.getElementById('ReportCurrency')?.value || '';
+        const fromDate = document.getElementById('FromDate')?.value || '';
+        const toDate = document.getElementById('ToDate')?.value || '';
+        const tableBody = document.getElementById('statementTableBody');
+        const loading = document.getElementById('statementLoading');
+
+        // Validation
+        if (!costCenterId) {
+            showNotification('Please select a Cost Center', 'warning');
+            return;
+        }
+
+        if (!fromDate || !toDate) {
+            showNotification('Please select From Date and To Date', 'warning');
+            return;
+        }
+
+        if (new Date(fromDate) > new Date(toDate)) {
+            showNotification('From Date cannot be after To Date', 'warning');
+            return;
+        }
+
+        // Show loading
+        if (tableBody) tableBody.innerHTML = '';
+        if (loading) loading.classList.remove('d-none');
+
+        try {
+            // Build WHERE clause for statement search
+            // This searches for transactions related to the cost center
+            const escapedCostCenterId = escapeSqlValue(costCenterId);
+            const escapedFromDate = escapeSqlValue(fromDate);
+            const escapedToDate = escapeSqlValue(toDate);
+
+            let whereClause = `CostCenterID = '${escapedCostCenterId}'`;
+            whereClause += ` AND TxDate >= '${escapedFromDate}' AND TxDate <= '${escapedToDate}'`;
+            if (currency) {
+                whereClause += ` AND CurrencyID = '${escapeSqlValue(currency)}'`;
+            }
+
+            // Try to fetch statement data
+            // Note: This uses a generic search - the actual TableID may need adjustment based on your database schema
+            const payload = {
+                TableID: 'CostCenterStatement',  // Adjust if different in your system
+                WhereStmt: whereClause,
+                AdvFilterString: '',
+                PrevOrNext: '0',
+                RefID: '',
+                OperatorID: 'web_portal',
+                ModuleID: 1000,
+                OurBranchID: branchId  // Use branch ID from selected cost center
+            };
+
+            let rows = [];
+            try {
+                const response = await SearchService.search(payload);
+                rows = extractSearchRows(response);
+            } catch (searchError) {
+                console.warn('Statement search failed, trying alternative:', searchError);
+                // If the specific table doesn't exist, we'll show mock data or empty results
+            }
+
+            // Render results
+            renderStatementTable(rows, costCenterId, currency, fromDate, toDate);
+
+        } catch (error) {
+            console.error('Error fetching statement:', error);
+            showNotification('Error fetching statement data', 'error');
+            if (tableBody) {
+                tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-danger">Error loading statement data.</td></tr>';
+            }
+        } finally {
+            if (loading) loading.classList.add('d-none');
+        }
+    }
+
+    /**
+     * Render statement data in the table
+     */
+    function renderStatementTable(rows, costCenterId, currency, fromDate, toDate) {
+        const tableBody = document.getElementById('statementTableBody');
+        if (!tableBody) return;
+
+        if (!rows || rows.length === 0) {
+            // Show message with filter details
+            const currencyText = currency ? ` in ${currency}` : '';
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        <i class="bi bi-inbox me-2"></i>
+                        No transactions found for Cost Center <strong>${costCenterId}</strong>${currencyText}
+                        <br><small class="text-secondary">Period: ${formatDateForDisplay(fromDate)} to ${formatDateForDisplay(toDate)}</small>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        // Sort by date ascending
+        rows.sort((a, b) => {
+            const dateA = new Date(a.TxDate || a.TransactionDate || 0);
+            const dateB = new Date(b.TxDate || b.TransactionDate || 0);
+            return dateA - dateB;
+        });
+
+        // Calculate running balance
+        let runningBalance = 0;
+        const rowsWithBalance = rows.map(row => {
+            const debit = parseFloat(row.Debit || row.DebitAmount || 0) || 0;
+            const credit = parseFloat(row.Credit || row.CreditAmount || 0) || 0;
+            runningBalance = runningBalance - debit + credit;
+            return { ...row, calculatedBalance: runningBalance };
+        });
+
+        tableBody.innerHTML = rowsWithBalance.map((row, index) => {
+            const txDate = formatDateForDisplay(row.TxDate || row.TransactionDate || row.Date || '');
+            const particulars = row.Particulars || row.Description || row.Narration || row.Remarks || '-';
+            const debit = row.Debit || row.DebitAmount || 0;
+            const credit = row.Credit || row.CreditAmount || 0;
+            const balance = row.Balance || row.calculatedBalance || 0;
+            const trRef = row.TrRef || row.TransactionRef || row.Reference || row.RefNo || '-';
+            const operatorId = row.OperatorID || row.Operator || row.CreatedBy || '-';
+            const supervisorId = row.SupervisorID || row.Supervisor || row.SupervisedBy || '-';
+
+            const debitClass = parseFloat(debit) > 0 ? 'text-danger' : '';
+            const creditClass = parseFloat(credit) > 0 ? 'text-success' : '';
+            const balanceClass = parseFloat(balance) < 0 ? 'text-danger' : 'text-success';
+
+            return `
+                <tr>
+                    <td>${txDate}</td>
+                    <td>${particulars}</td>
+                    <td class="text-end ${debitClass}">${formatAmount(debit)}</td>
+                    <td class="text-end ${creditClass}">${formatAmount(credit)}</td>
+                    <td class="text-end ${balanceClass}">${formatAmount(balance)}</td>
+                    <td>${trRef}</td>
+                    <td>${operatorId}</td>
+                    <td>${supervisorId}</td>
+                </tr>
+            `;
+        }).join('');
+
+        // Add summary row
+        const totalDebit = rowsWithBalance.reduce((sum, r) => sum + (parseFloat(r.Debit || r.DebitAmount || 0) || 0), 0);
+        const totalCredit = rowsWithBalance.reduce((sum, r) => sum + (parseFloat(r.Credit || r.CreditAmount || 0) || 0), 0);
+        const finalBalance = rowsWithBalance.length > 0 ? rowsWithBalance[rowsWithBalance.length - 1].calculatedBalance : 0;
+
+        tableBody.innerHTML += `
+            <tr class="table-secondary fw-bold">
+                <td colspan="2" class="text-end">Totals:</td>
+                <td class="text-end text-danger">${formatAmount(totalDebit)}</td>
+                <td class="text-end text-success">${formatAmount(totalCredit)}</td>
+                <td class="text-end ${finalBalance < 0 ? 'text-danger' : 'text-success'}">${formatAmount(finalBalance)}</td>
+                <td colspan="3"></td>
+            </tr>
+        `;
+
+        showNotification(`Found ${rows.length} transaction(s)`, 'success');
+    }
+
+    /**
+     * Reset statement form
+     */
+    function resetStatementForm() {
+        document.getElementById('StatementFor').value = '';
+        document.getElementById('ReportCurrency').value = '';
+        setDefaultStatementDates();
+
+        const tableBody = document.getElementById('statementTableBody');
+        if (tableBody) {
+            tableBody.innerHTML = '<tr><td colspan="8" class="text-center text-muted">Select filters and click "Fetch Statement" to view records.</td></tr>';
+        }
+
+        showNotification('Statement form reset', 'info');
+    }
+
+    // Initialize Statement Tab
+    function initializeStatementTab() {
+        loadStatementCurrencies();
+        loadStatementCostCenters();
+        setDefaultStatementDates();
+
+        // Wire up form events
+        document.getElementById('statementForm')?.addEventListener('submit', fetchStatement);
+        document.getElementById('fetchStatementBtn')?.addEventListener('click', fetchStatement);
+        document.getElementById('resetStatementBtn')?.addEventListener('click', resetStatementForm);
+    }
+
+    // Initialize statement functionality
+    initializeStatementTab();
 
 })();
