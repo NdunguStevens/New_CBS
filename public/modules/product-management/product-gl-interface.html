@@ -124,9 +124,17 @@
       transition: var(--transition);
     }
 
-    .btn-grid-action:hover {
+    .btn-grid-action:hover:not(:disabled) {
       background: var(--primary);
       color: var(--white);
+    }
+
+    .btn-grid-action:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      border-color: #ccc;
+      color: #999;
+      background: #f5f5f5;
     }
 
     /* Table Styles */
@@ -351,14 +359,14 @@
             <div class="section-content" data-section-content>
               <!-- Toolbar -->
               <div class="data-grid__toolbar">
-                <button type="button" class="btn-grid-action" data-action="alter">Alter</button>
-                <button type="button" class="btn-grid-action" data-action="remove">Remove</button>
-                <button type="button" class="btn-grid-action" data-action="update">Update</button>
-                <button type="button" class="btn-grid-action" data-action="clear">Clear</button>
+                <button type="button" class="btn-grid-action" data-action="alter" disabled>Alter</button>
+                <button type="button" class="btn-grid-action" data-action="remove" disabled>Remove</button>
+                <button type="button" class="btn-grid-action" data-action="update" disabled>Update</button>
+                <button type="button" class="btn-grid-action" data-action="clear" disabled>Clear</button>
               </div>
 
               <div class="table-responsive">
-                <table class="table table-sm table-hover" id="mappingTable">
+                <table class="table table-sm table-hover data-grid-table" id="mappingTable">
                   <thead>
                     <tr>
                       <th>Account Tag</th>
@@ -367,22 +375,22 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
+                    <tr data-account-tag="Debit Control Account" data-account-id="11811000">
                       <td>Debit Control Account</td>
                       <td>11811000</td>
                       <td>Bond Interest Receivable - BOND B(ABOVE FIVE YEARS)</td>
                     </tr>
-                    <tr>
+                    <tr data-account-tag="Savings Interest Payable" data-account-id="21350000">
                       <td>Savings Interest Payable</td>
                       <td>21350000</td>
                       <td>Bond Interest Payable - BOND B(ABOVE FIVE YEARS)</td>
                     </tr>
-                    <tr>
+                    <tr data-account-tag="Savings Withholding Tax Account" data-account-id="21430000">
                       <td>Savings Withholding Tax Account</td>
                       <td>21430000</td>
                       <td>Saving Interest tax payable</td>
                     </tr>
-                    <tr>
+                    <tr data-account-tag="Control Account" data-account-id="21611000">
                       <td>Control Account</td>
                       <td>21611000</td>
                       <td>Bond Payable - BOND B(ABOVE FIVE YEARS)</td>
@@ -544,9 +552,9 @@
   <script src="../../assets/js/services/shared/coreApi.js?v=2"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js?v=2"></script>
   <script src="../../assets/js/services/shared/searchService.js?v=2"></script>
-  <script src="../../assets/js/shared/search-modal.js?v=2"></script>
-  <script src="../../assets/js/app.js?v=2"></script>
-  <script src="../../assets/js/pages/product-management/product-gl-interface.embedded.js?v=2"></script>
+  <script src="../../assets/js/shared/search-modal.js?v=3"></script>
+  <script src="../../assets/js/app.js?v=3"></script>
+  <script src="../../assets/js/pages/product-management/product-gl-interface.embedded.js?v=3"></script>
   <script>
     // Section toggle functionality
     document.querySelectorAll('[data-section-toggle]').forEach(header => {
@@ -562,9 +570,44 @@
 
     // Row selection for table
     document.querySelectorAll('#mappingTable tbody tr').forEach(row => {
+      row.style.cursor = 'pointer';
       row.addEventListener('click', () => {
-        document.querySelectorAll('#mappingTable tbody tr').forEach(r => r.classList.remove('selected'));
+        // Remove previous selection
+        document.querySelectorAll('#mappingTable tbody tr').forEach(r => {
+          r.classList.remove('selected');
+          r.style.backgroundColor = '';
+        });
+        
+        // Highlight selected row
         row.classList.add('selected');
+        row.style.backgroundColor = '#e3f2fd';
+        
+        // Bind data to filter fields
+        const accountTagSelect = document.getElementById('accountTag');
+        const accountIDInput = document.getElementById('accountID');
+        const accountTag = row.dataset.accountTag || row.cells[0]?.textContent?.trim();
+        const accountId = row.dataset.accountId || row.cells[1]?.textContent?.trim();
+        
+        // Set Account Tag dropdown
+        if (accountTagSelect && accountTag) {
+          const options = accountTagSelect.options;
+          for (let i = 0; i < options.length; i++) {
+            if (options[i].textContent === accountTag || options[i].value === accountTag) {
+              accountTagSelect.selectedIndex = i;
+              break;
+            }
+          }
+        }
+        
+        // Set Account ID input
+        if (accountIDInput && accountId) {
+          accountIDInput.value = accountId;
+        }
+        
+        console.log('[GL Interface] Row clicked - Data bound to filter fields:', {
+          accountTag: accountTag,
+          accountId: accountId
+        });
       });
     });
 
