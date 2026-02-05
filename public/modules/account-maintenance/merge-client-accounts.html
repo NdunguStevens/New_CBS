@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merge Client Accounts</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../../assets/css/styles.css" />
+  <style>
+    /* Local enhancements for Merge Client Accounts */
+    .client-search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+    }
+    .client-search-row .label-blue {
+      min-width: 100px;
+      margin-bottom: 0;
+      font-weight: 600;
+    }
+    .client-search-row .form-control {
+      flex: 1;
+      max-width: 300px;
+    }
+    .client-search-row .form-control-name {
+      flex: 2;
+      max-width: 400px;
+      background-color: #f8f9fa;
+    }
+    .client-search-row .btn-lookup {
+      padding: 4px 12px;
+      background: linear-gradient(180deg, #4a90a4 0%, #357a8c 100%);
+      border: none;
+      color: #fff;
+    }
+    .client-search-row .btn-lookup:hover {
+      background: linear-gradient(180deg, #357a8c 0%, #2a6070 100%);
+    }
+    
+    /* Modern table styling */
+    .accounts-table {
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .accounts-table thead {
+      background: linear-gradient(180deg, #1a5276 0%, #154360 100%);
+    }
+    .accounts-table thead th {
+      color: #fff;
+      font-weight: 600;
+      font-size: 11px;
+      padding: 10px 8px;
+      border: none;
+      white-space: nowrap;
+    }
+    .accounts-table tbody tr {
+      cursor: pointer;
+    }
+    .accounts-table tbody tr:hover {
+      background-color: #e7f3ff;
+    }
+    .accounts-table tbody tr.selected {
+      background-color: #cfe2ff;
+    }
+    .accounts-table tbody td {
+      font-size: 11px;
+      padding: 8px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    /* Two-panel layout */
+    .merge-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    
+    /* Arrow indicator between panels */
+    .merge-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px;
+    }
+    .merge-arrow i {
+      font-size: 24px;
+      color: #1a5276;
+    }
+    
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #6c757d;
+    }
+    .empty-state i {
+      font-size: 48px;
+      opacity: 0.3;
+      margin-bottom: 12px;
+    }
+    
+    /* Section with arrow header */
+    .section-header--from {
+      background: linear-gradient(180deg, #e74c3c 0%, #c0392b 100%) !important;
+    }
+    .section-header--to {
+      background: linear-gradient(180deg, #27ae60 0%, #1e8449 100%) !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <!-- Header -->
+    <div class="am-header" role="banner">
+      <div class="am-header__left">
+        <i class="bi bi-arrow-left-right am-header__icon"></i>
+        <span class="am-header__title">Merge Client Accounts</span>
+      </div>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="de-title-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data"><i class="bi bi-arrow-clockwise"></i></button>
+        <button class="de-title-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window"><i class="bi bi-square"></i></button>
+        <button class="de-title-btn" type="button" data-action="close" title="Close" aria-label="Close window"><i class="bi bi-x-lg"></i></button>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="main-container">
+      <div class="form-content" role="region" aria-label="Merge Client Accounts form">
+        <div class="form-card">
+          <!-- Branch Selection -->
+          <div class="form-section">
+            <div class="section-header">
+              <i class="bi bi-building section-header__icon"></i>
+              <span class="section-header__title">Branch Selection</span>
+            </div>
+            <div class="section-content">
+              <div class="client-search-row">
+                <label class="label-blue" for="branchId">Branch ID</label>
+                <input type="text" id="branchId" class="form-control" placeholder="Enter Branch ID" value="" />
+                <input type="text" id="branchName" class="form-control form-control-name" placeholder="Branch Name" readonly />
+                <button type="button" class="btn btn-lookup" id="btnBranchLookup" title="Search Branch">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="merge-panels">
+            <!-- FROM Client Section -->
+            <div class="form-section">
+              <div class="section-header section-header--from">
+                <i class="bi bi-box-arrow-right section-header__icon"></i>
+                <span class="section-header__title">Source Client (Move Accounts FROM)</span>
+              </div>
+              <div class="section-content">
+                <div class="client-search-row">
+                  <label class="label-blue" for="fromClientId">From Client ID</label>
+                  <input type="text" id="fromClientId" class="form-control" placeholder="Enter Client ID" />
+                  <input type="text" id="fromClientName" class="form-control form-control-name" placeholder="Client Name" readonly />
+                  <button type="button" class="btn btn-lookup" id="btnFromClientLookup" title="Search Client">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+                
+                <!-- Accounts To Be Moved Table -->
+                <div class="mt-3">
+                  <h6 class="text-danger fw-bold mb-2"><i class="bi bi-exclamation-triangle me-1"></i> Accounts To Be Moved</h6>
+                  <div class="accounts-table">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th style="width: 40px;"><input type="checkbox" class="form-check-input" id="selectAllFrom" aria-label="Select all" /></th>
+                          <th>Account Type</th>
+                          <th>Our Branch ID</th>
+                          <th>Product ID</th>
+                          <th>Account ID</th>
+                          <th class="text-end">Clear Balance</th>
+                        </tr>
+                      </thead>
+                      <tbody id="fromAccountsGrid">
+                        <tr>
+                          <td colspan="6">
+                            <div class="empty-state">
+                              <i class="bi bi-inbox d-block"></i>
+                              <span>No accounts to display. Search for a client first.</span>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Arrow Indicator -->
+            <div class="merge-arrow">
+              <i class="bi bi-arrow-down-circle-fill"></i>
+              <span class="ms-2 fw-bold text-primary">MERGE INTO</span>
+              <i class="bi bi-arrow-down-circle-fill ms-2"></i>
+            </div>
+
+            <!-- TO Client Section -->
+            <div class="form-section">
+              <div class="section-header section-header--to">
+                <i class="bi bi-box-arrow-in-right section-header__icon"></i>
+                <span class="section-header__title">Target Client (Merge Accounts TO)</span>
+              </div>
+              <div class="section-content">
+                <div class="client-search-row">
+                  <label class="label-blue" for="toClientId">To Client ID</label>
+                  <input type="text" id="toClientId" class="form-control" placeholder="Enter Client ID" />
+                  <input type="text" id="toClientName" class="form-control form-control-name" placeholder="Client Name" readonly />
+                  <button type="button" class="btn btn-lookup" id="btnToClientLookup" title="Search Client">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+                
+                <!-- Merge To Existing Accounts Table -->
+                <div class="mt-3">
+                  <h6 class="text-success fw-bold mb-2"><i class="bi bi-check-circle me-1"></i> Existing Accounts (Destination)</h6>
+                  <div class="accounts-table">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th>Account Type</th>
+                          <th>Our Branch ID</th>
+                          <th>Product ID</th>
+                          <th>Account ID</th>
+                          <th class="text-end">Clear Balance</th>
+                        </tr>
+                      </thead>
+                      <tbody id="toAccountsGrid">
+                        <tr>
+                          <td colspan="5">
+                            <div class="empty-state">
+                              <i class="bi bi-inbox d-block"></i>
+                              <span>No accounts to display. Search for a target client.</span>
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary Section -->
+          <div class="form-section" data-section="summary">
+            <div class="section-header" data-section-toggle>
+              <i class="bi bi-info-circle section-header__icon"></i>
+              <span class="section-header__title">Merge Summary</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle summary" aria-expanded="true">
+                <i class="bi bi-chevron-down"></i>
+              </button>
+            </div>
+            <div class="section-content">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <div class="alert alert-light border mb-0">
+                    <strong>Accounts Selected:</strong>
+                    <span id="selectedCount" class="badge bg-primary ms-2">0</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="alert alert-light border mb-0">
+                    <strong>Total Balance to Move:</strong>
+                    <span id="totalBalance" class="badge bg-info ms-2">0.00</span>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="alert alert-warning border mb-0">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    <small>This action cannot be undone.</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Panel -->
+      <aside class="action-panel">
+        <div class="d-flex flex-column gap-2 mt-auto">
+          <button class="btn-action btn-action--primary" type="button" data-action="view" id="btnView">
+            <i class="bi bi-eye"></i><span>View</span>
+          </button>
+          <button class="btn-action btn-action--success" type="button" data-action="merge" id="btnMerge" disabled>
+            <i class="bi bi-arrow-left-right"></i><span>Merge</span>
+          </button>
+          <button class="btn-action" type="button" data-action="clear" id="btnClear">
+            <i class="bi bi-eraser"></i><span>Clear</span>
+          </button>
+          <button class="btn-action btn-cancel" type="button" data-action="cancel">
+            <i class="bi bi-x-lg"></i><span>Cancel</span>
+          </button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Status Bar -->
+    <footer class="de-status-bar" role="status" aria-live="polite">Ready</footer>
+
+    <!-- Loading Overlay -->
+    <div class="de-loading-overlay" id="loadingOverlay" hidden>
+      <div class="de-loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading...</span>
+      </div>
+    </div>
+
+    <!-- Message Bar -->
+    <div class="de-message-bar" id="messageBar" hidden role="alert" aria-live="polite"></div>
+  </div>
+
+  <script src="merge-client-accounts.js"></script>
+</body>
+</html>

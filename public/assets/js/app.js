@@ -37,6 +37,7 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
       { label: "Edit Card Status", icon: "fas fa-id-card", modalId: "editCardStatusModal" },
+      { label: "Merge Client Accounts", icon: "fas fa-code-merge", modalId: "mergeClientAccountsModal" },
       { type: "divider" },
       { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar", modalId: "directDebitMaintenanceModal" },
       { type: "divider" },
