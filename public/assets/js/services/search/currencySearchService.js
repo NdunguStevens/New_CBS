@@ -140,19 +140,21 @@
       const tbody = modal.querySelector('#currencySearchTable tbody');
       if (!tbody) return;
 
-      if (!window.ServiceLoader?.loadCore) {
-        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-4"><i class="bi bi-exclamation-triangle me-2"></i>ServiceLoader.loadCore not available</td></tr>';
-        return;
+      // Check for CoreApi directly (ServiceLoader.loadCore is optional)
+      if (!window.CoreApi) {
+        // Try to load via ServiceLoader if available
+        if (window.ServiceLoader?.loadCore) {
+          await window.ServiceLoader.loadCore();
+        }
+        
+        // Check again after potential load
+        if (!window.CoreApi) {
+          tbody.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-4"><i class="bi bi-exclamation-triangle me-2"></i>CoreApi not available</td></tr>';
+          return;
+        }
       }
 
       tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-4"><i class="bi bi-hourglass-split me-2"></i>Searching...</td></tr>';
-      
-      await window.ServiceLoader.loadCore();
-
-      if (!window.CoreApi) {
-        tbody.innerHTML = '<tr><td colspan="3" class="text-center text-danger py-4"><i class="bi bi-exclamation-triangle me-2"></i>CoreApi not available</td></tr>';
-        return;
-      }
 
       try {
         const response = await CurrencySearchService.getCurrencies();
