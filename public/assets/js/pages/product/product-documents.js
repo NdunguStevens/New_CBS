@@ -83,6 +83,14 @@
         const bankId = row?.bankId || row?.BankID || "";
         const productId = row?.productId || row?.ProductID || "";
         const updateCount = row?.UpdateCount ?? row?.updateCount ?? 0;
+        
+        // Check for IsSelected and IsEditable flags (normalized to boolean)
+        const isSelected = Boolean(row?.IsSelected);
+        const isEditable = Boolean(row?.IsEditable);
+        
+        // Checkbox should be checked if (isSelected AND isEditable) OR isApplicable/isMandatory
+        const applicableChecked = (isSelected && isEditable) || isApplicable;
+        const mandatoryChecked = (isSelected && isEditable) || isMandatory;
 
         return `
           <tr
@@ -93,10 +101,10 @@
           >
             <td data-pd-cell="description">${description || "&nbsp;"}</td>
             <td class="pd-flag" data-pd-cell="applicable">
-              <input type="checkbox" ${isApplicable ? "checked" : ""} disabled aria-label="IsApplicable row ${rowNum}" />
+              <input type="checkbox" ${applicableChecked ? "checked" : ""} disabled aria-label="IsApplicable row ${rowNum}" />
             </td>
             <td class="pd-flag" data-pd-cell="mandatory">
-              <input type="checkbox" ${isMandatory ? "checked" : ""} disabled aria-label="Is Mandatory row ${rowNum}" />
+              <input type="checkbox" ${mandatoryChecked ? "checked" : ""} disabled aria-label="Is Mandatory row ${rowNum}" />
             </td>
           </tr>`;
       })
@@ -540,6 +548,10 @@
           val === true || val === 1 || val === "1" || val === "Y" || val === "y";
 
         const updateCount = row?.UpdateCount ?? row?.updateCount ?? 0;
+        
+        // Preserve IsSelected and IsEditable flags
+        const isSelectedRaw = row?.IsSelected ?? row?.isSelected;
+        const isEditableRaw = row?.IsEditable ?? row?.isEditable;
 
         return {
           documentClassId,
@@ -549,6 +561,8 @@
           isApplicable: normalizeFlag(isApplicableRaw),
           isMandatory: normalizeFlag(isMandatoryRaw),
           UpdateCount: updateCount,
+          IsSelected: normalizeFlag(isSelectedRaw),
+          IsEditable: normalizeFlag(isEditableRaw),
         };
       });
 

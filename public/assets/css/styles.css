@@ -1,5 +1,11 @@
 @import "../../assets/css/maincss.css";
 
+/* Utility Classes */
+.hidden {
+  display: none !important;
+}
+
+
 /* Ensure submodule is always clear and not blurred */
 .window {
   filter: none !important;
@@ -884,6 +890,84 @@ textarea.form-control {
   line-height: 1.35;
 }
 
+/* ===== AM Message Panel (Toast Notification) ===== */
+.am-message-panel {
+  position: fixed;
+  top: 60px;
+  left: 20px;
+  transform: translateX(-100%);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #3b82f6;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  font-size: 13px;
+  color: #1e293b;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.am-message-panel.show {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.am-message-panel.hidden {
+  display: none;
+}
+
+.am-message-panel i {
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.am-message-panel .message-text {
+  flex: 1;
+}
+
+/* Info (default) */
+.am-message-panel.info {
+  border-left-color: #3b82f6;
+}
+
+.am-message-panel.info i {
+  color: #3b82f6;
+}
+
+/* Success */
+.am-message-panel.success {
+  border-left-color: #22c55e;
+}
+
+.am-message-panel.success i {
+  color: #22c55e;
+}
+
+/* Warning */
+.am-message-panel.warning {
+  border-left-color: #f59e0b;
+}
+
+.am-message-panel.warning i {
+  color: #f59e0b;
+}
+
+/* Error */
+.am-message-panel.error {
+  border-left-color: #ef4444;
+}
+
+.am-message-panel.error i {
+  color: #ef4444;
+}
+
 /* ================================================================
    Account Maintenance Module CSS - Moved to Global Styles
    These styles are used throughout the application for form layouts,
@@ -960,60 +1044,68 @@ textarea.form-control {
 }
 
 .title-bar {
-  background: linear-gradient(90deg, var(--primary) 0%, var(--primary-dark) 100%);
-  color: var(--white);
-  padding: 5px 10px;
+  background: linear-gradient(180deg, #4a7c9b 0%, #3d6a85 100%);
+  color: #ffffff;
+  padding: 10px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  min-height: var(--title-bar-height);
+  min-height: 40px;
+  border-bottom: none;
+  position: relative;
+  z-index: 10;
 }
 
 .title-bar-left {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 
 .title-icon {
-  font-size: 12px;
+  font-size: 16px;
+  color: #ffffff;
 }
 
 .title-text {
-  font-weight: 700;
-  font-size: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #ffffff;
 }
 
 .title-bar-right {
   display: flex;
-  gap: 2px;
+  gap: 6px;
 }
 
 .title-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  color: var(--white);
-  width: 20px;
-  height: 18px;
-  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  width: 28px;
+  height: 26px;
+  border-radius: 4px;
   cursor: pointer;
-  font-size: 10px;
+  font-size: 12px;
   transition: var(--transition);
   line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .title-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 .title-btn.close:hover {
-  background: var(--danger);
-  border-color: var(--danger);
+  background: #dc2626;
+  border-color: #dc2626;
 }
 
 .title-btn.refresh {
-  font-size: 11px;
+  font-size: 13px;
 }
 
 /* Main Container */
@@ -1069,17 +1161,17 @@ textarea.form-control {
 }
 
 .sidebar-toggle {
-  background: transparent;
-  border: 1px solid #e0e0e0;
+  background: #4A90E2;
+  border: 1px solid #4A90E2;
   border-radius: 4px;
-  width: 24px;
-  height: 24px;
-  display: flex;
+  width: 32px;
+  height: 32px;
+  display: flex !important;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #666;
-  font-size: 16px;
+  color: white;
+  font-size: 18px;
   padding: 0;
   transition: all 0.2s ease;
   flex-shrink: 0;
@@ -1091,9 +1183,9 @@ textarea.form-control {
 }
 
 .sidebar-toggle:hover {
-  background: #f5f5f5;
-  border-color: #4A90E2;
-  color: #4A90E2;
+  background: #357ABD;
+  border-color: #357ABD;
+  color: white;
 }
 
 .sidebar.collapsed {
@@ -1877,16 +1969,21 @@ textarea.form-control {
 }
 
 .form-row.two-col .col {
-  display: flex;
-  align-items: center;
   flex: 1;
-  gap: 8px;
   min-width: 0;
 }
 
+.form-row.two-col .col > label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
 .form-row.two-col .col label {
-  min-width: 120px;
-  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
 }
 
 .form-row.two-col .col input,
@@ -1894,6 +1991,74 @@ textarea.form-control {
   flex: 1;
   min-width: 0;
   max-width: 100%;
+}
+
+/* Three Column Layout */
+.form-row.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row.three-col .col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.form-row.three-col .col label {
+  font-size: 0.85rem;
+  color: #1a5276;
+  font-weight: 600;
+}
+
+.form-row.three-col .col input,
+.form-row.three-col .col select {
+  width: 100%;
+}
+
+/* Four Column Layout */
+.form-row.four-col {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row.four-col .col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.form-row.four-col .col label {
+  font-size: 0.85rem;
+  color: #1a5276;
+  font-weight: 600;
+}
+
+.form-row.four-col .col input,
+.form-row.four-col .col select {
+  width: 100%;
+}
+
+/* Responsive adjustments for multi-column layouts */
+@media (max-width: 1200px) {
+  .form-row.four-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .form-row.four-col,
+  .form-row.three-col {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Explicit row splits (used by standardized maintenance screens) */
@@ -1968,6 +2133,191 @@ textarea.form-control {
 .form-row.three-col .col select {
   flex: 0 0 120px;
   max-width: 120px;
+}
+
+/* Four Column Layout */
+.form-row.four-col {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.form-row.four-col .col {
+  flex: 1;
+  min-width: 0;
+}
+
+.form-row.four-col .col > label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.form-row.four-col .col input,
+.form-row.four-col .col select {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Lookup Group - inline input with button */
+.lookup-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.lookup-group input {
+  flex: 1;
+  min-width: 0;
+}
+
+.lookup-group .input-code {
+  flex: 0 0 80px;
+  max-width: 80px;
+}
+
+.btn-lookup {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border, #dde6ed);
+  background: var(--primary, #4a90e2);
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.btn-lookup:hover {
+  background: var(--primary-dark, #3a7bc8);
+}
+
+.btn-lookup i {
+  font-size: 12px;
+}
+
+/* Row Divider - faint grey line */
+.row-divider {
+  height: 1px;
+  background: #e5e7eb;
+  margin: 16px 0;
+  border: none;
+}
+
+/* ===== DATA GRID TABLE STYLES ===== */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table thead {
+  background: linear-gradient(180deg, #4a7c9b 0%, #3d6a85 100%);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.data-table thead th {
+  padding: 8px 12px;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.data-table thead th:last-child {
+  border-right: none;
+}
+
+.data-table tbody tr {
+  border-bottom: 1px solid #e5e7eb;
+  transition: background 0.15s ease;
+}
+
+.data-table tbody tr:hover {
+  background: #f0f7ff;
+}
+
+.data-table tbody tr.selected {
+  background: #dbeafe;
+}
+
+.data-table tbody td {
+  padding: 8px 12px;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.data-table .text-right {
+  text-align: right;
+}
+
+.data-table .text-center {
+  text-align: center;
+}
+
+/* Table Action Buttons */
+.table-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 0;
+  margin-top: 8px;
+}
+
+.table-actions .btn-secondary {
+  min-width: 100px;
+  padding: 8px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #374151;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.table-actions .btn-secondary:hover:not(:disabled) {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+}
+
+.table-actions .btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.table-actions .btn-secondary.btn-primary-action {
+  background: linear-gradient(180deg, #4a7c9b 0%, #3d6a85 100%);
+  color: #fff;
+  border-color: #3d6a85;
+}
+
+.table-actions .btn-secondary.btn-primary-action:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3d6a85 0%, #325a72 100%);
 }
 
 /* Money/Balance fields - right align */
@@ -2084,7 +2434,7 @@ input[data-format="currency"] {
 
 /* Section Header - Modern Card Style */
 .section-header {
-  background: linear-gradient(135deg, #5b8a9f 0%, #4a7a8f 100%);
+  background: linear-gradient(180deg, #4a7c9b 0%, #3d6a85 100%);
   color: #ffffff;
   padding: 12px 16px;
   font-weight: 600;
@@ -2099,6 +2449,23 @@ input[data-format="currency"] {
   display: flex;
   align-items: center;
   gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.section-header:hover {
+  background: linear-gradient(180deg, #3d6a85 0%, #325a72 100%);
+}
+
+.section-header__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-header__title i {
+  font-size: 14px;
 }
 
 .section-header::before {
@@ -2306,6 +2673,107 @@ input[data-format="currency"] {
 .action-buttons .btn-action:nth-child(7):hover:not(:disabled) {
   background: var(--secondary-dark);
   color: var(--white);
+}
+
+/* ============================================
+   FORM ACTION BUTTONS (Inline form buttons)
+   - Buttons that appear in the middle of forms
+   - New, Alter, Remove, Update, Clear
+   ============================================ */
+.form-action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 12px 0;
+  border-top: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
+  background: #f8f9fa;
+}
+
+.form-action-buttons--right {
+  justify-content: flex-end;
+  padding-right: 16px;
+}
+
+.btn-form-action {
+  min-width: 80px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #c0c0c0;
+  background: linear-gradient(to bottom, #f5f5f5 0%, #e0e0e0 100%);
+  color: #333;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-form-action i {
+  font-size: 14px;
+}
+
+.btn-form-action:hover {
+  background: linear-gradient(to bottom, #ffffff 0%, #f0f0f0 100%);
+  border-color: #999;
+}
+
+.btn-form-action:active {
+  background: linear-gradient(to bottom, #e0e0e0 0%, #d0d0d0 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.btn-form-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Form Section Table (table inside form section) */
+.form-section-table {
+  margin-top: 12px;
+  border: 1px solid #e0e0e0;
+  background: #fff;
+}
+
+.form-section-table .data-table {
+  margin: 0;
+}
+
+/* Input with suffix (e.g., % symbol) */
+.input-with-suffix {
+  display: flex;
+  align-items: center;
+}
+
+.input-with-suffix .bs-input-text {
+  flex: 1;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.input-with-suffix .suffix {
+  padding: 4px 8px;
+  background: #e9ecef;
+  border: 1px solid #ced4da;
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+  font-size: 13px;
+  color: #495057;
+  height: 28px;
+  display: flex;
+  align-items: center;
+}
+
+/* Status Bar */
+.status-bar {
+  background: linear-gradient(to bottom, #e8e8e8 0%, #d4d4d4 100%);
+  border-top: 1px solid #c0c0c0;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: #333;
 }
 
 /* Scrollbar styling */
@@ -28810,6 +29278,8 @@ body.duplicate-search-setting .cm-legacy-actions__group .cm-shell__action {
     color: #2c3e50;
     text-align: center;
 }
+
+/* ============================================================================
    GROUP LOAN PROJECTION - ACTION PANEL OVERRIDES
    Ported from Modern Account Maintenance
    ============================================================================ */
@@ -29342,15 +29812,15 @@ body[data-page="group-loan-projection"] .table td {
   width: 28px;
   height: 28px;
   border: none;
-  background: rgba(37, 99, 235, 0.1);
+  background: rgba(255, 255, 255, 0.2);
   border-radius: 6px;
-  color: #2563eb;
+  color: #ffffff;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .section-toggle-btn:hover {
-  background: rgba(37, 99, 235, 0.2);
+  background: rgba(255, 255, 255, 0.3);
   transform: scale(1.05);
 }
 
@@ -29429,21 +29899,450 @@ body[data-page="group-loan-projection"] .table td {
   color: #2563eb;
 }
 
-/* Account Closing Module Styles */
-.am-form .form-control.field-summary {
-  background-color: #f0f9ff;
-  font-weight: 600;
-  color: #003d82;
-  border-color: #bfdbfe;
+
+
+/* ============================================================================
+   SUBMODULE MODAL STYLING - Covers main form area, leaves sidebar visible
+   Used for loan-application, account-maintenance, and other modules with sidebars
+   ============================================================================ */
+
+/* Define CSS variable for submodule modal offset */
+:root {
+    --submodule-modal-left: 250px; /* Default: expanded sidebar width */
 }
 
-.am-form .form-control.field-summary:focus {
-  background-color: #f0f9ff;
-  border-color: #60a5fa;
-  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+/* Dynamic sidebar width tracking */
+.main-container:has(.sidebar:not(.collapsed)) ~ .submodule-modal,
+body:has(.sidebar:not(.collapsed)) .submodule-modal {
+    --submodule-modal-left: 250px;
 }
 
-.am-form .section-content[style*="display: none"] {
-  display: none !important;
+.main-container:has(.sidebar.collapsed) ~ .submodule-modal,
+body:has(.sidebar.collapsed) .submodule-modal {
+    --submodule-modal-left: 56px;
 }
 
+/* When sidebar is hidden (maximized window or no sidebar) */
+.window.maximized .submodule-modal,
+body:has(.window.maximized) .submodule-modal,
+body:not(:has(.sidebar)) .submodule-modal {
+    --submodule-modal-left: 0px;
+}
+
+.submodule-modal {
+    position: fixed !important;
+    top: 0 !important;
+    left: var(--submodule-modal-left, 250px) !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: calc(100% - var(--submodule-modal-left, 250px)) !important;
+    z-index: 1055 !important; /* Above action-panel */
+    background: transparent;
+    display: none;
+}
+
+/* Hide action panel when submodule modal is open */
+body.modal-open .action-panel {
+    z-index: 1050; /* Below submodule-modal */
+}
+
+.submodule-modal.show {
+    display: block !important;
+}
+
+/* Modal dialog fills the available space with spacing */
+.submodule-modal .modal-dialog {
+    position: relative;
+    margin: 12px;
+    max-width: calc(100% - 24px);
+    width: calc(100% - 24px);
+    height: calc(100% - 24px);
+    display: flex;
+    align-items: stretch;
+}
+
+.submodule-modal .modal-content {
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    background: #f4f8f9;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+/* When parent window is maximized - more spacing and centered */
+.window.maximized .submodule-modal .modal-dialog,
+body:has(.window.maximized) .submodule-modal .modal-dialog {
+    margin: 20px;
+    max-width: calc(100% - 40px);
+    width: calc(100% - 40px);
+    height: calc(100% - 40px);
+}
+
+.submodule-modal .modal-content iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    flex: 1;
+}
+
+/* Override Bootstrap modal backdrop for submodule modals */
+.submodule-modal ~ .modal-backdrop,
+.submodule-modal + .modal-backdrop {
+    display: none !important;
+}
+
+/* Ensure sidebar remains visible when modal is open */
+body.modal-open .sidebar {
+    z-index: 1060;
+}
+
+/* ============================================================================
+   KAIRO SEARCH MODAL STYLES
+   Generic styles for all search modals (branch, client, product, etc.)
+   ============================================================================ */
+
+/* Modal Container */
+.kairo-search-modal .modal-dialog {
+    max-width: 700px;
+}
+
+.kairo-search-modal .modal-content {
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+/* Modal Header */
+.kairo-search-modal .modal-header {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    padding: 8px 12px;
+    border: none;
+}
+
+.kairo-search-modal .modal-title {
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.kairo-search-modal .modal-title i {
+    font-size: 14px;
+}
+
+.kairo-search-modal .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+    font-size: 10px;
+    padding: 6px;
+}
+
+.kairo-search-modal .btn-close:hover {
+    opacity: 1;
+}
+
+/* Modal Body */
+.kairo-search-modal .modal-body {
+    padding: 12px;
+    background: #f8fafc;
+}
+
+/* Search Section */
+.kairo-search-modal .search-section {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.kairo-search-modal .search-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.kairo-search-modal .search-field {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Labels */
+.kairo-search-modal .search-label {
+    min-width: 90px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #2563eb;
+    text-align: right;
+    padding-right: 4px;
+}
+
+/* Inputs */
+.kairo-search-modal .search-input {
+    flex: 1;
+    height: 28px;
+    padding: 4px 8px;
+    font-size: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #1e293b;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.kairo-search-modal .search-input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+/* Operator Select */
+.kairo-search-modal .search-operator,
+.kairo-search-modal .search-select {
+    width: 90px;
+    height: 28px;
+    padding: 4px 8px;
+    font-size: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #1e293b;
+    cursor: pointer;
+}
+
+.kairo-search-modal .search-input-group {
+    display: flex;
+    flex: 1;
+    gap: 6px;
+}
+
+/* Search Buttons */
+.kairo-search-modal .search-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.kairo-search-modal .search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.kairo-search-modal .search-btn i {
+    font-size: 12px;
+}
+
+.kairo-search-modal .search-btn-primary {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    color: white;
+}
+
+.kairo-search-modal .search-btn-primary:hover {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.3);
+}
+
+.kairo-search-modal .search-btn-secondary {
+    background: #ffffff;
+    color: #64748b;
+    border-color: #cbd5e1;
+}
+
+.kairo-search-modal .search-btn-secondary:hover {
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+/* Results Table */
+.kairo-search-modal .results-section {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.kairo-search-modal .results-table {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 11px;
+}
+
+.kairo-search-modal .results-table thead th {
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 8px 10px;
+    border: none;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.kairo-search-modal .results-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.kairo-search-modal .results-table tbody tr:hover {
+    background-color: rgba(37, 99, 235, 0.05);
+}
+
+.kairo-search-modal .results-table tbody tr.selected {
+    background-color: rgba(37, 99, 235, 0.15) !important;
+}
+
+.kairo-search-modal .results-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #1e293b;
+    vertical-align: middle;
+}
+
+.kairo-search-modal .results-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Results Container with scroll */
+.kairo-search-modal .results-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Pagination */
+.kairo-search-modal .pagination-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.kairo-search-modal .page-info {
+    font-size: 11px;
+    color: #64748b;
+}
+
+.kairo-search-modal .pagination-btns {
+    display: flex;
+    gap: 4px;
+}
+
+.kairo-search-modal .page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    background: #ffffff;
+    color: #2563eb;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.kairo-search-modal .page-btn:hover:not(:disabled) {
+    background: #2563eb;
+    color: white;
+}
+
+.kairo-search-modal .page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.kairo-search-modal .page-btn i {
+    font-size: 12px;
+}
+
+/* Modal Footer */
+.kairo-search-modal .modal-footer {
+    padding: 10px 12px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.kairo-search-modal .modal-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.kairo-search-modal .modal-btn i {
+    font-size: 12px;
+}
+
+.kairo-search-modal .modal-btn-primary {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+}
+
+.kairo-search-modal .modal-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.3);
+}
+
+.kairo-search-modal .modal-btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.kairo-search-modal .modal-btn-secondary {
+    background: #ffffff;
+    color: #64748b;
+    border-color: #cbd5e1;
+}
+
+.kairo-search-modal .modal-btn-secondary:hover {
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+/* No Results Message */
+.kairo-search-modal .no-results {
+    text-align: center;
+    padding: 30px 20px !important;
+    color: #64748b;
+    font-style: italic;
+}
+
+.kairo-search-modal .no-results i {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 10px;
+    opacity: 0.5;
+}
+
+/* Loading Animation */
+.kairo-search-modal .bi-hourglass-split {
+    animation: spin 2s linear infinite;
+}
+>>>>>>> a53b4d92a667fe420c9ea328234887f25b0aeddb
