@@ -2812,6 +2812,7 @@ input[data-format="currency"] {
 .kairo-account-control,
 .kairo-user-control,
 .kairo-document-control,
+.kairo-file-control,
 .kairo-control {
   display: flex;
   align-items: center;
@@ -2828,6 +2829,7 @@ input[data-format="currency"] {
 .kairo-account-control input[type="text"],
 .kairo-user-control input[type="text"],
 .kairo-document-control input[type="text"],
+.kairo-file-control input[type="text"],
 .kairo-control input[type="text"] {
   width: 100%;
   height: 32px;
@@ -2844,6 +2846,7 @@ input[data-format="currency"] {
 .kairo-account-control__id,
 .kairo-user-control__id,
 .kairo-document-control__id,
+.kairo-file-control__path,
 .kairo-control__id {
   border-right: none;
   border-top-right-radius: 0;
@@ -2878,6 +2881,7 @@ input[data-format="currency"] {
 .kairo-account-control .btn-lookup,
 .kairo-user-control .btn-lookup,
 .kairo-document-control .btn-lookup,
+.kairo-file-control .btn-lookup,
 .kairo-control .btn-lookup {
   width: 32px;
   height: 32px;
@@ -2902,6 +2906,7 @@ input[data-format="currency"] {
 .kairo-account-control .btn-lookup:hover,
 .kairo-user-control .btn-lookup:hover,
 .kairo-document-control .btn-lookup:hover,
+.kairo-file-control .btn-lookup:hover,
 .kairo-control .btn-lookup:hover {
   background: var(--glass-bg-hover);
   color: var(--primary-dark);
@@ -29895,6 +29900,7 @@ body[data-page="group-loan-projection"] .table td {
 }
 
 
+
 /* ============================================================================
    SUBMODULE MODAL STYLING - Covers main form area, leaves sidebar visible
    Used for loan-application, account-maintenance, and other modules with sidebars
@@ -30339,3 +30345,4 @@ body.modal-open .sidebar {
 .kairo-search-modal .bi-hourglass-split {
     animation: spin 2s linear infinite;
 }
+
