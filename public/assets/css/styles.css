@@ -2344,6 +2344,7 @@ input[data-format="currency"] {
 .kairo-account-control,
 .kairo-user-control,
 .kairo-document-control,
+.kairo-file-control,
 .kairo-control {
   display: flex;
   align-items: center;
@@ -2360,6 +2361,7 @@ input[data-format="currency"] {
 .kairo-account-control input[type="text"],
 .kairo-user-control input[type="text"],
 .kairo-document-control input[type="text"],
+.kairo-file-control input[type="text"],
 .kairo-control input[type="text"] {
   width: 100%;
   height: 32px;
@@ -2376,6 +2378,7 @@ input[data-format="currency"] {
 .kairo-account-control__id,
 .kairo-user-control__id,
 .kairo-document-control__id,
+.kairo-file-control__path,
 .kairo-control__id {
   border-right: none;
   border-top-right-radius: 0;
@@ -2410,6 +2413,7 @@ input[data-format="currency"] {
 .kairo-account-control .btn-lookup,
 .kairo-user-control .btn-lookup,
 .kairo-document-control .btn-lookup,
+.kairo-file-control .btn-lookup,
 .kairo-control .btn-lookup {
   width: 32px;
   height: 32px;
@@ -2434,6 +2438,7 @@ input[data-format="currency"] {
 .kairo-account-control .btn-lookup:hover,
 .kairo-user-control .btn-lookup:hover,
 .kairo-document-control .btn-lookup:hover,
+.kairo-file-control .btn-lookup:hover,
 .kairo-control .btn-lookup:hover {
   background: var(--glass-bg-hover);
   color: var(--primary-dark);
@@ -29422,5 +29427,23 @@ body[data-page="group-loan-projection"] .table td {
 .nav-item:hover {
   background: rgba(37, 99, 235, 0.1);
   color: #2563eb;
+}
+
+/* Account Closing Module Styles */
+.am-form .form-control.field-summary {
+  background-color: #f0f9ff;
+  font-weight: 600;
+  color: #003d82;
+  border-color: #bfdbfe;
+}
+
+.am-form .form-control.field-summary:focus {
+  background-color: #f0f9ff;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+.am-form .section-content[style*="display: none"] {
+  display: none !important;
 }
 
