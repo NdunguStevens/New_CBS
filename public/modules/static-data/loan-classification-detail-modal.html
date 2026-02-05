@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Class Detail</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../../assets/css/styles.css?v=20260204">
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body data-page="loan-classification-detail">
+    <div class="window" style="height: 100%; display: flex; flex-direction: column;">
+        <!-- Title Bar -->
+        <div class="am-header" role="banner" aria-label="Window title bar">
+            <div class="am-header__left">
+                <i class="bi bi-layers-fill am-header__icon" aria-hidden="true"></i>
+                <span class="am-header__title">Loan Class Detail</span>
+            </div>
+            <div class="am-header__right" role="toolbar" aria-label="Window controls">
+                <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button class="am-btn" type="button" data-action="maximize" title="Maximize" aria-label="Maximize window">
+                    <i class="bi bi-square"></i>
+                </button>
+                <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Container -->
+        <main class="main-container" style="flex: 1; overflow: hidden;">
+            <!-- Form Content -->
+            <div class="form-content" style="flex: 1; overflow-y: auto;">
+                <div class="form-card" data-main-form>
+                    <!-- Sub Classification Form Fields -->
+                    <div class="form-section" data-section="sub-classification-form">
+                        <div class="section-content" data-section-content style="padding: 15px;">
+                            <form id="sub-classification-form">
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="loanType">Loan Type</label>
+                                        <select id="loanType" class="bs-select">
+                                            <option value="">--Select--</option>
+                                            <option value="Normal">Normal</option>
+                                            <option value="Restructured">Restructured</option>
+                                            <option value="Written-Off">Written-Off</option>
+                                        </select>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue" for="subClassId">Sub Class ID</label>
+                                        <select id="subClassId" class="bs-select">
+                                            <option value="">--Select--</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="fromAgingDays">From Aging Days</label>
+                                        <input type="number" id="fromAgingDays" class="bs-input-text" placeholder="">
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue" for="toAgingDays">To Aging Days</label>
+                                        <input type="number" id="toAgingDays" class="bs-input-text" placeholder="">
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue">Is Specific Provision</label>
+                                        <div class="form-check">
+                                            <input type="checkbox" id="isSpecificProvision" class="form-check-input">
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue">Under NPA</label>
+                                        <div class="form-check">
+                                            <input type="checkbox" id="underNPA" class="form-check-input">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="probabilityOfDefault">Probability Of Default</label>
+                                        <input type="text" id="probabilityOfDefault" class="bs-input-text" placeholder="">
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue" for="lossGivenDefault">Loss Given Default</label>
+                                        <input type="text" id="lossGivenDefault" class="bs-input-text" placeholder="">
+                                    </div>
+                                </div>
+
+                                <div class="form-row two-col">
+                                    <div class="col">
+                                        <label class="label-blue" for="provisionRate">Provision Rate</label>
+                                        <div class="input-with-suffix">
+                                            <input type="text" id="provisionRate" class="bs-input-text" placeholder="">
+                                            <span class="suffix">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col">
+                                        <label class="label-blue" for="penalty">Penalty</label>
+                                        <div class="input-with-suffix">
+                                            <input type="text" id="penalty" class="bs-input-text" placeholder="">
+                                            <span class="suffix">%</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Form Action Buttons -->
+                                <div class="form-action-buttons">
+                                    <button type="button" class="btn-form-action" id="newBtn"><i class="bi bi-plus-lg"></i> New</button>
+                                    <button type="button" class="btn-form-action" id="alterBtn"><i class="bi bi-pencil-square"></i> Alter</button>
+                                    <button type="button" class="btn-form-action" id="removeBtn"><i class="bi bi-trash"></i> Remove</button>
+                                    <button type="button" class="btn-form-action" id="updateBtn"><i class="bi bi-arrow-repeat"></i> Update</button>
+                                    <button type="button" class="btn-form-action" id="clearBtn"><i class="bi bi-x-circle"></i> Clear</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Sub Classifications Table Section -->
+                    <div class="form-section" data-section="sub-classifications-table">
+                        <div class="section-content" data-section-content style="padding: 0 15px 15px 15px;">
+                            <div class="table-container">
+                                <table class="data-table" id="subClassificationsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Sub Class</th>
+                                            <th>From Aging Days</th>
+                                            <th>To Aging Days</th>
+                                            <th>Is Specification Provision</th>
+                                            <th>Under NPA</th>
+                                            <th>Provision Rate</th>
+                                            <th>Probability Of Default</th>
+                                            <th>Loss Given Default</th>
+                                            <th>Penalty</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="subClassificationsTableBody">
+                                        <tr>
+                                            <td colspan="9" class="text-center text-muted">No records to display.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Panel -->
+            <div class="action-panel">
+                <div class="action-buttons">
+                    <button class="btn-action" type="button" data-action="view"><i class="bi bi-eye"></i><span>View</span></button>
+                    <button class="btn-action" type="button" data-action="add"><i class="bi bi-plus-circle"></i><span>Add</span></button>
+                    <button class="btn-action" type="button" data-action="edit"><i class="bi bi-pencil"></i><span>Edit</span></button>
+                    <button class="btn-action btn-delete" type="button" data-action="delete"><i class="bi bi-trash"></i><span>Delete</span></button>
+                    <button class="btn-action" type="button" data-action="save"><i class="bi bi-check-circle"></i><span>Save</span></button>
+                    <button class="btn-action btn-cancel" type="button" data-action="cancel"><i class="bi bi-x-circle"></i><span>Cancel</span></button>
+                    <button class="btn-action" type="button" data-action="back"><i class="bi bi-arrow-left"></i><span>Back</span></button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <span>BR.Net Web Banking</span>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common/form-init.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Window control buttons
+            const closeBtn = document.querySelector('[data-action="close"]');
+            const maximizeBtn = document.querySelector('[data-action="maximize"]');
+            const refreshBtn = document.querySelector('[data-action="refresh"]');
+            const backBtn = document.querySelector('[data-action="back"]');
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function() {
+                    if (window.parent && window.parent !== window) {
+                        window.parent.postMessage({ type: 'submoduleClosed', modalId: 'detailModal' }, '*');
+                    }
+                });
+            }
+
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    if (window.parent && window.parent !== window) {
+                        window.parent.postMessage({ type: 'submoduleClosed', modalId: 'detailModal' }, '*');
+                    }
+                });
+            }
+
+            if (maximizeBtn) {
+                maximizeBtn.addEventListener('click', function() {
+                    const windowEl = document.querySelector('.window');
+                    if (windowEl) {
+                        windowEl.classList.toggle('maximized');
+                        const icon = this.querySelector('i');
+                        if (windowEl.classList.contains('maximized')) {
+                            icon.classList.remove('bi-square');
+                            icon.classList.add('bi-fullscreen-exit');
+                            if (window.parent && window.parent !== window) {
+                                window.parent.postMessage({ type: 'toggleSidebarForMaximize', maximize: true }, '*');
+                            }
+                        } else {
+                            icon.classList.remove('bi-fullscreen-exit');
+                            icon.classList.add('bi-square');
+                            if (window.parent && window.parent !== window) {
+                                window.parent.postMessage({ type: 'toggleSidebarForMaximize', maximize: false }, '*');
+                            }
+                        }
+                    }
+                });
+            }
+
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function() {
+                    console.log('Refreshing loan class detail data...');
+                    loadTableData();
+                });
+            }
+
+            // Form Action Buttons
+            const newBtn = document.getElementById('newBtn');
+            const alterBtn = document.getElementById('alterBtn');
+            const removeBtn = document.getElementById('removeBtn');
+            const updateBtn = document.getElementById('updateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+
+            if (newBtn) {
+                newBtn.addEventListener('click', function() {
+                    clearForm();
+                    enableFormFields(true);
+                    console.log('New sub classification mode');
+                });
+            }
+
+            if (alterBtn) {
+                alterBtn.addEventListener('click', function() {
+                    if (selectedRow) {
+                        enableFormFields(true);
+                        console.log('Alter mode - editing selected record');
+                    } else {
+                        alert('Please select a record to alter');
+                    }
+                });
+            }
+
+            if (removeBtn) {
+                removeBtn.addEventListener('click', function() {
+                    if (selectedRow) {
+                        if (confirm('Are you sure you want to remove this sub classification?')) {
+                            selectedRow.remove();
+                            clearForm();
+                            selectedRow = null;
+                            console.log('Record removed');
+                        }
+                    } else {
+                        alert('Please select a record to remove');
+                    }
+                });
+            }
+
+            if (updateBtn) {
+                updateBtn.addEventListener('click', function() {
+                    if (validateForm()) {
+                        saveFormData();
+                        console.log('Sub classification updated');
+                    }
+                });
+            }
+
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    clearForm();
+                    selectedRow = null;
+                    console.log('Form cleared');
+                });
+            }
+
+            // Table row selection
+            let selectedRow = null;
+            const tableBody = document.getElementById('subClassificationsTableBody');
+
+            if (tableBody) {
+                tableBody.addEventListener('click', function(e) {
+                    const row = e.target.closest('tr');
+                    if (row && !row.querySelector('td[colspan]')) {
+                        // Deselect previous
+                        if (selectedRow) {
+                            selectedRow.classList.remove('selected');
+                        }
+                        // Select new
+                        row.classList.add('selected');
+                        selectedRow = row;
+                        populateFormFromRow(row);
+                    }
+                });
+            }
+
+            function clearForm() {
+                document.getElementById('sub-classification-form').reset();
+            }
+
+            function enableFormFields(enable) {
+                const form = document.getElementById('sub-classification-form');
+                const inputs = form.querySelectorAll('input, select');
+                inputs.forEach(input => {
+                    input.disabled = !enable;
+                });
+            }
+
+            function validateForm() {
+                const loanType = document.getElementById('loanType').value;
+                const subClassId = document.getElementById('subClassId').value;
+                
+                if (!loanType) {
+                    alert('Please select a Loan Type');
+                    return false;
+                }
+                if (!subClassId) {
+                    alert('Please select a Sub Class ID');
+                    return false;
+                }
+                return true;
+            }
+
+            function saveFormData() {
+                // TODO: Implement save to API
+                console.log('Saving form data...');
+            }
+
+            function populateFormFromRow(row) {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 9) {
+                    document.getElementById('subClassId').value = cells[0].textContent || '';
+                    document.getElementById('fromAgingDays').value = cells[1].textContent || '';
+                    document.getElementById('toAgingDays').value = cells[2].textContent || '';
+                    document.getElementById('isSpecificProvision').checked = cells[3].textContent.toLowerCase() === 'yes';
+                    document.getElementById('underNPA').checked = cells[4].textContent.toLowerCase() === 'yes';
+                    document.getElementById('provisionRate').value = cells[5].textContent.replace('%', '') || '';
+                    document.getElementById('probabilityOfDefault').value = cells[6].textContent || '';
+                    document.getElementById('lossGivenDefault').value = cells[7].textContent || '';
+                    document.getElementById('penalty').value = cells[8].textContent.replace('%', '') || '';
+                }
+            }
+
+            function loadTableData() {
+                // TODO: Implement load from API
+                console.log('Loading table data...');
+            }
+
+            // Notify parent that modal is open
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({ type: 'submoduleOpened', modalId: 'detailModal' }, '*');
+            }
+        });
+    </script>
+</body>
+</html>
