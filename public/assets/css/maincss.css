@@ -72,6 +72,7 @@ body {
   --theme-border: #e3e9ed;
   --theme-border-strong: #cbd5e1;
   --theme-primary: #4a7c95;
+  --theme-mandatory: #526ff1;
   --theme-primary-hover: #3d6a7f;
   --theme-text-main: #1e293b;
   --theme-text-secondary: #475569;
@@ -1071,12 +1072,12 @@ body {
   border: none !important;
 }
 
-/* Mandatory field labels - subtle emphasis 
+/* Mandatory field labels - subtle emphasis */
 .form-card .label-blue,
 .form-card label.label-blue {
-  color: var(--theme-primary) !important;
-  font-weight: 700 !important;
-}*/
+  color: var(--theme-mandatory) !important;
+  font-weight: 800 !important;
+}
 
 /* ============================================================================
    FORM ROWS
