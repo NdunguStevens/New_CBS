@@ -99,6 +99,15 @@
     getGroupLoanInstDateChange(requestData) {
       const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupLoanInstDateChange", requestData);
       return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
+    },
+    /**
+     * Get Group Loan Schemes
+     * @param {Object} requestData - { BankID, OurBranchID, LoanSchemeID, OperatorID, Direction }
+     * @returns {Promise} API response with loan scheme data
+     */
+    getGroupLoanSchemes(requestData) {
+      const envelope = CoreApi.makeRequestEnvelope("dbo.p_GetGroupLoanSchemes", requestData);
+      return CoreApi.post(`${BASE_URL}/api/OldAPI`, envelope);
     }
   };
   
