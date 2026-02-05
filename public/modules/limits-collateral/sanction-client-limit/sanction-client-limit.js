@@ -66,46 +66,23 @@
             });
         }
 
-        async function setupDatePickers() {
-            // Load CSS
-            if (!document.querySelector('#flatpickr-css')) {
-                const link = document.createElement('link');
-                link.id = 'flatpickr-css';
-                link.rel = 'stylesheet';
-                link.href = 'https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css';
-                document.head.appendChild(link);
-            }
-
-            // Load JS
-            if (!window.flatpickr) {
-                await new Promise((resolve) => {
-                    const script = document.createElement('script');
-                    script.src = 'https://cdn.jsdelivr.net/npm/flatpickr';
-                    script.onload = resolve;
-                    script.onerror = () => {
-                        console.warn('Failed to load flatpickr');
-                        resolve(); // Proceed anyway
-                    };
-                    document.head.appendChild(script);
-                });
-            }
-
+        function setupDatePickers() {
+            // flatpickr is loaded via CDN in HTML
             if (window.flatpickr) {
                 const inputs = document.querySelectorAll('[data-date-picker]');
                 inputs.forEach(el => {
                     const fp = flatpickr(el, {
-                        dateFormat: 'd/M/Y',
+                        dateFormat: 'd/m/Y',
                         allowInput: true,
                         disableMobile: true
                     });
 
                     // Wire up sibling calendar button if present
                     const wrapper = el.parentElement;
-                    if (wrapper && wrapper.classList.contains('lookup-group')) {
+                    if (wrapper && wrapper.classList.contains('kairo-control')) {
                         const btn = wrapper.querySelector('.btn-calendar');
                         if (btn) {
                             btn.addEventListener('click', () => {
-                                // Toggle or open
                                 fp.open();
                             });
                         }
@@ -241,13 +218,11 @@
                 whereStmt: '',
                 searchFields: [
                     { name: 'limitId', label: 'Limit ID', column: 'LimitID' },
-                    { name: 'clientId', label: 'Client ID', column: 'ClientID' },
-                    { name: 'name', label: 'Name', column: 'Name' }
+                    { name: 'clientId', label: 'Client ID', column: 'ClientID' }
                 ],
                 displayFields: [
                     { key: 'LimitID', label: 'Limit ID' },
                     { key: 'ClientID', label: 'Client ID' },
-                    { key: 'ClientName', label: 'Client Name' },
                     { key: 'EffectiveDate', label: 'Effective Date' }
                 ],
                 onSelect: (record) => {
@@ -368,8 +343,13 @@
                 el.value = '';
             });
 
+            // Clear behind-scene span values
+            document.querySelectorAll('.behind-scene-value, .audit-value').forEach(el => {
+                el.textContent = '-';
+            });
+
             if (els.collateralBody) {
-                els.collateralBody.innerHTML = '<tr><td colspan="7" class="text-center">No records to display.</td></tr>';
+                els.collateralBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No records to display.</td></tr>';
             }
             currentData = null;
         }
@@ -508,26 +488,37 @@
 
             // Client & DP
             if (els.clientId) els.clientId.value = d.ClientID || '';
-            if (els.clientName) els.clientName.value = d.ClientName || '';
-            if (els.drawingPower) els.drawingPower.value = formatM(d.DrawingPower || d.AppliedLimit); // Alias check
+            
+            // Try to get client name from response, otherwise fetch it
+            const clientNameFromData = d.ClientName || d.Name || d.clientname || d.name || '';
+            if (els.clientName) {
+                if (clientNameFromData) {
+                    els.clientName.value = clientNameFromData;
+                } else if (d.ClientID) {
+                    // Fetch client name using search if not in response
+                    fetchClientName(d.ClientID);
+                }
+            }
+            
+            setFieldValue(els.drawingPower, formatM(d.DrawingPower || d.AppliedLimit));
             if (els.dpDefinition) els.dpDefinition.value = d.DPDefinition || d.DPDefinitionID || '';
-            if (els.netCollateral) els.netCollateral.value = formatM(d.NetCollateralValue);
-            if (els.totalApportioned) els.totalApportioned.value = formatM(d.TotalApportionedValue || d.TotalApportioned);
+            setFieldValue(els.netCollateral, formatM(d.NetCollateralValue));
+            setFieldValue(els.totalApportioned, formatM(d.TotalApportionedValue || d.TotalApportioned));
             if (els.effectiveDate) els.effectiveDate.value = formatDateFriendly(d.EffectiveDate);
             if (els.expiryDate) els.expiryDate.value = formatDateFriendly(d.ExpiryDate);
             if (els.limitType) els.limitType.value = d.LimitType || d.LimitTypeID || '';
-            if (els.status) els.status.value = d.Status || d.LimitStatusID || '';
+            setFieldValue(els.status, d.Status || d.LimitStatusID || '-');
             if (els.remarks) els.remarks.value = d.Remarks || '';
 
-            // BTS Audit
-            if (els.createdBy) els.createdBy.value = d.CreatedBy || '';
-            if (els.createdOn) els.createdOn.value = formatDT(d.CreatedOn);
-            if (els.modifiedBy) els.modifiedBy.value = d.ModifiedBy || '';
-            if (els.modifiedOn) els.modifiedOn.value = formatDT(d.ModifiedOn);
-            if (els.supervisedBy) els.supervisedBy.value = d.SupervisedBy || '';
-            if (els.supervisedOn) els.supervisedOn.value = formatDT(d.SupervisedOn);
-            if (els.withdrawnDate) els.withdrawnDate.value = formatD(d.WithdrawnDate);
-            if (els.withdrawnReason) els.withdrawnReason.value = d.WithdrawnReason || '';
+            // BTS Audit (read-only spans)
+            setFieldValue(els.createdBy, d.CreatedBy || '-');
+            setFieldValue(els.createdOn, formatDT(d.CreatedOn));
+            setFieldValue(els.modifiedBy, d.ModifiedBy || '-');
+            setFieldValue(els.modifiedOn, formatDT(d.ModifiedOn));
+            setFieldValue(els.supervisedBy, d.SupervisedBy || '-');
+            setFieldValue(els.supervisedOn, formatDT(d.SupervisedOn));
+            setFieldValue(els.withdrawnDate, formatD(d.WithdrawnDate));
+            setFieldValue(els.withdrawnReason, d.WithdrawnReason || '-');
 
             if (data.Details01 && els.collateralBody) {
                 populateTable(data.Details01);
@@ -537,7 +528,7 @@
         function populateTable(list) {
             els.collateralBody.innerHTML = '';
             if (list.length === 0) {
-                els.collateralBody.innerHTML = '<tr><td colspan="7" class="text-center">No records to display.</td></tr>';
+                els.collateralBody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No records to display.</td></tr>';
                 return;
             }
 
@@ -568,9 +559,9 @@
             if (!dateStr) return '';
             const d = new Date(dateStr);
             if (Number.isNaN(d.getTime())) return '';
-            // dd/MMM/yyyy
+            // dd/mm/yyyy (standard format matching flatpickr)
             const day = String(d.getDate()).padStart(2, '0');
-            const month = d.toLocaleString('default', { month: 'short' });
+            const month = String(d.getMonth() + 1).padStart(2, '0');
             const year = d.getFullYear();
             return `${day}/${month}/${year}`;
         }
@@ -581,46 +572,95 @@
             return isNaN(d.getTime()) ? s : d.toLocaleString();
         }
 
+        function formatD(s) {
+            if (!s) return '-';
+            const d = new Date(s);
+            return isNaN(d.getTime()) ? s : formatDateFriendly(s);
+        }
+
         function formatM(v) {
             if (!v || isNaN(v)) return '0.00';
             return parseFloat(v).toLocaleString('en-US', { minimumFractionDigits: 2 });
         }
 
-        let toastTimer = null;
-        function showMessage(msg, type = 'info') {
-            if (!els.toast) return;
+        // Fetch client name using SearchService
+        async function fetchClientName(clientId) {
+            if (!clientId || !window.SearchService) return;
+            
+            try {
+                const searchRequest = {
+                    TableID: 'Client',
+                    WhereStmt: `ClientID = '${clientId}'`,
+                    PrevOrNext: '1',
+                    RefID: '',
+                    OperatorID: getOperatorId(),
+                    ModuleID: '1000',
+                    OurBranchID: els.branchId?.value || '0325'
+                };
+                
+                const result = await window.SearchService.search(searchRequest);
+                
+                if (result && result.success && result.data) {
+                    let clients = result.data;
+                    if (!Array.isArray(clients)) {
+                        clients = result.data.Details || result.data.SearchResults || [result.data];
+                    }
+                    
+                    if (clients && clients.length > 0) {
+                        const client = clients[0];
+                        const clientName = client.Name || client.ClientName || client.name || client.clientname || client.FullName || '';
+                        if (clientName && els.clientName) {
+                            els.clientName.value = clientName;
+                            console.log('✅ Client name fetched:', clientName);
+                        }
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not fetch client name:', err);
+            }
+        }
 
-            if (toastTimer) {
-                clearTimeout(toastTimer);
-                toastTimer = null;
+        // Helper to set value on input or text on span/div elements
+        function setFieldValue(el, value) {
+            if (!el) return;
+            if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') {
+                el.value = value;
+            } else {
+                el.textContent = value || '-';
+            }
+        }
+
+        let messageTimer = null;
+        function showMessage(msg, type = 'info') {
+            const messagePanel = document.getElementById('messagePanel');
+            const messageText = document.getElementById('messageText');
+
+            if (!messagePanel || !messageText) return;
+
+            if (messageTimer) {
+                clearTimeout(messageTimer);
+                messageTimer = null;
             }
 
-            // Add icon based on type
+            // Update icon based on type
+            const iconEl = messagePanel.querySelector('i');
             let icon = 'bi-info-circle';
             if (type === 'success') icon = 'bi-check-circle';
             if (type === 'error') icon = 'bi-x-circle';
             if (type === 'warning') icon = 'bi-exclamation-triangle';
 
-            els.toast.innerHTML = `<i class="bi ${icon}"></i><span>${msg}</span>`;
-            els.toast.className = `alert-message ${type}`;
+            if (iconEl) {
+                iconEl.className = `bi ${icon}`;
+            }
 
-            // Force reflow for animation
-            els.toast.style.display = 'flex';
-            void els.toast.offsetWidth;
+            messageText.textContent = msg;
+            messagePanel.className = `am-message-panel show ${type}`;
+            messagePanel.setAttribute('role', 'alert');
+            messagePanel.setAttribute('aria-live', 'assertive');
 
-            els.toast.classList.add('show');
-            els.toast.setAttribute('role', 'alert');
-            els.toast.setAttribute('aria-live', 'assertive');
-
-            const dismiss = () => {
-                els.toast.classList.remove('show');
-                setTimeout(() => {
-                    els.toast.style.display = 'none';
-                }, 300); // Wait for transition
-            };
-
-            els.toast.onclick = dismiss;
-            toastTimer = setTimeout(dismiss, 4000);
+            messageTimer = setTimeout(() => {
+                messagePanel.classList.remove('show');
+            }, 4000);
         }
 
         function handleCancel() {
@@ -1106,9 +1146,9 @@
                 btnPrevious: document.getElementById('btnPrevious'),
                 btnNext: document.getElementById('btnNext'),
                 btnRefresh: document.getElementById('btnRefresh'),
-
-                // UI Helpers
-                toast: document.getElementById('formToast')
+                btnClose: document.getElementById('btnClose'),
+                btnMinimize: document.getElementById('btnMinimize'),
+                btnMaximize: document.getElementById('btnMaximize')
             };
 
             console.log('🔍 Element check:', {
@@ -1298,27 +1338,69 @@
         function wireCollapseButtons() {
             console.log('🔗 Wiring section collapse buttons...');
 
-            // Header click handles most cases
-            document.querySelectorAll('.section-header').forEach(header => {
+            // Section header toggle (matches Account Maintenance pattern)
+            document.querySelectorAll('[data-section-toggle]').forEach(header => {
                 header.addEventListener('click', function (e) {
+                    // Don't toggle if clicking on an input/button inside the header
+                    if (e.target.closest('input, button, select')) return;
+
                     const section = this.closest('.form-section');
                     if (section) {
                         section.classList.toggle('collapsed');
-                        console.log('Section toggle:', section.querySelector('.section-header__title span')?.innerText);
+                        const toggleBtn = section.querySelector('.section-toggle-btn');
+                        const icon = toggleBtn?.querySelector('i');
+                        const isCollapsed = section.classList.contains('collapsed');
+                        
+                        if (toggleBtn) {
+                            toggleBtn.setAttribute('aria-expanded', !isCollapsed);
+                        }
+                        if (icon) {
+                            icon.className = isCollapsed ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+                        }
                     }
                 });
             });
 
-            // Ensure the toggle button itself also works if clicked specifically
+            // Toggle button click (stop propagation to avoid double toggle)
             document.querySelectorAll('.section-toggle-btn').forEach(btn => {
                 btn.addEventListener('click', function (e) {
-                    e.stopPropagation(); // Avoid double toggle from header listener
+                    e.stopPropagation();
                     const section = this.closest('.form-section');
                     if (section) {
                         section.classList.toggle('collapsed');
+                        const isCollapsed = section.classList.contains('collapsed');
+                        const icon = this.querySelector('i');
+                        
+                        this.setAttribute('aria-expanded', !isCollapsed);
+                        if (icon) {
+                            icon.className = isCollapsed ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+                        }
                     }
                 });
             });
+        }
+
+        function wireWindowControls() {
+            // Window control buttons (Account Maintenance pattern)
+            if (els.btnClose) {
+                els.btnClose.addEventListener('click', () => {
+                    if (window.parent !== window) {
+                        window.parent.postMessage({ type: 'kairo-close-module', module: 'SanctionClientLimit' }, '*');
+                    } else {
+                        window.close();
+                    }
+                });
+            }
+            if (els.btnMinimize) {
+                els.btnMinimize.addEventListener('click', () => {
+                    window.parent.postMessage({ type: 'kairo-minimize-module', module: 'SanctionClientLimit' }, '*');
+                });
+            }
+            if (els.btnMaximize) {
+                els.btnMaximize.addEventListener('click', () => {
+                    window.parent.postMessage({ type: 'kairo-maximize-module', module: 'SanctionClientLimit' }, '*');
+                });
+            }
         }
 
         // Initialize shared search modal + wire lookup buttons
@@ -1327,6 +1409,7 @@
                 await initializeSearchModal();
                 wireLookupButtons();
                 setupDatePickers();
+                wireWindowControls();
             } catch (e) {
                 console.warn('[SanctionClientLimit] Failed to init search modal:', e);
             }
