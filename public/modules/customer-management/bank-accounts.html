@@ -63,6 +63,19 @@
             background-color: #e2e8f0 !important;
             font-weight: 600;
         }
+
+        /* BTS Toggle Button Styling Override */
+        .de-bts-toggle {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.2) !important;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+        }
+
+        .de-bts-toggle:hover {
+            background: rgba(255, 255, 255, 0.3) !important;
+        }
     </style>
 </head>
 
@@ -238,17 +251,52 @@
     <script src="./bank-accounts.js"></script>
 
     <script>
-        // Manually trigger BTS toggle initialization
         document.addEventListener('DOMContentLoaded', () => {
+            // Note: Bank accounts form didn't have BTS section visible in original, 
+            // but if it's added, this will handle it.
+            // Also need to add the BTS section markup if missing or verify it exists.
+
             const toggleBtn = document.querySelector('.de-bts-toggle');
-            const btsCard = document.querySelector('.de-card--bts');
-            if (toggleBtn && btsCard) {
-                toggleBtn.addEventListener('click', () => {
-                    btsCard.classList.toggle('collapsed');
-                });
+            const btsSection = document.getElementById('btsSection'); // We need to check if this ID exists
+
+            if (toggleBtn) {
+                // If ID doesn't exist, try class
+                const targetSection = btsSection || document.querySelector('.de-card--bts');
+
+                if (targetSection) {
+                    const updateIcon = () => {
+                        const icon = toggleBtn.querySelector('i');
+                        if (icon) {
+                            icon.style.transform = targetSection.classList.contains('collapsed') ? 'rotate(180deg)' : 'rotate(0deg)';
+                        }
+                    };
+
+                    toggleBtn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        targetSection.classList.toggle('collapsed');
+                        updateIcon();
+                    });
+
+                    updateIcon();
+                }
             }
         });
     </script>
+    <style>
+        /* Ensure collapsed state works regardless of external CSS being loaded */
+        .de-card--bts.collapsed .de-card__body--bts {
+            display: none !important;
+        }
+
+        .de-card--bts.collapsed .de-bts-toggle i {
+            transform: rotate(180deg);
+        }
+
+        .de-bts-toggle i {
+            transition: transform 0.3s ease;
+        }
+    </style>
 </body>
 
 </html>

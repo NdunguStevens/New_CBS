@@ -932,10 +932,12 @@ function loadRecordData(record) {
   
   if (!record) return;
   
-  // Use raw data if available for more complete field mapping
+  // Use raw data from Details02 for main form fields
   const rawData = record._rawData || record;
+  // Use Details01 for "Behind The Scene" section fields
+  const details01 = record._details01 || {};
   
-  // Collateral Details section
+  // Collateral Details section (from Details02)
   document.getElementById('branchId').value = record.branchId || rawData.OurBranchID || '';
   document.getElementById('collateralId').value = record.collateralId || rawData.CollateralID || '';
   document.getElementById('description').value = record.description || rawData.Description || '';
@@ -943,21 +945,21 @@ function loadRecordData(record) {
   document.getElementById('ownerId').value = record.ownerId || rawData.OwnerClientID || '';
   document.getElementById('lodgedDate').value = formatDateForInput(record.lodgedDate || rawData.LodgedDate);
   document.getElementById('buyingDate').value = formatDateForInput(rawData.BuyingDate);
-  document.getElementById('insured').checked = rawData.Insured === 'Y' || rawData.Insured === true || rawData.Insured === 1;
+  document.getElementById('insured').checked = rawData.IsInsured === true || rawData.IsInsured === 'Y' || rawData.IsInsured === 1;
   document.getElementById('collateralAge').value = rawData.CollateralAge || '';
-  document.getElementById('natureOfCharge').value = record.chargeNature || rawData.NatureOfCharge || rawData.ChargeNature || '';
+  document.getElementById('natureOfCharge').value = rawData.NatureOfChargeID || record.chargeNature || rawData.NatureOfCharge || rawData.ChargeNature || '';
   document.getElementById('remarks').value = rawData.Remarks || '';
   
-  // Behind The Scene section
-  document.getElementById('collateralValue').value = rawData.CollateralValue || rawData.MarketValue || '';
-  document.getElementById('currencyId').value = rawData.CurrencyID || '';
-  document.getElementById('usedCollateralValue').value = rawData.UsedCollateralValue || '';
-  document.getElementById('valueType').value = rawData.ValueType || '';
-  document.getElementById('withdrawnDate').value = formatDateForInput(rawData.WithdrawnDate);
-  document.getElementById('status').value = rawData.Status || '';
-  document.getElementById('withdrawnReason').value = rawData.WithdrawnReason || '';
+  // Behind The Scene section (from Details01)
+  document.getElementById('collateralValue').value = details01.CollateralValue ?? rawData.CollateralValue ?? rawData.MarketValue ?? '';
+  document.getElementById('currencyId').value = details01.CurrencyID ?? rawData.CurrencyID ?? '';
+  document.getElementById('usedCollateralValue').value = details01.CollateralValueUsed ?? rawData.UsedCollateralValue ?? '';
+  document.getElementById('valueType').value = details01.CollateralValueTypeID ?? rawData.ValueType ?? '';
+  document.getElementById('withdrawnDate').value = formatDateForInput(details01.WithdrawnDate ?? rawData.WithdrawnDate);
+  document.getElementById('status').value = details01.CollateralStatus ?? rawData.Status ?? '';
+  document.getElementById('withdrawnReason').value = details01.WithdrawnReason ?? rawData.WithdrawnReason ?? '';
   
-  // Audit fields
+  // Audit fields (from Details02)
   document.getElementById('createdBy').value = rawData.CreatedBy || rawData.AddedOperatorID || '';
   document.getElementById('modifiedBy').value = rawData.ModifiedBy || rawData.UpdatedOperatorID || '';
   document.getElementById('supervisedBy').value = rawData.SupervisedBy || rawData.ApprovalOperatorID || '';

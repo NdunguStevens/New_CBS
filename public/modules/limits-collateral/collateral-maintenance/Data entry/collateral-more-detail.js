@@ -11,7 +11,171 @@ document.addEventListener('DOMContentLoaded', function() {
   setupDetailEventListeners();
   setupStandardShell();
   disableDetailEdit();
+  
+  // Load data from parent window's current record
+  loadDataFromParent();
 });
+
+// ========== LOAD DATA FROM PARENT ==========
+async function loadDataFromParent() {
+  try {
+    // Get the current record from parent window
+    if (window.parent && window.parent.currentRecord) {
+      const parentRecord = window.parent.currentRecord;
+      console.log('Parent record found:', parentRecord);
+      
+      // If parent has the data, use it
+      if (parentRecord._details01 || parentRecord._rawData) {
+        bindBehindTheSceneData(parentRecord._details01 || {}, parentRecord._rawData || {});
+      } else {
+        // Fetch fresh data using branch and collateral IDs
+        const branchId = parentRecord.branchId || (window.parent.document.getElementById('branchId')?.value);
+        const collateralId = parentRecord.collateralId || (window.parent.document.getElementById('collateralId')?.value);
+        
+        if (branchId && collateralId) {
+          await fetchAndBindCollateralData(branchId, collateralId);
+        }
+      }
+    } else {
+      // Try to get IDs from parent form directly
+      const branchId = window.parent?.document.getElementById('branchId')?.value;
+      const collateralId = window.parent?.document.getElementById('collateralId')?.value;
+      
+      if (branchId && collateralId) {
+        await fetchAndBindCollateralData(branchId, collateralId);
+      }
+    }
+  } catch (error) {
+    console.error('Error loading data from parent:', error);
+  }
+}
+
+async function fetchAndBindCollateralData(branchId, collateralId) {
+  const apiUrl = (window.Environment?.baseUrlCommon || 'http://172.16.2.31:3306') + '/api/OldAPI';
+  const operatorId = sessionStorage.getItem('operatorId') || sessionStorage.getItem('username') || 'ADMIN';
+  
+  const requestBody = {
+    RequestID: "dbo.p_GetCollaterals",
+    FormId: "dbo.p_GetCollaterals",
+    RequestData: {
+      OurBranchID: branchId,
+      CollateralID: collateralId,
+      OperatorID: operatorId,
+      Direction: "0"
+    },
+    RequestTime: new Date().toISOString().split('.')[0],
+    AppName: "PROJECT_KAIRO",
+    Checksum: ""
+  };
+  
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'accept': '*/*'
+      },
+      body: JSON.stringify(requestBody)
+    });
+    
+    if (!response.ok) {
+      throw new Error('API request failed');
+    }
+    
+    const data = await response.json();
+    console.log('More Details - p_GetCollaterals Response:', data);
+    
+    const details01 = data.Details01 && data.Details01[0] ? data.Details01[0] : {};
+    const details02 = data.Details02 && data.Details02[0] ? data.Details02[0] : {};
+    
+    bindBehindTheSceneData(details01, details02);
+  } catch (error) {
+    console.error('Error fetching collateral data:', error);
+    showDetailStatusMessage('Error loading collateral data', 'error');
+  }
+}
+
+function bindBehindTheSceneData(details01, details02) {
+  console.log('Binding Behind The Scene data:', { details01, details02 });
+  
+  // Behind The Scene fields (primarily from Details01)
+  const collateralValueEl = document.getElementById('collateralValueDetail');
+  const currencyIdEl = document.getElementById('currencyIdDetail');
+  const usedCollateralValueEl = document.getElementById('usedCollateralValueDetail');
+  const withdrawnDateEl = document.getElementById('withdrawnDateDetail');
+  const collateralStatusEl = document.getElementById('collateralStatus');
+  const recordStatusEl = document.getElementById('recordStatus');
+  
+  if (collateralValueEl) {
+    collateralValueEl.value = details01.CollateralValue ?? details02.CollateralValue ?? '';
+  }
+  if (currencyIdEl) {
+    currencyIdEl.value = details01.CurrencyID ?? details02.CurrencyID ?? '';
+  }
+  if (usedCollateralValueEl) {
+    usedCollateralValueEl.value = details01.CollateralValueUsed ?? details02.UsedCollateralValue ?? '';
+  }
+  if (withdrawnDateEl) {
+    withdrawnDateEl.value = formatDateForInput(details01.WithdrawnDate ?? details02.WithdrawnDate);
+  }
+  if (collateralStatusEl) {
+    collateralStatusEl.value = details01.CollateralStatus ?? details02.Status ?? 'Active';
+  }
+  if (recordStatusEl) {
+    recordStatusEl.value = details01.CollateralStatus ?? details02.Status ?? 'Active';
+  }
+  
+  // Audit fields (from Details02)
+  const createdByEl = document.getElementById('createdByDetail');
+  const createdOnEl = document.getElementById('createdOnDetail');
+  const supervisedByEl = document.getElementById('supervisedByDetail');
+  const supervisedOnEl = document.getElementById('supervisedOnDetail');
+  
+  if (createdByEl) {
+    createdByEl.value = details02.CreatedBy ?? '';
+  }
+  if (createdOnEl) {
+    createdOnEl.value = formatDateForDisplay(details02.CreatedOn);
+  }
+  if (supervisedByEl) {
+    supervisedByEl.value = details02.SupervisedBy ?? '';
+  }
+  if (supervisedOnEl) {
+    supervisedOnEl.value = formatDateForDisplay(details02.SupervisedOn);
+  }
+  
+  console.log('Behind The Scene data bound successfully');
+}
+
+// Helper function to format date for input[type="date"]
+function formatDateForInput(dateValue) {
+  if (!dateValue) return '';
+  try {
+    const date = new Date(dateValue);
+    if (isNaN(date.getTime())) return '';
+    return date.toISOString().split('T')[0];
+  } catch (e) {
+    return '';
+  }
+}
+
+// Helper function to format date for display
+function formatDateForDisplay(dateValue) {
+  if (!dateValue) return '';
+  try {
+    const date = new Date(dateValue);
+    if (isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-GB', { 
+      day: '2-digit', 
+      month: '2-digit', 
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  } catch (e) {
+    return '';
+  }
+}
 
 function setupStandardShell() {
   // Sidebar collapse

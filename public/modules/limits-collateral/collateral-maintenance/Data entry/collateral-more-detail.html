@@ -6,7 +6,7 @@
   <title>More Details · Kairo Banking</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="../../../assets/css/styles.css">
+  <link rel="stylesheet" href="../../../../assets/css/styles.css">
 </head>
 <body>
   <div class="window">
@@ -54,17 +54,22 @@
                     <label class="label-blue" for="documentDate">Document Date</label>
                     <input type="date" id="documentDate" name="documentDate" class="bs-input-date">
                   </div>
+                  <div class="col"></div>
+                </div>
+
+                <div class="form-row">
+                  <label class="label-blue" for="address">Address</label>
+                  <textarea id="address" name="address" rows="2" class="bs-textarea"></textarea>
+                </div>
+
+                <div class="form-row two-col">
                   <div class="col">
                     <label class="label-blue" for="city">City</label>
                     <select id="city" name="city" class="bs-select">
                       <option value="">--Select--</option>
                     </select>
                   </div>
-                </div>
-
-                <div class="form-row">
-                  <label class="label-blue" for="address">Address</label>
-                  <textarea id="address" name="address" rows="2" class="bs-textarea"></textarea>
+                  <div class="col"></div>
                 </div>
 
                 <div class="form-row two-col">
@@ -83,34 +88,36 @@
                     <label class="label-blue" for="constructionYear">Construction Year</label>
                     <input type="number" id="constructionYear" name="constructionYear" min="1900" max="2100" class="bs-input-number">
                   </div>
+                  <div class="col"></div>
+                </div>
+
+                <div class="form-row two-col">
                   <div class="col">
                     <label class="label-blue" for="builderName">Builder Name</label>
                     <input type="text" id="builderName" name="builderName" class="bs-input-text">
                   </div>
-                </div>
-
-                <div class="form-row two-col">
                   <div class="col">
                     <label class="label-blue" for="typeOfBuilding">Type Of Building</label>
                     <select id="typeOfBuilding" name="typeOfBuilding" class="bs-select">
                       <option value="">--Select--</option>
                     </select>
                   </div>
-                  <div class="col">
-                    <label class="label-blue" for="certificateOfTitleNumber">Certificate Of Title Number</label>
-                    <input type="text" id="certificateOfTitleNumber" name="certificateOfTitleNumber" class="bs-input-text">
-                  </div>
                 </div>
 
                 <div class="form-row two-col">
                   <div class="col">
+                    <label class="label-blue" for="certificateOfTitleNumber">Certificate Of Title Number</label>
+                    <input type="text" id="certificateOfTitleNumber" name="certificateOfTitleNumber" class="bs-input-text">
+                  </div>
+                  <div class="col">
                     <label class="label-blue" for="placeIdentificationNumber">Place Identification Number</label>
                     <input type="text" id="placeIdentificationNumber" name="placeIdentificationNumber" class="bs-input-text">
                   </div>
-                  <div class="col">
-                    <label class="label-blue" for="location">Location</label>
-                    <input type="text" id="location" name="location" class="bs-input-text">
-                  </div>
+                </div>
+
+                <div class="form-row">
+                  <label class="label-blue" for="location">Location</label>
+                  <input type="text" id="location" name="location" class="bs-input-text">
                 </div>
 
                 <div class="form-row two-col">
@@ -159,28 +166,29 @@
 
                 <div class="form-row two-col">
                   <div class="col">
-                    <label class="label-blue" for="latitude">Latitude</label>
-                    <input type="text" id="latitude" name="latitude" class="bs-input-text" placeholder="-1.304804">
-                  </div>
-                  <div class="col">
-                    <label class="label-blue" for="longitude">Longitude</label>
-                    <input type="text" id="longitude" name="longitude" class="bs-input-text" placeholder="36.847397">
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <button type="button" class="btn-action btn-view" onclick="viewMap()" aria-label="View Map"><i class="bi bi-map"></i>View Map</button>
-                </div>
-
-                <div class="form-row two-col">
-                  <div class="col">
                     <label class="label-blue" for="forcedSaleValue">Forced Sale Value</label>
                     <input type="number" id="forcedSaleValue" name="forcedSaleValue" step="0.01" class="bs-input-number">
                   </div>
                   <div class="col">
-                    <label class="label-blue" for="remarksDetail">Remarks</label>
-                    <textarea id="remarksDetail" name="remarksDetail" rows="2" class="bs-textarea"></textarea>
+                    <div class="form-row two-col">
+                      <div class="col">
+                        <label class="label-blue" for="latitude">Latitude</label>
+                        <input type="text" id="latitude" name="latitude" class="bs-input-text" placeholder="-1.304804">
+                      </div>
+                      <div class="col">
+                        <label class="label-blue" for="longitude">Longitude</label>
+                        <input type="text" id="longitude" name="longitude" class="bs-input-text" placeholder="36.847397">
+                      </div>
+                    </div>
+                    <div class="form-row">
+                      <button type="button" class="btn-action btn-view" onclick="viewMap()" aria-label="View Map"><i class="bi bi-map"></i>View Map</button>
+                    </div>
                   </div>
+                </div>
+
+                <div class="form-row">
+                  <label class="label-blue" for="remarksDetail">Remarks</label>
+                  <textarea id="remarksDetail" name="remarksDetail" rows="2" class="bs-textarea"></textarea>
                 </div>
               </div>
             </div>
@@ -220,16 +228,17 @@
                     <label for="collateralStatus">Collateral Status</label>
                     <input type="text" id="collateralStatus" name="collateralStatus" class="bs-input-text" readonly>
                   </div>
-                  <div class="col">
-                    <label for="recordStatus">Record Status</label>
-                    <input type="text" id="recordStatus" name="recordStatus" class="bs-input-text" readonly>
-                  </div>
+                  <div class="col"></div>
                 </div>
 
                 <div class="audit-section audit-section--summary">
                   <div class="audit-cell">
                     <span class="audit-label">Created By</span>
                     <span class="audit-value"><input type="text" id="createdByDetail" name="createdByDetail" class="bs-input-text" readonly></span>
+                  </div>
+                  <div class="audit-cell">
+                    <span class="audit-label">Record Status</span>
+                    <span class="audit-value"><input type="text" id="recordStatus" name="recordStatus" class="bs-input-text" readonly></span>
                   </div>
                   <div class="audit-cell">
                     <span class="audit-label">Supervised By</span>
@@ -284,9 +293,9 @@
   </script>
   
   <!-- Services -->
-  <script src="../../../assets/js/services/shared/coreApi.js"></script>
-  <script src="../../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../../assets/js/services/shared/lookupService.js"></script>
+  <script src="../../../../assets/js/services/shared/coreApi.js"></script>
+  <script src="../../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../../../assets/js/services/shared/lookupService.js"></script>
   
   <!-- Scripts -->
   <script src="collateral-more-detail.js"></script>
