@@ -2283,16 +2283,22 @@
       });
 
       // Application ID lookup button
-      const appSearchButton = this.form.querySelector("[data-application-search]");
-      console.log('[ClientMaintenance] Application search button:', appSearchButton);
-      appSearchButton?.addEventListener("click", (event) => {
-        event.preventDefault();
-        if (this.applicationLookupModal?.isReady?.()) {
-          this.applicationLookupModal.open("");
-        } else {
-          this.showToast("Application lookup is not available.", "warning");
-        }
-      });
+      const appSearchButton = document.querySelector('[data-application-search], [data-open-search="application"], [onclick*="applicationLookup"], .lookup-group .btn-lookup[onclick*="applicationLookup"]');
+      console.log('[ClientMaintenance] Application search button found:', !!appSearchButton);
+      if (appSearchButton) {
+        appSearchButton.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          console.log('[ClientMaintenance] Application lookup button clicked');
+          if (this.applicationLookupModal?.isReady?.()) {
+            console.log('[ClientMaintenance] Opening application lookup modal');
+            this.applicationLookupModal.open("");
+          } else {
+            console.warn('[ClientMaintenance] Application lookup modal not ready or not found');
+            this.showToast("Application lookup is not available at the moment.", "warning");
+          }
+        });
+      }
 
       // GL Account lookup button (for Corporate stepper)
       const glSearchButton = this.form.querySelector("[data-gl-search]");
@@ -7373,3 +7379,340 @@
   }
 
 })(window);
+
+// ===================================
+// MODERN UI SUBMODULE COMPATIBILITY
+// ===================================
+(function () {
+  console.log('[ClientMaintenance] Initializing Modern Submodule Logic...');
+
+  const CHILD_FORMS = {
+    'address': 'DataEntry/client-address.html',
+    'introducer': 'DataEntry/introducer.html',
+    'bank-accounts': 'bank-accounts.html',
+    'relation': 'relation.html',
+    'client-profile': 'client-profile-change.html',
+    'demise': 'demise-details.html',
+    'udf1': 'udf1.html',
+    'udf2': 'udf2.html',
+    'udf3': 'udf3.html',
+    'identity': 'client-identity-types.html',
+    'signature-photo': 'signature-photo.html',
+    'client-portfolio': 'client-portfolio.html',
+    'recent-activities': 'recent-activities.html'
+  };
+
+  function getOverlayEls() {
+    return {
+      overlay: document.querySelector('[data-child-inline]'),
+      iframe: document.querySelector('[data-child-iframe]'),
+      mainForm: document.getElementById('client-form'),
+      mainContainer: document.querySelector('.main-container')
+    };
+  }
+
+  function setOverlayOpen(isOpen) {
+    const { overlay, mainForm, mainContainer } = getOverlayEls();
+    if (!overlay || !mainContainer) return;
+
+    if (isOpen) {
+      mainContainer.classList.add('child-opening');
+      overlay.hidden = false;
+      overlay.removeAttribute('hidden');
+
+      setTimeout(() => {
+        mainContainer.classList.add('child-open');
+        overlay.classList.add('is-visible');
+        overlay.classList.remove('is-closing');
+
+        setTimeout(() => {
+          mainContainer.classList.remove('child-opening');
+          if (mainForm) mainForm.hidden = true;
+        }, 350);
+      }, 50);
+    } else {
+      mainContainer.classList.add('child-closing');
+      mainContainer.classList.remove('child-expanded');
+      overlay.classList.add('is-closing');
+      overlay.classList.remove('is-visible');
+
+      if (mainForm) mainForm.hidden = false;
+
+      setTimeout(() => {
+        overlay.hidden = true;
+        overlay.setAttribute('hidden', '');
+        mainContainer.classList.remove('child-open', 'child-closing');
+      }, 350);
+    }
+  }
+
+  function openChildForm(childKey) {
+    let path = CHILD_FORMS[childKey];
+    if (!path) {
+      path = childKey + '.html';
+      console.warn('[ClientMaintenance] Key not found, trying fallback:', path);
+    }
+
+    const { iframe } = getOverlayEls();
+    if (!iframe) return;
+
+    iframe.src = path + '?v=' + Date.now();
+    setOverlayOpen(true);
+  }
+
+  function closeChildForm() {
+    const { iframe } = getOverlayEls();
+    if (iframe) iframe.src = 'about:blank';
+    setOverlayOpen(false);
+  }
+
+  function toggleChildExpand() {
+    const mainContainer = document.querySelector('.main-container');
+    if (mainContainer) {
+      mainContainer.classList.toggle('child-expanded');
+    }
+  }
+
+  function setSectionOpen(sectionEl, isOpen) {
+    if (!sectionEl) return;
+
+    sectionEl.classList.toggle('is-open', Boolean(isOpen));
+    sectionEl.classList.toggle('expanded', Boolean(isOpen));
+
+    const toggle = sectionEl.querySelector('.nav-arrow, .nav-arrow--card');
+    const items = sectionEl.querySelector('.nav-items, .nav-items--card');
+    const icon = toggle?.querySelector('i');
+
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    if (items) {
+      items.removeAttribute('hidden');
+      if (isOpen) {
+        items.classList.add('is-visible');
+        items.style.pointerEvents = 'auto';
+      } else {
+        items.classList.remove('is-visible');
+        items.style.pointerEvents = 'none';
+        setTimeout(() => {
+          if (!sectionEl.classList.contains('is-open')) {
+            items.setAttribute('hidden', '');
+          }
+        }, 400);
+      }
+    }
+
+    if (icon) {
+      icon.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+  }
+
+  function wireNavSections() {
+    const sections = Array.from(document.querySelectorAll('[data-nav-section]'));
+    if (!sections.length) return;
+
+    sections.forEach(section => {
+      const header = section.querySelector('.nav-header, .nav-header--card');
+      if (!header) return;
+
+      header.addEventListener('click', function (e) {
+        if (e.target.closest('.nav-badge') && !e.target.closest('.nav-arrow')) return;
+
+        const sidebar = document.getElementById('main-sidebar');
+        const mainContainer = document.querySelector('.main-container');
+        const toggle = document.getElementById('sidebarToggle');
+        const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
+
+        if (isCollapsed) {
+          sidebar.classList.remove('collapsed');
+          if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
+
+          sections.forEach(s => setSectionOpen(s, false));
+          setSectionOpen(section, true);
+          return;
+        }
+
+        const willOpen = !section.classList.contains('is-open');
+        sections.forEach(s => {
+          if (s !== section) setSectionOpen(s, false);
+        });
+        setSectionOpen(section, willOpen);
+      });
+    });
+
+    sections.forEach(section => {
+      setSectionOpen(section, section.classList.contains('is-open'));
+    });
+  }
+
+  function wireSidebarToggle() {
+    const sidebar = document.getElementById('main-sidebar');
+    const toggle = document.getElementById('sidebarToggle');
+    const mainContainer = document.querySelector('.main-container');
+    if (!sidebar || !toggle) return;
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
+      e.preventDefault();
+      const isCollapsed = sidebar.classList.contains('collapsed');
+
+      if (isCollapsed) {
+        sidebar.classList.remove('collapsed');
+        if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+        toggle.setAttribute('aria-expanded', 'true');
+
+        document.querySelectorAll('.nav-section--card').forEach(section => {
+          const items = section.querySelector('.nav-items--card');
+          if (items && section.classList.contains('is-open')) {
+            items.removeAttribute('hidden');
+            items.classList.add('is-visible');
+          }
+        });
+      } else {
+        sidebar.classList.add('collapsed');
+        if (mainContainer) mainContainer.classList.add('sidebar-collapsed');
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  function wireSidebar() {
+    const items = document.querySelectorAll('.sidebar-item[data-child-form], .sidebar-item--enhanced[data-child-form]');
+    items.forEach(item => {
+      item.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        const sidebar = document.getElementById('main-sidebar');
+        const mainContainer = document.querySelector('.main-container');
+        const toggle = document.getElementById('sidebarToggle');
+        const isCollapsed = sidebar && sidebar.classList.contains('collapsed');
+
+        if (isCollapsed) {
+          sidebar.classList.remove('collapsed');
+          if (mainContainer) mainContainer.classList.remove('sidebar-collapsed');
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
+
+          const parentSection = this.closest('.nav-section--card');
+          if (parentSection) {
+            document.querySelectorAll('.nav-section--card').forEach(s => setSectionOpen(s, false));
+            setSectionOpen(parentSection, true);
+          }
+        }
+
+        items.forEach(i => i.classList.remove('active'));
+        this.classList.add('active');
+
+        const childKey = this.getAttribute('data-child-form');
+        if (childKey) openChildForm(childKey);
+      });
+    });
+  }
+
+  function wireOverlayControls() {
+    const closeBtn = document.getElementById('closeChildBtn');
+    const maximizeBtn = document.getElementById('maximizeChildBtn');
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeChildForm();
+      });
+    }
+
+    if (maximizeBtn) {
+      maximizeBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleChildExpand();
+        const icon = maximizeBtn.querySelector('i');
+        if (icon) {
+          const isExpanded = document.querySelector('.main-container').classList.contains('child-expanded');
+          icon.className = isExpanded ? 'bi bi-fullscreen-exit' : 'bi bi-arrows-fullscreen';
+        }
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const overlay = document.querySelector('[data-child-inline]');
+        if (overlay && !overlay.hidden) {
+          closeChildForm();
+        }
+      }
+    });
+  }
+
+  function wireCollapsibleSections() {
+    document.querySelectorAll('.form-section[data-section]').forEach(section => {
+      const header = section.querySelector('[data-section-toggle]');
+      const content = section.querySelector('[data-section-content]');
+      const toggleBtn = section.querySelector('.section-toggle-btn');
+
+      if (!header || !content) return;
+
+      header.addEventListener('click', function (e) {
+        // Don't toggle if clicking on a button (except the toggle button itself)
+        if (e.target.closest('button') && !e.target.closest('.section-toggle-btn')) return;
+
+        const isCollapsed = section.classList.contains('collapsed');
+
+        if (isCollapsed) {
+          // Expand
+          section.classList.remove('collapsed');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          // Collapse
+          section.classList.add('collapsed');
+          if (toggleBtn) toggleBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  }
+
+  function wireSubmoduleSearch() {
+    const input = document.getElementById('submoduleSearch');
+    const clearBtn = document.getElementById('submoduleSearchClear');
+    if (!input) return;
+
+    input.addEventListener('input', function () {
+      const query = this.value.toLowerCase().trim();
+      if (clearBtn) clearBtn.hidden = !query;
+
+      document.querySelectorAll('.sidebar-item').forEach(item => {
+        const text = item.textContent.toLowerCase();
+        const matches = text.includes(query);
+        item.classList.toggle('hidden', !matches);
+      });
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+      });
+    }
+  }
+
+  // Initialization
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      wireSidebar();
+      wireNavSections();
+      wireSidebarToggle();
+      wireOverlayControls();
+      wireCollapsibleSections();
+      wireSubmoduleSearch();
+    });
+  } else {
+    wireSidebar();
+    wireNavSections();
+    wireSidebarToggle();
+    wireOverlayControls();
+    wireCollapsibleSections();
+    wireSubmoduleSearch();
+  }
+})();

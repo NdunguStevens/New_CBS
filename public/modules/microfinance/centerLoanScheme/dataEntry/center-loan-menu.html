@@ -1,316 +1,456 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Center Loan Menu · MicroFinance</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
-  <link rel="stylesheet" href="../../../../assets/css/styles.css" />
-  <link rel="stylesheet" href="../center-loan-scheme-overdraft.css?v=20260116" />
-  <style>
-    /* Keep the modal spacing compact; actual control/button styling comes from center-loan-scheme-overdraft.css */
-    .clm-main .cbs-field {
-      margin-bottom: 0.25rem;
-    }
-    
-    .clm-main .row {
-      margin-left: -0.375rem;
-      margin-right: -0.375rem;
-    }
-    
-    .clm-main .row > * {
-      padding-left: 0.375rem;
-      padding-right: 0.375rem;
-    }
-    
-    .clm-section-body {
-      padding: 0.625rem;
-    }
-    
-    .clm-main .row.g-3 {
-      --bs-gutter-y: 0.375rem;
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Center Loan Menu</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="../../../../assets/css/styles.css?v=20260201" />
 </head>
-
-<body class="center-loan-menu">
-  <div id="centerLoanMenuModal" class="dataentry-shell" aria-label="Center Loan Menu">
-    <div class="dataentry-container">
-      <div class="dataentry-topbar">
-        <div class="dataentry-topbar__title">
-          <i class="bi bi-menu-button-wide"></i>
-          Center Loan Menu
-        </div>
-        <button type="button" class="dataentry-topbar__close" data-dataentry-close aria-label="Close">
-          <i class="bi bi-x-lg" aria-hidden="true"></i>
+<body>
+  <div class="window">
+    <div class="am-header" role="banner" aria-label="Window title bar">
+      <div class="am-header__left">
+        <i class="bi bi-menu-button-wide am-header__icon" aria-hidden="true"></i>
+        <span class="am-header__title">Center Loan Menu</span>
+      </div>
+      <div class="am-header__right" role="toolbar" aria-label="Window controls">
+        <button class="am-btn" type="button" data-action="refresh" title="Refresh" aria-label="Refresh data" id="btnRefresh">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button class="am-btn am-btn--close" type="button" data-action="close" title="Close" aria-label="Close window" id="btnClose">
+          <i class="bi bi-x-lg"></i>
         </button>
       </div>
+    </div>
 
-      <div class="cm-lookup__body">
-        <div class="clm-layout">
-          <div class="clm-main">
-            <section class="card-surface clm-block" aria-label="Center loan menu header">
-              <div class="clm-section-body">
-                <div class="row g-3">
-                  <div class="col-12">
-                    <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="LoanCycleNo"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>Loan Cycle No.</span></label>
-                      <div class="input-group">
-                        <input class="form-control" id="LoanCycleNo" name="LoanCycleNo" />
-                        <button type="button" class="btn btn-outline-primary" data-mcs-lookup="loan-cycle" aria-label="Lookup loan cycle">
-                          <i class="bi bi-search"></i>
-                        </button>
-                      </div>
+    <main class="main-container" aria-label="Center Loan Menu form">
+      <div class="form-content" role="region" aria-label="Center Loan Menu form">
+        <div class="form-card" data-main-form>
+          <!-- Loan Cycle Details Section -->
+          <div class="form-section" data-section="loan-cycle-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-arrow-repeat"></i>Loan Cycle Details</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Loan Cycle Details" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <form autocomplete="off">
+                <!-- Row 1: Loan Cycle No -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="LoanCycleNo">Loan Cycle No.</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input type="text" id="LoanCycleNo" class="kairo-control__id" aria-label="Loan Cycle No" placeholder="Cycle No">
+                      <input type="text" id="LoanCycleDesc" class="kairo-control__name" aria-label="Loan Cycle Description" placeholder="Description" readonly>
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-mcs-lookup="loan-cycle" aria-label="Lookup loan cycle">
+                        <i class="bi bi-search"></i>
+                      </button>
                     </div>
                   </div>
-
-                  <div class="col-12">
-                    <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="LoanLevelNo"><i class="bi bi-bar-chart-steps" aria-hidden="true"></i><span>Loan Level No</span></label>
-                      <div class="input-group">
-                        <input class="form-control" id="LoanLevelNo" name="LoanLevelNo" />
-                        <button type="button" class="btn btn-outline-primary" data-mcs-lookup="loan-level" aria-label="Lookup loan level">
-                          <i class="bi bi-search"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="col-12">
-                    <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="EffectiveDate"><i class="bi bi-calendar-check" aria-hidden="true"></i><span>Effective Date</span></label>
-                      <div class="input-group">
-                        <select class="form-select" id="EffectiveDate" name="EffectiveDate">
-                          <option value="" selected>--Select--</option>
-                          <option>2026-01-01</option>
-                          <option>2026-02-01</option>
-                        </select>
-                        <button type="button" class="btn btn-outline-primary" data-mcs-lookup="effective-date" aria-label="Lookup effective date">
-                          <i class="bi bi-search"></i>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section class="card-surface clm-block" aria-label="Menu details">
-              <div class="mcs-section-band"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i><span>Menu Details</span></div>
-              <div class="clm-section-body">
-                <div class="row g-3">
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="MinimumLoanAmount"><i class="bi bi-cash" aria-hidden="true"></i><span>Minimum Loan Amount</span></label>
-                      <input class="form-control" id="MinimumLoanAmount" name="MinimumLoanAmount" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="MaximumLoanAmount"><i class="bi bi-cash-stack" aria-hidden="true"></i><span>Maximum Loan Amount</span></label>
-                      <input class="form-control" id="MaximumLoanAmount" name="MaximumLoanAmount" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="DefaultLoanAmount"><i class="bi bi-currency-exchange" aria-hidden="true"></i><span>Default Loan Amount</span></label>
-                      <input class="form-control" id="DefaultLoanAmount" name="DefaultLoanAmount" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="Term"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span>Term</span></label>
-                      <input class="form-control" id="Term" name="Term" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label text-primary" for="InterestMenuId"><i class="bi bi-percent" aria-hidden="true"></i><span>Interest Menu ID</span></label>
-                      <select class="form-select" id="InterestMenuId" name="InterestMenuId">
-                        <option value="" selected>--Select--</option>
-                        <option>Standard</option>
-                        <option>Promo</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="InstallmentGracePeriod"><i class="bi bi-hourglass-split" aria-hidden="true"></i><span>Installment Grace Period</span></label>
-                      <input class="form-control" id="InstallmentGracePeriod" name="InstallmentGracePeriod" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MaxAdjustmentDays"><i class="bi bi-clock-history" aria-hidden="true"></i><span>Max. Adjustment Days</span></label>
-                      <input class="form-control" id="MaxAdjustmentDays" name="MaxAdjustmentDays" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section class="card-surface clm-block" aria-label="Collateral details">
-              <div class="mcs-section-band"><i class="bi bi-shield-check" aria-hidden="true"></i><span>Collateral Details</span></div>
-              <div class="clm-section-body">
-                <div class="row g-3">
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSavingToLoanRatio"><i class="bi bi-percent" aria-hidden="true"></i><span>Saving To Loan Ratio</span></label>
-                      <input class="form-control" id="MenuSavingToLoanRatio" name="MenuSavingToLoanRatio" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSLRecoveryType"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span>S/L Recovery Type</span></label>
-                      <select class="form-select" id="MenuSLRecoveryType" name="MenuSLRecoveryType">
-                        <option value="" selected>--Select--</option>
-                        <option>Installment</option>
-                        <option>Lump Sum</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="form-field form-field--full-width">
-                    <div class="checkbox-wrapper">
-                      <input type="checkbox" class="checkbox-input" id="MenuCollectSavingWithInstallment" />
-                      <label class="checkbox-label" for="MenuCollectSavingWithInstallment">
-                        <i class="bi bi-check-square"></i>
-                        Collect Saving With Installment
-                      </label>
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSavingsCollectionType"><i class="bi bi-wallet2" aria-hidden="true"></i><span>Savings Collection Type</span></label>
-                      <select class="form-select" id="MenuSavingsCollectionType" name="MenuSavingsCollectionType">
-                        <option value="" selected>--Select--</option>
-                        <option>Fixed</option>
-                        <option>Percentage</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSavingsValue"><i class="bi bi-cash-coin" aria-hidden="true"></i><span>Savings Value</span></label>
-                      <input class="form-control" id="MenuSavingsValue" name="MenuSavingsValue" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section class="card-surface clm-block" aria-label="Behind the scene">
-              <div class="mcs-section-band"><i class="bi bi-info-circle" aria-hidden="true"></i><span>Behind The Scene</span></div>
-              <div class="clm-section-body">
-                <div class="row g-3">
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuLoanProductId"><i class="bi bi-tag" aria-hidden="true"></i><span>Loan Product ID</span></label>
-                      <input class="form-control" id="MenuLoanProductId" name="MenuLoanProductId" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuCurrencyId"><i class="bi bi-currency-dollar" aria-hidden="true"></i><span>Currency ID</span></label>
-                      <input class="form-control" id="MenuCurrencyId" name="MenuCurrencyId" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuTermExcludesGracePeriod"><i class="bi bi-slash-circle" aria-hidden="true"></i><span>Term Excludes Grace Period</span></label>
-                      <input class="form-control" id="MenuTermExcludesGracePeriod" name="MenuTermExcludesGracePeriod" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuLoanPeriod"><i class="bi bi-calendar2-range" aria-hidden="true"></i><span>Loan Period</span></label>
-                      <input class="form-control" id="MenuLoanPeriod" name="MenuLoanPeriod" />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-6">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuCalculationMethod"><i class="bi bi-calculator" aria-hidden="true"></i><span>Calculation Method</span></label>
-                      <input class="form-control" id="MenuCalculationMethod" name="MenuCalculationMethod" />
+                  <div class="col-6">
+                    <label class="label-blue" for="LoanLevelNo">Loan Level No</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input type="text" id="LoanLevelNo" class="kairo-control__id" aria-label="Loan Level No" placeholder="Level No">
+                      <input type="text" id="LoanLevelDesc" class="kairo-control__name" aria-label="Loan Level Description" placeholder="Description" readonly>
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-mcs-lookup="loan-level" aria-label="Lookup loan level">
+                        <i class="bi bi-search"></i>
+                      </button>
                     </div>
                   </div>
                 </div>
 
-                <div class="divider"></div>
-
-                <div class="row g-3">
-                  <div class="col-12 col-lg-4">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuCreatedBy"><i class="bi bi-person-badge" aria-hidden="true"></i><span>Created By</span></label>
-                      <input class="form-control" id="MenuCreatedBy" name="MenuCreatedBy" disabled />
+                <!-- Row 2: Effective Date -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="EffectiveDate">Effective Date</label>
+                    <div class="kairo-control" data-kairo-control>
+                      <input type="date" id="EffectiveDate" class="kairo-control__id" aria-label="Effective Date" style="flex: 1;">
+                      <button type="button" class="btn-lookup kairo-control__lookup" data-mcs-lookup="effective-date" aria-label="Lookup effective date">
+                        <i class="bi bi-search"></i>
+                      </button>
                     </div>
                   </div>
-                  <div class="col-12 col-lg-4">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuModifiedBy"><i class="bi bi-person-gear" aria-hidden="true"></i><span>Modified By</span></label>
-                      <input class="form-control" id="MenuModifiedBy" name="MenuModifiedBy" disabled />
-                    </div>
-                  </div>
-                  <div class="col-12 col-lg-4">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSupervisedBy"><i class="bi bi-person-check" aria-hidden="true"></i><span>Supervised By</span></label>
-                      <input class="form-control" id="MenuSupervisedBy" name="MenuSupervisedBy" disabled />
-                    </div>
-                  </div>
-
-                  <div class="col-12 col-lg-4">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuCreatedOn"><i class="bi bi-calendar-event" aria-hidden="true"></i><span>Created On</span></label>
-                      <input class="form-control" id="MenuCreatedOn" name="MenuCreatedOn" disabled />
-                    </div>
-                  </div>
-                  <div class="col-12 col-lg-4">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuModifiedOn"><i class="bi bi-calendar-range" aria-hidden="true"></i><span>Modified On</span></label>
-                      <input class="form-control" id="MenuModifiedOn" name="MenuModifiedOn" disabled />
-                    </div>
-                  </div>
-                  <div class="col-12 col-lg-4">
-                    <div class="cbs-field">
-                      <label class="cbs-label" for="MenuSupervisedOn"><i class="bi bi-calendar2-check" aria-hidden="true"></i><span>Supervised On</span></label>
-                      <input class="form-control" id="MenuSupervisedOn" name="MenuSupervisedOn" disabled />
-                    </div>
-                  </div>
+                  <div class="col-6"></div>
                 </div>
-              </div>
-            </section>
+              </form>
+            </div>
           </div>
 
-          <aside class="clm-actions" aria-label="Center loan menu actions">
-            <div class="card-surface p-2">
-              <button type="button" class="cm-shell__action" data-clm-action="view"><i class="bi bi-eye-fill" aria-hidden="true"></i><span>View</span></button>
-              <button type="button" class="cm-shell__action" data-clm-action="add" disabled><i class="bi bi-plus-circle" aria-hidden="true"></i><span>Add</span></button>
-              <button type="button" class="cm-shell__action" data-clm-action="edit" disabled><i class="bi bi-pencil-fill" aria-hidden="true"></i><span>Edit</span></button>
-              <button type="button" class="cm-shell__action" data-clm-action="delete" disabled><i class="bi bi-trash-fill" aria-hidden="true"></i><span>Delete</span></button>
-              <hr class="my-2" />
-              <button type="button" class="cm-shell__action cm-shell__action--success" data-clm-action="save" disabled><i class="bi bi-save-fill" aria-hidden="true"></i><span>Save</span></button>
-              <button type="button" class="cm-shell__action cm-shell__action--danger" data-clm-action="cancel" data-dataentry-close><i class="bi bi-x-circle" aria-hidden="true"></i><span>Cancel</span></button>
+          <!-- Menu Details Section -->
+          <div class="form-section" data-section="menu-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-ui-checks-grid"></i>Menu Details</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Menu Details" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
             </div>
-          </aside>
+            <div class="section-content" data-section-content>
+              <form autocomplete="off">
+                <!-- Row 1: Min/Max Loan Amount -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="MinimumLoanAmount">Minimum Loan Amount</label>
+                    <input id="MinimumLoanAmount" type="text" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="MaximumLoanAmount">Maximum Loan Amount</label>
+                    <input id="MaximumLoanAmount" type="text" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 2: Default Loan Amount & Term -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="DefaultLoanAmount">Default Loan Amount</label>
+                    <input id="DefaultLoanAmount" type="text" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label class="label-blue" for="Term">Term</label>
+                    <input id="Term" type="text" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 3: Interest Menu ID & Grace Period -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label class="label-blue" for="InterestMenuId">Interest Menu ID</label>
+                    <select id="InterestMenuId" class="bs-select">
+                      <option value="" selected>--Select--</option>
+                      <option>Standard</option>
+                      <option>Promo</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label for="InstallmentGracePeriod">Installment Grace Period</label>
+                    <input id="InstallmentGracePeriod" type="text" class="bs-input-text" />
+                  </div>
+                </div>
+
+                <!-- Row 4: Max Adjustment Days -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label for="MaxAdjustmentDays">Max. Adjustment Days</label>
+                    <input id="MaxAdjustmentDays" type="text" class="bs-input-text" />
+                  </div>
+                  <div class="col-6"></div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Collateral Details Section -->
+          <div class="form-section" data-section="collateral-details">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-shield-check"></i>Collateral Details</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Collateral Details" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <form autocomplete="off">
+                <!-- Row 1: Saving To Loan Ratio & S/L Recovery Type -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label for="MenuSavingToLoanRatio">Saving To Loan Ratio</label>
+                    <input id="MenuSavingToLoanRatio" type="text" class="bs-input-text" />
+                  </div>
+                  <div class="col-6">
+                    <label for="MenuSLRecoveryType">S/L Recovery Type</label>
+                    <select id="MenuSLRecoveryType" class="bs-select">
+                      <option value="" selected>--Select--</option>
+                      <option>Installment</option>
+                      <option>Lump Sum</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Row 2: Checkbox -->
+                <div class="row g-3 mb-3">
+                  <div class="col-12">
+                    <div class="form-check">
+                      <input type="checkbox" class="form-check-input" id="MenuCollectSavingWithInstallment">
+                      <label class="form-check-label" for="MenuCollectSavingWithInstallment">Collect Saving With Installment</label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Row 3: Savings Collection Type & Value -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label for="MenuSavingsCollectionType">Savings Collection Type</label>
+                    <select id="MenuSavingsCollectionType" class="bs-select">
+                      <option value="" selected>--Select--</option>
+                      <option>Fixed</option>
+                      <option>Percentage</option>
+                    </select>
+                  </div>
+                  <div class="col-6">
+                    <label for="MenuSavingsValue">Savings Value</label>
+                    <input id="MenuSavingsValue" type="text" class="bs-input-text" />
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Behind the Scene Section -->
+          <div class="form-section" data-section="behind-scene">
+            <div class="section-header" data-section-toggle>
+              <span class="section-header__title"><i class="bi bi-gear"></i>Behind the Scene</span>
+              <button type="button" class="section-toggle-btn" aria-label="Toggle Behind the Scene" aria-expanded="true">
+                <i class="bi bi-chevron-up"></i>
+              </button>
+            </div>
+            <div class="section-content" data-section-content>
+              <form autocomplete="off">
+                <!-- Row 1: Loan Product ID & Currency ID -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label for="MenuLoanProductId">Loan Product ID</label>
+                    <input id="MenuLoanProductId" type="text" class="bs-input-text" readonly />
+                  </div>
+                  <div class="col-6">
+                    <label for="MenuCurrencyId">Currency ID</label>
+                    <input id="MenuCurrencyId" type="text" class="bs-input-text" readonly />
+                  </div>
+                </div>
+
+                <!-- Row 2: Term Excludes Grace Period & Loan Period -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label for="MenuTermExcludesGracePeriod">Term Excludes Grace Period</label>
+                    <input id="MenuTermExcludesGracePeriod" type="text" class="bs-input-text" readonly />
+                  </div>
+                  <div class="col-6">
+                    <label for="MenuLoanPeriod">Loan Period</label>
+                    <input id="MenuLoanPeriod" type="text" class="bs-input-text" readonly />
+                  </div>
+                </div>
+
+                <!-- Row 3: Calculation Method -->
+                <div class="row g-3 mb-3">
+                  <div class="col-6">
+                    <label for="MenuCalculationMethod">Calculation Method</label>
+                    <input id="MenuCalculationMethod" type="text" class="bs-input-text" readonly />
+                  </div>
+                  <div class="col-6"></div>
+                </div>
+              </form>
+
+              <!-- Audit Trail -->
+              <div class="audit-section">
+                <div class="audit-row">
+                  <div class="audit-item">
+                    <label>Created By</label>
+                    <input type="text" id="MenuCreatedBy" class="bs-input-text" readonly aria-label="Created By">
+                  </div>
+                  <div class="audit-item">
+                    <label>Created On</label>
+                    <input type="text" id="MenuCreatedOn" class="bs-input-text" readonly aria-label="Created On">
+                  </div>
+                </div>
+                <div class="audit-row">
+                  <div class="audit-item">
+                    <label>Modified By</label>
+                    <input type="text" id="MenuModifiedBy" class="bs-input-text" readonly aria-label="Modified By">
+                  </div>
+                  <div class="audit-item">
+                    <label>Modified On</label>
+                    <input type="text" id="MenuModifiedOn" class="bs-input-text" readonly aria-label="Modified On">
+                  </div>
+                </div>
+                <div class="audit-row">
+                  <div class="audit-item">
+                    <label>Supervised By</label>
+                    <input type="text" id="MenuSupervisedBy" class="bs-input-text" readonly aria-label="Supervised By">
+                  </div>
+                  <div class="audit-item">
+                    <label>Supervised On</label>
+                    <input type="text" id="MenuSupervisedOn" class="bs-input-text" readonly aria-label="Supervised On">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <!-- Action Panel -->
+      <div class="action-panel" aria-label="Form actions">
+        <div class="action-buttons">
+          <button class="btn-action btn-view" type="button" data-action="view" title="View">
+            <i class="bi bi-eye"></i>View
+          </button>
+          <button class="btn-action" type="button" data-action="add" title="Add">
+            <i class="bi bi-plus-circle"></i>Add
+          </button>
+          <button class="btn-action" type="button" data-action="edit" title="Edit" disabled>
+            <i class="bi bi-pencil-square"></i>Edit
+          </button>
+          <button class="btn-action" type="button" data-action="delete" title="Delete" disabled>
+            <i class="bi bi-trash3"></i>Delete
+          </button>
+          <button class="btn-action" type="button" data-action="save" title="Save" disabled>
+            <i class="bi bi-check-lg"></i>Save
+          </button>
+          <button class="btn-action btn-cancel" type="button" data-action="cancel" title="Cancel">
+            <i class="bi bi-x-lg"></i>Cancel
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <div class="am-message-panel" role="alert" aria-live="polite">
+      <i class="bi bi-info-circle"></i>
+      <span></span>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay" hidden>
+      <div class="loading-spinner">
+        <i class="bi bi-arrow-repeat"></i>
+        <span>Loading...</span>
       </div>
     </div>
   </div>
 
-  <script src="../../../../assets/js/pages/microfinance/centerLoanScheme/dataEntry/center-loan-menu.embedded.js"></script>
-</body>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../../../assets/js/services/shared/serviceLoader.js"></script>
+  <script src="../../../../assets/js/environment.js"></script>
 
+  <!-- Window Controls & Form Behavior -->
+  <script>
+    (function() {
+      /**
+       * Send message to parent when form opens
+       */
+      function notifyParentFormOpened() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleOpened',
+              source: 'Center Loan Menu'
+            }, '*');
+          }
+        } catch (error) {
+          console.error('Error notifying parent of form open:', error);
+        }
+      }
+
+      /**
+       * Close the child form by notifying parent
+       */
+      function closeChildForm() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ 
+              action: 'submoduleClosed',
+              source: 'Center Loan Menu'
+            }, '*');
+          } else {
+            window.close();
+          }
+        } catch (error) {
+          console.error('Error closing form:', error);
+        }
+      }
+
+      /**
+       * Handle window control actions
+       */
+      function handleWindowAction(action, btn) {
+        switch (action) {
+          case 'refresh':
+            document.querySelectorAll('[class*="invalid"]').forEach(el => {
+              el.classList.remove(...Array.from(el.classList).filter(c => c.includes('invalid')));
+            });
+            window.location.reload();
+            break;
+
+          case 'close':
+          case 'cancel':
+            closeChildForm();
+            break;
+
+          case 'view':
+            window.alert('View is a UI stub in this prototype.');
+            break;
+
+          case 'add':
+          case 'edit':
+          case 'delete':
+          case 'save':
+            window.alert(action.charAt(0).toUpperCase() + action.slice(1) + ' is disabled in this prototype.');
+            break;
+        }
+      }
+
+      /**
+       * Initialize window control buttons
+       */
+      function initWindowControls() {
+        // Header buttons
+        document.querySelectorAll('.am-btn[data-action]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const action = btn.getAttribute('data-action');
+            handleWindowAction(action, btn);
+          });
+        });
+
+        // Action panel buttons
+        document.querySelectorAll('.action-panel .btn-action[data-action]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const action = btn.getAttribute('data-action');
+            handleWindowAction(action, btn);
+          });
+        });
+
+        // Lookup buttons
+        document.querySelectorAll('[data-mcs-lookup]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const lookupType = btn.getAttribute('data-mcs-lookup');
+            window.alert('Lookup (' + lookupType + ') is a UI stub in this prototype.');
+          });
+        });
+      }
+
+      /**
+       * Initialize section toggle functionality
+       */
+      function initSectionToggles() {
+        document.querySelectorAll('[data-section-toggle]').forEach(header => {
+          header.addEventListener('click', function() {
+            const section = this.closest('.form-section');
+            const content = section.querySelector('[data-section-content]');
+            const btn = this.querySelector('.section-toggle-btn');
+            const icon = btn.querySelector('i');
+            const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+            
+            btn.setAttribute('aria-expanded', !isExpanded);
+            section.classList.toggle('collapsed');
+            icon.className = isExpanded ? 'bi bi-chevron-down' : 'bi bi-chevron-up';
+          });
+        });
+      }
+
+      // Initialize on DOM ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          initWindowControls();
+          initSectionToggles();
+          notifyParentFormOpened();
+        });
+      } else {
+        initWindowControls();
+        initSectionToggles();
+        notifyParentFormOpened();
+      }
+    })();
+  </script>
+</body>
 </html>

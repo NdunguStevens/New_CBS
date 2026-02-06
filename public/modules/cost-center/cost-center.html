@@ -99,11 +99,8 @@
 
                     <div id="ccTabDetails">
                         <div class="form-section" data-section="cost-center-details">
-                            <div class="section-header" data-section-toggle>
+                            <div class="section-header">
                                 <span class="section-header__title"><i class="bi bi-ui-checks-grid" aria-hidden="true"></i>Cost Center Details</span>
-                                <button type="button" class="section-toggle-btn" aria-label="Toggle Cost Center Details" aria-expanded="true">
-                                    <i class="bi bi-chevron-up" aria-hidden="true"></i>
-                                </button>
                             </div>
                             <div class="section-content" data-section-content>
                                 <form autocomplete="off">
@@ -112,8 +109,8 @@
                                             <div class="d-flex flex-column gap-2">
                                                 <label class="label-blue">Branch ID / Branch Name</label>
                                                 <div class="d-flex align-items-stretch gap-0 flex-grow-1 w-100">
-                                                    <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" id="BranchID" name="BranchID" title="Branch ID" value="0101">
-                                                    <input type="text" class="bs-input-text form-control rounded-0 border-start-0 border-end-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" id="BranchName" readonly aria-readonly="true" title="Branch Name" aria-label="Branch Name" value="Head Office">
+                                                    <input type="text" class="bs-input-text form-control rounded-end-0" style="flex: 0 1 calc((100% - 28px) * 0.4); min-width: 0;" id="BranchID" name="BranchID" title="Branch ID" placeholder="Enter Branch ID">
+                                                    <input type="text" class="bs-input-text form-control rounded-0 border-start-0 border-end-0" style="flex: 0 1 calc((100% - 28px) * 0.6); min-width: 0;" id="BranchName" readonly aria-readonly="true" title="Branch Name" aria-label="Branch Name" placeholder="Branch Name">
                                                     <button class="btn-lookup rounded-start-0" type="button" style="flex: 0 0 28px;" aria-label="Lookup Branch" title="Lookup Branch"><i class="bi bi-search" aria-hidden="true"></i></button>
                                                 </div>
                                             </div>
@@ -147,11 +144,8 @@
                         </div>
 
                         <div class="form-section" data-section="behind-scene">
-                            <div class="section-header" data-section-toggle>
+                            <div class="section-header">
                                 <span class="section-header__title"><i class="bi bi-info-circle" aria-hidden="true"></i>Behind The Scene</span>
-                                <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene" aria-expanded="true">
-                                    <i class="bi bi-chevron-up" aria-hidden="true"></i>
-                                </button>
                             </div>
                             <div class="section-content" data-section-content>
                                 <div class="behind-scene p-4 p-lg-5">
@@ -196,29 +190,22 @@
 
                     <div id="ccTabStatement" hidden>
                         <div class="form-section" data-section="cost-center-statement">
-                            <div class="section-header" data-section-toggle>
+                            <div class="section-header">
                                 <span class="section-header__title"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>Cost Center Statement</span>
-                                <button type="button" class="section-toggle-btn" aria-label="Toggle Cost Center Statement" aria-expanded="true">
-                                    <i class="bi bi-chevron-up" aria-hidden="true"></i>
-                                </button>
                             </div>
                             <div class="section-content" data-section-content>
-                                <form autocomplete="off">
+                                <form autocomplete="off" id="statementForm">
                                     <div class="form-row two-col">
                                         <div class="col">
                                             <label class="label-blue" for="StatementFor">Statement For</label>
                                             <select class="bs-select form-select" id="StatementFor" name="StatementFor">
-                                                <option value="">~Select~</option>
-                                                <option>Cost Center 1</option>
-                                                <option>Cost Center 2</option>
+                                                <option value="">~Select Cost Center~</option>
                                             </select>
                                         </div>
                                         <div class="col">
                                             <label class="label-blue" for="ReportCurrency">Report Currency</label>
                                             <select class="bs-select form-select" id="ReportCurrency" name="ReportCurrency">
-                                                <option value="">~Select~</option>
-                                                <option>UGX</option>
-                                                <option>USD</option>
+                                                <option value="">~Select Currency~</option>
                                             </select>
                                         </div>
                                     </div>
@@ -233,26 +220,43 @@
                                             <input type="date" class="bs-input-text form-control" id="ToDate" name="ToDate">
                                         </div>
                                     </div>
+
+                                    <div class="form-row mt-3 mb-4 d-flex justify-content-center">
+                                        <button type="submit" class="btn btn-primary btn-sm" id="fetchStatementBtn">
+                                            <i class="bi bi-search me-1" aria-hidden="true"></i>Fetch Statement
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm ms-2" id="resetStatementBtn">
+                                            <i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>Reset
+                                        </button>
+                                    </div>
                                 </form>
 
                                 <div class="table-responsive">
-                                    <table class="table table-bordered table-sm mb-0">
+                                    <table class="table table-bordered table-sm mb-0" id="statementTable">
                                         <thead class="table-light">
                                             <tr>
                                                 <th>Tx Date</th>
                                                 <th>Particulars</th>
-                                                <th>Debit</th>
-                                                <th>Credit</th>
-                                                <th>Balance</th>
+                                                <th class="text-end">Debit</th>
+                                                <th class="text-end">Credit</th>
+                                                <th class="text-end">Balance</th>
                                                 <th>Tr.Ref</th>
+                                                <th>OperatorID</th>
+                                                <th>SupervisorID</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
+                                        <tbody id="statementTableBody">
                                             <tr>
-                                                <td colspan="6" class="text-center text-muted">No records to display.</td>
+                                                <td colspan="8" class="text-center text-muted">Select filters and click "Fetch Statement" to view records.</td>
                                             </tr>
                                         </tbody>
                                     </table>
+                                </div>
+                                <div id="statementLoading" class="text-center py-3 d-none">
+                                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                    <span class="ms-2 text-muted">Fetching statement...</span>
                                 </div>
                             </div>
                         </div>
