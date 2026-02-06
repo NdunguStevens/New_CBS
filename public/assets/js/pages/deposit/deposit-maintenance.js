@@ -385,34 +385,40 @@
   };
 
   const extractMergedRecord = (response) => {
-    // Prefer Details01, Details02, ... for main data, fallback to Details, then data
+    // Primary: Look for data.Details01 (the main deposit data)
     const payload = response?.data && typeof response.data === "object" ? response.data : response;
+    
     if (payload && typeof payload === "object") {
-      // Find DetailsXX keys, sort numerically
+      // Prefer Details01 which contains the actual deposit record
+      if (Array.isArray(payload.Details01) && payload.Details01.length) {
+        return payload.Details01[0];
+      }
+      
+      // Find other DetailsXX keys (Details02, Details03, etc.), sort numerically
       const detailKeys = Object.keys(payload).filter(k => /^Details\d+$/i.test(k));
       detailKeys.sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")));
       for (const key of detailKeys) {
         const arr = payload[key];
-        if (Array.isArray(arr) && arr.length) return arr[0];
+        if (Array.isArray(arr) && arr.length && arr[0].AccountID) return arr[0];
       }
-      // Fallback to Details
-      if (Array.isArray(payload.Details) && payload.Details.length) return payload.Details[0];
+      
+      // Fallback to Details only if it has meaningful data (not just event tracking)
+      if (Array.isArray(payload.Details) && payload.Details.length) {
+        const detail = payload.Details[0];
+        if (detail && detail.AccountID) return detail;
+      }
     }
-    // Fallback to response.Details
-    if (Array.isArray(response?.Details) && response.Details.length) return response.Details[0];
-    // Fallback to response.data
+    
+    // Fallback to response.Details if it has meaningful data
+    if (Array.isArray(response?.Details) && response.Details.length) {
+      const detail = response.Details[0];
+      if (detail && detail.AccountID) return detail;
+    }
+    
+    // Fallback to response.data as array
     if (Array.isArray(response?.data) && response.data.length) return response.data[0];
-    // Fallback to merging all DetailsXX and Details
-    const merged = {};
-    if (payload && typeof payload === "object") {
-      const allDetailKeys = Object.keys(payload).filter(k => /^Details(\d*)$/i.test(k));
-      for (const key of allDetailKeys) {
-        const arr = payload[key];
-        if (Array.isArray(arr)) Object.assign(merged, arr[0]);
-      }
-      if (Array.isArray(payload.Details) && payload.Details.length) Object.assign(merged, payload.Details[0]);
-    }
-    return Object.keys(merged).length ? merged : null;
+    
+    return null;
   };
 
   const bindRecordToForm = (form, record, keyMap = {}) => {
@@ -552,35 +558,63 @@
       }
 
       const keyMap = {
-        BranchId: ["OurBranchID", "BranchID", "BranchId"],
-        BranchName: ["BranchName", "OurBranchName", "OurBranchDesc", "BranchDesc", "BranchDescription"],
-        ClientId: ["ClientID", "ClientId", "CustomerID", "CustomerId"],
-        ClientName: ["Name", "ClientName", "CustomerName", "ClientFullName"],
+        // Receipt Details Tab - Main Fields
+        BranchId: ["OperationalACBranchID", "OurBranchID", "BranchID", "BranchId"],
+        BranchName: ["OperationalACBranchName", "BranchName", "OurBranchName", "OurBranchDesc"],
+        ClientId: ["ClientID", "ClientId", "CustomerID"],
+        ClientName: ["Name", "ClientName", "CustomerName"],
         ProductId: ["ProductID", "ProductId"],
-        ProductName: ["ProductName", "ProductDesc", "ProductDescription"],
-        BtsProductId: ["ProductID", "ProductId"],
+        ProductName: ["ProductName", "ProductDesc"],
         AccountId: ["AccountID", "AccountId"],
-        AccountName: ["AccountName", "AccountTitle", "AccountDesc", "AccountDescription", "AcctName"],
+        AccountName: ["AccountName", "AccountTitle", "AcctName"],
+        OperationalAcBranch: ["OperationalACBranchID", "OurBranchID"],
+        OperationalAcId: ["OperationalAccountID", "OperationalACID"],
         ReceiptId: ["ReceiptID", "ReceiptId"],
-        CurrencyId: ["CurrencyID", "CurrencyId", "CurrencyCode"],
-        ValueDate: ["ValueDate", "ValueDt", "StartDate"],
-        ReceiptDate: ["ReceiptDate", "RcptDate", "StartDate"],
-        MaturityDate: ["MaturityDate", "MaturityDt", "MatureDate", "EndDate"],
-        CalculationMethod: ["CalculationMethodID", "CalculationMethod", "CalculationMethodDesc"],
-        Tax: ["TaxAmount", "Tax", "AccruedTax", "TaxCollected"],
-        DayCountBasis: ["DayCountBasisID", "DayCountBasis", "DayCountBasisDesc"],
-        AccruedInterest: ["AccruedInterest", "AccruedInt", "InterestAccrued"],
-        Total: ["MaturityAmount", "MaturityAmt", "Amount", "ReceiptAmount"],
-        InterestPaid: ["InterestPaid", "InterestPaidUpto"],
         Series: ["SerialID", "Series"],
+        ValueDate: ["StartDate", "ValueDate", "ValueDt"],
+        ReceiptDate: ["StartDate", "ReceiptDate", "RcptDate"],
+        ReceiptAmount: ["Amount", "ReceiptAmount", "RcptAmount"],
+        CurrencyId: ["CurrencyID", "CurrencyId", "CurrencyCode"],
+        Term: ["Term", "TermDays"],
+        InterestRate: ["InterestRate", "IntRate", "Rate"],
+        FundPoolId: ["FundPoolID", "FundPoolId"],
+        Remarks: ["Remarks", "Notes", "Comment"],
+        MaturityDate: ["MatureDate", "MaturityDate", "EndDate", "MaturityDt"],
+        CalculationMethod: ["CalculationMethodID", "CalculationMethod"],
+        MaturityAmount: ["MaturityAmount", "MaturityAmt"],
+        CompoundingFrequency: ["CompFrequencyID", "CompoundingFrequency", "CompFrequency"],
+        Tax: ["TaxAmount", "Tax"],
+        DayCountBasis: ["DayCountBasisID", "DayCountBasis"],
+
+        // Instruction Tab
+        InterestCreditInstruction: ["InterestCreditInstruction", "IntCreditInstruction"],
+        RenewalInstruction: ["RenewalInstruction", "RenewInstruction"],
+        Frequency: ["InterestFrequency", "Frequency", "IntFrequency"],
+        RenewalMode: ["RenewalMode", "RenewMode"],
+        RenewalReceiptAmount: ["RenewalAmount", "RenewalReceiptAmount", "RenewAmount"],
+        RenewalTerm: ["RenewalTerm", "RenewTerm"],
+        NoOfRenewals: ["NoRenewals", "NoOfRenewals", "NumberOfRenewals"],
+        RenewalsRateType: ["RenewalRateTyPe", "RenewalsRateType", "RenewalRateType"],
+
+        // Behind The Scene
         Status: ["StatusID", "RecStatus", "Status"],
+        BtsProductId: ["ProductID", "ProductId"],
+        AccruedInterest: ["InterestAccrued", "AccruedInterest", "AccruedInt"],
         AccruedUpto: ["AccruedUpto", "AccruedUpTo", "AccruedDate"],
-        ClearBalance: ["ClearBalance", "ClearBal"],
-        TotalLien: ["TotalLien", "LienTotal", "AccountLienTotal"],
+        AccruedTax: ["AccruedTax", "TaxAccrued"],
+        ReceiptDays: ["ReceiptDays", "RcptDays", "Days"],
+        TotalInterestPaid: ["InterestPaid", "TotalInterestPaid", "IntPaid"],
+        TaxCollected: ["TaxCollected", "TotalTaxCollected"],
+        InterestPaidUpto: ["InterestPaidUpto", "IntPaidUpto", "InterestPaidUpTo"],
+        NextInterestPaymentDate: ["NextInstPayment", "NextInterestPaymentDate", "NextIntPayment"],
+        ClearBalance: ["ClearBalance", "ClearBal", "AvailableBalance"],
+        TotalLien: ["TotalLien", "LienTotal", "LienAmount"],
+        ClosedDate: ["ClosedDate", "CloseDate", "ClosingDate"],
+        AnnualizedInterestRate: ["AnnualInterestRate", "AnnualizedInterestRate", "AnnualRate"],
         CreatedBy: ["CreatedBy", "CreatedByID"],
-        CreatedOn: ["CreatedOn", "CreatedDate"],
+        CreatedOn: ["CreatedOn", "CreatedDate", "CreateDate"],
         ModifiedBy: ["ModifiedBy", "ModifiedByID"],
-        ModifiedOn: ["ModifiedOn", "ModifiedDate"],
+        ModifiedOn: ["ModifiedOn", "ModifiedDate", "ModifyDate"],
         SupervisedBy: ["SupervisedBy", "SupervisedByID"],
         SupervisedOn: ["SupervisedOn", "SupervisedDate"]
       };

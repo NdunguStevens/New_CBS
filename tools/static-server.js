@@ -144,7 +144,16 @@ function createServer() {
 
     const rawPath = url === '/' ? '/index.html' : url;
 
-    let filePath = safeJoin(root, rawPath);
+    // Decode URL-encoded characters (e.g., spaces as %20) so paths map correctly
+    // to the filesystem. If decoding fails (malformed URL), fall back to raw.
+    let decodedPath = rawPath;
+    try {
+      decodedPath = decodeURIComponent(rawPath);
+    } catch {
+      decodedPath = rawPath;
+    }
+
+    let filePath = safeJoin(root, decodedPath);
     if (!filePath) {
       res.writeHead(403);
       res.end('Forbidden');
