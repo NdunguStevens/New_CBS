@@ -1037,6 +1037,9 @@ textarea.form-control {
   width: 100%;
   flex: 1;
 }
+.form-content-without-leftbar {
+  margin-left:10px;
+}
 
 .window.maximized .form-content {
   width: 100%;
