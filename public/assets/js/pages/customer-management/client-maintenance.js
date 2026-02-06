@@ -3016,15 +3016,24 @@
             }
             // Save the current step before advancing
             const activeStep = this.stepper?.activeStep;
+            console.log('[Next Button] ===== SAVING STEP:', activeStep, '=====');
             const saveResult = await this.saveStepDraft(activeStep);
-            if (isOldApiFailure(saveResult)) {
+            console.log('[Next Button] Raw save result:', JSON.stringify(saveResult, null, 2));
+            console.log('[Next Button] saveResult.success:', saveResult?.success);
+            console.log('[Next Button] saveResult.code:', saveResult?.code);
+            console.log('[Next Button] Calling isOldApiFailure...');
+            const isFailed = isOldApiFailure(saveResult);
+            console.log('[Next Button] isOldApiFailure returned:', isFailed);
+            if (isFailed) {
               const msg = saveResult?.message || saveResult?.ResponseMessage || "Failed to save step.";
+              console.log('[Next Button] ❌ Save failed, showing error toast:', msg);
               this.showToast(msg, "danger");
               return;
             }
             // Show success toast for step save
             const activeTrigger = this.stepper?.triggers?.find((t) => t.dataset.stepId === activeStep);
             const stepLabel = activeTrigger?.querySelector(".cm-stepper__label")?.textContent?.trim() || activeStep || "Step";
+            console.log(`[Next Button] ✅ Save succeeded! Showing success toast for: "${stepLabel}"`);
             this.showToast(`${stepLabel} saved successfully.`, "success");
             this.stepper?.next();
           } else {
@@ -3868,6 +3877,37 @@
       // Also handle the lookup button
       const lookupBtn = root.querySelector("[data-relation-action='lookup']");
       if (lookupBtn) lookupBtn.disabled = !enabled;
+      
+      // Add real-time share percentage validation when form is enabled
+      if (enabled) {
+        const shareField = root.querySelector('[data-relation-field="SharePercent"]');
+        if (shareField && !shareField.dataset.validationAdded) {
+          shareField.dataset.validationAdded = 'true';
+          console.log('[Share Validation] Adding input restrictions to share field');
+          
+          // Prevent typing over 100
+          shareField.addEventListener('input', (e) => {
+            let value = e.target.value.replace(/[^\d.]/g, ''); // Only digits and decimal
+            const num = parseFloat(value);
+            if (!isNaN(num) && num > 100) {
+              e.target.value = '100';
+              e.target.style.borderColor = 'red';
+              this.showToast('Share percentage cannot exceed 100%', 'warning');
+              setTimeout(() => {
+                e.target.style.borderColor = '';
+              }, 1000);
+            }
+          });
+          
+          shareField.addEventListener('blur', (e) => {
+            const value = parseFloat(e.target.value);
+            if (!isNaN(value) && (value < 0 || value > 100)) {
+              e.target.value = '';
+              this.showToast('Share percentage must be between 0 and 100', 'danger');
+            }
+          });
+        }
+      }
     }
 
     patchRelationsFormFromSelection() {
@@ -4020,8 +4060,8 @@
       try {
         // Form must be enabled (user clicked New or Alter)
         if (!this.state.formEnabled.relations) {
-          this.showToast("Click 'New' to add or select a row and click 'Alter' to edit.", "warning");
           this.isSavingRelation = false;
+          this.showToast("Click 'New' to add or select a row and click 'Alter' to edit.", "warning");
           return;
         }
 
@@ -4040,6 +4080,7 @@
         const relationId = relationIdEl?.value || "";
 
         if (!relatedClientId || !relationId) {
+          this.isSavingRelation = false;
           this.showToast("Client Relation and Relation are required.", "danger");
           return;
         }
@@ -4082,25 +4123,45 @@
         };
 
         if (entry.SharePercent < 0 || entry.SharePercent > 100) {
+          this.isSavingRelation = false;
           this.showToast("Share percentage must be between 0 and 100.", "danger");
           return;
         }
 
-        // Check for duplicate relation (same client + same relation type)
+        // Check for duplicate relation (same client cannot be added twice)
         const editingIndex = this.state.editing.relations;
         const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
         
         const duplicateIndex = this.collections.relations.findIndex((rel, idx) => {
           // Skip the current entry if we're editing
           if (isEditing && idx === editingIndex) return false;
-          const existingClientId = (rel.RelatedClientID || rel.relatedClientId || '').toString().toLowerCase();
-          const existingRelationId = (rel.RelationID || rel.relationId || '').toString().toLowerCase();
-          return existingClientId === entry.RelatedClientID.toLowerCase() && 
-                 existingRelationId === entry.RelationID.toLowerCase();
+          const existingClientId = (rel.RelatedClientID || rel.relatedClientId || '').toString().trim().toLowerCase();
+          const newClientId = entry.RelatedClientID.toString().trim().toLowerCase();
+          console.log(`[Duplicate Check] Comparing existing: "${existingClientId}" with new: "${newClientId}"`);
+          return existingClientId === newClientId;
         });
         
         if (duplicateIndex >= 0) {
-          this.showToast("⚠️ This client already exists with the same relation type. Duplicate entries are not allowed.", "danger");
+          this.isSavingRelation = false;
+          console.log(`[Duplicate Detected] Client "${entry.RelatedClientID}" already exists at index ${duplicateIndex}`);
+          this.showToast("⚠️ This client is already added as a relation. Duplicate entries are not allowed.", "danger");
+          return;
+        }
+        
+        // Check if adding this relation would exceed 100% total shares
+        const currentTotal = this.collections.relations.reduce((sum, r, idx) => {
+          // Skip the entry being edited
+          if (isEditing && idx === editingIndex) return sum;
+          const share = parseFloat(r.SharePercent || r.sharePercent || 0);
+          return sum + (isNaN(share) ? 0 : share);
+        }, 0);
+        
+        const newTotal = currentTotal + entry.SharePercent;
+        console.log(`[Share Validation] Current total: ${currentTotal}%, Adding: ${entry.SharePercent}%, New total: ${newTotal}%`);
+        
+        if (newTotal > 100) {
+          this.isSavingRelation = false;
+          this.showToast(`⚠️ Cannot add this relation. Total shares would be ${newTotal}% (maximum allowed is 100%).`, "danger");
           return;
         }
 
@@ -6294,12 +6355,6 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.basicDetails = true;
         maybeSyncClientIdFromResponse(resp);
-        
-        // Show success notification
-        if (!isOldApiFailure(resp)) {
-          const action = useUpdate ? 'updated' : 'created';
-          this.showToast(`Basic details ${action} successfully`, 'success');
-        }
         return resp;
       };
 
@@ -6455,12 +6510,6 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.individual = true;
         maybeSyncClientIdFromResponse(resp);
-        
-        // Show success notification
-        if (!isOldApiFailure(resp)) {
-          const action = useUpdate ? 'updated' : 'created';
-          this.showToast(`Personal details ${action} successfully`, 'success');
-        }
         return resp;
       };
 
@@ -6514,12 +6563,6 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.corporate = true;
         maybeSyncClientIdFromResponse(resp);
-        
-        // Show success notification
-        if (!isOldApiFailure(resp)) {
-          const action = useUpdate ? 'updated' : 'created';
-          this.showToast(`Corporate details ${action} successfully`, 'success');
-        }
         return resp;
       };
 
@@ -6583,12 +6626,6 @@
 
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.address = true;
-        
-        // Show success notification
-        if (addresses.length > 0 && lastResp && !isOldApiFailure(lastResp)) {
-          const action = useUpdate ? 'updated' : 'created';
-          this.showToast(`Address(es) ${action} successfully`, 'success');
-        }
         return lastResp;
       };
 
@@ -6632,12 +6669,6 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.relations = true;
         maybeSyncClientIdFromResponse(resp);
-        
-        // Show success notification
-        if (!isOldApiFailure(resp)) {
-          const action = useUpdate ? 'updated' : 'created';
-          this.showToast(`Relation(s) ${action} successfully`, 'success');
-        }
         return resp;
       };
 
@@ -6689,12 +6720,6 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.employment = true;
         maybeSyncClientIdFromResponse(resp);
-        
-        // Show success notification
-        if (!isOldApiFailure(resp)) {
-          const action = useUpdate ? 'updated' : 'created';
-          this.showToast(`Employment details ${action} successfully`, 'success');
-        }
         return resp;
       };
 
@@ -6772,12 +6797,6 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.otherDetails = true;
         maybeSyncClientIdFromResponse(resp);
-        
-        // Show success notification
-        if (!isOldApiFailure(resp)) {
-          const action = useUpdate ? 'updated' : 'created';
-          this.showToast(`KYC details ${action} successfully`, 'success');
-        }
         return resp;
       };
 
@@ -6912,10 +6931,6 @@
           d.imageID = lastResp.data?.RowID || lastResp.data?.rowID;
         }
 
-        // Show success notification
-        if (newDocs.length > 0) {
-          this.showToast(`${newDocs.length} document(s) uploaded successfully`, 'success');
-        }
         return lastResp || { success: true, code: "00", message: "Documents saved", data: null };
       };
 
@@ -6965,12 +6980,6 @@
 
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.documents = true;
-        
-        // Show success notification
-        if (documents.length > 0 && lastResp && !isOldApiFailure(lastResp)) {
-          const action = useUpdate ? 'updated' : 'created';
-          this.showToast(`Document(s) ${action} successfully`, 'success');
-        }
         return lastResp;
       };
 
@@ -8294,23 +8303,58 @@
     }
 
     showToast(message, variant = "info") {
+      console.log(`[ClientMaintenance] showToast called: "${message}" (${variant})`);
+      
       // Map variant names to consistent types
       const typeMap = { success: "success", danger: "error", warning: "warning", info: "info", error: "error" };
       const type = typeMap[variant] || "info";
 
       // Use NotificationService if available (same as account-maintenance)
       if (window.NotificationService && typeof window.NotificationService.showToast === 'function') {
-        window.NotificationService.showToast(message, type, 4000);
+        console.log('[ClientMaintenance] Using NotificationService');
+        window.NotificationService.showToast(message, type, 5000);
         return;
       }
+      
+      console.log('[ClientMaintenance] Using fallback toast');
 
       // Fallback to CSS-based toast implementation
       const container = document.getElementById("toastContainer");
-      if (!container) return;
+      if (!container) {
+        console.error('[ClientMaintenance] Toast container not found in DOM!');
+        return;
+      }
+
+      // Ensure container is properly positioned and visible
+      if (!container.style.position || container.style.position === 'absolute') {
+        container.style.position = 'fixed';
+        container.style.top = '20px';
+        container.style.right = '20px';
+        container.style.zIndex = '9999';
+        container.style.pointerEvents = 'none';
+        console.log('[ClientMaintenance] Applied positioning to toast container');
+      }
 
       // Create toast element
       const toast = document.createElement("div");
       toast.className = `toast toast-${type}`;
+      toast.style.cssText = `
+        background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : type === 'warning' ? '#ffc107' : '#17a2b8'};
+        color: white;
+        padding: 16px 20px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 300px;
+        max-width: 500px;
+        pointer-events: auto;
+        animation: slideInRight 0.3s ease-out;
+        font-size: 14px;
+        font-weight: 500;
+      `;
 
       // Icon mapping
       const icons = {
@@ -8322,20 +8366,19 @@
       const icon = icons[type] || icons.info;
 
       toast.innerHTML = `
-        <i class="bi ${icon} toast-icon"></i>
-        <div class="toast-content">
-          <div class="toast-message">${message}</div>
-        </div>
-        <button class="toast-close" aria-label="Close">&times;</button>
+        <i class="bi ${icon}" style="font-size: 20px;"></i>
+        <div style="flex: 1;">${message}</div>
+        <button onclick="this.parentElement.remove()" style="background: none; border: none; color: white; font-size: 20px; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
       `;
 
       container.appendChild(toast);
+      console.log('[ClientMaintenance] Toast element added to container with inline styles');
 
-      // Auto-remove after 4 seconds
+      // Auto-remove after 5 seconds
       setTimeout(() => {
         toast.classList.add("hiding");
         setTimeout(() => toast.remove(), 200);
-      }, 4000);
+      }, 5000);
 
       // Close button
       toast.querySelector(".toast-close")?.addEventListener("click", () => {
