@@ -65,11 +65,11 @@
 
         try {
             // Populate Relation Types
-            const relTypes = await LookupService.getLookup('relationTypes');
+            const relTypes = await LookupService.getRelationTypes();
             populateSelect('relationType', relTypes);
 
             // Populate Relations
-            const relations = await LookupService.getLookup('relations');
+            const relations = await LookupService.getRelations();
             populateSelect('relation', relations);
         } catch (e) {
             console.error('[Relation] Failed to load dropdowns', e);
@@ -87,8 +87,8 @@
 
         options.forEach(opt => {
             const el = document.createElement('option');
-            el.value = opt.Value || opt.Code;
-            el.textContent = opt.Text || opt.Description;
+            el.value = opt.value || opt.Value || opt.Code;
+            el.textContent = opt.label || opt.Text || opt.Description;
             select.appendChild(el);
         });
     }
@@ -251,10 +251,11 @@
             };
 
             const response = await ClientService.getClientMaintenanceRelation(payload);
+            console.log('[Relation] Fetched relations:', response);
 
             if (response.success) {
                 // Use Details02 as requested
-                relationsList = response.data?.Details02 || [];
+                relationsList = response.data?.Details01 || [];
                 renderTable(relationsList);
             } else {
                 Toast.show('Error loading relations: ' + response.message, 'error');
@@ -289,9 +290,9 @@
 
             // Map exact fields from DB as requested:
             // ClientID	RelatedClientID	RelatedClientName	RelationID	Relation	ClientToRelationID	RelationRefNo	Remarks	SharePercent	CreatedBy ...
-            const clientName = item.RelatedClientName || item.RelatedClientID;
-            const relationDesc = item.Relation || item.RelationID;
-            const share = item.SharePercent || 0;
+            const clientName = item.RelatedClientName || item.relatedClientName || item.RelatedClientID || item.relatedClientID;
+            const relationDesc = item.Relation || item.relation || item.RelationID || item.relationID;
+            const share = item.SharePercent || item.sharePercent || 0;
 
             tr.innerHTML = `
                 <td>${clientName}</td>
