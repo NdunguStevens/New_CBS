@@ -178,6 +178,7 @@
         const actionEdit = document.querySelector('.action-edit');
         const actionDelete = document.querySelector('.action-delete');
         const actionSave = document.querySelector('.action-save');
+        const actionCancel = document.querySelector('.action-cancel');
 
         if (state === 'view') {
             btnNew.disabled = false;
@@ -190,6 +191,7 @@
             if (actionEdit) actionEdit.disabled = false;
             if (actionDelete) actionDelete.disabled = false;
             if (actionSave) actionSave.disabled = true;
+            if (actionCancel) actionCancel.disabled = true;
 
             toggleForm(false);
         } else if (state === 'new' || state === 'edit') {
@@ -203,6 +205,7 @@
             if (actionEdit) actionEdit.disabled = true;
             if (actionDelete) actionDelete.disabled = true;
             if (actionSave) actionSave.disabled = false;
+            if (actionCancel) actionCancel.disabled = false;
         } else {
             // Initial
             btnNew.disabled = false;
@@ -215,6 +218,7 @@
             if (actionEdit) actionEdit.disabled = true;
             if (actionDelete) actionDelete.disabled = true;
             if (actionSave) actionSave.disabled = true;
+            if (actionCancel) actionCancel.disabled = true;
 
             toggleForm(false);
         }

@@ -76,6 +76,27 @@
         .de-bts-toggle:hover {
             background: rgba(255, 255, 255, 0.3) !important;
         }
+
+        /* Darken input text and grid text to match Client Maintenance */
+        .de-input,
+        .de-select,
+        .bs-input-text,
+        .bs-select,
+        .de-table__body td {
+            color: #1e293b !important;
+            /* --de-text-primary */
+            font-size: 11px !important;
+            /* --de-font-size-sm */
+            font-weight: 800 !important;
+            /* Matches .de-audit-value */
+        }
+
+        .de-input::placeholder,
+        .bs-input-text::placeholder {
+            color: #9ca3af;
+            /* lighter placeholder */
+            font-weight: 400 !important;
+        }
     </style>
 </head>
 

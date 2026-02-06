@@ -47,7 +47,7 @@
                     updateCount = 1; // Reset to 1 for new records
                     isAddMode = true; // Switch to global search pool
                     console.log('[Introducer] Switched to ADD mode (Global Search Enabled)');
-                    setEditState(); // Using edit state as a placeholder for add mode
+                    setAddState(); // Disable all buttons except Save and Cancel
                 } else if (action.includes('edit')) {
                     toggleFields(false);
                     setEditState();
@@ -102,13 +102,14 @@
             const cancelBtn = document.querySelector('.btn-action.action-cancel');
             const backBtn = document.querySelector('.btn-action.action-back');
 
-            viewBtn.disabled = false;
-            addBtn.disabled = false;
-            editBtn.disabled = true;
-            deleteBtn.disabled = true;
-            saveBtn.disabled = true;
-            cancelBtn.disabled = true;
-            backBtn.disabled = false;
+            // On load: View, Add, Back active. Edit, Save, Cancel, Delete disabled.
+            if (viewBtn) viewBtn.disabled = false;
+            if (addBtn) addBtn.disabled = false;
+            if (editBtn) editBtn.disabled = true;
+            if (deleteBtn) deleteBtn.disabled = true;
+            if (saveBtn) saveBtn.disabled = true;
+            if (cancelBtn) cancelBtn.disabled = true;
+            if (backBtn) backBtn.disabled = false;
         }
 
         function setEditState() {
@@ -127,6 +128,24 @@
             saveBtn.disabled = false;
             cancelBtn.disabled = false;
             backBtn.disabled = true;
+        }
+
+        function setAddState() {
+            const viewBtn = document.querySelector('.btn-action.action-view');
+            const addBtn = document.querySelector('.btn-action.action-add');
+            const editBtn = document.querySelector('.btn-action.action-edit');
+            const deleteBtn = document.querySelector('.btn-action.action-delete');
+            const saveBtn = document.querySelector('.btn-action.action-save');
+            const cancelBtn = document.querySelector('.btn-action.action-cancel');
+            const backBtn = document.querySelector('.btn-action.action-back');
+
+            if (viewBtn) viewBtn.disabled = true;
+            if (addBtn) addBtn.disabled = true;
+            if (editBtn) editBtn.disabled = true;
+            if (deleteBtn) deleteBtn.disabled = true;
+            if (saveBtn) saveBtn.disabled = false;
+            if (cancelBtn) cancelBtn.disabled = false;
+            if (backBtn) backBtn.disabled = true;
         }
 
         function toggleFields(disabled) {
