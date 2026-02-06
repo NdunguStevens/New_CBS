@@ -143,6 +143,11 @@
                     return;
                 }
 
+                // Skip native date inputs (type="date") as they have their own format requirements
+                if (field.type === 'date') {
+                    return;
+                }
+
                 field.addEventListener('blur', function() {
                     if (this.value) {
                         this.value = DataEntryUtils.formatDate(this.value);
@@ -189,6 +194,11 @@
             document.querySelectorAll(dateSelectors.join(',')).forEach(field => {
                 // Skip balance/rate/amount fields
                 if (field.id && (field.id.includes('Balance') || field.id.includes('Rate') || field.id.includes('Amount'))) {
+                    return;
+                }
+
+                // Skip native date inputs (type="date") as they have their own format requirements
+                if (field.type === 'date') {
                     return;
                 }
 

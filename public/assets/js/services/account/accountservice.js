@@ -304,6 +304,13 @@
       console.log("Full envelope:", JSON.stringify(envelope, null, 2));
       console.log("===============================");
       
+     * Get account charge rate details
+     * @param {Object} requestData - { OurBranchID, AccountID, ApplicationID, ChargeID, EffectiveDate, EffectiveDateID, OperatorID }
+     * @returns {Promise} API response with charge rate data
+     */
+    getAccountChargeRate(requestData) {
+      const formId = "dbo.p_GetAccountChargeRate";
+      const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     },
 
@@ -314,6 +321,12 @@
      */
     getEffectiveTheme(requestData) {
       const formId = "dbo.p_GetEffectiveTheme";
+     * Add or edit account charge rate
+     * @param {Object} requestData - { OurBranchID, AccountID, ApplicationID, ChargeID, EffectiveDate, EffectiveDateID, ExpiryDate, OperatorID, XMLData }
+     * @returns {Promise} API response
+     */
+    addEditAccountChargeRate(requestData) {
+      const formId = "dbo.p_AddEditAccountChargeRate";
       const envelope = CoreApi.makeRequestEnvelope(formId, requestData);
       return CoreApi.post(ACCOUNT_ENDPOINT, envelope);
     }

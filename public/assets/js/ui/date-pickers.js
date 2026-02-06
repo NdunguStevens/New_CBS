@@ -271,7 +271,7 @@
           // If another script already initialized flatpickr, enforce the display format.
           if (el._flatpickr) {
             try {
-              el._flatpickr.set('altFormat', 'd M Y');
+              el._flatpickr.set('altFormat', 'D M Y');
             } catch (_e) {
               // ignore
             }
@@ -331,12 +331,26 @@
             // Return ISO format (YYYY-MM-DD) for storage
             return `${year}-${month}-${day}`;
           };
+          
+          // Custom formatting function for display (DD-MMM-YYYY)
+          const formatDateForDisplay = (date) => {
+            if (!date) return '';
+            const d = new Date(date);
+            if (Number.isNaN(d.getTime())) return '';
+            
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = months[d.getMonth()];
+            const year = d.getFullYear();
+            
+            return `${day}-${month}-${year}`;
+          };
 
           w.flatpickr(el, {
             allowInput: !(el.hasAttribute('readonly') || el.disabled),
             dateFormat: 'Y-m-d',
             altInput: true,
-            altFormat: 'd M Y',
+            altFormat: 'd-M-Y',
             altInputClass: el.className || 'form-control',
             parseDate,
             formatDate,
@@ -349,6 +363,11 @@
                 instance.altInput.disabled = el.disabled;
                 if (el.getAttribute('aria-label')) instance.altInput.setAttribute('aria-label', el.getAttribute('aria-label'));
                 if (el.getAttribute('aria-describedby')) instance.altInput.setAttribute('aria-describedby', el.getAttribute('aria-describedby'));
+                
+                // Format months as uppercase
+                instance.config.formatDate = (date, formatStr) => {
+                  return formatDateForDisplay(date);
+                };
               }
             }
           });

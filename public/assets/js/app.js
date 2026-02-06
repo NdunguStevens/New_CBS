@@ -28,7 +28,8 @@ const START_MENU_REGISTRY = {
       { label: "Client Maintenance", icon: "fas fa-address-card", modalId: "clientModal" },
       { label: "Client Approval", icon: "fas fa-user-check", modalId: "clientApprovalModal" },
       { label: "Customer Query", icon: "fas fa-magnifying-glass", modalId: "customerQueryModal" },
-      { label: "Client Deduplication", icon: "fas fa-clone", modalId: "clientDeduplicationModal" }
+      { label: "Client Deduplication", icon: "fas fa-clone", modalId: "clientDeduplicationModal" },
+      { label: "Client 360 View", icon: "fas fa-eye", modalId: "client360ViewModal" }
     ]
   },
   account: {
@@ -36,6 +37,7 @@ const START_MENU_REGISTRY = {
     items: [
       { label: "Account Maintenance", icon: "fas fa-wallet", modalId: "accountMaintenanceModal" },
       { label: "Edit Card Status", icon: "fas fa-id-card", modalId: "editCardStatusModal" },
+      { label: "Merge Client Accounts", icon: "fas fa-code-merge", modalId: "mergeClientAccountsModal" },
       { type: "divider" },
       { label: "Direct Debit Maintenance", icon: "fas fa-money-check-dollar", modalId: "directDebitMaintenanceModal" },
       { type: "divider" },
@@ -1874,7 +1876,7 @@ function initDatePickers() {
           allowInput: !(el.hasAttribute('readonly') || el.disabled),
           dateFormat: 'Y-m-d',
           altInput: true,
-          altFormat: 'd M Y',
+          altFormat: 'd-M-Y',
           altInputClass: el.className || 'form-control',
           parseDate,
           disableMobile: true,
@@ -1887,6 +1889,16 @@ function initDatePickers() {
               if (el.getAttribute('aria-label')) instance.altInput.setAttribute('aria-label', el.getAttribute('aria-label'));
               if (el.getAttribute('aria-describedby')) instance.altInput.setAttribute('aria-describedby', el.getAttribute('aria-describedby'));
             }
+          },
+          formatDate: (date) => {
+            if (!date) return '';
+            const d = new Date(date);
+            if (isNaN(d.getTime())) return '';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = months[d.getMonth()];
+            const year = d.getFullYear();
+            return `${day}-${month}-${year}`;
           }
         });
       }

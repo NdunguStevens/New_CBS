@@ -1,126 +1,222 @@
-// Charge GL Interface JavaScript
+// Charge GL Interface (standardized UI)
 
-// ========== SIDEBAR TOGGLE ==========
-function toggleSubmenu(button) {
-  const icon = button.querySelector('i');
-  const submenu = button.nextElementSibling;
-  
-  button.classList.toggle('collapsed');
-  submenu.classList.toggle('collapsed');
+let isEditMode = false;
+let currentRecord = null;
+
+function safeGet(id) {
+  return document.getElementById(id);
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-  console.log('Charge GL Interface form loaded');
-  
-  // Initialize form state
-  initializeForm();
-  
-  // Add event listeners
-  setupEventListeners();
-});
-
-function initializeForm() {
-  // Set default values or load data from API
-  console.log('Initializing Charge GL Interface form...');
-  
-  // Set default Account Type to Customer
-  const accountType = document.getElementById('accountType');
-  if (accountType) {
-    accountType.value = 'customer';
-  }
-  
-  // Set current date
-  const today = new Date().toISOString().split('T')[0];
-  const effectiveDate = document.getElementById('effectiveDate');
-  if (effectiveDate) {
-    effectiveDate.value = today;
-  }
+function getMessageBar() {
+  return document.querySelector('.am-message-panel') || document.getElementById('statusMessage');
 }
 
-function setupEventListeners() {
-  // New button
-  const newBtn = document.querySelector('.form-actions .btn:nth-child(1)');
-  if (newBtn) {
-    newBtn.addEventListener('click', handleNew);
-  }
-  
-  // Alter button
-  const alterBtn = document.querySelector('.form-actions .btn:nth-child(2)');
-  if (alterBtn) {
-    alterBtn.addEventListener('click', handleAlter);
-  }
-  
-  // Remove button
-  const removeBtn = document.querySelector('.form-actions .btn:nth-child(3)');
-  if (removeBtn) {
-    removeBtn.addEventListener('click', handleRemove);
-  }
-  
-  // Update button
-  const updateBtn = document.querySelector('.form-actions .btn:nth-child(4)');
-  if (updateBtn) {
-    updateBtn.addEventListener('click', handleUpdate);
-  }
-  
-  // Clear button
-  const clearBtn = document.querySelector('.form-actions .btn:nth-child(5)');
-  if (clearBtn) {
-    clearBtn.addEventListener('click', handleClear);
-  }
-  
-  // Change Cash GL When Reversed checkbox
-  const changeCashGL = document.getElementById('ChangeCashGLWhenReversed');
-  if (changeCashGL) {
-    changeCashGL.addEventListener('change', handleChangeCashGLToggle);
-  }
+function showStatusMessage(message, type = 'info', timeoutMs = 4000) {
+  const bar = getMessageBar();
+  if (!bar) return;
+
+  bar.className = `am-message-panel show ${type}`;
+  const span = bar.querySelector('span');
+  if (span) span.textContent = message;
+
+  window.clearTimeout(showStatusMessage._t);
+  showStatusMessage._t = window.setTimeout(() => {
+    bar.classList.remove('show');
+  }, timeoutMs);
 }
 
-function handleNew() {
-  console.log('New record');
-  clearFormFields();
-}
-
-function handleAlter() {
-  console.log('Alter record');
-}
-
-function handleRemove() {
-  console.log('Remove record');
-  if (confirm('Are you sure you want to remove this record?')) {
-    // Remove logic here
-  }
-}
-
-function handleUpdate() {
-  console.log('Update record');
-}
-
-function handleClear() {
-  console.log('Clear form');
-  clearFormFields();
-}
-
-function handleChangeCashGLToggle() {
-  const isChecked = document.getElementById('ChangeCashGLWhenReversed').checked;
-  const reversalGL = document.getElementById('ReversalGLAccount');
-  const reversalNarration = document.getElementById('ReversalNarration');
-  
-  if (reversalGL) {
-    reversalGL.disabled = !isChecked;
-  }
-  if (reversalNarration) {
-    reversalNarration.disabled = !isChecked;
-  }
-}
-
-function clearFormFields() {
-  const form = document.getElementById('charge-gl-interface-form');
-  if (form) {
-    form.reset();
-    // Reset to default Account Type
-    const accountType = document.getElementById('AccountType');
-    if (accountType) {
-      accountType.value = 'Customer';
+function closeThisWindowOrModal() {
+  const modalId = document.body?.dataset?.closeModal;
+  if (modalId && window.parent && window.parent !== window) {
+    try {
+      const parentDoc = window.parent.document;
+      const el = parentDoc.getElementById(modalId);
+      const inst = window.parent.bootstrap?.Modal?.getInstance(el) || (el ? new window.parent.bootstrap.Modal(el) : null);
+      if (inst) {
+        inst.hide();
+        return;
+      }
+    } catch (e) {
+      // fall through
     }
   }
+
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
+  }
 }
+
+function initSectionToggles() {
+  document.querySelectorAll('[data-section-toggle]').forEach((header) => {
+    const section = header.closest('.form-section');
+    const content = section ? section.querySelector('[data-section-content]') : null;
+    const btn = section ? section.querySelector('.section-toggle-btn') : null;
+    const icon = btn ? btn.querySelector('i') : null;
+    if (!content || !btn) return;
+
+    const setExpanded = (expanded) => {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      content.hidden = !expanded;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', expanded);
+        icon.classList.toggle('bi-chevron-down', !expanded);
+      }
+    };
+
+    if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+    const toggle = () => {
+      const expanded = btn.getAttribute('aria-expanded') !== 'false';
+      setExpanded(!expanded);
+    };
+
+    header.addEventListener('click', toggle);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    });
+  });
+}
+
+function initActionRouting() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    switch (action) {
+      case 'refresh':
+        window.location.reload();
+        break;
+      case 'close':
+        closeThisWindowOrModal();
+        break;
+      case 'view':
+        handleView();
+        break;
+      case 'add':
+        handleAdd();
+        break;
+      case 'edit':
+        handleEdit();
+        break;
+      case 'delete':
+        handleDelete();
+        break;
+      case 'save':
+        handleSave();
+        break;
+      case 'cancel':
+        handleCancel();
+        break;
+      case 'searchGlAccount':
+      case 'searchTransaction':
+        showStatusMessage('Search requires backend integration', 'info');
+        break;
+      default:
+        break;
+    }
+  });
+}
+
+function updateReversalFields() {
+  const checked = !!safeGet('changeCashGlWhenReversed')?.checked;
+  const reversalGl = safeGet('reversalGlAccount');
+  const reversalNarration = safeGet('reversalNarration');
+  if (reversalGl) reversalGl.disabled = !checked;
+  if (reversalNarration) reversalNarration.disabled = !checked;
+}
+
+function setFormEnabled(enabled) {
+  const form = safeGet('glInterfaceForm');
+  if (!form) return;
+  form.querySelectorAll('input, select, textarea').forEach((el) => {
+    if (el.id.startsWith('created') || el.id.startsWith('modified') || el.id.startsWith('supervised')) return;
+    el.disabled = !enabled;
+  });
+  updateReversalFields();
+}
+
+function initializeForm() {
+  const today = new Date().toISOString().split('T')[0];
+  const effectiveDate = safeGet('effectiveDate');
+  if (effectiveDate && !effectiveDate.value) effectiveDate.value = today;
+
+  const accountType = safeGet('accountType');
+  if (accountType && !accountType.value) accountType.value = 'customer';
+  updateReversalFields();
+}
+
+function clearForm() {
+  const form = safeGet('glInterfaceForm');
+  if (!form) return;
+  form.reset();
+  currentRecord = null;
+  initializeForm();
+}
+
+function handleView() {
+  setFormEnabled(false);
+  isEditMode = false;
+  showStatusMessage('Viewing (read-only)', 'info');
+}
+
+function handleAdd() {
+  isEditMode = true;
+  currentRecord = null;
+  clearForm();
+  setFormEnabled(true);
+  safeGet('effectiveDate')?.focus();
+  showStatusMessage('Add mode enabled', 'info');
+}
+
+function handleEdit() {
+  isEditMode = true;
+  setFormEnabled(true);
+  showStatusMessage('Edit mode enabled', 'info');
+}
+
+function handleDelete() {
+  if (!currentRecord) {
+    showStatusMessage('Select a record to delete', 'warning');
+    return;
+  }
+  if (confirm('Delete this GL interface record?')) {
+    clearForm();
+    setFormEnabled(false);
+    showStatusMessage('Deleted', 'success');
+  }
+}
+
+function handleSave() {
+  if (!isEditMode) {
+    showStatusMessage('Nothing to save', 'info');
+    return;
+  }
+  // Backend integration pending
+  showStatusMessage('Saved (stub)', 'success');
+  setFormEnabled(false);
+  isEditMode = false;
+}
+
+function handleCancel() {
+  if (isEditMode && confirm('Discard changes?')) {
+    isEditMode = false;
+    clearForm();
+    setFormEnabled(false);
+    showStatusMessage('Cancelled', 'info');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initSectionToggles();
+  initActionRouting();
+  initializeForm();
+  setFormEnabled(false);
+
+  safeGet('glInterfaceForm')?.addEventListener('submit', (e) => e.preventDefault());
+  safeGet('changeCashGlWhenReversed')?.addEventListener('change', updateReversalFields);
+});

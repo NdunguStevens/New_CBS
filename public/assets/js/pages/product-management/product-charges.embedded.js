@@ -18,13 +18,20 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       };
 
-      // Get action buttons
+      // Get action buttons using data-action attributes
       const buttons = {
-        edit: document.querySelector('.btn-action:has(.bi-pencil)'),
-        save: document.querySelector('.btn-action:has(.bi-floppy)'),
-        cancel: document.querySelector('.btn-action:has(.bi-x-circle)'),
+        edit: document.querySelector('[data-action="edit"]'),
+        save: document.querySelector('[data-action="save"]'),
+        cancel: document.querySelector('[data-action="cancel"]'),
         back: document.getElementById('backBtn')
       };
+
+      console.log('[Product Charges] Buttons found:', {
+        edit: !!buttons.edit,
+        save: !!buttons.save,
+        cancel: !!buttons.cancel,
+        back: !!buttons.back
+      });
 
       // Handle Back button
       if (buttons.back) {
@@ -119,7 +126,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
 
       function populateTable(data) {
-        const tbody = document.querySelector('.data-grid-table tbody');
+        const tbody = document.querySelector('#chargesTable tbody');
         if (!tbody) return;
 
         // Clear existing rows

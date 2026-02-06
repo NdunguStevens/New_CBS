@@ -87,25 +87,56 @@
         .de-action-btn i {
             margin-bottom: 2px;
         }
+
+        .de-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* BTS Toggle Button Styling Override */
+        .de-bts-toggle {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.2) !important;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+        }
+
+        .de-bts-toggle:hover {
+            background: rgba(255, 255, 255, 0.3) !important;
+        }
+
+        /* Darken input text to match Client Maintenance */
+        .de-input,
+        .de-select,
+        .bs-input-text,
+        .bs-select {
+            color: #1e293b !important;
+            /* --de-text-primary */
+            font-size: 11px !important;
+            /* --de-font-size-sm */
+            font-weight: 800 !important;
+            /* Matches .de-audit-value */
+        }
+
+        .de-input::placeholder,
+        .bs-input-text::placeholder {
+            color: #9ca3af;
+            /* lighter placeholder */
+            font-weight: 400 !important;
+        }
     </style>
 </head>
 
 <body>
     <div class="de-window">
-        <!-- Title Bar removed to match modern embedded look and save space, header info passed to host -->
-        <!-- <div class="de-title-bar" ...> ... </div> -->
-
         <main class="de-main de-main--with-panel">
             <div class="de-form-shell" role="region" aria-label="Address form">
                 <!-- Main Form Card -->
                 <section class="de-card de-card--grid">
                     <header class="de-card__header">
                         <span class="de-card__title">Address Information</span>
-                        <div class="de-card__actions">
-                            <button class="de-btn-icon" type="button" onclick="location.reload()" title="Reset Form">
-                                <i class="bi bi-eraser"></i>
-                            </button>
-                        </div>
                     </header>
 
                     <div class="de-card__body section-body-bordered">
@@ -334,24 +365,68 @@
     <script src="../../shared/toast-notification.js"></script>
 
     <!-- Framework Utilities -->
-     <script src="../../account-maintenance/DataEntry/dataentry-base.js?v=20250128"></script>
+    <script src="../../account-maintenance/DataEntry/dataentry-base.js?v=20250128"></script>
     <script src="../../account-maintenance/DataEntry/dataentry-utils.js"></script>
 
     <!-- Page Logic -->
     <script src="../../../assets/js/pages/customer-management/client-address.js"></script>
 
     <script>
-        // Manually trigger BTS toggle initialization if dataentry-base doesn't do it automatically or if needed
-        document.addEventListener('DOMContentLoaded', () => {
+        const initializeBtsToggle = () => {
+            console.log('[BTS Toggle] Initializing...');
             const toggleBtn = document.querySelector('.de-bts-toggle');
-            const btsCard = document.querySelector('.de-card--bts');
-            if (toggleBtn && btsCard) {
-                toggleBtn.addEventListener('click', () => {
-                    btsCard.classList.toggle('collapsed');
+            const btsBody = document.getElementById('btsBody');
+            const icon = toggleBtn?.querySelector('i');
+
+            console.log('[BTS Toggle] toggleBtn found:', !!toggleBtn);
+            console.log('[BTS Toggle] btsBody found:', !!btsBody);
+
+            if (toggleBtn && btsBody) {
+                console.log('[BTS Toggle] Both elements found, setting up click handler');
+
+                toggleBtn.addEventListener('click', (e) => {
+                    console.log('[BTS Toggle] Click event triggered');
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const body = document.getElementById('btsBody');
+                    const btn = document.querySelector('.de-bts-toggle');
+                    const ico = btn?.querySelector('i');
+
+                    const isHidden = body.style.display === 'none';
+                    console.log('[BTS Toggle] Is currently hidden:', isHidden);
+
+                    // Toggle visibility
+                    body.style.display = isHidden ? 'block' : 'none';
+                    console.log('[BTS Toggle] Set display to:', body.style.display);
+
+                    // Rotate icon
+                    if (ico) {
+                        ico.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+                        console.log('[BTS Toggle] Icon rotated to:', ico.style.transform);
+                    }
                 });
+
+                console.log('[BTS Toggle] Initialization complete');
+            } else {
+                console.log('[BTS Toggle] Failed to initialize - elements not found');
             }
-        });
+        };
+
+        // Initialize when DOM is ready
+        console.log('[BTS Toggle] Script loaded, document.readyState:', document.readyState);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeBtsToggle);
+        } else {
+            initializeBtsToggle();
+        }
     </script>
+
+    <style>
+        .de-bts-toggle i {
+            transition: transform 0.3s ease;
+        }
+    </style>
 </body>
 
 </html>

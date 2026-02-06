@@ -29,6 +29,10 @@ document.addEventListener('DOMContentLoaded', async function() {
   // Get service instance
   ChargeService = window.ChargeService;
   
+  initSectionToggles();
+  initHeaderControls();
+  initSidebar();
+
   initializeForm();
   setupEventListeners();
   disableEdit();
@@ -80,53 +84,205 @@ function initializeForm() {
   document.getElementById('supervisedOn').value = '';
 }
 
-// ========== SIDEBAR TOGGLE ==========
-function toggleSubmenu(button) {
-  const icon = button.querySelector('i');
-  const submenu = button.nextElementSibling;
-  
-  button.classList.toggle('collapsed');
-  submenu.classList.toggle('collapsed');
+// ========================================
+// STANDARDIZED SHELL HELPERS
+// ========================================
+function isMainChargeMaintenancePage() {
+  return document.body && document.body.dataset && document.body.dataset.page === 'charge-maintenance';
 }
 
-// ========== MODAL FUNCTIONS ==========
-function openModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (modal) {
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
+function getMessageBar() {
+  return document.querySelector('.am-message-panel') || document.getElementById('statusMessage');
+}
+
+function closeThisWindowOrModal() {
+  const modalId = document.body?.dataset?.closeModal;
+  if (modalId && window.parent && window.parent !== window) {
+    try {
+      const parentDoc = window.parent.document;
+      const el = parentDoc.getElementById(modalId);
+      const inst = window.parent.bootstrap?.Modal?.getInstance(el) || (el ? new window.parent.bootstrap.Modal(el) : null);
+      if (inst) {
+        inst.hide();
+        return;
+      }
+    } catch (e) {
+      // fall through
+    }
   }
+
+  // If embedded but modal not found, return to dashboard
+  if (window.self !== window.top && isMainChargeMaintenancePage()) {
+    window.location.href = '../../dashboard.html';
+    return;
+  }
+
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
+  }
+}
+
+function initSectionToggles() {
+  const toggles = document.querySelectorAll('[data-section-toggle]');
+  toggles.forEach((header) => {
+    const section = header.closest('.form-section');
+    const content = section ? section.querySelector('[data-section-content]') : null;
+    const btn = section ? section.querySelector('.section-toggle-btn') : null;
+    const icon = btn ? btn.querySelector('i') : null;
+    if (!content || !btn) return;
+
+    const setExpanded = (expanded) => {
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      content.hidden = !expanded;
+      if (icon) {
+        icon.classList.toggle('bi-chevron-up', expanded);
+        icon.classList.toggle('bi-chevron-down', !expanded);
+      }
+    };
+
+    if (!btn.hasAttribute('aria-expanded')) setExpanded(true);
+
+    const toggle = () => {
+      const expanded = btn.getAttribute('aria-expanded') !== 'false';
+      setExpanded(!expanded);
+    };
+
+    header.addEventListener('click', toggle);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggle();
+    });
+  });
+}
+
+function initHeaderControls() {
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    if (action === 'refresh') {
+      // Preserve existing stateful services; refresh is a no-op for now
+      window.location.reload();
+      return;
+    }
+    if (action === 'maximize') {
+      const win = document.querySelector('.window');
+      if (win) win.classList.toggle('maximized');
+      return;
+    }
+    if (action === 'minimize') {
+      return;
+    }
+    if (action === 'close') {
+      closeThisWindowOrModal();
+    }
+  });
+}
+
+function initSidebar() {
+  const sidebar = document.getElementById('main-sidebar');
+  const toggleBtn = document.getElementById('sidebarToggle');
+  const main = document.querySelector('.main-container');
+
+  if (toggleBtn && sidebar && main) {
+    toggleBtn.addEventListener('click', () => {
+      const collapsed = sidebar.classList.toggle('collapsed');
+      main.classList.toggle('sidebar-collapsed', collapsed);
+      toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+  }
+
+  document.querySelectorAll('[data-nav-section]').forEach((section) => {
+    const arrow = section.querySelector('.nav-arrow');
+    const items = section.querySelector('.nav-items');
+    if (!arrow || !items) return;
+
+    arrow.addEventListener('click', (e) => {
+      e.preventDefault();
+      const open = section.classList.toggle('is-open');
+      arrow.setAttribute('aria-expanded', open ? 'true' : 'false');
+      items.hidden = !open;
+      const icon = arrow.querySelector('i');
+      if (icon) {
+        icon.classList.toggle('bi-chevron-down', open);
+        icon.classList.toggle('bi-chevron-right', !open);
+      }
+    });
+
+    if (!section.classList.contains('is-open')) {
+      items.hidden = true;
+      arrow.setAttribute('aria-expanded', 'false');
+    } else {
+      items.hidden = false;
+      arrow.setAttribute('aria-expanded', 'true');
+    }
+  });
+
+  // open submodules
+  document.querySelectorAll('[data-open-modal]').forEach((el) => {
+    const open = () => {
+      const modalId = el.getAttribute('data-open-modal');
+      openModal(modalId);
+    };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+
+  // sidebar search
+  const search = document.getElementById('submoduleSearch');
+  const clear = document.getElementById('submoduleSearchClear');
+
+  const applyFilter = () => {
+    if (!search) return;
+    const q = (search.value || '').trim().toLowerCase();
+    document.querySelectorAll('.sidebar-item').forEach((item) => {
+      const txt = (item.textContent || '').trim().toLowerCase();
+      item.style.display = !q || txt.includes(q) ? '' : 'none';
+    });
+    if (clear) clear.style.visibility = q ? 'visible' : '';
+  };
+
+  if (search) search.addEventListener('input', applyFilter);
+  if (clear && search) {
+    clear.addEventListener('click', () => {
+      search.value = '';
+      applyFilter();
+      search.focus();
+    });
+  }
+}
+
+// ========================================
+// BOOTSTRAP MODALS (MAIN PAGE)
+// ========================================
+function openModal(modalId) {
+  if (!modalId) return;
+  const el = document.getElementById(modalId);
+  if (!el || !window.bootstrap?.Modal) return;
+  const inst = window.bootstrap.Modal.getInstance(el) || new window.bootstrap.Modal(el);
+  inst.show();
 }
 
 function closeModal(modalId) {
-  const modal = document.getElementById(modalId);
-  if (modal) {
-    modal.classList.remove('active');
-    document.body.style.overflow = '';
-  }
+  if (!modalId) return;
+  const el = document.getElementById(modalId);
+  if (!el || !window.bootstrap?.Modal) return;
+  const inst = window.bootstrap.Modal.getInstance(el) || new window.bootstrap.Modal(el);
+  inst.hide();
 }
 
-// Close modal when clicking outside
-document.addEventListener('click', function(e) {
-  if (e.target.classList.contains('kairo-modal')) {
-    closeModal(e.target.id);
-  }
-});
-
-// Close modal with Escape key
-document.addEventListener('keydown', function(e) {
-  if (e.key === 'Escape') {
-    const activeModal = document.querySelector('.kairo-modal.active');
-    if (activeModal) {
-      closeModal(activeModal.id);
-    }
-  }
-});
-
-// Make functions globally available for onclick handlers
-window.closeModal = closeModal;
+// Expose for any legacy callers
 window.openModal = openModal;
-window.toggleSubmenu = toggleSubmenu;
+window.closeModal = closeModal;
 
 
 
@@ -134,6 +290,97 @@ function setupEventListeners() {
   // Form submit prevention
   document.getElementById('chargeForm').addEventListener('submit', function(e) {
     e.preventDefault();
+  });
+
+  // Unified action routing (replaces inline onclick)
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.getAttribute('data-action');
+
+    switch (action) {
+      // CRUD / main actions
+      case 'view':
+        handleView();
+        break;
+      case 'add':
+        handleAdd();
+        break;
+      case 'edit':
+        handleEdit();
+        break;
+      case 'delete':
+        handleDelete();
+        break;
+      case 'save':
+        handleSave();
+        break;
+      case 'cancel':
+        handleCancel();
+        break;
+      case 'back':
+        closeThisWindowOrModal();
+        break;
+
+      // lookups / searches
+      case 'searchCharge':
+        searchCharge();
+        break;
+      case 'searchCurrency':
+        searchCurrency();
+        break;
+      case 'searchCustomerDescription':
+        searchCustomerDescription();
+        break;
+      case 'searchGlAccount':
+        searchGlAccount();
+        break;
+
+      // search modals
+      case 'executeChargeSearch':
+        executeChargeSearch();
+        break;
+      case 'navigatePrevious':
+        navigatePrevious();
+        break;
+      case 'navigateNext':
+        navigateNext();
+        break;
+      case 'selectChargeAndClose':
+        selectChargeAndClose();
+        break;
+      case 'executeCurrencySearch':
+        executeCurrencySearch();
+        break;
+      case 'navigateCurrencyPrevious':
+        navigateCurrencyPrevious();
+        break;
+      case 'navigateCurrencyNext':
+        navigateCurrencyNext();
+        break;
+      case 'selectCurrencyAndClose':
+        selectCurrencyAndClose();
+        break;
+
+      // date history
+      case 'newDate':
+        handleNewDate();
+        break;
+      case 'alterDate':
+        handleAlterDate();
+        break;
+      case 'removeDate':
+        handleRemoveDate();
+        break;
+      case 'updateDate':
+        handleUpdateDate();
+        break;
+      case 'clearDate':
+        handleClearDate();
+        break;
+      default:
+        break;
+    }
   });
 
   // Checkbox dependencies
@@ -1059,31 +1306,16 @@ function formatDate(dateString) {
 // ========== STATUS MESSAGING ==========
 
 function showStatusMessage(message, type = 'info') {
-  const statusDiv = document.getElementById('statusMessage');
-  
-  // Set icon based on type
-  let icon = '';
-  switch(type) {
-    case 'success':
-      icon = '<i class="bi bi-check-circle"></i>';
-      break;
-    case 'error':
-      icon = '<i class="bi bi-exclamation-triangle"></i>';
-      break;
-    case 'warning':
-      icon = '<i class="bi bi-exclamation-circle"></i>';
-      break;
-    case 'info':
-      icon = '<i class="bi bi-info-circle"></i>';
-      break;
-  }
-  
-  statusDiv.innerHTML = `${icon} <span>${message}</span>`;
-  statusDiv.className = `status-message ${type} show`;
-  
-  // Auto-hide after 5 seconds
-  setTimeout(() => {
-    statusDiv.classList.remove('show');
+  const bar = getMessageBar();
+  if (!bar) return;
+
+  bar.className = `am-message-panel show ${type}`;
+  const span = bar.querySelector('span');
+  if (span) span.textContent = message;
+
+  window.clearTimeout(showStatusMessage._t);
+  showStatusMessage._t = window.setTimeout(() => {
+    bar.classList.remove('show');
   }, 5000);
 }
 

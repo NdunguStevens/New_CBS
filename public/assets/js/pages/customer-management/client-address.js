@@ -46,6 +46,14 @@
             });
         });
 
+        // Listen for messages from parent window (for refresh/close commands from parent modal)
+        window.addEventListener('message', function (event) {
+            if (event.data && event.data.action === 'refreshDataEntry') {
+                console.log('[ClientAddress] Refresh command received from parent');
+                resetFormToInitialState();
+            }
+        });
+
         // Wire up action buttons
         document.querySelectorAll('.btn-action').forEach(button => {
             button.addEventListener('click', function () {
@@ -97,6 +105,36 @@
             });
         }
 
+        function resetFormToInitialState() {
+            // Clear all input fields
+            clearAllFields();
+
+            // Reset Address Type to default (first option)
+            const addressType = document.getElementById('addressType');
+            if (addressType) {
+                addressType.selectedIndex = 0;
+            }
+
+            // Clear Behind The Scene fields
+            document.getElementById('createdBy').textContent = '-';
+            document.getElementById('createdOn').textContent = '-';
+            document.getElementById('modifiedBy').textContent = '-';
+            document.getElementById('modifiedOn').textContent = '-';
+            document.getElementById('supervisedBy').textContent = '-';
+            document.getElementById('supervisedOn').textContent = '-';
+
+            // Reset to initial button state
+            setInitialState();
+
+            // Disable all fields except Address Type
+            toggleFields(true);
+
+            // Reset the currentNewRecordValue
+            currentNewRecordValue = 0;
+
+            console.log('[ClientAddress] Form reset to initial state');
+        }
+
         function setInitialState() {
             const viewBtn = document.querySelector('.btn-action.action-view');
             const addBtn = document.querySelector('.btn-action.action-add');
@@ -142,7 +180,7 @@
             const cancelBtn = document.querySelector('.btn-action.action-cancel');
             const backBtn = document.querySelector('.btn-action.action-back');
 
-            viewBtn.disabled = false; // "It should also activate view... similar to how it does when I edit"
+            viewBtn.disabled = true; // Disabled as per user request (only Edit, Delete, Cancel, Back enabled)
             addBtn.disabled = true;
             editBtn.disabled = false;
             deleteBtn.disabled = false;
@@ -231,7 +269,11 @@
             const buttons = container.querySelectorAll('.btn-lookup');
 
             controls.forEach(ctrl => {
-                // Modified: Now we allow addressType to be enabled if disabled is false
+                // Always keep Address Type enabled so users can select it on page load
+                if (ctrl.id === 'addressType') {
+                    ctrl.disabled = false;
+                    return;
+                }
                 ctrl.disabled = disabled;
             });
 
@@ -481,6 +523,26 @@
             return formatDateForRequest(d);
         }
 
+        function formatDateForDisplay(dateStr) {
+            if (!dateStr || dateStr === '-') return '-';
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+
+            const day = date.getDate();
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const month = monthNames[date.getMonth()];
+            const year = date.getFullYear();
+
+            let hours = date.getHours();
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+
+            return `${day}-${month}-${year}, ${hours}:${minutes} ${ampm}`;
+        }
+
         function populateFields(data) {
             if (!Array.isArray(data) || data.length === 0) return;
 
@@ -513,11 +575,11 @@
             }
 
             document.getElementById('createdBy').textContent = record.CreatedBy || '-';
-            document.getElementById('createdOn').textContent = record.CreatedOn || '-';
+            document.getElementById('createdOn').textContent = formatDateForDisplay(record.CreatedOn);
             document.getElementById('modifiedBy').textContent = record.ModifiedBy || '-';
-            document.getElementById('modifiedOn').textContent = record.ModifiedOn || '-';
+            document.getElementById('modifiedOn').textContent = formatDateForDisplay(record.ModifiedOn);
             document.getElementById('supervisedBy').textContent = record.ApprovedBy || '-';
-            document.getElementById('supervisedOn').textContent = record.ApprovedOn || '-';
+            document.getElementById('supervisedOn').textContent = formatDateForDisplay(record.ApprovedOn);
 
             // Store NewRecord value for next Save
             currentNewRecordValue = parseInt(record.UpdateCount || 0, 10);
@@ -525,16 +587,19 @@
         }
 
         // Populate initial metadata
-        const now = new Date().toLocaleString();
+        const now = new Date();
         const operator = 'SYSTEM';
 
         document.getElementById('createdBy').textContent = operator;
-        document.getElementById('createdOn').textContent = now;
+        document.getElementById('createdOn').textContent = formatDateForDisplay(now);
         document.getElementById('modifiedBy').textContent = operator;
-        document.getElementById('modifiedOn').textContent = now;
+        document.getElementById('modifiedOn').textContent = formatDateForDisplay(now);
 
         // Initialize button states
         setInitialState();
+
+        // Disable all input fields except Address Type on page load
+        toggleFields(true);
     };
 
     if (document.readyState === 'loading') {
