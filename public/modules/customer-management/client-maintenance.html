@@ -382,15 +382,15 @@
                           </div>
                           <div class="col">
                             <label class="label-blue" for="firstName">First Name</label>
-                            <input type="text" id="firstName" name="FirstName" class="bs-input-text" required />
+                            <input type="text" id="firstName" name="FirstName" class="bs-input-text" maxlength="100" required />
                           </div>
                           <div class="col">
                             <label for="middleName">Middle Name</label>
-                            <input type="text" id="middleName" name="MiddleName" class="bs-input-text" />
+                            <input type="text" id="middleName" name="MiddleName" class="bs-input-text" maxlength="100" />
                           </div>
                           <div class="col">
                             <label class="label-blue" for="lastName">Last Name</label>
-                            <input type="text" id="lastName" name="LastName" class="bs-input-text" required />
+                            <input type="text" id="lastName" name="LastName" class="bs-input-text" maxlength="100" required />
                           </div>
                         </div>
 
@@ -403,7 +403,7 @@
                           </div>
                           <div class="col">
                             <label class="label-blue" for="dob">Date Of Birth</label>
-                            <input type="date" id="dob" name="DateOfBirth" class="bs-input-text" required />
+                            <input type="date" id="dob" name="DateOfBirth" class="bs-input-text" max="2008-02-06" required />
                           </div>
                           <div class="col">
                             <label for="age">Age</label>
@@ -436,7 +436,7 @@
                           <div class="col">
                             <label class="label-blue" for="idNumber">Identification No</label>
                             <div class="kairo-control" data-kairo-control>
-                              <input type="text" id="idNumber" name="NationalId" class="bs-input-text" required />
+                              <input type="text" id="idNumber" name="NationalId" class="bs-input-text" maxlength="50" required />
                               <span class="bs-input-text d-none"></span> <!-- Placeholder for grid -->
                               <button type="button" class="btn-lookup" data-id-lookup aria-label="ID Lookup"><i
                                   class="bi bi-search"></i></button>
@@ -448,7 +448,7 @@
                         <div class="form-row four-col">
                           <div class="col">
                             <label for="issueDate">Issue Date</label>
-                            <input type="date" id="issueDate" name="IDIssueDate" class="bs-input-text" />
+                            <input type="date" id="issueDate" name="IDIssueDate" class="bs-input-text" max="2026-02-06" />
                           </div>
                           <div class="col">
                             <label for="issuedBy">Issued By</label>
@@ -456,7 +456,7 @@
                           </div>
                           <div class="col">
                             <label for="expiryDate">Expiry Date</label>
-                            <input type="date" id="expiryDate" name="IDExpiryDate" class="bs-input-text" />
+                            <input type="date" id="expiryDate" name="IDExpiryDate" class="bs-input-text" min="2026-02-06" />
                           </div>
                           <div class="col">
                             <label for="literacyLevel">Literacy Level</label>
@@ -475,15 +475,15 @@
                           <div class="col">
                             <label class="label-blue" for="houseMembers">No. Of House Members</label>
                             <input type="number" id="houseMembers" name="NumberOfHouseMembers" class="bs-input-text"
-                              required />
+                              min="0" max="65000" required />
                           </div>
                           <div class="col">
                             <label for="children">No. Of Children</label>
-                            <input type="number" id="children" name="NumberOfChildren" class="bs-input-text" />
+                            <input type="number" id="children" name="NumberOfChildren" class="bs-input-text" min="0" max="65000" />
                           </div>
                           <div class="col">
                             <label for="dependents">No. Of Dependents</label>
-                            <input type="number" id="dependents" name="NumberOfDependents" class="bs-input-text" />
+                            <input type="number" id="dependents" name="NumberOfDependents" class="bs-input-text" min="0" max="65000" />
                           </div>
                         </div>
 
@@ -491,7 +491,7 @@
                         <div class="form-row four-col">
                           <div class="col">
                             <label class="label-blue" for="motherName">Mother Name</label>
-                            <input type="text" id="motherName" name="MotherName" class="bs-input-text" required />
+                            <input type="text" id="motherName" name="MotherName" class="bs-input-text" maxlength="100" required />
                           </div>
                           <div class="col">
                             <label for="bloodGroup">Blood Group</label>
@@ -499,8 +499,8 @@
                               data-placeholder="Select..."></select>
                           </div>
                           <div class="col">
-                            <div class="cbs-field cbs-inline">
-                              <label class="cbs-label" for="canDonateBlood">Can Donate Blood</label>
+                            <div class="bs-field bs-inline">
+                              <label class="bs-label" for="canDonateBlood">Can Donate Blood</label>
                               <input type="checkbox" class="bs-checkbox" id="canDonateBlood" name="CanDonateBlood" />
                             </div>
                           </div>
@@ -578,7 +578,7 @@
                           <div class="col">
                             <label class="label-blue" for="corpRegistrationDate">Reg. Date</label>
                             <input type="date" id="corpRegistrationDate" name="RegistrationDate" class="bs-input-text"
-                              data-corporate-field required />
+                              max="2026-02-06" data-corporate-field required />
                           </div>
                           <div class="col">
                             <label class="label-blue" for="corpRegistrationNumber">Reg. No.</label>
@@ -606,8 +606,8 @@
                           </div>
                           <div class="col">
                             <label for="corpYearStarted">Year Started</label>
-                            <input type="number" id="corpYearStarted" name="BusinessStartedYear" class="bs-input-text"
-                              data-corporate-field />
+                            <input type="text" id="corpYearStarted" name="BusinessStartedYear" class="bs-input-text"
+                              pattern="[0-9]{4}" maxlength="4" placeholder="YYYY" data-corporate-field />
                           </div>
                           <div class="col">
                             <label for="corpEmployees">No. Employees</label>
@@ -633,7 +633,7 @@
                           <div class="col">
                             <label for="corpIssueDate">ID Issue Date</label>
                             <input type="date" id="corpIssueDate" name="CorporateIssueDate" class="bs-input-text"
-                              data-corporate-field />
+                              max="2026-02-06" data-corporate-field />
                           </div>
                           <div class="col">
                             <label for="corpIssuedBy">Issued By</label>
@@ -643,7 +643,7 @@
                           <div class="col">
                             <label for="corpExpiryDate">ID Expiry Date</label>
                             <input type="date" id="corpExpiryDate" name="CorporateExpireDate" class="bs-input-text"
-                              data-corporate-field />
+                              min="2026-02-06" data-corporate-field />
                           </div>
                           <div class="col">
                             <label for="corpVatRegNo">VAT Reg. No</label>
@@ -657,7 +657,7 @@
                           <div class="col">
                             <label for="corpVatRegDate">VAT Reg. Date</label>
                             <input type="date" id="corpVatRegDate" name="VATRegDate" class="bs-input-text"
-                              data-corporate-field />
+                              max="2026-02-06" data-corporate-field />
                           </div>
                           <div class="col">
                             <label class="label-blue" for="corpReportingGLAccountID">Reporting GL Account</label>
@@ -670,8 +670,8 @@
                           </div>
                           <div class="col">
                             <label for="corpWebsite">Website</label>
-                            <input type="text" id="corpWebsite" name="Website" class="bs-input-text"
-                              data-corporate-field />
+                            <input type="url" id="corpWebsite" name="Website" class="bs-input-text"
+                              placeholder="https://example.com" data-corporate-field />
                           </div>
                           <div class="col"></div>
                         </div>
@@ -726,10 +726,10 @@
                           </div>
                           <div class="col">
                             <label class="label-blue" for="addressIsMailing">Mailing Address?</label>
-                            <div class="cbs-field cbs-inline pt-1">
+                            <div class="bs-field bs-inline pt-1">
                               <input type="checkbox" class="bs-checkbox" id="addressIsMailing"
                                 data-address-field="IsMailingAddress" />
-                              <label class="cbs-label" for="addressIsMailing">Use for Mailing</label>
+                              <label class="bs-label" for="addressIsMailing">Use for Mailing</label>
                             </div>
                           </div>
                           <div class="col">
@@ -798,12 +798,12 @@
                           </div>
                           <div class="col">
                             <label for="addressPhoneWork">Phone (Work)</label>
-                            <input type="text" id="addressPhoneWork" class="bs-input-text"
+                            <input type="text" id="addressPhoneWork" class="bs-input-text" maxlength="15"
                               data-address-field="PhoneWork" />
                           </div>
                           <div class="col">
                             <label for="addressPhoneHome">Phone (Home)</label>
-                            <input type="text" id="addressPhoneHome" class="bs-input-text"
+                            <input type="text" id="addressPhoneHome" class="bs-input-text" maxlength="15"
                               data-address-field="PhoneHome" />
                           </div>
                         </div>
@@ -811,7 +811,7 @@
                         <div class="form-row four-col">
                           <div class="col">
                             <label for="addressMobile">Mobile</label>
-                            <input type="text" id="addressMobile" class="bs-input-text" data-address-field="Mobile" />
+                            <input type="text" id="addressMobile" class="bs-input-text" maxlength="15" data-address-field="Mobile" />
                           </div>
                           <div class="col">
                             <label for="addressEmail">Email</label>
@@ -928,7 +928,7 @@
                           </div>
                           <div class="col">
                             <label for="relationMobile">Mobile</label>
-                            <input type="tel" id="relationMobile" class="bs-input-text" data-relation-field="Mobile" />
+                            <input type="tel" id="relationMobile" class="bs-input-text" maxlength="15" data-relation-field="Mobile" />
                           </div>
                         </div>
 
@@ -1013,7 +1013,7 @@
                           </div>
                           <div class="col">
                             <label for="WorkingSince">Working Since</label>
-                            <input type="date" id="WorkingSince" name="WorkingSince" class="bs-input-text" />
+                            <input type="date" id="WorkingSince" name="WorkingSince" class="bs-input-text" max="2026-02-06" />
                           </div>
                         </div>
 
@@ -1034,48 +1034,45 @@
                           </div>
                           <div class="col">
                             <label class="label-blue" for="MonthlyIncome">Avg Monthly Income</label>
-                            <input type="number" id="MonthlyIncome" name="MonthlyIncome" class="bs-input-text"
-                              step="0.01" required />
+                            <input type="text" id="MonthlyIncome" name="MonthlyIncome" class="bs-input-text text-end"
+                              required />
                           </div>
                         </div>
 
                         <div class="form-row four-col">
                           <div class="col">
                             <label class="label-blue" for="AverageAnnualIncome">Avg Annual Income</label>
-                            <input type="number" id="AverageAnnualIncome" name="AverageAnnualIncome"
-                              class="bs-input-text" step="0.01" readonly />
+                            <input type="text" id="AverageAnnualIncome" name="AverageAnnualIncome"
+                              class="bs-input-text text-end" readonly />
                           </div>
                           <div class="col">
                             <label for="OtherIncome">Other Income</label>
-                            <input type="number" id="OtherIncome" name="OtherIncome" class="bs-input-text"
-                              step="0.01" />
+                            <input type="text" id="OtherIncome" name="OtherIncome" class="bs-input-text text-end" />
                           </div>
                           <div class="col">
                             <label for="TotalIncome">Total Income</label>
-                            <input type="number" id="TotalIncome" name="TotalIncome" class="bs-input-text" step="0.01"
+                            <input type="text" id="TotalIncome" name="TotalIncome" class="bs-input-text text-end"
                               readonly />
                           </div>
                           <div class="col">
                             <label for="RentExpenses">Rent Expenses</label>
-                            <input type="number" id="RentExpenses" name="RentExpenses" class="bs-input-text"
-                              step="0.01" />
+                            <input type="text" id="RentExpenses" name="RentExpenses" class="bs-input-text text-end" />
                           </div>
                         </div>
 
                         <div class="form-row four-col">
                           <div class="col">
                             <label for="OtherExpenses">Other Expenses</label>
-                            <input type="number" id="OtherExpenses" name="OtherExpenses" class="bs-input-text"
-                              step="0.01" />
+                            <input type="text" id="OtherExpenses" name="OtherExpenses" class="bs-input-text text-end" />
                           </div>
                           <div class="col">
                             <label for="TotalExpenses">Total Expenses</label>
-                            <input type="number" id="TotalExpenses" name="TotalExpenses" class="bs-input-text"
-                              step="0.01" readonly />
+                            <input type="text" id="TotalExpenses" name="TotalExpenses" class="bs-input-text text-end"
+                              readonly />
                           </div>
                           <div class="col">
                             <label for="NetSavings">Net Savings</label>
-                            <input type="number" id="NetSavings" name="NetSavings" class="bs-input-text" step="0.01"
+                            <input type="text" id="NetSavings" name="NetSavings" class="bs-input-text text-end"
                               readonly />
                           </div>
                         </div>
@@ -1128,31 +1125,31 @@
                       <div class="section-content">
                         <div class="form-row two-col">
                           <div class="col">
-                            <div class="cbs-field cbs-inline mb-3">
-                              <label class="cbs-label" for="CanSendGreetings">Can Send Greetings</label>
+                            <div class="bs-field bs-inline mb-3">
+                              <label class="bs-label" for="CanSendGreetings">Can Send Greetings</label>
                               <input type="checkbox" class="bs-checkbox" id="CanSendGreetings"
                                 name="CanSendGreetings" />
                             </div>
-                            <div class="cbs-field cbs-inline mb-3">
-                              <label class="cbs-label" for="CanSendAssociateSpecialOffer">Can Send Associate Special
+                            <div class="bs-field bs-inline mb-3">
+                              <label class="bs-label" for="CanSendAssociateSpecialOffer">Can Send Associate Special
                                 Offer</label>
                               <input type="checkbox" class="bs-checkbox" id="CanSendAssociateSpecialOffer"
                                 name="CanSendAssociateSpecialOffer" />
                             </div>
-                            <div class="cbs-field cbs-inline mb-3">
-                              <label class="cbs-label" for="CanSendOurSpecialOffers">Can Send Our Special Offers</label>
+                            <div class="bs-field bs-inline mb-3">
+                              <label class="bs-label" for="CanSendOurSpecialOffers">Can Send Our Special Offers</label>
                               <input type="checkbox" class="bs-checkbox" id="CanSendOurSpecialOffers"
                                 name="CanSendOurSpecialOffers" />
                             </div>
                           </div>
                           <div class="col">
-                            <div class="cbs-field cbs-inline mb-3">
-                              <label class="cbs-label" for="eStatementRequired">Statement Online</label>
+                            <div class="bs-field bs-inline mb-3">
+                              <label class="bs-label" for="eStatementRequired">Statement Online</label>
                               <input type="checkbox" class="bs-checkbox" id="eStatementRequired"
                                 name="eStatementRequired" />
                             </div>
-                            <div class="cbs-field cbs-inline mb-3">
-                              <label class="cbs-label" for="MobileAlertRequired">Mobile Alert</label>
+                            <div class="bs-field bs-inline mb-3">
+                              <label class="bs-label" for="MobileAlertRequired">Mobile Alert</label>
                               <input type="checkbox" class="bs-checkbox" id="MobileAlertRequired"
                                 name="MobileAlertRequired" />
                             </div>
@@ -1171,14 +1168,14 @@
                       <div class="section-content">
                         <div class="form-row four-col">
                           <div class="col">
-                            <div class="cbs-field cbs-inline">
-                              <label class="cbs-label" for="blackList">Black List</label>
+                            <div class="bs-field bs-inline">
+                              <label class="bs-label" for="blackList">Black List</label>
                               <input type="checkbox" class="bs-checkbox" id="blackList" name="BlackList" />
                             </div>
                           </div>
                           <div class="col">
-                            <div class="cbs-field cbs-inline">
-                              <label class="cbs-label" for="underLawSuit">Under Law suit</label>
+                            <div class="bs-field bs-inline">
+                              <label class="bs-label" for="underLawSuit">Under Law suit</label>
                               <input type="checkbox" class="bs-checkbox" id="underLawSuit" name="UnderLawSuit" />
                             </div>
                           </div>
@@ -1588,7 +1585,7 @@
                           </div>
                           <div class="col">
                             <label class="label-blue" for="documentReceivedDate">Received Date</label>
-                            <input type="date" id="documentReceivedDate" class="bs-input-text"
+                            <input type="date" id="documentReceivedDate" class="bs-input-text" max="2026-02-06"
                               data-document-field="ReceivedDate" required />
                           </div>
                         </div>
@@ -2019,7 +2016,7 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="../../assets/js/utils/global-utils.js"></script>
   <script src="../../assets/js/services/shared/serviceLoader.js"></script>
-  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260205"></script>
+  <script src="../../assets/js/pages/customer-management/client-maintenance.js?v=20260206h"></script>
 
   <script>
     // Date field tooltips (T key handler is defined in <head>)

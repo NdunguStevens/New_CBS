@@ -1,12 +1,10 @@
 (function (global) {
-  console.log('[ClientMaintenance] Script starting...');
 
   if (global.__ClientMaintenanceLoaded) {
     console.warn("client-maintenance.js already loaded; skipping duplicate execution.");
     return;
   }
   global.__ClientMaintenanceLoaded = true;
-  console.log('[ClientMaintenance] First load, continuing...');
 
   // Track if dependencies are loaded
   let dependenciesReady = false;
@@ -37,7 +35,6 @@
       ]);
 
       dependenciesReady = true;
-      console.log('[ClientMaintenance] Dependencies loaded');
 
       // Initialize if DOM is already ready
       if (document.readyState === 'loading') {
@@ -46,7 +43,6 @@
         initClientMaintenancePage();
       }
     } catch (error) {
-      console.error('[ClientMaintenance] Failed to load dependencies:', error);
     }
   })();
 
@@ -352,6 +348,458 @@
   const setText = (node, value) => {
     if (!node) return;
     node.textContent = value;
+  };
+
+  // ============================================================================
+  // VALIDATION UTILITIES
+  // ============================================================================
+
+  /**
+   * Check if value contains only alphabetic characters (letters and spaces)
+   */
+  const isAlphabetic = (value) => {
+    if (!value || typeof value !== 'string') return true; // Empty is valid (use required for mandatory)
+    return /^[A-Za-z\s]+$/.test(value.trim());
+  };
+
+  /**
+   * Check if value is alphanumeric (letters, numbers, spaces, common punctuation)
+   */
+  const isAlphanumeric = (value) => {
+    if (!value || typeof value !== 'string') return true;
+    return /^[A-Za-z0-9\s\-\/.,]+$/.test(value.trim());
+  };
+
+  /**
+   * Check if value is numeric only (digits)
+   */
+  const isNumericOnly = (value) => {
+    if (!value || typeof value !== 'string') return true;
+    return /^\d+$/.test(value.trim());
+  };
+
+  /**
+   * Check if value is a valid email format
+   */
+  const isValidEmail = (value) => {
+    if (!value || typeof value !== 'string') return true;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(value.trim());
+  };
+
+  /**
+   * Check if value is a valid phone number (digits, max length)
+   */
+  const isValidPhone = (value, maxLength = 15) => {
+    if (!value || typeof value !== 'string') return true;
+    const cleaned = value.replace(/[\s\-()]/g, '');
+    return /^\d*$/.test(cleaned) && cleaned.length <= maxLength;
+  };
+
+  /**
+   * Check if value is a valid website URL
+   */
+  const isValidWebsite = (value) => {
+    if (!value || typeof value !== 'string') return true;
+    const urlRegex = /^(https?:\/\/)?(www\.)?[-a-zA-Z0-9@:%._+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_+.~#?&//=]*)$/;
+    return urlRegex.test(value.trim());
+  };
+
+  /**
+   * Check if value is a valid year (4 digits, reasonable range)
+   */
+  const isValidYear = (value) => {
+    if (!value) return true;
+    const year = parseInt(value, 10);
+    if (isNaN(year)) return false;
+    const currentYear = new Date().getFullYear();
+    return year >= 1800 && year <= currentYear + 10;
+  };
+
+  /**
+   * Parse a date value to Date object (handles various formats)
+   */
+  const parseDate = (value) => {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    
+    // Handle "DD MMM YYYY" format from GlobalUtils
+    if (typeof value === 'string' && /^\d{1,2}\s+[A-Za-z]{3}\s+\d{4}$/.test(value.trim())) {
+      const parts = value.trim().split(/\s+/);
+      const months = { 'jan': 0, 'feb': 1, 'mar': 2, 'apr': 3, 'may': 4, 'jun': 5, 'jul': 6, 'aug': 7, 'sep': 8, 'oct': 9, 'nov': 10, 'dec': 11 };
+      const day = parseInt(parts[0], 10);
+      const month = months[parts[1].toLowerCase()];
+      const year = parseInt(parts[2], 10);
+      if (!isNaN(day) && month !== undefined && !isNaN(year)) {
+        return new Date(year, month, day);
+      }
+    }
+    
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
+  };
+
+  /**
+   * Check if date is not in the future
+   */
+  const isNotFutureDate = (value) => {
+    if (!value) return true;
+    const date = parseDate(value);
+    if (!date) return true;
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
+    return date <= today;
+  };
+
+  /**
+   * Check if date is not in the past
+   */
+  const isNotPastDate = (value) => {
+    if (!value) return true;
+    const date = parseDate(value);
+    if (!date) return true;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return date >= today;
+  };
+
+  /**
+   * Check if date1 is before date2
+   */
+  const isDateBefore = (date1Value, date2Value) => {
+    if (!date1Value || !date2Value) return true;
+    const date1 = parseDate(date1Value);
+    const date2 = parseDate(date2Value);
+    if (!date1 || !date2) return true;
+    return date1 < date2;
+  };
+
+  /**
+   * Calculate age from date of birth
+   */
+  const calculateAge = (dob) => {
+    if (!dob) return null;
+    const birthDate = parseDate(dob);
+    if (!birthDate) return null;
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age;
+  };
+
+  /**
+   * Check if number is within range
+   */
+  const isWithinRange = (value, min, max) => {
+    if (value === '' || value === null || value === undefined) return true;
+    const num = parseFloat(value);
+    if (isNaN(num)) return false;
+    return num >= min && num <= max;
+  };
+
+  /**
+   * Format number as accounting format (right-aligned with commas)
+   */
+  const formatAccounting = (value) => {
+    if (!value && value !== 0) return '';
+    const num = parseFloat(value);
+    if (isNaN(num)) return value;
+    return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  /**
+   * Apply real-time input restriction for alphabetic only
+   */
+  const restrictAlphabetic = (input) => {
+    if (!input) return;
+    input.addEventListener('input', (e) => {
+      const original = e.target.value;
+      const cleaned = original.replace(/[^A-Za-z\s]/g, '');
+      if (cleaned !== original) {
+        e.target.value = cleaned;
+      }
+    });
+  };
+
+  /**
+   * Apply real-time input restriction for alphanumeric only
+   */
+  const restrictAlphanumeric = (input) => {
+    if (!input) return;
+    input.addEventListener('input', (e) => {
+      const original = e.target.value;
+      const cleaned = original.replace(/[^A-Za-z0-9\s\-\/.,]/g, '');
+      if (cleaned !== original) {
+        e.target.value = cleaned;
+      }
+    });
+  };
+
+  /**
+   * Apply real-time input restriction for numeric only
+   */
+  const restrictNumeric = (input) => {
+    if (!input) return;
+    input.addEventListener('input', (e) => {
+      const original = e.target.value;
+      const cleaned = original.replace(/[^\d]/g, '');
+      if (cleaned !== original) {
+        e.target.value = cleaned;
+      }
+    });
+  };
+
+  /**
+   * Apply real-time input restriction for phone numbers (digits only, max length)
+   */
+  const restrictPhone = (input, maxLength = 15) => {
+    if (!input) return;
+    input.setAttribute('maxlength', maxLength);
+    input.addEventListener('input', (e) => {
+      const original = e.target.value;
+      const cleaned = original.replace(/[^\d]/g, '').substring(0, maxLength);
+      if (cleaned !== original) {
+        e.target.value = cleaned;
+      }
+    });
+  };
+
+  /**
+   * Apply real-time input restriction for max numeric value
+   */
+  const restrictMaxValue = (input, maxValue) => {
+    if (!input) return;
+    input.addEventListener('input', (e) => {
+      const value = parseInt(e.target.value, 10);
+      if (!isNaN(value) && value > maxValue) {
+        e.target.value = maxValue;
+      }
+    });
+    input.addEventListener('blur', (e) => {
+      const value = parseInt(e.target.value, 10);
+      if (!isNaN(value) && value > maxValue) {
+        e.target.value = maxValue;
+      }
+    });
+  };
+
+  /**
+   * Apply accounting format on blur (right-aligned)
+   * Fixes: Prevents clearing other fields, properly formats with commas
+   */
+  const applyAccountingFormat = (input) => {
+    if (!input || input.dataset.accountingApplied) return;
+    input.dataset.accountingApplied = 'true';
+    input.classList.add('text-end');
+    input.type = 'text'; // Change from number to text for comma formatting
+    
+    input.addEventListener('blur', (e) => {
+      const value = e.target.value.replace(/,/g, '');
+      if (value === '' || value === '-') return;
+      const num = parseFloat(value);
+      if (!isNaN(num)) {
+        e.target.value = formatAccounting(num);
+      }
+    });
+    
+    input.addEventListener('focus', (e) => {
+      const value = e.target.value.replace(/,/g, '');
+      if (value !== '') {
+        e.target.value = value;
+      }
+    });
+    
+    // Allow only numeric input with decimal
+    input.addEventListener('keydown', (e) => {
+      const allowed = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'Home', 'End', '.', '-'];
+      if (allowed.includes(e.key) || /^\d$/.test(e.key) || (e.ctrlKey && ['a', 'c', 'v', 'x'].includes(e.key.toLowerCase()))) {
+        return;
+      }
+      e.preventDefault();
+    });
+  };
+
+  /**
+   * Setup date field with proper constraints and T key shortcut
+   * Works with Flatpickr date pickers - configures maxDate/minDate on Flatpickr instance
+   */
+  const setupDateField = (input, options = {}) => {
+    if (!input) {
+      console.warn('[setupDateField] No input provided');
+      return;
+    }
+    
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    const todayISO = `${year}-${month}-${day}`;
+    
+    
+    let maxDate = null;
+    let minDate = null;
+    
+    // Calculate max/min dates
+    if (options.notFuture) {
+      maxDate = todayISO;
+    }
+    
+    if (options.notPast) {
+      minDate = todayISO;
+    }
+    
+    // For DOB with minimum age - can be dynamic based on client type
+    if (options.minAge) {
+      // If minAge is a function, call it to get the actual age requirement
+      const actualMinAge = typeof options.minAge === 'function' ? options.minAge() : options.minAge;
+      
+      if (actualMinAge > 0) {
+        const maxDateObj = new Date(today);
+        maxDateObj.setFullYear(maxDateObj.getFullYear() - actualMinAge);
+        const maxYear = maxDateObj.getFullYear();
+        const maxMonth = String(maxDateObj.getMonth() + 1).padStart(2, '0');
+        const maxDay = String(maxDateObj.getDate()).padStart(2, '0');
+        maxDate = `${maxYear}-${maxMonth}-${maxDay}`;
+      } else {
+        // No age restriction (e.g., for minors)
+        maxDate = todayISO;
+      }
+    }
+    
+    // Skip if already setup
+    if (input.dataset.dateSetup) {
+      return;
+    }
+    input.dataset.dateSetup = 'true';
+    
+    // Function to configure Flatpickr instance
+    const configureFlatpickr = () => {
+      if (!input._flatpickr) {
+        console.warn('[setupDateField] Flatpickr not yet initialized on', input.id);
+        return false;
+      }
+      
+      const fp = input._flatpickr;
+      
+      try {
+        // Set max/min date constraints on Flatpickr
+        if (maxDate) {
+          fp.set('maxDate', maxDate);
+        }
+        
+        if (minDate) {
+          fp.set('minDate', minDate);
+        }
+        
+        // Enable keyboard shortcut: T for today
+        const altInput = fp.altInput;
+        if (altInput && !altInput.dataset.dateHandlersAttached) {
+          altInput.dataset.dateHandlersAttached = 'true';
+          
+          // T key for today
+          altInput.addEventListener('keypress', (e) => {
+            if (e.key.toLowerCase() === 't') {
+              e.preventDefault();
+              e.stopPropagation();
+              
+              // Check if today is valid
+              let canSetToday = true;
+              if (maxDate && todayISO > maxDate) canSetToday = false;
+              if (minDate && todayISO < minDate) canSetToday = false;
+              
+              if (canSetToday) {
+                fp.setDate(todayISO, true);
+              } else {
+                alert(`Today is not valid for ${input.id || 'this field'}`);
+              }
+              return false;
+            }
+          });
+          
+          // Validate year input to prevent invalid values like 22222222
+          altInput.addEventListener('input', (e) => {
+            const value = e.target.value;
+            // Match year patterns (4 digits)
+            const yearMatch = value.match(/(\d{5,})/g);
+            if (yearMatch) {
+              // Found 5+ digit year - invalid!
+              console.warn('[setupDateField] Invalid year detected:', value);
+              // Clear the Flatpickr date
+              fp.clear();
+              e.target.value = '';
+              setTimeout(() => {
+                alert('Invalid year. Please enter a valid date.');
+              }, 100);
+            }
+          });
+          
+          // Additional validation on blur
+          altInput.addEventListener('blur', (e) => {
+            const value = e.target.value;
+            if (!value) return;
+            
+            // Check if year is reasonable (1800-2200)
+            const yearMatch = value.match(/\b(\d{4})\b/);
+            if (yearMatch) {
+              const year = parseInt(yearMatch[1], 10);
+              if (year < 1800 || year > 2200) {
+                console.warn('[setupDateField] Year out of range:', year);
+                fp.clear();
+                alert(`Year must be between 1800 and 2200`);
+              }
+            }
+          });
+          
+        }
+        
+        // Add validation on change
+        fp.config.onChange.push((selectedDates, dateStr) => {
+          if (!dateStr) return;
+          
+          // Flatpickr will handle validation with maxDate/minDate
+          // Just log it for debugging
+          if (maxDate && dateStr > maxDate) {
+          } else if (minDate && dateStr < minDate) {
+          } else {
+          }
+        });
+        
+        return true;
+      } catch (e) {
+        console.error('[setupDateField] Error configuring Flatpickr:', e);
+        return false;
+      }
+    };
+    
+    // Try to configure immediately if Flatpickr is already initialized
+    if (input._flatpickr) {
+      configureFlatpickr();
+    } else {
+      // Wait for Flatpickr to be initialized
+      const checkInterval = setInterval(() => {
+        if (input._flatpickr) {
+          clearInterval(checkInterval);
+            // Recalculate max/min dates in case they're dynamic
+            if (typeof options.minAge === 'function') {
+              const actualMinAge = options.minAge();
+              if (actualMinAge > 0) {
+                const maxDateObj = new Date(today);
+                maxDateObj.setFullYear(maxDateObj.getFullYear() - actualMinAge);
+                const maxYear = maxDateObj.getFullYear();
+                const maxMonth = String(maxDateObj.getMonth() + 1).padStart(2, '0');
+                const maxDay = String(maxDateObj.getDate()).padStart(2, '0');
+                maxDate = `${maxYear}-${maxMonth}-${maxDay}`;
+              } else {
+                maxDate = todayISO;
+              }
+            }
+        }
+      }, 5000);
+    }
+    
   };
 
   class Stepper {
@@ -1179,14 +1627,12 @@
 
   class ClientMaintenancePage {
     constructor() {
-      console.log('[ClientMaintenance] Constructor called');
       this.form = document.getElementById("client-form");
       if (!this.form) {
         console.error('[ClientMaintenance] Form not found! Aborting.');
         return;
       }
-      console.log('[ClientMaintenance] Form found, initializing...');
-      this.stepper = new Stepper(this.form.querySelector("[data-stepper]"));
+     this.stepper = new Stepper(this.form.querySelector("[data-stepper]"));
       this.nameField = this.form.querySelector("#ClientNameDisplay");
       this.addressContainer = this.form.querySelector("[data-collection='addresses']");
       this.toast = document.getElementById("formToast");
@@ -1519,18 +1965,22 @@
       const parseAmount = (name) => {
         const field = this.form.elements[name];
         if (!field) return 0;
-        const value = parseFloat(field.value);
+        // Handle comma-formatted values
+        const rawValue = String(field.value || '').replace(/,/g, '');
+        const value = parseFloat(rawValue);
         return Number.isNaN(value) ? 0 : value;
       };
 
       const setAmount = (name, value) => {
         const field = this.form.elements[name];
         if (!field) return;
-        if (!value) {
+        if (!value && value !== 0) {
           field.value = "";
           return;
         }
-        field.value = Number(value.toFixed ? value.toFixed(2) : value);
+        // Use accounting format with commas
+        const num = Number(value.toFixed ? value.toFixed(2) : value);
+        field.value = formatAccounting(num);
       };
 
       const recalcEmploymentFigures = () => {
@@ -1954,7 +2404,6 @@
     setPageFunction(mode) {
       if (!mode) return;
       const normalized = mode === "Edit" ? "Update" : mode;
-      console.log("[setPageFunction] Changing from", this.state.pageFunction, "to", normalized);
       if (this.state.pageFunction === normalized) return;
       this.state.pageFunction = normalized;
       this.syncActionButtons();
@@ -1964,19 +2413,15 @@
     }
 
     resetAllCollectionForms() {
-      console.log("[resetAllCollectionForms] Disabling all collection forms");
       // Disable all collection form fields when page mode changes
       // User must click New or Alter to enable
       if (typeof this.setAddressFormEnabled === 'function') {
-        console.log("[resetAllCollectionForms] Disabling address form");
-        this.setAddressFormEnabled(false);
+            this.setAddressFormEnabled(false);
       }
       if (typeof this.setRelationsFormEnabled === 'function') {
-        console.log("[resetAllCollectionForms] Disabling relations form");
         this.setRelationsFormEnabled(false);
       }
       if (typeof this.setDocumentsFormEnabled === 'function') {
-        console.log("[resetAllCollectionForms] Disabling documents form");
         this.setDocumentsFormEnabled(false);
       }
       // Reset editing states
@@ -2036,18 +2481,16 @@
     }
 
     async init() {
-      console.log('[ClientMaintenance] init() called');
       await window.initLookupFields?.(this.form);
       await this.loadAuxLookups();
       this.parseQueryParams();
-      console.log('[ClientMaintenance] About to call bindEvents()');
       this.bindEvents();
-      console.log('[ClientMaintenance] bindEvents() complete');
       this.initKycBehaviour();
       this.initEmploymentBehaviour();
       this.initWindowMenus();
       this.initCollapsiblePanels();
       this.bootstrapAddresses();
+      this.initFieldRestrictions(); // Apply input restrictions and formatting
       await this.loadProductsAndServicesCatalog();
       this.refreshProductsForClientType();
       this.renderProducts();
@@ -2061,6 +2504,262 @@
       }
       if (this.state.requestCode) {
         this.loadClient(this.state.requestCode);
+      }
+    }
+
+    /**
+     * Initialize field restrictions (input masks, maxlength, patterns)
+     * This applies real-time restrictions on user input
+     */
+    initFieldRestrictions() {
+           
+      // Personal step - Name fields (alphabetic only)
+      const nameFieldIds = ['firstName', 'middleName', 'lastName', 'motherName'];
+      nameFieldIds.forEach(id => {
+        const field = this.form.querySelector(`#${id}`);
+        if (field) restrictAlphabetic(field);
+      });
+
+      // Personal step - ID Number (alphanumeric)
+      const idNumber = this.form.querySelector('#idNumber');
+      if (idNumber) restrictAlphanumeric(idNumber);
+
+      // Personal step - Household counts (max 65000)
+      const householdFields = ['houseMembers', 'children', 'dependents'];
+      householdFields.forEach(id => {
+        const field = this.form.querySelector(`#${id}`);
+        if (field) restrictMaxValue(field, 65000);
+      });
+
+      // Corporate step - Alphanumeric fields
+      const corpAlphanumericFields = ['corpRegistrationNumber', 'corpTinNumber', 'corpVatRegNo'];
+      corpAlphanumericFields.forEach(id => {
+        const field = this.form.querySelector(`#${id}`);
+        if (field) restrictAlphanumeric(field);
+      });
+
+      // Corporate step - Year Started (numeric, 4 digits)
+      const yearStarted = this.form.querySelector('#corpYearStarted');
+      if (yearStarted) {
+        yearStarted.setAttribute('maxlength', '4');
+        restrictNumeric(yearStarted);
+      }
+
+      // Corporate step - No. Employees (numeric)
+      const numEmployees = this.form.querySelector('#corpEmployees');
+      if (numEmployees) restrictNumeric(numEmployees);
+
+      // Address step - Alphanumeric address fields
+      const addressAlphanumericFields = ['address1', 'address2'];
+      addressAlphanumericFields.forEach(id => {
+        const field = this.form.querySelector(`#${id}`);
+        if (field) restrictAlphanumeric(field);
+      });
+
+      // Address step - Phone fields (max 15 digits)
+      const phoneFieldIds = ['addressPhoneWork', 'addressPhoneHome', 'addressMobile'];
+      phoneFieldIds.forEach(id => {
+        const field = this.form.querySelector(`#${id}`);
+        if (field) restrictPhone(field, 15);
+      });
+
+      // Relations step - Mobile (max 15 digits)
+      const relationMobile = this.form.querySelector('#relationMobile');
+      if (relationMobile) restrictPhone(relationMobile, 15);
+
+      // Employment step - Apply accounting format (right-aligned with commas)
+      const incomeExpenseFields = [
+        'MonthlyIncome', 'AverageAnnualIncome', 'OtherIncome', 'TotalIncome',
+        'RentExpenses', 'OtherExpenses', 'TotalExpenses', 'NetSavings'
+      ];
+      incomeExpenseFields.forEach(id => {
+        const field = this.form.querySelector(`#${id}`);
+        if (field) applyAccountingFormat(field);
+      });
+
+      // Other Details (KYC) step - NBE accounts (numeric only)
+      const nbeAccountFields = ['nbeImportAccount', 'nbeExportAccount'];
+      nbeAccountFields.forEach(id => {
+        const field = this.form.querySelector(`#${id}`);
+        if (field) restrictNumeric(field);
+      });
+
+      // Make lookup fields read-only (search results, not user-typed)
+      const readOnlyLookupFields = [
+        'relationRelatedClientId', 'relationFirstName', 'relationMiddleName',
+        'relationLastName', 'relationGender'
+      ];
+      readOnlyLookupFields.forEach(id => {
+        const field = this.form.querySelector(`#${id}`);
+        if (field) field.readOnly = true;
+      });
+
+      // ========================================
+      // DATE FIELD SETUP WITH CONSTRAINTS AND T KEY
+      // ========================================
+      
+      // Personal step - Date of Birth (dynamic constraint based on client type)
+      const dobField = this.form.querySelector('#dob');
+      if (dobField) {
+        // Function to dynamically determine minimum age based on client type
+        const getMinAge = () => {
+          const clientTypeField = this.form.querySelector('#memberType');
+          const clientType = clientTypeField?.value || '';
+          const isMinor = clientType === 'M';
+          // Return 0 for minors (no age restriction), 18 for others
+          return isMinor ? 0 : 18;
+        };
+        
+        // Function to update DOB maxDate constraint
+        const updateDOBConstraint = () => {
+          if (!dobField._flatpickr) {
+            console.warn('[ClientMaintenance] Flatpickr not initialized on DOB yet');
+            return;
+          }
+          
+          const minAge = getMinAge();
+          const today = new Date();
+          let maxDate;
+          
+          if (minAge > 0) {
+            const maxDateObj = new Date(today);
+            maxDateObj.setFullYear(maxDateObj.getFullYear() - minAge);
+            const year = maxDateObj.getFullYear();
+            const month = String(maxDateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(maxDateObj.getDate()).padStart(2, '0');
+            maxDate = `${year}-${month}-${day}`;
+          } else {
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            maxDate = `${year}-${month}-${day}`;
+          }
+          
+          // Update Flatpickr maxDate
+          dobField._flatpickr.set('maxDate', maxDate);
+        };
+        
+        setupDateField(dobField, { minAge: getMinAge });
+        
+        // Re-configure when client type changes
+        const clientTypeField = this.form.querySelector('#memberType');
+        if (clientTypeField) {
+          // Check if listener already attached
+          if (!clientTypeField.dataset.dobListenerAttached) {
+            clientTypeField.dataset.dobListenerAttached = 'true';
+            clientTypeField.addEventListener('change', () => {
+              updateDOBConstraint();
+            });
+          }
+        }
+      } else {
+        console.warn('[ClientMaintenance] DOB field NOT FOUND');
+      }
+      
+      // Personal step - Issue Date (cannot be future)
+      const issueDate = this.form.querySelector('#issueDate');
+      if (issueDate) {
+        setupDateField(issueDate, { notFuture: true });
+      } else {
+        console.warn('[ClientMaintenance] Issue Date field NOT FOUND');
+      }
+      
+      // Personal step - Expiry Date (cannot be past)
+      const expiryDate = this.form.querySelector('#expiryDate');
+      if (expiryDate) {
+        setupDateField(expiryDate, { notPast: true });
+      } else {
+        console.warn('[ClientMaintenance] Expiry Date field NOT FOUND');
+      }
+      
+      // Corporate step - Registration Date (cannot be future)
+      const corpRegDate = this.form.querySelector('#corpRegistrationDate');
+      if (corpRegDate) {
+        setupDateField(corpRegDate, { notFuture: true });
+      }
+      
+      // Corporate step - ID Issue Date (cannot be future)
+      const corpIssueDate = this.form.querySelector('#corpIssueDate');
+      if (corpIssueDate) {
+        setupDateField(corpIssueDate, { notFuture: true });
+      }
+      
+      // Corporate step - ID Expiry Date (cannot be past)
+      const corpExpiryDate = this.form.querySelector('#corpExpiryDate');
+      if (corpExpiryDate) {
+        setupDateField(corpExpiryDate, { notPast: true });
+      }
+      
+      // Corporate step - VAT Reg Date (cannot be future / must be past)
+      const vatRegDate = this.form.querySelector('#corpVatRegDate');
+      if (vatRegDate) {
+        setupDateField(vatRegDate, { notFuture: true });
+      }
+      
+      // Employment step - Working Since (cannot be future)
+      const workingSince = this.form.querySelector('#WorkingSince');
+      if (workingSince) {
+        setupDateField(workingSince, { notFuture: true });
+      }
+      
+      // Documents step - Received Date (cannot be future)
+      const docReceivedDate = this.form.querySelector('#documentReceivedDate');
+      if (docReceivedDate) {
+        setupDateField(docReceivedDate, { notFuture: true });
+      }
+      
+      // Corporate step - Year Started validation (realistic year range 1800-current)
+      const yearStartedField = this.form.querySelector('#corpYearStarted');
+      if (yearStartedField) {
+        const currentYear = new Date().getFullYear();
+        
+        // Restrict to digits only
+        yearStartedField.addEventListener('input', (e) => {
+          e.target.value = e.target.value.replace(/[^\d]/g, '').substring(0, 4);
+        });
+        
+        // Validate on blur
+        yearStartedField.addEventListener('blur', (e) => {
+          const value = e.target.value.trim();
+          if (!value) return;
+          const year = parseInt(value, 10);
+          if (isNaN(year) || year < 1800 || year > currentYear) {
+            e.target.value = '';
+            alert(`Year must be between 1800 and ${currentYear}`);
+          }
+        });
+      }
+      
+      // Corporate step - Website validation (real-time)
+      const websiteField = this.form.querySelector('#corpWebsite');
+      if (websiteField) {
+        websiteField.addEventListener('blur', (e) => {
+          const value = e.target.value.trim();
+          if (!value) return;
+          if (!isValidWebsite(value)) {
+            e.target.style.borderColor = 'red';
+            setTimeout(() => {
+              e.target.style.borderColor = '';
+            }, 2000);
+            alert('Please enter a valid website URL (e.g., https://example.com)');
+          }
+        });
+      }
+      
+      // Address step - Email validation (real-time)
+      const emailField = this.form.querySelector('#addressEmail');
+      if (emailField) {
+        emailField.addEventListener('blur', (e) => {
+          const value = e.target.value.trim();
+          if (!value) return;
+          if (!isValidEmail(value)) {
+            e.target.style.borderColor = 'red';
+            setTimeout(() => {
+              e.target.style.borderColor = '';
+            }, 2000);
+            alert('Please enter a valid email address (e.g., user@example.com)');
+          }
+        });
       }
     }
 
@@ -2230,7 +2929,6 @@
     }
 
     bindEvents() {
-      console.log('[ClientMaintenance] bindEvents() starting');
       this.form.addEventListener("input", (event) => {
         if (["FirstName", "MiddleName", "LastName", "CompanyName"].includes(event.target.name)) {
           this.updateClientName();
@@ -2262,9 +2960,7 @@
       });
 
       const searchButton = this.form.querySelector("[data-client-search]");
-      console.log('[ClientMaintenance] Search button:', searchButton);
-      searchButton?.addEventListener("click", (event) => {
-        console.log('[ClientMaintenance] Search button clicked!');
+        searchButton?.addEventListener("click", (event) => {
         event.preventDefault();
         const typedClientId = this.form.elements.ClientID?.value?.trim();
         const forceLookupModal = event.shiftKey || event.altKey;
@@ -2284,14 +2980,11 @@
 
       // Application ID lookup button
       const appSearchButton = document.querySelector('[data-application-search], [data-open-search="application"], [onclick*="applicationLookup"], .lookup-group .btn-lookup[onclick*="applicationLookup"]');
-      console.log('[ClientMaintenance] Application search button found:', !!appSearchButton);
       if (appSearchButton) {
         appSearchButton.addEventListener("click", (event) => {
           event.preventDefault();
           event.stopPropagation();
-          console.log('[ClientMaintenance] Application lookup button clicked');
           if (this.applicationLookupModal?.isReady?.()) {
-            console.log('[ClientMaintenance] Opening application lookup modal');
             this.applicationLookupModal.open("");
           } else {
             console.warn('[ClientMaintenance] Application lookup modal not ready or not found');
@@ -2365,42 +3058,32 @@
 
       // Bind DataEntry nav links (Address, Introducer, etc.)
       const navButtons = document.querySelectorAll("[data-dataentry-link]");
-      console.log("Found DataEntry buttons:", navButtons.length, navButtons);
       navButtons.forEach((button) => {
         const handler = (event) => {
           event.preventDefault();
           event.stopPropagation();
           const link = button.dataset.dataentryLink;
-          console.log("DataEntry button clicked:", link);
           if (link === "address") {
-            console.log("Loading address panel...");
             this.loadAddressPanel();
           } else if (link === "introducer") {
-            console.log("Loading introducer panel...");
             this.loadIntroducerPanel();
           } else if (link === "bank-accounts") {
-            console.log("Loading bank accounts panel...");
+            this.loadBankAccountsPanel();
             this.loadBankAccountsPanel();
           } else if (link === "relation") {
-            console.log("Loading relation panel...");
             this.loadRelationPanel();
           } else if (link === "client-profile") {
-            console.log("Loading profile change panel...");
             this.loadClientProfileChangePanel();
           } else if (link === "demise") {
-            console.log("Loading demise details panel...");
-            this.loadDemiseDetailsPanel();
+             this.loadDemiseDetailsPanel();
           } else if (link === "udf1") {
-            console.log("Loading udf1 panel...");
             this.loadUDF1Panel();
           } else if (link === "udf2") {
-            console.log("Loading udf2 panel...");
+            this.loadUDF2Panel();
             this.loadUDF2Panel();
           } else if (link === "udf3") {
-            console.log("Loading udf3 panel...");
             this.loadUDF3Panel();
           } else if (link === "identity") {
-            console.log("Loading identity types panel...");
             this.loadClientIdentityTypesPanel();
           }
         };
@@ -2410,15 +3093,12 @@
 
       // Bind View nav links (Signature and Photograph, etc.)
       const viewButtons = document.querySelectorAll("[data-view-link]");
-      console.log("Found View buttons:", viewButtons.length, viewButtons);
       viewButtons.forEach((button) => {
         const handler = (event) => {
           event.preventDefault();
           event.stopPropagation();
           const link = button.dataset.viewLink;
-          console.log("View button clicked:", link);
           if (link === "signature-photo") {
-            console.log("Loading signature-photo panel...");
             this.loadSignaturePhotoPanel();
           }
         };
@@ -2485,8 +3165,6 @@
       const pipelineRequestId = record?.ClientID;
       if (!pipelineRequestId) return;
 
-      console.log("[ApplicationLookup] Selected pipeline application:", record);
-      console.log("[ApplicationLookup] Pipeline RequestID:", pipelineRequestId);
 
       // IMPORTANT: Mark this as a pipeline application FIRST
       // This flag prevents other methods from setting ClientID
@@ -2511,7 +3189,6 @@
       const applicationIdField = document.getElementById("ApplicationID") || this.form.elements.ApplicationID;
       if (applicationIdField) {
         applicationIdField.value = pipelineRequestId;
-        console.log("[ApplicationLookup] Set ApplicationID field to:", pipelineRequestId);
       } else {
         console.warn("[ApplicationLookup] ApplicationID field not found");
       }
@@ -2581,7 +3258,6 @@
         if (basic && !Array.isArray(basic) && typeof basic === "object") {
           this.applyBasicDetailsStepper(basic);
           this.state.existingStepData.basicDetails = true;
-          console.log("[loadPipelineApplication] Basic details found - will use UPDATE");
         } else {
           console.warn("[loadPipelineApplication] No basic details found for RequestID:", requestId);
         }
@@ -2601,7 +3277,6 @@
                 // Merge basic details into corporate row for shared fields
                 this.applyCorporateStepper(row, basic);
                 this.state.existingStepData.corporate = true;
-                console.log("[loadPipelineApplication] Corporate details found - will use UPDATE");
               }
             }).catch(e => console.warn("[loadPipelineApplication] Corporate details error:", e))
           );
@@ -2613,7 +3288,6 @@
               if (row && Object.keys(row).length > 0) {
                 this.applyIndividualStepper(row);
                 this.state.existingStepData.individual = true;
-                console.log("[loadPipelineApplication] Individual details found - will use UPDATE");
               }
             }).catch(e => console.warn("[loadPipelineApplication] Individual details error:", e))
           );
@@ -2638,7 +3312,6 @@
                 }));
                 this.bootstrapAddresses(mapped);
                 this.state.existingStepData.address = true;
-                console.log("[loadPipelineApplication] Address found - will use UPDATE");
               }
             }).catch(e => console.warn("[loadPipelineApplication] Address error:", e))
           );
@@ -2653,7 +3326,6 @@
               if (row && Object.keys(row).length > 0) {
                 this.applyEmploymentStepper(row);
                 this.state.existingStepData.employment = true;
-                console.log("[loadPipelineApplication] Employment found - will use UPDATE");
               }
             }).catch(e => console.warn("[loadPipelineApplication] Employment error:", e))
           );
@@ -2683,7 +3355,6 @@
                 }));
                 this.renderRelationsTable();
                 this.state.existingStepData.relations = true;
-                console.log("[loadPipelineApplication] Relations found - will use UPDATE");
               }
             }).catch(e => console.warn("[loadPipelineApplication] Relations error:", e))
           );
@@ -2723,7 +3394,6 @@
                 }));
                 this.renderDocumentsTable();
                 this.state.existingStepData.documents = true;
-                console.log("[loadPipelineApplication] Documents loaded:", this.collections.documents);
               }
             }).catch(e => console.warn("[loadPipelineApplication] Documents error:", e))
           );
@@ -2738,7 +3408,6 @@
                 this.collections.photoSignatures = rows;
                 this.refreshPhotoSignatureTable();
                 this.state.existingStepData.photoSignatures = true;
-                console.log("[loadPipelineApplication] Photo/Signatures found - will use UPDATE");
               }
             }).catch(e => console.warn("[loadPipelineApplication] Photo/Signatures error:", e))
           );
@@ -2752,7 +3421,6 @@
               if (offers && !Array.isArray(offers) && typeof offers === "object" && Object.keys(offers).length > 0) {
                 this.applySpecialOffersStepper(offers);
                 this.state.existingStepData.specialOffers = true;
-                console.log("[loadPipelineApplication] Special Offers found - will use UPDATE");
               }
             }).catch(e => console.warn("[loadPipelineApplication] Special Offers error:", e))
           );
@@ -2766,7 +3434,6 @@
               if (other && !Array.isArray(other) && typeof other === "object" && Object.keys(other).length > 0) {
                 this.applyOtherDetailsStepper(other);
                 this.state.existingStepData.otherDetails = true;
-                console.log("[loadPipelineApplication] Other Details found - will use UPDATE");
               }
             }).catch(e => console.warn("[loadPipelineApplication] Other Details error:", e))
           );
@@ -2777,7 +3444,6 @@
           tasks.push(
             svc.getProductAndServices(baseReq).then((resp) => {
               const data = extractOldApiInnerDetails(resp);
-              console.log("[loadPipelineApplication] Products/Services raw data:", data);
               if (data && !Array.isArray(data) && typeof data === "object") {
                 const rawProducts = data.Products ? (typeof data.Products === "string" ? JSON.parse(data.Products) : data.Products) : [];
                 const rawServices = data.Services ? (typeof data.Services === "string" ? JSON.parse(data.Services) : data.Services) : [];
@@ -2793,7 +3459,6 @@
                     isSelected: coerceBool(item.IsSelected),
                     isDefault: coerceBool(item.IsDefault)
                   }));
-                  console.log("[loadPipelineApplication] Mapped products:", this.products);
                 }
 
                 if (rawServices.length > 0) {
@@ -2806,14 +3471,12 @@
                     serialNo: Number(svc.SerialNo) || index + 1,
                     status: Number(svc.StatusID) === 1 || coerceBool(svc.StatusID)
                   }));
-                  console.log("[loadPipelineApplication] Mapped services:", this.services);
                 }
 
                 if (rawProducts.length > 0 || rawServices.length > 0) {
                   this.state.existingStepData.productsServices = true;
                   this.renderProducts();
                   this.renderServices();
-                  console.log("[loadPipelineApplication] Products/Services found - will use UPDATE");
                 }
               }
             }).catch(e => console.warn("[loadPipelineApplication] Products/Services error:", e))
@@ -2841,10 +3504,8 @@
         this.syncActionButtons();
 
         // Log which steps have existing data
-        console.log("[loadPipelineApplication] Existing step data:", this.state.existingStepData);
 
         this.showToast(`Pipeline application ${requestId} loaded. Continue editing.`, "success");
-        console.log("[loadPipelineApplication] Finished loading pipeline application:", requestId);
 
       } catch (error) {
         console.error("[loadPipelineApplication] Error loading pipeline application:", error);
@@ -2869,29 +3530,24 @@
       this.setAddressFormEnabled(false);
 
       root.querySelector("[data-address-action='new']")?.addEventListener("click", () => {
-        console.log("[Address] New button clicked");
         this.state.selectedAddressIndex = null;
         this.resetAddressForm();
         this.state.editing.addresses = null;
         this.setAddressFormEnabled(true);
       });
       root.querySelector("[data-address-action='clear']")?.addEventListener("click", () => {
-        console.log("[Address] Clear button clicked");
         this.state.selectedAddressIndex = null;
         this.resetAddressForm();
         this.state.editing.addresses = null;
         this.setAddressFormEnabled(false);
       });
       root.querySelector("[data-address-action='alter']")?.addEventListener("click", () => {
-        console.log("[Address] Alter button clicked");
         this.alterSelectedAddress();
       });
       root.querySelector("[data-address-action='remove']")?.addEventListener("click", () => {
-        console.log("[Address] Remove button clicked");
         this.removeSelectedAddress();
       });
       root.querySelector("[data-address-action='update']")?.addEventListener("click", () => {
-        console.log("[Address] Update button clicked");
         this.saveAddressFromForm();
       });
 
@@ -3002,7 +3658,6 @@
       this.state.editing.addresses = index;
       this.state.formEnabled.addresses = true; // Explicitly set state
       this.setAddressFormEnabled(true);
-      console.log("[alterSelectedAddress] Set editing.addresses to:", index, "formEnabled.addresses:", this.state.formEnabled.addresses);
     }
 
     removeSelectedAddress() {
@@ -3111,7 +3766,6 @@
       tbody.innerHTML = "";
 
       const rows = this.collections.addresses || [];
-      console.log("[renderAddressTable] Rendering", rows.length, "addresses");
 
       rows.forEach((entry, index) => {
         if (entry.__deleted) return; // Skip deleted rows in display
@@ -3154,29 +3808,24 @@
       });
 
       root.querySelector("[data-relation-action='new']")?.addEventListener("click", () => {
-        console.log("[Relations] New button clicked");
         this.state.selectedRelationIndex = null;
         this.resetRelationsForm(true);
         this.state.editing.relations = null;
         this.setRelationsFormEnabled(true);
       });
       root.querySelector("[data-relation-action='clear']")?.addEventListener("click", () => {
-        console.log("[Relations] Clear button clicked");
         this.state.selectedRelationIndex = null;
         this.resetRelationsForm(true);
         this.state.editing.relations = null;
         this.setRelationsFormEnabled(false);
       });
       root.querySelector("[data-relation-action='alter']")?.addEventListener("click", () => {
-        console.log("[Relations] Alter button clicked");
         this.alterSelectedRelation();
       });
       root.querySelector("[data-relation-action='remove']")?.addEventListener("click", () => {
-        console.log("[Relations] Remove button clicked");
         this.removeSelectedRelation();
       });
       root.querySelector("[data-relation-action='update']")?.addEventListener("click", () => {
-        console.log("[Relations] Update button clicked, editing.relations:", this.state.editing.relations);
         this.saveRelationFromForm();
       });
 
@@ -3206,7 +3855,6 @@
     }
 
     setRelationsFormEnabled(enabled) {
-      console.log("[setRelationsFormEnabled] Setting to:", enabled);
       this.state.formEnabled.relations = enabled;
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) {
@@ -3214,7 +3862,6 @@
         return;
       }
       const fields = root.querySelectorAll("[data-relation-field]");
-      console.log("[setRelationsFormEnabled] Found", fields.length, "fields to", enabled ? "enable" : "disable");
       fields.forEach((field) => {
         field.disabled = !enabled;
       });
@@ -3288,7 +3935,6 @@
     }
 
     resetRelationsForm(resetRelatedClient = false) {
-      console.log("[resetRelationsForm] Called with resetRelatedClient:", resetRelatedClient, "- Previous editing.relations:", this.state.editing.relations);
       const root = this.form.querySelector("[data-relations-form]");
       if (!root) return;
       root.querySelectorAll("[data-relation-field]").forEach((field) => {
@@ -3301,7 +3947,6 @@
 
     alterSelectedRelation() {
       const index = this.state.selectedRelationIndex;
-      console.log("[alterSelectedRelation] Starting with selectedRelationIndex:", index);
       if (index === null || index === undefined || index < 0) {
         this.showToast("Select a relation row to alter.", "warning");
         return;
@@ -3319,7 +3964,6 @@
       this.state.editing.relations = index;
       this.state.formEnabled.relations = true; // Explicitly set state
       this.setRelationsFormEnabled(true);
-      console.log("[alterSelectedRelation] Set editing.relations to:", index, "formEnabled.relations:", this.state.formEnabled.relations);
     }
 
     removeSelectedRelation() {
@@ -3369,14 +4013,12 @@
 
     saveRelationFromForm() {
       if (this.isSavingRelation) {
-        console.log("[saveRelationFromForm] Already saving, skipping");
         return;
       }
       this.isSavingRelation = true;
 
       try {
         // Form must be enabled (user clicked New or Alter)
-        console.log("[saveRelationFromForm] pageFunction:", this.state.pageFunction, "formEnabled.relations:", this.state.formEnabled.relations);
         if (!this.state.formEnabled.relations) {
           this.showToast("Click 'New' to add or select a row and click 'Alter' to edit.", "warning");
           this.isSavingRelation = false;
@@ -3444,18 +4086,29 @@
           return;
         }
 
-        // Validate editing index again
+        // Check for duplicate relation (same client + same relation type)
         const editingIndex = this.state.editing.relations;
         const isEditing = editingIndex !== null && editingIndex !== undefined && editingIndex >= 0;
+        
+        const duplicateIndex = this.collections.relations.findIndex((rel, idx) => {
+          // Skip the current entry if we're editing
+          if (isEditing && idx === editingIndex) return false;
+          const existingClientId = (rel.RelatedClientID || rel.relatedClientId || '').toString().toLowerCase();
+          const existingRelationId = (rel.RelationID || rel.relationId || '').toString().toLowerCase();
+          return existingClientId === entry.RelatedClientID.toLowerCase() && 
+                 existingRelationId === entry.RelationID.toLowerCase();
+        });
+        
+        if (duplicateIndex >= 0) {
+          this.showToast("⚠️ This client already exists with the same relation type. Duplicate entries are not allowed.", "danger");
+          return;
+        }
 
-        console.log("[saveRelationFromForm] state.editing.relations:", editingIndex, "isEditing:", isEditing);
 
         if (isEditing && editingIndex < this.collections.relations.length) {
-          console.log("[saveRelationFromForm] Updating existing entry at index:", editingIndex);
           entry.__rowId = this.collections.relations[editingIndex].__rowId;
           this.collections.relations[editingIndex] = entry;
         } else {
-          console.log("[saveRelationFromForm] Adding new entry");
           entry.__rowId = `rel_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
           // Prevent accidental duplicate if user spam clicks and method guard failed? 
           // (Guard is active so this shouldn't happen)
@@ -3615,14 +4268,12 @@
       });
 
       root.querySelector("[data-document-action='new']")?.addEventListener("click", () => {
-        console.log("[Documents] New button clicked");
         this.state.selectedDocumentIndex = null;
         this.resetDocumentsForm(true);
         this.state.editing.documents = null;
         this.setDocumentsFormEnabled(true);
       });
       root.querySelector("[data-document-action='clear']")?.addEventListener("click", () => {
-        console.log("[Documents] Clear button clicked");
         this.state.selectedDocumentIndex = null;
         this.resetDocumentsForm(true);
         this.state.editing.documents = null;
@@ -3841,7 +4492,6 @@
         }
       }
 
-      console.log("[PhotoSignature] File selected:", file.name, FileService ? `(${FileService.formatFileSize(file.size)})` : "");
     }
 
     async startCamera() {
@@ -3871,7 +4521,6 @@
         if (snapshotBtn) snapshotBtn.disabled = false;
         if (cancelBtn) cancelBtn.disabled = false;
 
-        console.log("[PhotoSignature] Camera started");
       } catch (error) {
         console.error("[PhotoSignature] Camera access error:", error);
         this.showToast("Unable to access camera. Please check permissions.", "danger");
@@ -3903,7 +4552,6 @@
           previewImg.src = canvas.toDataURL("image/png");
           previewImg.style.display = "block";
 
-          console.log("[PhotoSignature] Snapshot taken:", filename);
         }
       }, "image/png");
 
@@ -3934,7 +4582,6 @@
       if (snapshotBtn) snapshotBtn.disabled = true;
       if (cancelBtn) cancelBtn.disabled = true;
 
-      console.log("[PhotoSignature] Camera stopped");
     }
 
     async uploadPhotoSignature() {
@@ -3983,7 +4630,6 @@
         });
 
         if (result.success) {
-          console.log("[PhotoSignature] Upload successful:", result.data);
 
           // Add to collection
           this.collections.photoSignatures.push({
@@ -4022,7 +4668,6 @@
 
       try {
         const options = await LookupService.getSystemCodeOptions("ImageTypeID");
-        console.log("[PhotoSignature] ImageType options loaded:", options);
 
         // Clear existing options except the first placeholder
         imageTypeSelect.innerHTML = '<option value="">--Select--</option>';
@@ -4089,7 +4734,6 @@
           });
 
           if (result.success) {
-            console.log("[PhotoSignature] Auto-upload successful:", result.data);
 
             // Add to collection
             this.collections.photoSignatures.push({
@@ -4119,12 +4763,10 @@
 
       // No pending file, check if we have any staged images
       if (this.collections.photoSignatures.length > 0) {
-        console.log("[PhotoSignature] Step has", this.collections.photoSignatures.length, "uploaded images");
         return { success: true, code: "00", message: "Photo/Signatures already uploaded", data: this.collections.photoSignatures };
       }
 
       // Nothing to save
-      console.log("[PhotoSignature] No images to save");
       return { success: true, code: "00", message: "No images to save", data: null };
     }
 
@@ -4155,8 +4797,6 @@
       // Clear state
       this.state.photoSignature.selectedFile = null;
       this.state.photoSignature.tempImageId = null;
-
-      console.log("[PhotoSignature] Form cleared");
     }
 
     renderPhotoSignatureTable() {
@@ -4298,7 +4938,6 @@
             ...item
           }));
           this.renderPhotoSignatureTable();
-          console.log("[PhotoSignature] Loaded", this.collections.photoSignatures.length, "images for client", clientId);
         }
       } catch (error) {
         console.error("[PhotoSignature] Load error:", error);
@@ -4406,7 +5045,6 @@
       // Enable form for editing and set editing index
       this.state.editing.documents = index;
       this.setDocumentsFormEnabled(true);
-      console.log("[alterSelectedDocument] Set editing.documents to:", index);
     }
 
     removeSelectedDocument() {
@@ -4661,16 +5299,13 @@
         }));
         this.state.selectedAddressIndex = null;
         this.state.editing.addresses = null;
-        console.log("[bootstrapAddresses] Loaded", this.collections.addresses.length, "addresses");
       } else if (!this.collections.addresses || this.collections.addresses.length === 0) {
         // Only clear if no data was passed AND collection is empty
         // This prevents clearing data that was previously loaded
         this.collections.addresses = [];
         this.state.selectedAddressIndex = null;
         this.state.editing.addresses = null;
-        console.log("[bootstrapAddresses] Initialized empty addresses collection");
       } else {
-        console.log("[bootstrapAddresses] Keeping existing", this.collections.addresses.length, "addresses");
       }
 
       this.renderAddressTable();
@@ -4999,7 +5634,6 @@
       if (doc.imageID || doc.ImageID) {
         if (ClientDocSvc?.getImageDownloadUrl) {
           const fileUrl = ClientDocSvc.getImageDownloadUrl(doc.imageID || doc.ImageID);
-          console.log("[previewDocument] Using ImageID URL:", fileUrl);
           window.open(fileUrl, "_blank");
           return;
         }
@@ -5031,7 +5665,6 @@
       if (doc.imageID || doc.ImageID) {
         if (ClientDocSvc?.getImageDownloadUrl) {
           const fileUrl = ClientDocSvc.getImageDownloadUrl(doc.imageID || doc.ImageID);
-          console.log("[downloadDocument] Using ImageID URL:", fileUrl);
           const link = document.createElement("a");
           link.href = fileUrl;
           link.download = doc.fileName || doc.Description || `document-${Date.now()}`;
@@ -5179,28 +5812,56 @@
       if (!activePanel) return true;
 
       const stepName = activePanel.dataset?.stepPanel;
+      const errors = [];
 
-      // Check if this is the photo-signature step - if photos are staged, skip form validation
-      if (stepName === "photo-signature") {
-        // If photos are already staged in the table, form fields don't need to be validated
-        // Or if no file is currently selected (user just browsing)
-        const hasPhotos = this.collections?.photoSignatures?.length > 0;
-        const hasSelectedFile = !!this.state.photoSignature?.selectedFile;
-        if (hasPhotos || !hasSelectedFile) {
-          return true; // Skip validation - either photos staged or no file pending
-        }
+      // Step-specific business rule validations
+      switch (stepName) {
+        case 'personal':
+          this.validatePersonalStep(activePanel, errors);
+          break;
+        case 'corporate':
+          this.validateCorporateStep(activePanel, errors);
+          break;
+        case 'address':
+          this.validateAddressStep(activePanel, errors);
+          break;
+        case 'relations':
+          this.validateRelationsStep(activePanel, errors);
+          break;
+        case 'employment':
+          this.validateEmploymentStep(activePanel, errors);
+          break;
+        case 'kyc':
+          this.validateOtherDetailsStep(activePanel, errors);
+          break;
+        case 'documents':
+          this.validateDocumentsStep(activePanel, errors);
+          break;
+        case 'photo-signature':
+          // If photos are already staged in the table, form fields don't need to be validated
+          const hasPhotos = this.collections?.photoSignatures?.length > 0;
+          const hasSelectedFile = !!this.state.photoSignature?.selectedFile;
+          if (hasPhotos || !hasSelectedFile) {
+            return true;
+          }
+          break;
+      }
+
+      // If business rule errors found, show first error and return false
+      if (errors.length > 0) {
+        this.showToast(errors[0], 'warning');
+        return false;
       }
 
       // Check if this is the documents step - if documents are staged, skip form validation
       if (stepName === "documents") {
-        // If documents are already staged in the table, form fields don't need to be validated
         const hasDocuments = this.collections?.documents?.length > 0;
         if (hasDocuments) {
-          return true; // Skip validation - documents are staged and ready
+          return true;
         }
       }
 
-      // Only validate visible/enabled fields.
+      // Only validate visible/enabled fields for HTML5 validation
       const fields = Array.from(activePanel.querySelectorAll("input, select, textarea"))
         .filter((field) => !field.disabled)
         .filter((field) => field.offsetParent !== null);
@@ -5217,33 +5878,307 @@
       return true;
     }
 
+    /**
+     * Validate Personal stepper panel
+     */
+    validatePersonalStep(panel, errors) {
+      const clientTypeId = (this.form.elements.ClientTypeID?.value || "").trim().toUpperCase();
+      const isMinor = clientTypeId === "M";
+
+      // 1. Age check - clients should be over 18 unless Minor type
+      const dobField = panel.querySelector('#dob');
+      if (dobField?.value) {
+        const age = calculateAge(dobField.value);
+        if (age !== null && age < 18 && !isMinor) {
+          errors.push("Client must be at least 18 years old (except for Minor client type).");
+        }
+      }
+
+      // 2. House Members, Children, Dependents - max 65000, no negative
+      const houseMembersField = panel.querySelector('#houseMembers');
+      const childrenField = panel.querySelector('#children');
+      const dependentsField = panel.querySelector('#dependents');
+
+      [
+        { field: houseMembersField, name: 'No. Of House Members' },
+        { field: childrenField, name: 'No. Of Children' },
+        { field: dependentsField, name: 'No. Of Dependents' }
+      ].forEach(({ field, name }) => {
+        if (field?.value) {
+          const val = parseInt(field.value, 10);
+          if (isNaN(val) || val < 0 || val > 65000) {
+            errors.push(`${name} must be a number between 0 and 65,000.`);
+          }
+        }
+      });
+
+      // 3. Issue Date should be before Expiry Date
+      const issueDate = panel.querySelector('#issueDate');
+      const expiryDate = panel.querySelector('#expiryDate');
+      if (issueDate?.value && expiryDate?.value) {
+        if (!isDateBefore(issueDate.value, expiryDate.value)) {
+          errors.push("Issue Date must be before Expiry Date.");
+        }
+      }
+      // Issue Date should not be a future date
+      if (issueDate?.value && !isNotFutureDate(issueDate.value)) {
+        errors.push("Issue Date cannot be a future date.");
+      }
+      // Expiry Date should not be a past date
+      if (expiryDate?.value && !isNotPastDate(expiryDate.value)) {
+        errors.push("Expiry Date cannot be a past date.");
+      }
+
+      // 4. First Name, Middle Name, Last Name, Mother Name - alphabetic only
+      const nameFields = [
+        { id: 'firstName', name: 'First Name' },
+        { id: 'middleName', name: 'Middle Name' },
+        { id: 'lastName', name: 'Last Name' },
+        { id: 'motherName', name: 'Mother Name' }
+      ];
+      nameFields.forEach(({ id, name }) => {
+        const field = panel.querySelector(`#${id}`);
+        if (field?.value && !isAlphabetic(field.value)) {
+          errors.push(`${name} should only contain letters.`);
+        }
+      });
+
+      // 5. Identification No - alphanumeric
+      const idNumberField = panel.querySelector('#idNumber');
+      if (idNumberField?.value && !isAlphanumeric(idNumberField.value)) {
+        errors.push("Identification No should be alphanumeric.");
+      }
+    }
+
+    /**
+     * Validate Corporate stepper panel
+     */
+    validateCorporateStep(panel, errors) {
+      // Reg. Date cannot be a future date
+      const regDate = panel.querySelector('#corpRegistrationDate');
+      if (regDate?.value && !isNotFutureDate(regDate.value)) {
+        errors.push("Registration Date cannot be a future date.");
+      }
+
+      // Reg. No. - Alphanumeric
+      const regNo = panel.querySelector('#corpRegistrationNumber');
+      if (regNo?.value && !isAlphanumeric(regNo.value)) {
+        errors.push("Registration No. should be alphanumeric.");
+      }
+
+      // TIN Number - Alpha numeric
+      const tinNumber = panel.querySelector('#corpTinNumber');
+      if (tinNumber?.value && !isAlphanumeric(tinNumber.value)) {
+        errors.push("TIN Number should be alphanumeric.");
+      }
+
+      // Year Started - valid year (not random numbers)
+      const yearStarted = panel.querySelector('#corpYearStarted');
+      if (yearStarted?.value && !isValidYear(yearStarted.value)) {
+        errors.push("Year Started must be a valid year (e.g., 1990-2030).");
+      }
+
+      // No. Employees - numeric (handled by input type="number", but let's validate)
+      const numEmployees = panel.querySelector('#corpEmployees');
+      if (numEmployees?.value) {
+        const val = parseInt(numEmployees.value, 10);
+        if (isNaN(val) || val < 0) {
+          errors.push("No. Employees must be a positive number.");
+        }
+      }
+
+      // ID Issue Date - cannot be a future date
+      const corpIssueDate = panel.querySelector('#corpIssueDate');
+      if (corpIssueDate?.value && !isNotFutureDate(corpIssueDate.value)) {
+        errors.push("ID Issue Date cannot be a future date.");
+      }
+
+      // ID Expiry Date - cannot be a past date
+      const corpExpiryDate = panel.querySelector('#corpExpiryDate');
+      if (corpExpiryDate?.value && !isNotPastDate(corpExpiryDate.value)) {
+        errors.push("ID Expiry Date cannot be a past date.");
+      }
+
+      // ID Issue Date should be before ID Expiry Date
+      if (corpIssueDate?.value && corpExpiryDate?.value) {
+        if (!isDateBefore(corpIssueDate.value, corpExpiryDate.value)) {
+          errors.push("ID Issue Date must be before ID Expiry Date.");
+        }
+      }
+
+      // VAT Reg. No - alphanumeric
+      const vatRegNo = panel.querySelector('#corpVatRegNo');
+      if (vatRegNo?.value && !isAlphanumeric(vatRegNo.value)) {
+        errors.push("VAT Reg. No should be alphanumeric.");
+      }
+
+      // VAT Reg. Date - must be a past date
+      const vatRegDate = panel.querySelector('#corpVatRegDate');
+      if (vatRegDate?.value && !isNotFutureDate(vatRegDate.value)) {
+        errors.push("VAT Reg. Date must be a past date.");
+      }
+
+      // Website - valid URL format
+      const website = panel.querySelector('#corpWebsite');
+      if (website?.value && !isValidWebsite(website.value)) {
+        errors.push("⚠️ WEBSITE VALIDATION FAILED: Please enter a valid website URL (e.g., https://example.com or www.example.com)");
+      }
+    }
+
+    /**
+     * Validate Address stepper panel
+     */
+    validateAddressStep(panel, errors) {
+      // Address 1, Address 2 - alphanumeric
+      const address1 = panel.querySelector('#address1');
+      const address2 = panel.querySelector('#address2');
+      if (address1?.value && !isAlphanumeric(address1.value)) {
+        errors.push("Address 1 should be alphanumeric.");
+      }
+      if (address2?.value && !isAlphanumeric(address2.value)) {
+        errors.push("Address 2 should be alphanumeric.");
+      }
+
+      // Phone (Work), Phone (Home), Mobile - max 15 digits
+      const phoneFields = [
+        { id: 'addressPhoneWork', name: 'Phone (Work)' },
+        { id: 'addressPhoneHome', name: 'Phone (Home)' },
+        { id: 'addressMobile', name: 'Mobile' }
+      ];
+      phoneFields.forEach(({ id, name }) => {
+        const field = panel.querySelector(`#${id}`);
+        if (field?.value && !isValidPhone(field.value, 15)) {
+          errors.push(`${name} should be numeric and max 15 digits.`);
+        }
+      });
+
+      // Email - valid format
+      const email = panel.querySelector('#addressEmail');
+      if (email?.value && !isValidEmail(email.value)) {
+        errors.push("⚠️ EMAIL VALIDATION FAILED: Please enter a valid email address (e.g., user@example.com)");
+      }
+    }
+
+    /**
+     * Validate Client Relations stepper panel
+     */
+    validateRelationsStep(panel, errors) {
+      // 1. Check if relation shares add up to exactly 100%
+      const totalShare = this.collections?.relations?.reduce((sum, r) => {
+        const share = parseFloat(r.sharePercent || r.SharePercent || r.share || r.Share || 0);
+        return sum + (isNaN(share) ? 0 : share);
+      }, 0) || 0;
+      
+      // Only validate share total if there are relations entered
+      if (this.collections?.relations?.length > 0) {
+        if (Math.abs(totalShare - 100) > 0.01) {
+          errors.push(`⚠️ SHARES VALIDATION FAILED: Total shares must equal exactly 100%. Current total is ${totalShare.toFixed(2)}%. Please adjust the share percentages in the relations table before proceeding.`);
+        }
+      }
+
+      // 2. Check for duplicate relations (same client with same relation)
+      if (this.collections?.relations?.length > 1) {
+        const seen = new Set();
+        for (const rel of this.collections.relations) {
+          // Check both RelatedClientID and RelationID for duplicates
+          const clientId = rel.relatedClientId || rel.RelatedClientID || '';
+          const relationId = rel.relationId || rel.RelationID || rel.relation || rel.Relation || '';
+          const key = `${clientId}-${relationId}`.toLowerCase();
+          if (clientId && relationId && seen.has(key)) {
+            errors.push("⚠️ DUPLICATE RELATION DETECTED: The same client cannot be added multiple times with the same relation type. Please remove the duplicate entry from the relations table before proceeding.");
+            break;
+          }
+          if (clientId && relationId) {
+            seen.add(key);
+          }
+        }
+      }
+
+      // 3. Mobile number validation (15 digits max)
+      const mobileField = panel.querySelector('#relationMobile');
+      if (mobileField?.value && !isValidPhone(mobileField.value, 15)) {
+        errors.push("Relation Mobile should be numeric and max 15 digits.");
+      }
+    }
+
+    /**
+     * Validate Employment stepper panel
+     */
+    validateEmploymentStep(panel, errors) {
+      // Income/expense fields should be valid numbers
+      // The accounting format and right-alignment is applied during init
+      // Here we just validate they are valid numbers
+      const numericFields = [
+        'MonthlyIncome', 'AverageAnnualIncome', 'OtherIncome', 'TotalIncome',
+        'RentExpenses', 'OtherExpenses', 'TotalExpenses', 'NetSavings'
+      ];
+      numericFields.forEach(id => {
+        const field = panel.querySelector(`#${id}`);
+        if (field?.value) {
+          const cleaned = field.value.replace(/,/g, '');
+          if (isNaN(parseFloat(cleaned))) {
+            errors.push(`${id.replace(/([A-Z])/g, ' $1').trim()} must be a valid number.`);
+          }
+        }
+      });
+      
+      // Working Since - cannot be a future date
+      const workingSince = panel.querySelector('#WorkingSince');
+      if (workingSince?.value && !isNotFutureDate(workingSince.value)) {
+        errors.push("Working Since date cannot be a future date.");
+      }
+    }
+
+    /**
+     * Validate Other Details (KYC) stepper panel
+     */
+    validateOtherDetailsStep(panel, errors) {
+      // NBE Import AccountID, NBE Export AccountID - numeric values only
+      const nbeImport = panel.querySelector('#nbeImportAccount');
+      const nbeExport = panel.querySelector('#nbeExportAccount');
+
+      if (nbeImport?.value && !isNumericOnly(nbeImport.value)) {
+        errors.push("NBE Import Account ID must be numeric.");
+      }
+      if (nbeExport?.value && !isNumericOnly(nbeExport.value)) {
+        errors.push("NBE Export Account ID must be numeric.");
+      }
+    }
+
+    /**
+     * Validate Documents stepper panel
+     */
+    validateDocumentsStep(panel, errors) {
+      // Received Date cannot be a future date
+      const receivedDate = panel.querySelector('#documentReceivedDate');
+      if (receivedDate?.value && !isNotFutureDate(receivedDate.value)) {
+        errors.push("Received Date cannot be a future date.");
+      }
+    }
+
     async saveActiveStepDraft() {
       const activeStep = this.stepper?.activeStep || this.stepper?.activePanel?.dataset?.stepPanel;
       return this.saveStepDraft(activeStep);
     }
 
     async saveStepDraft(activeStep) {
-      console.log("[saveStepDraft] Called with activeStep:", activeStep);
       const svc = this.clientService;
       if (!svc) {
-        console.log("[saveStepDraft] No clientService - returning early");
         return { success: true, code: "00", message: "No service", data: null };
       }
 
       const lockModes = ["View", "Supervise"];
       if (lockModes.includes(this.state.pageFunction)) {
-        console.log("[saveStepDraft] Read-only mode:", this.state.pageFunction);
+        return { success: true, code: "00", message: "Read-only mode", data: null };
         return { success: true, code: "00", message: "Read-only mode", data: null };
       }
 
       const requestId = this.getOrCreateStepperRequestId();
-      console.log("[saveStepDraft] requestId:", requestId);
 
       const ensureClientId = () => {
         // For pipeline applications (continuing a workflow), use the RequestID as the ClientID
         // because temp tables are keyed by RequestID. The real ClientID will be generated on final save.
         if (this.state.isPipelineApplication) {
-          console.log("[ensureClientId] Pipeline application - using RequestID as ClientID:", requestId);
           return requestId;
         }
 
@@ -5251,7 +6186,6 @@
         // The real ClientID will be generated on final save/approval.
         // Send empty string - the backend uses RequestID from the payload for temp table keying.
         if (this.state.pageFunction === "Add") {
-          console.log("[ensureClientId] Add mode - no ClientID yet, returning empty string");
           return "";
         }
 
@@ -5280,7 +6214,6 @@
       const shouldUseUpdateForStep = (stepKey) => {
         if (isUpdate) return true; // Normal update mode
         if (this.state.isPipelineApplication && this.state.existingStepData[stepKey]) {
-          console.log(`[saveStepDraft] Pipeline app - step "${stepKey}" has existing data, using UPDATE`);
           return true;
         }
         return false;
@@ -5292,7 +6225,6 @@
       const maybeSyncClientIdFromResponse = (response) => {
         // Don't sync ClientID for pipeline applications - they don't have a real ClientID yet
         if (this.state.isPipelineApplication) {
-          console.log("[maybeSyncClientIdFromResponse] Pipeline application - skipping ClientID sync");
           return;
         }
 
@@ -5362,6 +6294,12 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.basicDetails = true;
         maybeSyncClientIdFromResponse(resp);
+        
+        // Show success notification
+        if (!isOldApiFailure(resp)) {
+          const action = useUpdate ? 'updated' : 'created';
+          this.showToast(`Basic details ${action} successfully`, 'success');
+        }
         return resp;
       };
 
@@ -5375,12 +6313,6 @@
 
         // Debug logging for IdentificationTypeID
         const idTypeSelect = this.form.querySelector('#idType');
-        console.log("[saveIndividual] IdentificationTypeID debug:", {
-          value: idTypeSelect?.value,
-          selectedIndex: idTypeSelect?.selectedIndex,
-          selectedOption: idTypeSelect?.options?.[idTypeSelect?.selectedIndex]?.text
-        });
-
         const data = useUpdate
           ? {
             RequestID: requestId,
@@ -5523,6 +6455,12 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.individual = true;
         maybeSyncClientIdFromResponse(resp);
+        
+        // Show success notification
+        if (!isOldApiFailure(resp)) {
+          const action = useUpdate ? 'updated' : 'created';
+          this.showToast(`Personal details ${action} successfully`, 'success');
+        }
         return resp;
       };
 
@@ -5570,13 +6508,18 @@
         };
 
         // Debug log to verify values are being captured
-        console.log("[saveCorporate] Payload:", JSON.stringify(base, null, 2));
 
         const data = useUpdate ? { ...base, ClientID: clientId } : base;
         const resp = useUpdate && svc.updateClientCorporate ? await svc.updateClientCorporate(data) : await svc.createClientCorporate(data);
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.corporate = true;
         maybeSyncClientIdFromResponse(resp);
+        
+        // Show success notification
+        if (!isOldApiFailure(resp)) {
+          const action = useUpdate ? 'updated' : 'created';
+          this.showToast(`Corporate details ${action} successfully`, 'success');
+        }
         return resp;
       };
 
@@ -5633,7 +6576,6 @@
               UpdateCount: this.form.elements.UpdateCount?.value || 0
             };
 
-          console.log("[saveAddress] Sending payload:", JSON.stringify(payload, null, 2));
           lastResp = useUpdate && svc.updateClientAddress ? await svc.updateClientAddress(payload) : await svc.createClientAddress(payload);
           if (!lastResp?.success) return lastResp;
           maybeSyncClientIdFromResponse(lastResp);
@@ -5641,6 +6583,12 @@
 
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.address = true;
+        
+        // Show success notification
+        if (addresses.length > 0 && lastResp && !isOldApiFailure(lastResp)) {
+          const action = useUpdate ? 'updated' : 'created';
+          this.showToast(`Address(es) ${action} successfully`, 'success');
+        }
         return lastResp;
       };
 
@@ -5684,6 +6632,12 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.relations = true;
         maybeSyncClientIdFromResponse(resp);
+        
+        // Show success notification
+        if (!isOldApiFailure(resp)) {
+          const action = useUpdate ? 'updated' : 'created';
+          this.showToast(`Relation(s) ${action} successfully`, 'success');
+        }
         return resp;
       };
 
@@ -5735,6 +6689,12 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.employment = true;
         maybeSyncClientIdFromResponse(resp);
+        
+        // Show success notification
+        if (!isOldApiFailure(resp)) {
+          const action = useUpdate ? 'updated' : 'created';
+          this.showToast(`Employment details ${action} successfully`, 'success');
+        }
         return resp;
       };
 
@@ -5749,7 +6709,6 @@
           MobileAlertRequired: getCheckboxValue(this.form.elements.MobileAlertRequired),
           RequestID: requestId
         };
-        console.log("[saveSpecialOffers] Sending data:", JSON.stringify(data, null, 2));
         const resp = useUpdate && svc.updateSpecialOffers ? await svc.updateSpecialOffers(data) : await svc.createSpecialOffers(data);
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.specialOffers = true;
@@ -5813,16 +6772,18 @@
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.otherDetails = true;
         maybeSyncClientIdFromResponse(resp);
+        
+        // Show success notification
+        if (!isOldApiFailure(resp)) {
+          const action = useUpdate ? 'updated' : 'created';
+          this.showToast(`KYC details ${action} successfully`, 'success');
+        }
         return resp;
       };
 
       const saveProducts = async () => {
-        console.log("[saveProducts] Starting Products & Services save...");
-        console.log("[saveProducts] this.products:", this.products);
-        console.log("[saveProducts] this.services:", this.services);
 
         const useUpdate = shouldUseUpdateForStep('productsServices');
-        console.log("[saveProducts] useUpdate:", useUpdate);
 
         const now = nowIso();
         const products = (this.products || []).map((p, index) => ({
@@ -5876,12 +6837,8 @@
             CreatedOn: this.form.elements.CreatedOn?.value || now
           };
 
-        console.log("[saveProducts] Payload to send:", JSON.stringify(payload, null, 2));
-        console.log("[saveProducts] svc.createProductAndServices:", typeof svc.createProductAndServices);
-        console.log("[saveProducts] svc.updateProductAndServices:", typeof svc.updateProductAndServices);
 
         const resp = useUpdate && svc.updateProductAndServices ? await svc.updateProductAndServices(payload) : await svc.createProductAndServices(payload);
-        console.log("[saveProducts] API response:", resp);
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.productsServices = true;
         maybeSyncClientIdFromResponse(resp);
@@ -5891,27 +6848,17 @@
       const saveDocuments = async () => {
         // Use the new ClientDocumentService for multipart/form-data uploads
         const ClientDocSvc = global.ClientDocumentService;
-        console.log("[saveDocuments] ClientDocumentService available:", !!ClientDocSvc);
         if (!ClientDocSvc) {
           console.warn("[ClientMaintenance] ClientDocumentService not loaded, falling back to old API");
           return await saveDocumentsLegacy();
         }
 
         const docs = this.collections.documents || [];
-        console.log("[saveDocuments] Total documents in collection:", docs.length);
-        console.log("[saveDocuments] Documents:", docs.map(d => ({
-          DocumentID: d.DocumentID,
-          __deleted: d.__deleted,
-          __saved: d.__saved,
-          hasSImage: !!d.sImage,
-          sImageLength: d.sImage?.length || 0
-        })));
+
 
         // Filter only new documents (not already saved to server, no imageID from server)
         const newDocs = docs.filter(d => !d.__deleted && !d.__saved && d.sImage);
-        console.log("[saveDocuments] New docs to save (after filter):", newDocs.length);
         if (!newDocs.length) {
-          console.log("[saveDocuments] No new documents to save - returning early");
           return { success: true, code: "00", message: "No new documents to save", data: null };
         }
 
@@ -5965,6 +6912,10 @@
           d.imageID = lastResp.data?.RowID || lastResp.data?.rowID;
         }
 
+        // Show success notification
+        if (newDocs.length > 0) {
+          this.showToast(`${newDocs.length} document(s) uploaded successfully`, 'success');
+        }
         return lastResp || { success: true, code: "00", message: "Documents saved", data: null };
       };
 
@@ -6014,6 +6965,12 @@
 
         // After first save, mark this step as having existing data
         if (!useUpdate) this.state.existingStepData.documents = true;
+        
+        // Show success notification
+        if (documents.length > 0 && lastResp && !isOldApiFailure(lastResp)) {
+          const action = useUpdate ? 'updated' : 'created';
+          this.showToast(`Document(s) ${action} successfully`, 'success');
+        }
         return lastResp;
       };
 
@@ -6054,7 +7011,6 @@
             return resp || { success: true, code: "00", message: "Saved", data: null };
           }
           case "products": {
-            console.log("[saveStepDraft] Matched 'products' case - calling saveProducts()");
             const resp = await saveProducts();
             return resp || { success: true, code: "00", message: "Saved", data: null };
           }
@@ -6313,7 +7269,6 @@
       if (ClientDocSvc) {
         tasks.push(
           ClientDocSvc.getDocumentsByClientId(clientId).then((resp) => {
-            console.log("[ClientMaintenance] Documents loaded:", resp);
             if (!resp.success || !Array.isArray(resp.data)) return;
             // Map server response to our document model
             this.collections.documents = resp.data.map((doc) => ({
@@ -6362,7 +7317,6 @@
       if (TempImageSvc) {
         tasks.push(
           TempImageSvc.getClientImages(clientId).then((resp) => {
-            console.log("[ClientMaintenance] Photo/Signatures loaded:", resp);
             if (!resp.success) return;
             const images = Array.isArray(resp.data) ? resp.data : (resp.data?.details ? [resp.data.details] : []);
             this.collections.photoSignatures = images.map((img) => ({
@@ -6622,7 +7576,6 @@
       if (corpRM && rmValue) {
         // If corporate RM has no options (or just the placeholder), copy from personal
         if (corpRM.options.length <= 1 && personalRM && personalRM.options.length > 1) {
-          console.log("[applyCorporateStepper] Copying RM options from personal stepper");
           Array.from(personalRM.options).forEach((opt, idx) => {
             if (idx === 0) return; // Skip placeholder
             corpRM.add(new Option(opt.text, opt.value));
@@ -6630,7 +7583,6 @@
         }
         corpRM.value = String(rmValue);
         corpRM.dispatchEvent(new Event('change', { bubbles: true }));
-        console.log(`[applyCorporateStepper] Set corpRelationshipManager to: "${rmValue}", actual value: "${corpRM.value}"`);
       }
 
       setById("corpOpenedOn", row.OpenedOn || basic.OpenedDate);
@@ -6857,6 +7809,32 @@
       this.syncShellNav(this.stepper?.activeStep);
       this.updateWindowBadges();
       this.updateSummaryMeta();
+      this.updateDobConstraints(); // Update DOB constraints based on client type
+    }
+
+    /**
+     * Update DOB field constraints based on client type
+     * Minor clients don't have the 18+ age restriction
+     */
+    updateDobConstraints() {
+      const dobField = this.form.querySelector('#dob');
+      if (!dobField) return;
+      
+      const clientType = (this.form.elements.ClientTypeID?.value || '').trim().toUpperCase();
+      const isMinor = clientType === 'M';
+      
+      const today = new Date();
+      const todayISO = today.toISOString().split('T')[0];
+      
+      if (isMinor) {
+        // For minors, DOB can be any date up to today
+        dobField.max = todayISO;
+      } else {
+        // For non-minors, DOB must be at least 18 years ago
+        const maxDate = new Date(today);
+        maxDate.setFullYear(maxDate.getFullYear() - 18);
+        dobField.max = maxDate.toISOString().split('T')[0];
+      }
     }
 
     syncPanelFieldState() {
@@ -6901,7 +7879,13 @@
       const age = Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
       ageField.value = `${age} yrs`;
       if (ageAsOnField) {
-        ageAsOnField.value = new Date().toLocaleDateString();
+        // Use GlobalUtils.formatDate for consistent formatting (DD-Mon-YYYY)
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        const todayISO = `${year}-${month}-${day}`;
+        ageAsOnField.value = window.GlobalUtils?.formatDate(todayISO) || todayISO;
       }
     }
 
@@ -7077,7 +8061,6 @@
         const isPipelineApp = this.state.isPipelineApplication;
         const isNewClient = isAddMode || isPipelineApp || !clientId;
 
-        console.log("[handleSubmit] Mode check:", { pageFunction: this.state.pageFunction, isAddMode, isPipelineApp, isNewClient, clientId });
 
         // Only require ClientID for Update mode on finalized clients (not pipeline apps)
         if (this.state.pageFunction === "Update" && !isPipelineApp && !clientId) {
@@ -7102,7 +8085,6 @@
           Checksum: ""
         };
 
-        console.log("[handleSubmit] Finalizing client:", { isAddMode, requestId, clientId, envelope });
 
         this.showToast("Finalizing client...", "info");
         const clientApiUrl = `${(window.Environment?.baseUrlClient || "").replace(/\/+$/, "")}/api/OldAPI`;
@@ -7201,7 +8183,6 @@
     }
 
     loadAddressPanel() {
-      console.log("loadAddressPanel called - opening modal");
       this.openDataEntryModal("Address", "/modules/customer-management/DataEntry/client-address.html");
     }
 
@@ -7384,7 +8365,6 @@
 // MODERN UI SUBMODULE COMPATIBILITY
 // ===================================
 (function () {
-  console.log('[ClientMaintenance] Initializing Modern Submodule Logic...');
 
   const CHILD_FORMS = {
     'address': 'DataEntry/client-address.html',
