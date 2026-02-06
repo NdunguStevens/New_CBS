@@ -133,6 +133,13 @@
         .de-bts-toggle:hover {
             background: rgba(255, 255, 255, 0.3) !important;
         }
+
+        /* Disabled action button styling to match Address form */
+        .de-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -337,16 +344,16 @@
                 toggleBtn.addEventListener('click', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    
+
                     const body = document.getElementById('btsBody');
                     const btn = document.querySelector('.de-bts-toggle');
                     const ico = btn?.querySelector('i');
-                    
+
                     const isHidden = body.style.display === 'none';
-                    
+
                     // Toggle visibility
                     body.style.display = isHidden ? 'block' : 'none';
-                    
+
                     // Rotate icon
                     if (ico) {
                         ico.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';

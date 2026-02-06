@@ -81,6 +81,33 @@
         .de-bts-toggle:hover {
             background: rgba(255, 255, 255, 0.3) !important;
         }
+
+        /* Darken input text to match Client Maintenance */
+        .de-input,
+        .de-select,
+        .bs-input-text,
+        .bs-select {
+            color: #1e293b !important;
+            /* --de-text-primary */
+            font-size: 11px !important;
+            /* --de-font-size-sm */
+            font-weight: 800 !important;
+            /* Matches .de-audit-value */
+        }
+
+        .de-input::placeholder,
+        .bs-input-text::placeholder {
+            color: #9ca3af;
+            /* lighter placeholder */
+            font-weight: 400 !important;
+        }
+
+        /* Disabled action button styling to match Address form */
+        .de-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -281,16 +308,16 @@
                 toggleBtn.addEventListener('click', (e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    
+
                     const body = document.getElementById('btsBody');
                     const btn = document.querySelector('.de-bts-toggle');
                     const ico = btn?.querySelector('i');
-                    
+
                     const isHidden = body.style.display === 'none';
-                    
+
                     // Toggle visibility
                     body.style.display = isHidden ? 'block' : 'none';
-                    
+
                     // Rotate icon
                     if (ico) {
                         ico.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
