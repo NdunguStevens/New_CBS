@@ -11,13 +11,13 @@
   window.GlobalUtils = window.GlobalUtils || {};
 
   /**
-   * Format date to display format (DD MMM YYYY)
+   * Format date to display format (DD-MMM-YYYY)
    * @param {string|Date} value - Date value to format
    * @returns {string} Formatted date string or original value if invalid
    * 
    * @example
-   * GlobalUtils.formatDate('2026-02-01') // Returns: "1 Feb 2026"
-   * GlobalUtils.formatDate('01/02/2026') // Returns: "1 Feb 2026"
+   * GlobalUtils.formatDate('2026-02-01') // Returns: "01-Feb-2026"
+   * GlobalUtils.formatDate('01/02/2026') // Returns: "01-Feb-2026"
    */
   window.GlobalUtils.formatDate = function (value) {
     if (!value || value === '') return '';
@@ -47,7 +47,7 @@
     const month = months[date.getMonth()];
     const year = date.getFullYear();
 
-    return `${day} ${month} ${year}`;
+    return `${day}-${month}-${year}`;
   };
 
   /**
@@ -88,12 +88,12 @@
   };
 
   /**
-   * Format date and time to display format (DD MMM YYYY HH:MM:SS)
+   * Format date and time to display format (DD-MMM-YYYY HH:MM:SS)
    * @param {string|Date} value - Date/time value to format
    * @returns {string} Formatted date-time string or original value if invalid
    * 
    * @example
-   * GlobalUtils.formatDateTime('2026-02-01T14:30:00') // Returns: "1 Feb 2026 14:30:00"
+   * GlobalUtils.formatDateTime('2026-02-01T14:30:00') // Returns: "01-Feb-2026 14:30:00"
    */
   window.GlobalUtils.formatDateTime = function (value) {
     if (!value || value === '') return '';
@@ -110,7 +110,7 @@
     const minutes = String(date.getMinutes()).padStart(2, '0');
     const seconds = String(date.getSeconds()).padStart(2, '0');
 
-    return `${day} ${month} ${year} ${hours}:${minutes}:${seconds}`;
+    return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
   };
 
   /**

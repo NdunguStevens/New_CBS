@@ -1876,7 +1876,7 @@ function initDatePickers() {
           allowInput: !(el.hasAttribute('readonly') || el.disabled),
           dateFormat: 'Y-m-d',
           altInput: true,
-          altFormat: 'd M Y',
+          altFormat: 'd-M-Y',
           altInputClass: el.className || 'form-control',
           parseDate,
           disableMobile: true,
@@ -1889,6 +1889,16 @@ function initDatePickers() {
               if (el.getAttribute('aria-label')) instance.altInput.setAttribute('aria-label', el.getAttribute('aria-label'));
               if (el.getAttribute('aria-describedby')) instance.altInput.setAttribute('aria-describedby', el.getAttribute('aria-describedby'));
             }
+          },
+          formatDate: (date) => {
+            if (!date) return '';
+            const d = new Date(date);
+            if (isNaN(d.getTime())) return '';
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = months[d.getMonth()];
+            const year = d.getFullYear();
+            return `${day}-${month}-${year}`;
           }
         });
       }
