@@ -523,6 +523,26 @@
             return formatDateForRequest(d);
         }
 
+        function formatDateForDisplay(dateStr) {
+            if (!dateStr || dateStr === '-') return '-';
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+
+            const day = date.getDate();
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const month = monthNames[date.getMonth()];
+            const year = date.getFullYear();
+
+            let hours = date.getHours();
+            const minutes = date.getMinutes().toString().padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+
+            return `${day}-${month}-${year}, ${hours}:${minutes} ${ampm}`;
+        }
+
         function populateFields(data) {
             if (!Array.isArray(data) || data.length === 0) return;
 
@@ -555,11 +575,11 @@
             }
 
             document.getElementById('createdBy').textContent = record.CreatedBy || '-';
-            document.getElementById('createdOn').textContent = record.CreatedOn || '-';
+            document.getElementById('createdOn').textContent = formatDateForDisplay(record.CreatedOn);
             document.getElementById('modifiedBy').textContent = record.ModifiedBy || '-';
-            document.getElementById('modifiedOn').textContent = record.ModifiedOn || '-';
+            document.getElementById('modifiedOn').textContent = formatDateForDisplay(record.ModifiedOn);
             document.getElementById('supervisedBy').textContent = record.ApprovedBy || '-';
-            document.getElementById('supervisedOn').textContent = record.ApprovedOn || '-';
+            document.getElementById('supervisedOn').textContent = formatDateForDisplay(record.ApprovedOn);
 
             // Store NewRecord value for next Save
             currentNewRecordValue = parseInt(record.UpdateCount || 0, 10);
@@ -567,13 +587,13 @@
         }
 
         // Populate initial metadata
-        const now = new Date().toLocaleString();
+        const now = new Date();
         const operator = 'SYSTEM';
 
         document.getElementById('createdBy').textContent = operator;
-        document.getElementById('createdOn').textContent = now;
+        document.getElementById('createdOn').textContent = formatDateForDisplay(now);
         document.getElementById('modifiedBy').textContent = operator;
-        document.getElementById('modifiedOn').textContent = now;
+        document.getElementById('modifiedOn').textContent = formatDateForDisplay(now);
 
         // Initialize button states
         setInitialState();
