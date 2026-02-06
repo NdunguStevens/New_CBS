@@ -10,14 +10,17 @@
      * Search products from backend
      */
     async searchProducts(filters = {}, overrides = {}) {
-      if (!window.ServiceLoader?.loadProductLgLcService) {
-        throw new Error('ServiceLoader is not available');
-      }
-
-      await window.ServiceLoader.loadProductLgLcService();
-      
+      // Check for ProductLgLcService directly first
       if (!window.ProductLgLcService?.getSearchResult) {
-        throw new Error('ProductLgLcService.getSearchResult is not available');
+        // Try to load via ServiceLoader if available
+        if (window.ServiceLoader?.loadProductLgLcService) {
+          await window.ServiceLoader.loadProductLgLcService();
+        }
+        
+        // Check again after potential load
+        if (!window.ProductLgLcService?.getSearchResult) {
+          throw new Error('ProductLgLcService.getSearchResult is not available');
+        }
       }
 
       const session = window.AuthService?.getSession?.() || null;

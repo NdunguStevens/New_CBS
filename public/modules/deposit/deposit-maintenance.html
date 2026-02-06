@@ -327,7 +327,7 @@
 
                     <div class="form-row">
                       <label class="label-blue" for="Remarks">Remarks</label>
-                      <textarea class="bs-textarea" id="Remarks" name="Remarks" rows="2"></textarea>
+                      <input type="text" class="bs-input-text" id="Remarks" name="Remarks" />
                     </div>
 
                     <hr class="my-3" />
@@ -436,11 +436,11 @@
               <div class="section-header" data-section-toggle>
                 <span class="section-header__title"><i class="bi bi-info-circle"></i>Behind The Scene</span>
                 <div class="d-flex align-items-center gap-3">
-                  <div class="d-flex align-items-center gap-2">
+                  <!-- <div class="d-flex align-items-center gap-2">
                     <span class="small text-muted">Status:</span>
                     <input type="text" class="bs-input-text" id="Status" name="Status" readonly
                       style="width: 120px; height: 28px; font-size: 0.85rem;" />
-                  </div>
+                  </div> -->
                   <button type="button" class="section-toggle-btn" aria-label="Toggle Behind The Scene"
                     aria-expanded="true">
                     <i class="bi bi-chevron-up"></i>
@@ -520,7 +520,11 @@
                       <label class="label-blue" for="AnnualizedInterestRate">Annualized Interest Rate</label>
                       <input type="text" class="bs-input-text" id="AnnualizedInterestRate" name="AnnualizedInterestRate" readonly />
                     </div>
-                    <div class="col"></div>
+                    <div class="col">
+                       <label class="label-blue" for="Status">Status</label>
+                      <input type="text" class="bs-input-text" id="Status" name="Status" readonly />
+                    
+                    </div>
                   </div>
 
                   <hr class="my-3" />

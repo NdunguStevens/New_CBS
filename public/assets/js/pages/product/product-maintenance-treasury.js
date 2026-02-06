@@ -497,12 +497,24 @@
           pushRecentProduct();
           state.isNewProduct = false;
           setMode(MODES.VIEW); // Refresh button states after loading product
+          
+          // Enable Edit button after successfully loading a product
+          const editBtn = qs('[data-shell-mode="Update"]');
+          if (editBtn) editBtn.disabled = false;
+          
           setToast(`Product ${productId} loaded successfully`, "success");
           console.log("[ProductMaintenanceTreasury] ✅ Product data loaded");
         } else {
           // Product not found - enable Add mode
           state.isNewProduct = true;
           state.loadedProductId = productId;
+          
+          // Enable Add and Save buttons when product doesn't exist
+          const addBtn = qs('[data-shell-mode="Add"]');
+          const saveBtn = qs('[data-pmt-action="save"]');
+          if (addBtn) addBtn.disabled = false;
+          if (saveBtn) saveBtn.disabled = false;
+          
           const message = `Product ${productId} not found.\n\nClick 'Add' button to create a new record.`;
           await uiAlert(message, { title: "Product Not Found", variant: "info" });
           console.log("[ProductMaintenanceTreasury] Product not found (hasData:", hasData, "hasValidProduct:", hasValidProduct, ")");
@@ -524,6 +536,13 @@
           // True not found scenario - enable Add mode
           state.isNewProduct = true;
           state.loadedProductId = productId;
+          
+          // Enable Add and Save buttons when product doesn't exist
+          const addBtn = qs('[data-shell-mode="Add"]');
+          const saveBtn = qs('[data-pmt-action="save"]');
+          if (addBtn) addBtn.disabled = false;
+          if (saveBtn) saveBtn.disabled = false;
+          
           const message = `${errorMsg}\n\nClick 'Add' button to create a new record.`;
           await uiAlert(message, { title: "Product Not Found", variant: "info" });
           console.warn("[ProductMaintenanceTreasury] No data returned:", errorMsg);
@@ -1091,6 +1110,9 @@
     const saveBtn = qs('[data-pmt-action="save"]');
     const cancelBtn = qs('[data-pmt-action="cancel"]');
     const deleteBtn = qs('[data-pmt-action="delete"]');
+    const viewBtn = qs('[data-shell-mode="View"]');
+    const addBtn = qs('[data-shell-mode="Add"]');
+    const editBtn = qs('[data-shell-mode="Update"]');
     
     if (saveBtn) saveBtn.disabled = !isEditable;
     if (cancelBtn) cancelBtn.disabled = false; // Cancel always enabled to clear the page
@@ -1098,6 +1120,14 @@
     // Delete button: enabled in View or Update mode when a product is loaded
     if (deleteBtn) {
       deleteBtn.disabled = !state.loadedProductId;
+    }
+    
+    // When in Edit/Update mode, disable mode buttons (View, Add, Edit) and Delete - only Save and Cancel should be active
+    if (nextMode === MODES.UPDATE) {
+      if (viewBtn) viewBtn.disabled = true;
+      if (addBtn) addBtn.disabled = true;
+      if (editBtn) editBtn.disabled = true;
+      if (deleteBtn) deleteBtn.disabled = true;
     }
   }
 
@@ -1180,6 +1210,77 @@
     });
   }
 
+  // =========================================================================
+  // PRODUCT SEARCH (Treasury products)
+  // =========================================================================
+  async function openProductSearch() {
+    const ProductSearchService = window.ProductSearchService;
+    
+    if (!ProductSearchService) {
+      console.error('[ProductMaintenanceTreasury] ProductSearchService not loaded');
+      await uiAlert('Product search service not available. Please ensure productSearchService.js is loaded.', { 
+        title: 'Error', 
+        variant: 'danger' 
+      });
+      return;
+    }
+
+    const Environment = window.Environment || {};
+    const bankId = Environment.bankId || "00";
+
+    // Treasury-specific overrides for product search
+    // ProductTypeID IN ('ML','MB','BI','BO','CP','RE','RR','ZC') - Treasury product types
+    const treasuryOverrides = {
+      advFilterString: `BankID='${bankId}' AND ProductTypeID IN ('ML','MB','BI','BO','CP','RE','RR','ZC')`,
+      moduleId: 2506
+    };
+
+    await ProductSearchService.openSearchModal((productId, productDescription) => {
+      const productField = qs("#Product");
+      const descriptionField = qs("#Description");
+      
+      if (productField) {
+        productField.value = productId || "";
+      }
+      if (descriptionField) {
+        descriptionField.value = productDescription || "";
+      }
+      
+      setToast(`Selected: ${productId}`, "success");
+      console.log("[ProductMaintenanceTreasury] Product selected:", productId, productDescription);
+      
+      // Optionally trigger view to load the product details
+      pushRecentProduct();
+    }, treasuryOverrides);
+  }
+
+  // =========================================================================
+  // CURRENCY SEARCH (same pattern as product-lg-lc.js)
+  // =========================================================================
+  async function openCurrencySearch() {
+    const CurrencySearchService = window.CurrencySearchService;
+    
+    if (!CurrencySearchService) {
+      console.error('[ProductMaintenanceTreasury] CurrencySearchService not loaded');
+      await uiAlert('Currency search service not available. Please ensure currencySearchService.js is loaded.', { 
+        title: 'Error', 
+        variant: 'danger' 
+      });
+      return;
+    }
+
+    await CurrencySearchService.openSearchModal((currencyId, currencyName) => {
+      const currencyField = qs("#Currency");
+      
+      if (currencyField) {
+        currencyField.value = currencyId || "";
+      }
+      
+      setToast(`Selected: ${currencyId}`, "success");
+      console.log("[ProductMaintenanceTreasury] Currency selected:", currencyId, currencyName);
+    });
+  }
+
   function bindActions() {
     const saveBtn = qs('[data-pmt-action="save"]');
     const cancelBtn = qs('[data-pmt-action="cancel"]');
@@ -1228,6 +1329,14 @@
         state.loadedProductId = "";
         state.updateCount = 0;
         setMode(MODES.VIEW);
+        
+        // Re-enable View button and disable Add/Edit buttons after cancel
+        const viewBtn = qs('[data-shell-mode="View"]');
+        const addBtn = qs('[data-shell-mode="Add"]');
+        const editBtn = qs('[data-shell-mode="Update"]');
+        if (viewBtn) viewBtn.disabled = false;
+        if (addBtn) addBtn.disabled = true;
+        if (editBtn) editBtn.disabled = true;
       }
     });
 
@@ -1255,13 +1364,14 @@
     });
 
     qsa('[data-pmt-action="search-product"], [data-pmt-action="search-currency"]').forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const action = btn.getAttribute("data-pmt-action");
         if (action === "search-product") {
-          setToast("Product search opened (stub).", "info");
-          pushRecentProduct();
+          await openProductSearch();
         }
-        if (action === "search-currency") setToast("Currency lookup opened (stub).", "info");
+        if (action === "search-currency") {
+          await openCurrencySearch();
+        }
       });
     });
 
@@ -1829,6 +1939,12 @@
     bindActions();
     renderRecent();
     setMode(MODES.VIEW);
+
+    // Disable Add and Edit buttons on page load - only View should be active
+    const addBtn = qs('[data-shell-mode="Add"]');
+    const editBtn = qs('[data-shell-mode="Update"]');
+    if (addBtn) addBtn.disabled = true;
+    if (editBtn) editBtn.disabled = true;
 
     // Initialize date pickers for Valid From and Valid To fields
     initDatePickers();
