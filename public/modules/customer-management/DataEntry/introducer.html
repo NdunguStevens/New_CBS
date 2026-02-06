@@ -68,6 +68,19 @@
             color: #64748b;
             text-transform: uppercase;
         }
+
+        /* BTS Toggle Button Styling Override */
+        .de-bts-toggle {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.2) !important;
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+        }
+
+        .de-bts-toggle:hover {
+            background: rgba(255, 255, 255, 0.3) !important;
+        }
     </style>
 </head>
 
@@ -259,17 +272,46 @@
     <script src="introducer.js"></script>
 
     <script>
-        // Manually trigger BTS toggle initialization
-        document.addEventListener('DOMContentLoaded', () => {
+        const initializeBtsToggle = () => {
             const toggleBtn = document.querySelector('.de-bts-toggle');
-            const btsCard = document.querySelector('.de-card--bts');
-            if (toggleBtn && btsCard) {
-                toggleBtn.addEventListener('click', () => {
-                    btsCard.classList.toggle('collapsed');
+            const btsBody = document.getElementById('btsBody');
+            const icon = toggleBtn?.querySelector('i');
+
+            if (toggleBtn && btsBody) {
+                toggleBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const body = document.getElementById('btsBody');
+                    const btn = document.querySelector('.de-bts-toggle');
+                    const ico = btn?.querySelector('i');
+                    
+                    const isHidden = body.style.display === 'none';
+                    
+                    // Toggle visibility
+                    body.style.display = isHidden ? 'block' : 'none';
+                    
+                    // Rotate icon
+                    if (ico) {
+                        ico.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+                    }
                 });
             }
-        });
+        };
+
+        // Initialize when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeBtsToggle);
+        } else {
+            initializeBtsToggle();
+        }
     </script>
+
+    <style>
+        .de-bts-toggle i {
+            transition: transform 0.3s ease;
+        }
+    </style>
 </body>
 
 </html>

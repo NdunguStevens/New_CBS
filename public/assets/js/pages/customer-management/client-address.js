@@ -46,6 +46,14 @@
             });
         });
 
+        // Listen for messages from parent window (for refresh/close commands from parent modal)
+        window.addEventListener('message', function (event) {
+            if (event.data && event.data.action === 'refreshDataEntry') {
+                console.log('[ClientAddress] Refresh command received from parent');
+                resetFormToInitialState();
+            }
+        });
+
         // Wire up action buttons
         document.querySelectorAll('.btn-action').forEach(button => {
             button.addEventListener('click', function () {
@@ -97,6 +105,36 @@
             });
         }
 
+        function resetFormToInitialState() {
+            // Clear all input fields
+            clearAllFields();
+
+            // Reset Address Type to default (first option)
+            const addressType = document.getElementById('addressType');
+            if (addressType) {
+                addressType.selectedIndex = 0;
+            }
+
+            // Clear Behind The Scene fields
+            document.getElementById('createdBy').textContent = '-';
+            document.getElementById('createdOn').textContent = '-';
+            document.getElementById('modifiedBy').textContent = '-';
+            document.getElementById('modifiedOn').textContent = '-';
+            document.getElementById('supervisedBy').textContent = '-';
+            document.getElementById('supervisedOn').textContent = '-';
+
+            // Reset to initial button state
+            setInitialState();
+
+            // Disable all fields except Address Type
+            toggleFields(true);
+
+            // Reset the currentNewRecordValue
+            currentNewRecordValue = 0;
+
+            console.log('[ClientAddress] Form reset to initial state');
+        }
+
         function setInitialState() {
             const viewBtn = document.querySelector('.btn-action.action-view');
             const addBtn = document.querySelector('.btn-action.action-add');
@@ -142,7 +180,7 @@
             const cancelBtn = document.querySelector('.btn-action.action-cancel');
             const backBtn = document.querySelector('.btn-action.action-back');
 
-            viewBtn.disabled = false; // "It should also activate view... similar to how it does when I edit"
+            viewBtn.disabled = true; // Disabled as per user request (only Edit, Delete, Cancel, Back enabled)
             addBtn.disabled = true;
             editBtn.disabled = false;
             deleteBtn.disabled = false;
@@ -231,7 +269,11 @@
             const buttons = container.querySelectorAll('.btn-lookup');
 
             controls.forEach(ctrl => {
-                // Modified: Now we allow addressType to be enabled if disabled is false
+                // Always keep Address Type enabled so users can select it on page load
+                if (ctrl.id === 'addressType') {
+                    ctrl.disabled = false;
+                    return;
+                }
                 ctrl.disabled = disabled;
             });
 
@@ -535,6 +577,9 @@
 
         // Initialize button states
         setInitialState();
+
+        // Disable all input fields except Address Type on page load
+        toggleFields(true);
     };
 
     if (document.readyState === 'loading') {

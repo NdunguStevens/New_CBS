@@ -7697,6 +7697,14 @@
     }
   }
 
+  function wireMessageListener() {
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'CLOSE_DATAENTRY') {
+        closeChildForm();
+      }
+    });
+  }
+
   // Initialization
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
@@ -7706,6 +7714,7 @@
       wireOverlayControls();
       wireCollapsibleSections();
       wireSubmoduleSearch();
+      wireMessageListener();
     });
   } else {
     wireSidebar();
@@ -7714,5 +7723,6 @@
     wireOverlayControls();
     wireCollapsibleSections();
     wireSubmoduleSearch();
+    wireMessageListener();
   }
 })();
